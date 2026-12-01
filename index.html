@@ -120,6 +120,20 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .menu-item.laranja{border-left-color:var(--laranja)}
 .menu-item.cinza{border-left-color:#9aa29c}
 .menu-item.azul{border-left-color:#1a73e8}
+.menu-item.verde2{border-left-color:var(--ok)}
+.badge.verde{background:var(--ok)}
+.env-item{cursor:pointer;border-left:6px solid var(--ok)}
+.env-item:active{background:#f6f1ea}
+.env-item h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.env-item h3 small{font-weight:400;color:var(--sub);font-size:13px;white-space:nowrap}
+.env-item .meta{color:var(--sub);font-size:14px;margin:0 0 3px}
+.tag-interf{display:inline-block;background:#fdecea;color:var(--erro);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin-top:4px}
+.tag-ok{display:inline-block;background:#e8f5e9;color:var(--ok);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin-top:4px}
+.resumo dt label{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.resumo dt input{width:18px;height:18px;accent-color:var(--verde);margin:1px 0 0;flex:none}
+.acoes-detalhe{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:12px}
+.sel-todos{display:flex;justify-content:flex-end;margin-bottom:6px}
+.sel-todos button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--laranja-esc);cursor:pointer;padding:4px}
 .badge{display:inline-block;min-width:22px;text-align:center;background:var(--erro);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;font-weight:700;margin-left:6px;vertical-align:middle}
 .ne-item h3{margin:0 0 4px;font-size:16px}
 .ne-item .meta{color:var(--sub);font-size:14px;margin:0 0 4px}
@@ -153,6 +167,11 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
       <button type="button" class="menu-item laranja" data-ir="naoEnviados">
         <span class="ic-m">📤</span>
         <span><strong>Não enviados <span class="badge oculto" id="badgeNE">0</span></strong><small>Formulários guardados no aparelho, esperando envio</small></span>
+        <span class="seta">›</span>
+      </button>
+      <button type="button" class="menu-item verde2" data-ir="enviados">
+        <span class="ic-m">✅</span>
+        <span><strong>Já enviados <span class="badge verde oculto" id="badgeEnv">0</span></strong><small>Formulários enviados deste aparelho</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item cinza" data-ir="pendentes">
@@ -381,6 +400,22 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     <div class="secao-head">📤 Não enviados<small>Formulários que não foram enviados, por falta de rede ou dados inválidos. Eles ficam guardados neste aparelho até serem enviados.</small></div>
     <div id="listaNE"></div>
     <button type="button" class="btn prim oculto" id="btnEnviarTodos" style="width:100%">Enviar todos</button>
+  </div>
+
+  <!-- ===== JÁ ENVIADOS ===== -->
+  <div class="tela oculto" id="telaEnviados">
+    <div class="secao-head">✅ Já enviados<small>Formulários enviados deste aparelho (os 50 mais recentes). Toque em um para ver o resumo.</small></div>
+    <div id="listaEnv"></div>
+  </div>
+
+  <!-- ===== DETALHE DE UM ENVIADO ===== -->
+  <div class="tela oculto" id="telaDetalhe">
+    <div class="sel-todos"><button type="button" id="btnSelTodos">Desmarcar todos</button></div>
+    <div class="card resumo" id="resumoEnviado"></div>
+    <div class="acoes-detalhe">
+      <button type="button" class="btn" id="btnCopiar">📋 Copiar selecionados</button>
+      <button type="button" class="btn prim" id="btnReenviar">↻ Reenviar</button>
+    </div>
   </div>
 
   <!-- ===== PENDENTES ===== -->
@@ -822,23 +857,11 @@ function validar(p){
     const sem = $('#semLiberacao').checked, lib = $('#hLiberacao').value;
     r.push(marcar('hChegadaArea', !!chegada));
 
-    let salaOk = !!sala, msgSala = 'Informe o horário.';
-    if(salaOk && chegada && paraMin(sala) < paraMin(chegada)){
-      salaOk = false; msgSala = `Horário errado: a chegada na sala do liberador (${sala}) não pode ser antes da chegada na área (${chegada}).`;
-    }
-    $('#erroSala').textContent = msgSala;
-    r.push(marcar('hSalaLiberador', salaOk));
-
-    let libOk = sem || !!lib, msgLib = 'Informe o horário ou marque "Não houve liberação".';
-    if(!sem && lib){
-      if(sala && paraMin(lib) < paraMin(sala)){
-        libOk = false; msgLib = `Horário errado: a liberação (${lib}) não pode ser antes da chegada na sala do liberador (${sala}).`;
-      } else if(chegada && paraMin(lib) < paraMin(chegada)){
-        libOk = false; msgLib = `Horário errado: a liberação (${lib}) não pode ser antes da chegada na área (${chegada}).`;
-      }
-    }
-    $('#erroLib').textContent = msgLib;
-    r.push(marcar('hLiberacao', libOk));
+    // Sem regra de ordem entre os horários: só confere se foram preenchidos
+    $('#erroSala').textContent = 'Informe o horário.';
+    r.push(marcar('hSalaLiberador', !!sala));
+    $('#erroLib').textContent = 'Informe o horário ou marque "Não houve liberação".';
+    r.push(marcar('hLiberacao', sem || !!lib));
 
     r.push(marcar('hInicioAlmoco', !!$('#hInicioAlmoco').value));
   }
@@ -866,48 +889,68 @@ function validar(p){
 
 
 /* ---------- Revisão ---------- */
-function montarResumo(){
-  const d = coletar(), h = d.horarios, box = $('#resumo');
+// Monta os blocos do resumo (usado na Revisão e em "Já enviados")
+// fts = { atividade:[dataURL], outras:[dataURL], interferencia:[dataURL] }
+function blocosResumo(d, fts, mostrarFotoForm){
+  const h = d.horarios || {};
+  const blocos = [];
+  blocos.push(['Identificação', [
+    ['Data', fmtData(d.data)], ['Supervisor', d.supervisor],
+    ['Integrantes', `${(d.integrantes||[]).length} pessoa(s)\n` + (d.integrantes||[]).join('\n')],
+    ['Total na atividade', `${totalNaAtividade(d)} pessoa(s), contando o supervisor`],
+    ['Área', d.area], ['Subárea', d.subarea], ['Número da OS', d.os], ['Título', d.titulo]
+  ]]);
+  blocos.push(['Horários', [
+    ['Chegada na área', h.chegadaArea], ['Sala do liberador', h.salaLiberador],
+    ['Liberação', h.semLiberacao ? '00:00 (não houve liberação)' : h.liberacao],
+    ['Início do almoço', h.inicioAlmoco]
+  ]]);
+  blocos.push(['Interferências', d.interferencia === 'Sim'
+    ? [['Houve interferência', 'Sim'], ['Causador', (d.causadores||[]).join(', ')], ['Descritivo', d.descInterferencia]]
+        .concat(mostrarFotoForm ? [['Foto do formulário', { fotos: fts.interferencia || [] }]] : [])
+    : [['Houve interferência', 'Não']]]);
+  blocos.push(['Produção do dia', [['Descrição geral', h.semLiberacao ? 'N/A (não houve liberação)' : d.descricao]]]);
+  blocos.push(['Fotos', h.semLiberacao
+    ? [['Da atividade', 'Não se aplica (não houve liberação)'], ['Outras', { fotos: fts.outras || [] }]]
+    : [['Da atividade', { fotos: fts.atividade || [] }], ['Outras', { fotos: fts.outras || [] }]]]);
+  return blocos;
+}
+
+// Desenha os blocos. Com "selecionavel", cada dado de texto ganha uma caixinha para copiar.
+function desenharResumo(box, blocos, selecionavel){
   box.innerHTML = '';
-  const bloco = (titulo, itens) => {
+  blocos.forEach(([titulo, itens]) => {
     const t = document.createElement('h3'); t.textContent = titulo; box.append(t);
     const dl = document.createElement('dl');
     itens.forEach(([k, v]) => {
-      const dt = document.createElement('dt'); dt.textContent = k;
+      const dt = document.createElement('dt');
       const dd = document.createElement('dd');
       if(v && typeof v === 'object' && v.fotos){
-        dd.textContent = `${v.fotos.length} foto(s)`;
-        if(v.fotos.length){ dt.classList.add('largo'); dd.classList.add('largo'); dt.textContent = `${k}: ${v.fotos.length} foto(s)`; dd.textContent = ''; }
+        dt.textContent = k; dd.textContent = `${v.fotos.length} foto(s)`;
         if(v.fotos.length){
+          dt.classList.add('largo'); dd.classList.add('largo'); dt.textContent = `${k}: ${v.fotos.length} foto(s)`; dd.textContent = '';
           const g = document.createElement('div'); g.className = 'mini-grid';
           v.fotos.forEach((src, i) => { const im = document.createElement('img'); im.src = src; im.alt = `Foto ${i+1}`; g.append(im); });
           dd.append(g);
         }
-      } else dd.textContent = v || '—';
+      } else {
+        const valor = (v === undefined || v === null || v === '') ? '—' : String(v);
+        if(selecionavel){
+          const l = document.createElement('label');
+          const c = document.createElement('input'); c.type = 'checkbox'; c.checked = true;
+          c.dataset.secao = titulo; c.dataset.campo = k; c.dataset.valor = valor;
+          l.append(c, document.createTextNode(k)); dt.append(l);
+        } else dt.textContent = k;
+        dd.textContent = valor;
+      }
       dl.append(dt, dd);
     });
     box.append(dl);
-  };
-  bloco('Identificação', [
-    ['Data', fmtData(d.data)], ['Supervisor', d.supervisor],
-    ['Integrantes', `${d.integrantes.length} pessoa(s)\n` + d.integrantes.join('\n')],
-    ['Total na atividade', `${totalNaAtividade(d)} pessoa(s), contando o supervisor`],
-    ['Área', d.area], ['Subárea', d.subarea], ['Número da OS', d.os], ['Título', d.titulo]
-  ]);
-  bloco('Horários', [
-    ['Chegada na área', h.chegadaArea], ['Sala do liberador', h.salaLiberador],
-    ['Liberação', h.semLiberacao ? '00:00 (não houve liberação)' : h.liberacao],
-    ['Início do almoço', h.inicioAlmoco]
-  ]);
-  const interf = d.interferencia === 'Sim'
-    ? [['Houve interferência', 'Sim'], ['Causador', d.causadores.join(', ')], ['Descritivo', d.descInterferencia]]
-        .concat(pedeFotoFormulario() ? [['Foto do formulário', { fotos: fotos.interferencia }]] : [])
-    : [['Houve interferência', 'Não']];
-  bloco('Interferências', interf);
-  bloco('Produção do dia', [['Descrição geral', d.horarios.semLiberacao ? 'N/A (não houve liberação)' : d.descricao]]);
-  bloco('Fotos', h.semLiberacao
-    ? [['Da atividade', 'Não se aplica (não houve liberação)'], ['Outras', { fotos: fotos.outras }]]
-    : [['Da atividade', { fotos: fotos.atividade }], ['Outras', { fotos: fotos.outras }]]);
+  });
+}
+
+function montarResumo(){
+  desenharResumo($('#resumo'), blocosResumo(coletar(), fotos, pedeFotoFormulario()), false);
 }
 
 /* ---------- Navegação ---------- */
@@ -978,19 +1021,25 @@ async function enviar(){
   let guardadoAntes = false;
   try { await NaoEnviados.guardar(payload, 'envio interrompido (a página foi fechada durante o envio)'); guardadoAntes = true; }
   catch(e){ console.warn('Não foi possível guardar antes do envio:', e); }
+  // Já está guardado em "Não enviados": o rascunho passa a ter só o que fica para o próximo formulário.
+  // Assim, se a página fechar durante o envio, o Novo formulário reabre limpo.
+  if(guardadoAntes) limparRascunhoParaProximo(d);
 
   try {
     const j = await postar(payload);
     try { await NaoEnviados.remover(payload.id); } catch(_){}
+    await registrarEnviado(payload);
     sucesso(j.id || idAtual, d.supervisor);
   } catch(e){
     // Não chegou na planilha: fica em "Não enviados" para enviar depois
-    try {
-      await NaoEnviados.guardar(payload, e.message);
+    let guardado = guardadoAntes;
+    try { await NaoEnviados.guardar(payload, e.message); guardado = true; } catch(e2){}
+    if(guardado){
       sucesso(payload.id, d.supervisor, true);
       atualizarBadge();
       alert('Não foi possível enviar agora (' + e.message + ').\n\nO formulário foi guardado em "Não enviados". Envie de lá quando tiver internet.');
-    } catch(e2){
+    } else {
+      salvarRascunho();   // não conseguiu guardar: mantém tudo na tela para tentar de novo
       alert('Não foi possível enviar: ' + e.message + '\n\nConfira a internet e toque em Enviar de novo. Nada foi perdido.');
     }
   } finally {
@@ -1043,39 +1092,167 @@ async function confirmarNaPlanilha(id){
   } finally { txt.textContent = antes; }
 }
 
-/* ---------- Não enviados (guardados no aparelho, IndexedDB) ---------- */
-const NaoEnviados = {
+/* ---------- Banco no aparelho (IndexedDB): "Não enviados" e "Já enviados" ---------- */
+const BancoLocal = {
   _db: null,
   abrir(){
     if(!this._db) this._db = new Promise((res, rej) => {
       if(!window.indexedDB) return rej(new Error('armazenamento indisponível'));
-      const r = indexedDB.open('kw_rdo', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('naoEnviados', { keyPath: 'id' });
+      const r = indexedDB.open('kw_rdo', 2);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if(!db.objectStoreNames.contains('naoEnviados')) db.createObjectStore('naoEnviados', { keyPath: 'id' });
+        if(!db.objectStoreNames.contains('enviados')) db.createObjectStore('enviados', { keyPath: 'id' });
+      };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
     });
     return this._db;
   },
-  async tx(modo, fn){
+  async tx(loja, modo, fn){
     const db = await this.abrir();
     return new Promise((res, rej) => {
-      const t = db.transaction('naoEnviados', modo);
-      const req = fn(t.objectStore('naoEnviados'));
+      const t = db.transaction(loja, modo);
+      const req = fn(t.objectStore(loja));
       t.oncomplete = () => res(req ? req.result : undefined);
       t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('falha ao salvar'));
     });
-  },
-  guardar(payload, erro){
-    return this.tx('readwrite', s => s.put({ id: payload.id, payload, guardadoEm: Date.now(), erro: erro || '' }));
-  },
-  atualizar(item){ return this.tx('readwrite', s => s.put(item)); },
-  remover(id){ return this.tx('readwrite', s => s.delete(id)); },
-  async listar(){ const l = await this.tx('readonly', s => s.getAll()); return (l || []).sort((a,b) => a.guardadoEm - b.guardadoEm); }
+  }
 };
+
+const NaoEnviados = {
+  guardar(payload, erro){
+    return BancoLocal.tx('naoEnviados', 'readwrite', s => s.put({ id: payload.id, payload, guardadoEm: Date.now(), erro: erro || '' }));
+  },
+  atualizar(item){ return BancoLocal.tx('naoEnviados', 'readwrite', s => s.put(item)); },
+  remover(id){ return BancoLocal.tx('naoEnviados', 'readwrite', s => s.delete(id)); },
+  async listar(){ const l = await BancoLocal.tx('naoEnviados', 'readonly', s => s.getAll()); return (l || []).sort((a,b) => a.guardadoEm - b.guardadoEm); }
+};
+
+const LIMITE_ENVIADOS = 50;   // guarda os 50 mais recentes no aparelho
+const Enviados = {
+  async guardar(payload){
+    await BancoLocal.tx('enviados', 'readwrite', s => s.put({ id: payload.id, payload, enviadoEm: Date.now() }));
+    const l = await this.listar();
+    for(const velho of l.slice(LIMITE_ENVIADOS)) await this.remover(velho.id);
+  },
+  remover(id){ return BancoLocal.tx('enviados', 'readwrite', s => s.delete(id)); },
+  obter(id){ return BancoLocal.tx('enviados', 'readonly', s => s.get(id)); },
+  async listar(){ const l = await BancoLocal.tx('enviados', 'readonly', s => s.getAll()); return (l || []).sort((a,b) => b.enviadoEm - a.enviadoEm); }
+};
+async function registrarEnviado(payload){ try { await Enviados.guardar(payload); } catch(e){ console.warn('Já enviados:', e); } }
 
 async function atualizarBadge(){
   let n = 0; try { n = (await NaoEnviados.listar()).length; } catch(e){}
   const b = $('#badgeNE'); b.textContent = n; b.classList.toggle('oculto', !n);
+  let m = 0; try { m = (await Enviados.listar()).length; } catch(e){}
+  const be = $('#badgeEnv'); be.textContent = m; be.classList.toggle('oculto', !m);
+}
+
+/* ---------- Já enviados ---------- */
+let detalheId = '';
+const fotosDoPayload = p => {
+  const f = p.fotos || {}, url = x => 'data:' + (x.mime || 'image/jpeg') + ';base64,' + x.base64;
+  return { atividade: (f.atividade||[]).map(url), outras: (f.outras||[]).map(url), interferencia: (f.interferencia||[]).map(url) };
+};
+const fmtQuando = ms => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+async function renderEnviados(){
+  const box = $('#listaEnv'); box.innerHTML = '';
+  let lista = [];
+  try { lista = await Enviados.listar(); }
+  catch(e){ box.innerHTML = '<div class="card vazio">Não foi possível ler os formulários enviados deste aparelho.</div>'; return; }
+  if(!lista.length){ box.innerHTML = '<div class="card vazio">Nenhum formulário enviado por este aparelho ainda.</div>'; return; }
+  lista.forEach(item => {
+    const p = item.payload, f = p.fotos || {};
+    const c = document.createElement('div'); c.className = 'card env-item'; c.setAttribute('role', 'button');
+    const h = document.createElement('h3');
+    const ht = document.createElement('span'); ht.textContent = `${fmtData(p.data)} · OS ${p.os}`;
+    const hs = document.createElement('small'); hs.textContent = fmtQuando(item.enviadoEm);
+    h.append(ht, hs);
+    const m1 = document.createElement('p'); m1.className = 'meta'; m1.textContent = p.titulo;
+    const m2 = document.createElement('p'); m2.className = 'meta';
+    const nf = (f.atividade||[]).length + (f.outras||[]).length + (f.interferencia||[]).length;
+    m2.textContent = `${p.supervisor} · ${p.area}${p.subarea ? ' / ' + p.subarea : ''} · ${totalNaAtividade(p)} pessoa(s) · ${nf} foto(s)`;
+    const m3 = document.createElement('p'); m3.className = 'meta'; m3.textContent = p.id;
+    const tag = document.createElement('span');
+    if(p.horarios && p.horarios.semLiberacao){ tag.className = 'tag-interf'; tag.textContent = 'Sem liberação'; }
+    else if(p.interferencia === 'Sim'){ tag.className = 'tag-interf'; tag.textContent = 'Com interferência'; }
+    else { tag.className = 'tag-ok'; tag.textContent = 'Sem interferência'; }
+    c.append(h, m1, m2, m3, tag);
+    c.addEventListener('click', () => { detalheId = p.id; irPara('detalhe'); });
+    box.append(c);
+  });
+}
+
+async function renderDetalhe(){
+  const box = $('#resumoEnviado'); box.innerHTML = '';
+  let item = null; try { item = await Enviados.obter(detalheId); } catch(e){}
+  if(!item){ box.innerHTML = '<div class="vazio">Formulário não encontrado neste aparelho.</div>'; return; }
+  const p = item.payload, fts = fotosDoPayload(p);
+  const blocos = [['Envio', [['Protocolo', p.id], ['Enviado em', fmtQuando(item.enviadoEm)]]]]
+    .concat(blocosResumo(p, fts, fts.interferencia.length > 0));
+  desenharResumo(box, blocos, true);
+  $('#btnSelTodos').textContent = 'Desmarcar todos';
+}
+
+function selecionarTodos(){
+  const cbs = $$('#resumoEnviado input[type=checkbox]');
+  const marcar = !cbs.every(c => c.checked);
+  cbs.forEach(c => c.checked = marcar);
+  $('#btnSelTodos').textContent = marcar ? 'Desmarcar todos' : 'Marcar todos';
+}
+
+async function copiarSelecionados(){
+  const cbs = $$('#resumoEnviado input[type=checkbox]:checked');
+  if(!cbs.length){ alert('Marque pelo menos um dado para copiar.'); return; }
+  const linhas = []; let secao = '';
+  cbs.forEach(c => {
+    if(c.dataset.secao !== secao){ secao = c.dataset.secao; if(linhas.length) linhas.push(''); linhas.push(`*${secao}*`); }
+    const v = c.dataset.valor;
+    linhas.push(v.includes('\n') ? `${c.dataset.campo}:\n${v}` : `${c.dataset.campo}: ${v}`);
+  });
+  const texto = linhas.join('\n');
+  let ok = false;
+  try { if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(texto); ok = true; } } catch(e){}
+  if(!ok){
+    const ta = document.createElement('textarea'); ta.value = texto; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, texto.length);
+    try { ok = document.execCommand('copy'); } catch(e){}
+    ta.remove();
+  }
+  alert(ok ? `${cbs.length} dado(s) copiado(s). É só colar onde quiser.` : 'Não foi possível copiar neste aparelho.');
+}
+
+async function reenviarDetalhe(){
+  let item = null; try { item = await Enviados.obter(detalheId); } catch(e){}
+  if(!item) return;
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0){ alert('O formulário ainda não está ligado à planilha.'); return; }
+  if(!confirm(`Reenviar o formulário ${item.payload.id} para a planilha?`)) return;
+  const ov = $('#overlay'), txt = $('#overlayTxt');
+  txt.textContent = 'Reenviando formulário…'; ov.classList.remove('oculto');
+  try {
+    const j = await postar(item.payload);
+    ov.classList.add('oculto');
+    if(j.duplicado){
+      if(confirm(`Este formulário já está na planilha (protocolo ${item.payload.id}).\n\nDeseja enviar de novo como um NOVO formulário? Isso cria uma nova linha na planilha e uma nova pasta de fotos, com outro protocolo.`)){
+        const novo = Object.assign({}, item.payload, { id: gerarId(item.payload), enviadoEm: new Date().toISOString() });
+        txt.textContent = 'Enviando como novo formulário…'; ov.classList.remove('oculto');
+        await postar(novo);
+        await registrarEnviado(novo);
+        ov.classList.add('oculto');
+        detalheId = novo.id; renderDetalhe(); atualizarBadge();
+        alert(`Enviado como novo formulário. Protocolo: ${novo.id}`);
+      }
+    } else {
+      await registrarEnviado(item.payload);
+      renderDetalhe();
+      alert('Formulário reenviado. Ele não estava na planilha e foi gravado novamente.');
+    }
+  } catch(e){
+    ov.classList.add('oculto');
+    alert('Não foi possível reenviar: ' + e.message + '\n\nConfira a internet e tente de novo.');
+  } finally { ov.classList.add('oculto'); txt.textContent = 'Enviando formulário…'; }
 }
 
 async function renderNaoEnviados(){
@@ -1126,7 +1303,7 @@ async function enviarGuardados(itens){
   for(let i = 0; i < itens.length; i++){
     const it = itens[i];
     $('#overlayTxt').textContent = itens.length > 1 ? `Enviando ${i+1} de ${itens.length}…` : 'Enviando formulário…';
-    try { await postar(it.payload); await NaoEnviados.remover(it.id); ok++; }
+    try { await postar(it.payload); await registrarEnviado(it.payload); await NaoEnviados.remover(it.id); ok++; }
     catch(e){ it.erro = e.message; falhas.push(`${fmtData(it.payload.data)} · OS ${it.payload.os}: ${e.message}`); try { await NaoEnviados.atualizar(it); } catch(_){} }
   }
   $('#overlay').classList.add('oculto');
@@ -1136,11 +1313,16 @@ async function enviarGuardados(itens){
 }
 
 /* ---------- Telas ---------- */
-const TELAS = { menu: '#telaMenu', novo: '#telaNovo', naoEnviados: '#telaNaoEnviados', pendentes: '#telaPendentes' };
-const TITULOS = { novo: 'Novo formulário', naoEnviados: 'Não enviados', pendentes: 'Pendentes' };
+const TELAS = { menu: '#telaMenu', novo: '#telaNovo', naoEnviados: '#telaNaoEnviados', enviados: '#telaEnviados',
+                detalhe: '#telaDetalhe', pendentes: '#telaPendentes' };
+const TITULOS = { novo: 'Novo formulário', naoEnviados: 'Não enviados', enviados: 'Já enviados',
+                  detalhe: 'Formulário enviado', pendentes: 'Pendentes' };
 let telaAtual = 'menu';
 
 function irPara(tela, historico = true){
+  // Voltando ao Novo formulário depois de um envio (ou de guardar em Não enviados): abre já limpo
+  if(tela === 'novo' && !$('#telaSucesso').classList.contains('oculto')){ recarregar('novo'); return; }
+  if(tela === 'detalhe' && !detalheId) tela = 'enviados';
   telaAtual = tela;
   Object.entries(TELAS).forEach(([k, sel]) => $(sel).classList.toggle('oculto', k !== tela));
   $('#barra').classList.toggle('oculto', tela === 'menu');
@@ -1148,6 +1330,8 @@ function irPara(tela, historico = true){
   $('#nav').classList.toggle('oculto', tela !== 'novo' || !$('#telaSucesso').classList.contains('oculto'));
   if(tela === 'novo') mostrar(passo);
   if(tela === 'naoEnviados') renderNaoEnviados();
+  if(tela === 'enviados') renderEnviados();
+  if(tela === 'detalhe') renderDetalhe();
   if(tela === 'menu') atualizarBadge();
   if(historico){
     const hash = tela === 'menu' ? ' ' : '#' + tela;
@@ -1166,10 +1350,14 @@ function manterAposEnvio(d){
   };
 }
 
-function sucesso(id, supervisor, guardado){
+function limparRascunhoParaProximo(d){
   armazenar.set(CHAVE_RASCUNHO, JSON.stringify({
-    dados: manterAposEnvio(coletar()), passo: 0, id: '', enviado: true, salvoEm: Date.now()
+    dados: manterAposEnvio(d || coletar()), passo: 0, id: '', enviado: true, salvoEm: Date.now()
   }));
+}
+
+function sucesso(id, supervisor, guardado){
+  limparRascunhoParaProximo();
   idAtual = '';
   armazenar.set(CHAVE_ULT_SUP, supervisor);
   $('#protocolo').textContent = id;
@@ -1214,6 +1402,9 @@ function iniciar(){
   $$('[data-ir]').forEach(b => b.addEventListener('click', () => irPara(b.dataset.ir)));
   $('#btnMenu').addEventListener('click', () => { if(history.state && history.state.tela) history.back(); else irPara('menu'); });
   $('#btnIrMenu').addEventListener('click', () => recarregar(''));
+  $('#btnSelTodos').addEventListener('click', selecionarTodos);
+  $('#btnCopiar').addEventListener('click', copiarSelecionados);
+  $('#btnReenviar').addEventListener('click', reenviarDetalhe);
   $('#btnEnviarTodos').addEventListener('click', async () => enviarGuardados(await NaoEnviados.listar()));
   window.addEventListener('popstate', () => irPara(TELAS[location.hash.slice(1)] ? location.hash.slice(1) : 'menu', false));
 
