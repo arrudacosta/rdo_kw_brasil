@@ -16,7 +16,7 @@
 <style>
 :root{
   --verde:#215e3c;--verde-esc:#17452c;--laranja:#f6a73b;--laranja-esc:#c96f12;
-  --fundo:#fdf1e3;--card:#fff;--texto:#1f2421;--sub:#5d655f;--borda:#e6ddd0;
+  --fundo:#fdf1e3;--card:#fff;--texto:#686868;--sub:#5d655f;--borda:#e6ddd0;
   --campo:#cfc8bd;--erro:#c62828;--ok:#2e7d32;--raio:12px
 }
 *{box-sizing:border-box}
@@ -111,20 +111,16 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .barra span{font-weight:600}
 .menu{display:grid;gap:12px}
 .menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;background:var(--card);
-  border:1px solid var(--borda);border-left:6px solid var(--verde);border-radius:var(--raio);padding:18px 16px;cursor:pointer;color:var(--texto)}
+  border:1px solid var(--borda);border-radius:var(--raio);padding:18px 16px;cursor:pointer;color:var(--texto)}
 .menu-item:active{background:#f6f1ea}
 .menu-item .ic-m{font-size:28px;flex:none;width:40px;text-align:center}
+.ic-m > svg {width: 28px;height: 28px;fill: var(--sub);}
 .menu-item strong{display:block;font-size:18px}
 .menu-item small{color:var(--sub);font-size:14px}
 .menu-item .seta{margin-left:auto;color:var(--sub);font-size:22px}
-.menu-item.laranja{border-left-color:var(--laranja)}
-.menu-item.cinza{border-left-color:#9aa29c}
-.menu-item.azul{border-left-color:#1a73e8}
-.menu-item.roxo{border-left-color:#6a4c93}
-.em-breve{display:inline-block;background:#ede7f6;color:#6a4c93;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.em-breve{display:inline-block;background:#cbffd1;color:#4c935b;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
 .lista-escopo{margin:8px 0 0;padding-left:20px;color:var(--sub)}
 .lista-escopo li{margin:4px 0}
-.menu-item.verde2{border-left-color:var(--ok)}
 .badge.verde{background:var(--ok)}
 .env-item{cursor:pointer;border-left:6px solid var(--ok)}
 .env-item:active{background:#f6f1ea}
@@ -173,32 +169,32 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
   <div class="tela" id="telaMenu">
     <div class="menu">
       <button type="button" class="menu-item" data-ir="novo">
-        <span class="ic-m">📝</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2V4H20.0066C20.5552 4 21 4.44495 21 4.9934V21.0066C21 21.5552 20.5551 22 20.0066 22H3.9934C3.44476 22 3 21.5551 3 21.0066V4.9934C3 4.44476 3.44495 4 3.9934 4H7V2H17ZM7 6H5V20H19V6H17V8H7V6ZM9 16V18H7V16H9ZM9 13V15H7V13H9ZM9 10V12H7V10H9ZM15 4H9V6H15V4Z"></path></svg></span>
         <span><strong>Novo formulário</strong><small>Preencher o relatório do dia</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item laranja" data-ir="naoEnviados">
-        <span class="ic-m">📤</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3V1H7V3H3C2.44772 3 2 3.44772 2 4V20C2 20.5523 2.44772 21 3 21H21C21.5523 21 22 20.5523 22 20V4C22 3.44772 21.5523 3 21 3H17V1H15V3H9ZM4 10H20V19H4V10ZM4 5H7V6H9V5H15V6H17V5H20V8H4V5ZM9.87862 10.9644L12 13.0858L14.1212 10.9644L15.5355 12.3785L13.4142 14.5001L15.5354 16.6212L14.1213 18.0354L12 15.9143L9.87855 18.0354L8.46442 16.6211L10.5857 14.5001L8.46436 12.3785L9.87862 10.9644Z"></path></svg></span>
         <span><strong>Não enviados <span class="badge oculto" id="badgeNE">0</span></strong><small>Formulários guardados no aparelho, esperando envio</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item verde2" data-ir="enviados">
-        <span class="ic-m">✅</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12ZM12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM17.4571 9.45711L16.0429 8.04289L11 13.0858L8.20711 10.2929L6.79289 11.7071L11 15.9142L17.4571 9.45711Z"></path></svg></span>
         <span><strong>Já enviados <span class="badge verde oculto" id="badgeEnv">0</span></strong><small>Formulários enviados deste aparelho</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item cinza" data-ir="pendentes">
-        <span class="ic-m">⏳</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4H4V2H20V4H18V6C18 7.61543 17.1838 8.91468 16.1561 9.97667C15.4532 10.703 14.598 11.372 13.7309 12C14.598 12.628 15.4532 13.297 16.1561 14.0233C17.1838 15.0853 18 16.3846 18 18V20H20V22H4V20H6V18C6 16.3846 6.81616 15.0853 7.8439 14.0233C8.54682 13.297 9.40202 12.628 10.2691 12C9.40202 11.372 8.54682 10.703 7.8439 9.97667C6.81616 8.91468 6 7.61543 6 6V4ZM8 4V6C8 6.88457 8.43384 7.71032 9.2811 8.58583C10.008 9.33699 10.9548 10.0398 12 10.7781C13.0452 10.0398 13.992 9.33699 14.7189 8.58583C15.5662 7.71032 16 6.88457 16 6V4H8ZM12 13.2219C10.9548 13.9602 10.008 14.663 9.2811 15.4142C8.43384 16.2897 8 17.1154 8 18V20H16V18C16 17.1154 15.5662 16.2897 14.7189 15.4142C13.992 14.663 13.0452 13.9602 12 13.2219Z"></path></svg></span>
         <span><strong>Pendentes <span class="badge laranja oculto" id="badgePend">0</span></strong><small>Datas com formulário pendente de envio</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item roxo" data-ir="escopo">
-        <span class="ic-m">📐</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8V20H9V8H5ZM3 7L7 2L11 7V22H3V7ZM19 16V14H16V12H19V10H17V8H19V6H15V20H19V18H17V16H19ZM14 4H20C20.5523 4 21 4.44772 21 5V21C21 21.5523 20.5523 22 20 22H14C13.4477 22 13 21.5523 13 21V5C13 4.44772 13.4477 4 14 4Z"></path></svg></span>
         <span><strong>Escopo da atividade <span class="em-breve">Em breve</span></strong><small>Escopo, projeto, orçamento e andamento das atividades</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item azul oculto" id="btnInstalar">
-        <span class="ic-m">📲</span>
+        <span class="ic-m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M22.207 20.793L20.793 22.207L19.5859 21H16V17.4141L15 16.4141V21H9V10.4141L1.79297 3.20703L3.20703 1.79297L22.207 20.793ZM8 21H2V13H8V21ZM4 19H6V15H4V19ZM11 19H13V14.4141L11 12.4141V19ZM22 17.7578L20 15.7578V5H18V13.7578L16 11.7578V3H22V17.7578ZM15 10.7578L12.2422 8H15V10.7578Z"></path></svg></span>
         <span><strong>Instalar no celular</strong><small>Cria um ícone na tela inicial, como um aplicativo</small></span>
         <span class="seta">›</span>
       </button>
@@ -212,6 +208,11 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     <p>Preenchimento diário de atividade. <span class="req">*</span> indica pergunta obrigatória.</p>
     <div class="passos" id="passos"></div>
     <div class="passo-label" id="passoLabel"></div>
+  </div>
+
+  <div class="aviso oculto" id="avisoSemListas" style="border-color:var(--erro);background:#fdecea">
+    <span id="avisoSemListasTxt">As listas de supervisores, integrantes, áreas e causadores ainda não foram carregadas neste aparelho. Conecte à internet uma vez para carregar.</span>
+    <button type="button" id="btnCarregarListas">Carregar</button>
   </div>
 
   <div class="aviso oculto" id="avisoRascunho">
@@ -467,7 +468,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados</div>
+  <div class="rodape">PHCode - RDO/RDC</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -491,61 +492,12 @@ const CHAVE = 'kw-rdo-2026';
 // true = Número da OS aceita só números (e . - /). false = aceita qualquer texto.
 const OS_SOMENTE_NUMEROS = true;
 
-let SUPERVISORES = [
-  'Alef Alves',
-  'Almir Reis',
-  'Bruno Constantino',
-  'Carlos Woodson',
-  'Deusdete Costa',
-  'Fabio Paim',
-  'João Wemerson',
-  'Josef Teago',
-  'Reinaldo Barata',
-  'Romario Veras',
-  'Wagner Mendes',
-];
-
-let AREAS = [
-  'Aciaria',
-  'Administrativo',
-  'Almoxarifado Central',
-  'Alto Forno',
-  'Coqueria',
-  'Gasômetro',
-  'GTP',
-  'Lingotamento',
-  'Matérias Primas',
-  'Oficina Central',
-  'Pátio de Placas',
-  'Sinterização',
-  'Termoelétrica',
-  'TLC',
-  'BSSF',
-  'Canteiro KW',
-];
-
-// As listas acima e abaixo são só o padrão para o primeiro uso sem internet.
-// As listas de verdade vêm da aba "Dados" da planilha e ficam guardadas no aparelho.
-// Integrantes agrupados por classificação.
-let EQUIPE = {
-  'Supervisor': ['Almir Reis'],
-  'Lider': ['Carlos Woodson','Deusdete Costa','Romario Veras'],
-  'N3': ['Alef Alves','Bruno Constantino','Fabio Paim','João Wemerson','Josef Teago','Reinaldo Barata','Wagner Mendes'],
-  'N2': ['Antonio Lucas','Edinei Albuquerque','Guilherme Vaz','Joel Santos','Rodrigo Chaves','Sandro Reis'],
-  'N1': ['Alison Rodrigues','Alvaro Duarte','Amilton Pontes','Antonio Fabio','Antonio Jocivan','Bruno Lima',
-         'Carlos Henrique','Claudio Lima','Cosmo Teixeira','Damião Teixeira','Daywed Pereira','Diego Oliveira',
-         'Francisco Erivan','Francisco Rivaldo','Gineton Pereira','Hemerson Claufer','Henrique Nascimento',
-         'Idelmir Sousa','Ivanildo Ferreira','João Victor','Joel Duarte','Jorge Luis','José Erailton',
-         'José Sebastião','José Wellington','Josinaldo Barbosa','Luis Eduardo','Nadison Carvalho',
-         'Nycolas Matheus','Paulo Eduardo','Richard Silva','Wenderson Vitor'],
-  'Pintor': ['Antonio Marcos','Carlos Alberto','Cicero Fernandes','Eduardo Felipe','Elivanio Batista',
-             'Fabio Alcantara','Francisco Elton','Hugo Correia','Jeova Oliveira','John Mike','Jucelino Sousa',
-             'Leonardo Alves','Luis Mariano','Luiz Ferreira','Valdir Dias'],
-  'Ajudante': ['Antonio Cardoso','Juan Kaue','Paulo Sergio','Reginaldo Costa'],
-  'Motorista': ['Julio Cesar']
-};
-
-let CAUSADORES = ['Tempo','ArcelorMittal','Prestador de serviços da ArcelorMittal','KW Brasil','Equipe'];
+// Listas do formulário: começam vazias e são carregadas da aba "Dados" da planilha.
+// Na primeira vez é preciso internet; depois ficam guardadas no aparelho e funcionam sem sinal.
+let SUPERVISORES = [];
+let AREAS = [];
+let EQUIPE = {};        // { 'Classificação': ['Apelido', ...] }
+let CAUSADORES = [];
 // "Foto do formulário de interferências" só aparece se algum causador marcado contiver um destes termos
 // (maiúsculas e acentos não importam): Tempo, ArcelorMittal, Prestador de serviços da ArcelorMittal.
 const TERMOS_PEDEM_FOTO_FORM = ['tempo', 'arcelor'];
@@ -600,21 +552,32 @@ function carregarDadosGuardados(){
   try { usarDados(JSON.parse(armazenar.get(CHAVE_DADOS) || 'null')); } catch(e){}
 }
 
+function listasCarregadas(){ return SUPERVISORES.length > 0 && Object.keys(EQUIPE).length > 0 && AREAS.length > 0; }
+function verificarListas(){ $('#avisoSemListas').classList.toggle('oculto', listasCarregadas()); }
+
 async function atualizarDadosDaPlanilha(){
-  if(!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0 || !navigator.onLine) return;
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0 || !navigator.onLine){ verificarListas(); return false; }
   try {
     const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=dados&chave=' + encodeURIComponent(CHAVE);
     const r = await fetch(url, { redirect: 'follow' });
     const d = await r.json();
-    if(!d.ok) { console.warn('Dados:', d.erro); return; }
+    if(!d.ok) { console.warn('Dados:', d.erro); verificarListas(); return false; }
     const novo = JSON.stringify({ supervisores: d.supervisores, areas: d.areas, causadores: d.causadores, equipe: d.equipe });
-    if(novo === armazenar.get(CHAVE_DADOS)) return;      // nada mudou
+    if(novo === armazenar.get(CHAVE_DADOS) && listasCarregadas()){ verificarListas(); return true; }   // nada mudou
     armazenar.set(CHAVE_DADOS, novo);
-    const atual = coletar();                               // guarda o que já foi marcado
+    // Se as listas estavam vazias, o que estava marcado só existe no rascunho guardado
+    let atual = coletar();
+    if(!listasCarregadas()){
+      try { const r2 = JSON.parse(armazenar.get(CHAVE_RASCUNHO) || 'null'); if(r2 && r2.dados) atual = Object.assign({}, atual, r2.dados); } catch(e){}
+      if(!atual.supervisor) atual.supervisor = armazenar.get(CHAVE_ULT_SUP) || '';
+    }
     usarDados(JSON.parse(novo));
     montarListas();
     reaplicarListas(atual);
-  } catch(e){ console.warn('Não foi possível atualizar as listas:', e); }
+    verificarListas();
+    if(telaAtual === 'pendentes') renderPendentes();
+    return true;
+  } catch(e){ console.warn('Não foi possível atualizar as listas:', e); verificarListas(); return false; }
 }
 
 function reaplicarListas(d){
@@ -1538,7 +1501,15 @@ function iniciar(){
   if(telaAtual !== 'menu'){ try { history.replaceState(null, '', location.pathname + location.search);
     history.pushState({ tela: telaAtual }, '', '#' + telaAtual); } catch(e){} }
   atualizarBadge();
+  verificarListas();
   atualizarDadosDaPlanilha();
+  window.addEventListener('online', () => { if(!listasCarregadas()) atualizarDadosDaPlanilha(); });
+  $('#btnCarregarListas').addEventListener('click', async () => {
+    const b = $('#btnCarregarListas'); b.textContent = 'Carregando…'; b.disabled = true;
+    const ok = await atualizarDadosDaPlanilha();
+    b.textContent = 'Carregar'; b.disabled = false;
+    if(!ok || !listasCarregadas()) alert('Não foi possível carregar as listas agora.\nConfira a internet e tente de novo.');
+  });
   atualizarBadgePend();
   atualizarPendentes(false);
   $('#supPend').addEventListener('change', e => {
