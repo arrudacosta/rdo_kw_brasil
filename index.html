@@ -120,6 +120,10 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .menu-item.laranja{border-left-color:var(--laranja)}
 .menu-item.cinza{border-left-color:#9aa29c}
 .menu-item.azul{border-left-color:#1a73e8}
+.menu-item.roxo{border-left-color:#6a4c93}
+.em-breve{display:inline-block;background:#ede7f6;color:#6a4c93;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.lista-escopo{margin:8px 0 0;padding-left:20px;color:var(--sub)}
+.lista-escopo li{margin:4px 0}
 .menu-item.verde2{border-left-color:var(--ok)}
 .badge.verde{background:var(--ok)}
 .env-item{cursor:pointer;border-left:6px solid var(--ok)}
@@ -141,6 +145,15 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .ne-acoes{display:flex;gap:8px;margin-top:12px}
 .ne-acoes .btn{padding:10px}
 .vazio{text-align:center;color:var(--sub);padding:30px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px;padding:10px 14px;
+  background:#fff3e0;border:1.5px solid var(--laranja);border-radius:10px;font:inherit;color:var(--texto);cursor:pointer;line-height:1.15}
+.chip:active{background:#ffe0b2}
+.chip b{font-size:18px}
+.chip small{font-size:12px;color:var(--laranja-esc);text-transform:capitalize;margin-top:2px}
+.chip.atrasada{background:#fdecea;border-color:var(--erro)}
+.chip.atrasada small{color:var(--erro)}
+.badge.laranja{background:var(--laranja-esc)}
 .rodape{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
 </style>
 </head>
@@ -176,7 +189,12 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
       </button>
       <button type="button" class="menu-item cinza" data-ir="pendentes">
         <span class="ic-m">⏳</span>
-        <span><strong>Pendentes</strong><small>Em breve</small></span>
+        <span><strong>Pendentes <span class="badge laranja oculto" id="badgePend">0</span></strong><small>Datas com formulário pendente de envio</small></span>
+        <span class="seta">›</span>
+      </button>
+      <button type="button" class="menu-item roxo" data-ir="escopo">
+        <span class="ic-m">📐</span>
+        <span><strong>Escopo da atividade <span class="em-breve">Em breve</span></strong><small>Escopo, projeto, orçamento e andamento das atividades</small></span>
         <span class="seta">›</span>
       </button>
       <button type="button" class="menu-item azul oculto" id="btnInstalar">
@@ -421,8 +439,32 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 
   <!-- ===== PENDENTES ===== -->
   <div class="tela oculto" id="telaPendentes">
-    <div class="secao-head">⏳ Pendentes</div>
-    <div class="card vazio">Em breve.</div>
+    <div class="secao-head">⏳ Pendentes<small>Datas com formulário ainda não enviado, conforme a aba Pendentes da planilha.</small></div>
+    <div class="card">
+      <label class="q" for="supPend">Supervisor</label>
+      <p class="ajuda">Escolha uma vez. O aparelho lembra e mostra só as pendências desse supervisor.</p>
+      <select id="supPend"><option value="">Escolher</option></select>
+    </div>
+    <div class="card">
+      <div class="chips" id="listaPend"></div>
+      <p class="ajuda" id="pendInfo" style="margin:12px 0 0"></p>
+    </div>
+    <button type="button" class="btn" id="btnAtualizarPend" style="width:100%">↻ Atualizar pendências</button>
+  </div>
+
+  <!-- ===== ESCOPO DA ATIVIDADE (em breve) ===== -->
+  <div class="tela oculto" id="telaEscopo">
+    <div class="secao-head">📐 Escopo da atividade<small>Em breve.</small></div>
+    <div class="card">
+      <p style="margin:0 0 6px"><b>Esta área está em desenvolvimento.</b></p>
+      <p class="ajuda" style="margin:0">Aqui os supervisores vão poder consultar, para cada atividade:</p>
+      <ul class="lista-escopo">
+        <li>o escopo da atividade a executar;</li>
+        <li>o projeto da atividade;</li>
+        <li>o orçamento;</li>
+        <li>o andamento, atualizado conforme a execução.</li>
+      </ul>
+    </div>
   </div>
 
   <div class="rodape">PHCode - RDO/RDC</div>
@@ -1318,11 +1360,103 @@ async function enviarGuardados(itens){
   else alert(ok > 1 ? `${ok} formulários enviados.` : 'Formulário enviado.');
 }
 
+/* ---------- Pendentes (aba "Pendentes" da planilha) ---------- */
+const CHAVE_PEND = 'kw_form_pendentes_v1';
+const CHAVE_SUP_APARELHO = 'kw_rdo_sup_aparelho';
+const basePessoa = v => normal(String(v || '')).replace(/ - [^-]*$/, '').trim();
+
+function supervisorDoAparelho(){
+  return armazenar.get(CHAVE_SUP_APARELHO) || supervisorValido(armazenar.get(CHAVE_ULT_SUP) || '') || $('#supervisor').value || '';
+}
+function pendentesGuardados(){ try { return JSON.parse(armazenar.get(CHAVE_PEND) || 'null'); } catch(e){ return null; } }
+
+function datasPendentes(sup){
+  const cache = pendentesGuardados();
+  if(!cache || !sup) return [];
+  const alvo = basePessoa(sup), set = new Set();
+  Object.entries(cache.pendentes || {}).forEach(([nome, datas]) => { if(basePessoa(nome) === alvo) (datas || []).forEach(d => set.add(d)); });
+  return [...set].sort();
+}
+
+async function buscarPendentes(){
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0 || !navigator.onLine) return false;
+  try {
+    const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=pendentes&chave=' + encodeURIComponent(CHAVE);
+    const r = await fetch(url, { redirect: 'follow' });
+    const d = await r.json();
+    if(!d.ok){ console.warn('Pendentes:', d.erro); return false; }
+    armazenar.set(CHAVE_PEND, JSON.stringify({ pendentes: d.pendentes || {}, atualizadoEm: Date.now() }));
+    return true;
+  } catch(e){ console.warn('Não foi possível buscar as pendências:', e); return false; }
+}
+
+function atualizarBadgePend(){
+  const n = datasPendentes(supervisorDoAparelho()).length;
+  const b = $('#badgePend'); b.textContent = n; b.classList.toggle('oculto', !n);
+}
+
+function renderPendentes(){
+  const sel = $('#supPend'), sup = supervisorDoAparelho();
+  sel.length = 1;
+  SUPERVISORES.forEach(n => sel.add(new Option(n, n)));
+  if(sup && !SUPERVISORES.includes(sup)) sel.add(new Option(sup, sup));
+  sel.value = sup;
+
+  const box = $('#listaPend'), info = $('#pendInfo');
+  box.innerHTML = '';
+  const cache = pendentesGuardados();
+  if(!sup){ box.innerHTML = '<div class="vazio" style="padding:10px">Escolha o supervisor acima.</div>'; info.textContent = ''; return; }
+  if(!cache){ box.innerHTML = '<div class="vazio" style="padding:10px">Ainda não foi possível ler as pendências. Conecte à internet e toque em Atualizar.</div>'; info.textContent = ''; return; }
+  const datas = datasPendentes(sup), hoje = hojeISO();
+  if(!datas.length){
+    box.innerHTML = '<div class="vazio" style="padding:10px">Nenhuma data pendente para ' + sup.replace(/[<>&]/g,'') + '. 👍</div>';
+  } else {
+    datas.forEach(iso => {
+      const [a, m, d] = iso.split('-').map(Number);
+      const dia = new Date(a, m - 1, d);
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'chip' + (iso < hoje ? ' atrasada' : '');
+      const bb = document.createElement('b'); bb.textContent = `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}` + (a !== new Date().getFullYear() ? `/${String(a).slice(2)}` : '');
+      const sm = document.createElement('small'); sm.textContent = dia.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+      c.append(bb, sm);
+      c.title = 'Preencher o formulário de ' + fmtData(iso);
+      c.addEventListener('click', () => preencherPendente(iso));
+      box.append(c);
+    });
+  }
+  const quando = cache.atualizadoEm ? new Date(cache.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  info.textContent = (datas.length ? `${datas.length} data(s) pendente(s). Toque em uma para preencher o formulário dela. ` : '') +
+    (quando ? `Atualizado em ${quando}.` : '');
+}
+
+async function atualizarPendentes(mostrarCarregando){
+  if(mostrarCarregando) $('#pendInfo').textContent = 'Atualizando…';
+  const ok = await buscarPendentes();
+  atualizarBadgePend();
+  if(telaAtual === 'pendentes') renderPendentes();
+  if(mostrarCarregando && !ok) $('#pendInfo').textContent += ' Não foi possível atualizar agora (sem internet ou planilha indisponível).';
+}
+
+function preencherPendente(iso){
+  if(!confirm(`Preencher o formulário do dia ${fmtData(iso)}?`)) return;
+  const sup = supervisorDoAparelho();
+  if(!$('#telaSucesso').classList.contains('oculto')){
+    // depois de um envio: grava a data no rascunho e reabre o formulário limpo
+    let r = {}; try { r = JSON.parse(armazenar.get(CHAVE_RASCUNHO) || '{}'); } catch(e){}
+    r.dados = Object.assign({}, r.dados || {}, { data: iso, supervisor: sup || (r.dados || {}).supervisor });
+    r.passo = 0; armazenar.set(CHAVE_RASCUNHO, JSON.stringify(r));
+    recarregar('novo'); return;
+  }
+  $('#data').value = iso;
+  if(sup && SUPERVISORES.includes(sup)) $('#supervisor').value = sup;
+  passo = 0; salvarRascunho();
+  irPara('novo');
+}
+
 /* ---------- Telas ---------- */
 const TELAS = { menu: '#telaMenu', novo: '#telaNovo', naoEnviados: '#telaNaoEnviados', enviados: '#telaEnviados',
-                detalhe: '#telaDetalhe', pendentes: '#telaPendentes' };
+                detalhe: '#telaDetalhe', pendentes: '#telaPendentes', escopo: '#telaEscopo' };
 const TITULOS = { novo: 'Novo formulário', naoEnviados: 'Não enviados', enviados: 'Já enviados',
-                  detalhe: 'Formulário enviado', pendentes: 'Pendentes' };
+                  detalhe: 'Formulário enviado', pendentes: 'Pendentes', escopo: 'Escopo da atividade' };
 let telaAtual = 'menu';
 
 function irPara(tela, historico = true){
@@ -1338,7 +1472,8 @@ function irPara(tela, historico = true){
   if(tela === 'naoEnviados') renderNaoEnviados();
   if(tela === 'enviados') renderEnviados();
   if(tela === 'detalhe') renderDetalhe();
-  if(tela === 'menu') atualizarBadge();
+  if(tela === 'menu'){ atualizarBadge(); atualizarBadgePend(); }
+  if(tela === 'pendentes'){ renderPendentes(); atualizarPendentes(false); }
   if(historico){
     const hash = tela === 'menu' ? ' ' : '#' + tela;
     try { tela === 'menu' ? history.replaceState(null, '', location.pathname + location.search) : history.pushState({ tela }, '', hash); } catch(e){}
@@ -1404,6 +1539,12 @@ function iniciar(){
     history.pushState({ tela: telaAtual }, '', '#' + telaAtual); } catch(e){} }
   atualizarBadge();
   atualizarDadosDaPlanilha();
+  atualizarBadgePend();
+  atualizarPendentes(false);
+  $('#supPend').addEventListener('change', e => {
+    armazenar.set(CHAVE_SUP_APARELHO, e.target.value); renderPendentes(); atualizarBadgePend();
+  });
+  $('#btnAtualizarPend').addEventListener('click', () => atualizarPendentes(true));
 
   $$('[data-ir]').forEach(b => b.addEventListener('click', () => irPara(b.dataset.ir)));
   $('#btnMenu').addEventListener('click', () => { if(history.state && history.state.tela) history.back(); else irPara('menu'); });
