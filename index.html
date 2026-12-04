@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="KW Obra">
+<meta name="apple-mobile-web-app-title" content="RDO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Relatório Diário de Obra | KW Brasil</title>
 <style>
@@ -323,12 +323,13 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         </div>
 
         <div class="card" data-q="fotosInterferencia">
-          <span class="q">Foto do formulário de interferências</span>
-          <p class="ajuda">Carregue aqui uma foto do formulário de interferência, se houver.</p>
+          <span class="q">Foto do formulário de interferências <span class="req">*</span></span>
+          <p class="ajuda">Obrigatória quando a interferência foi causada por Tempo, ArcelorMittal ou Prestador de serviços da ArcelorMittal. Carregue a foto do formulário de interferência.</p>
           <button type="button" class="btn-up" data-fotos="interferencia">⬆ Adicionar foto</button>
           <input type="file" accept="image/*" multiple class="oculto" data-input="interferencia">
           <div class="limite" data-limite="interferencia"></div>
           <div class="fotos-grid" data-grid="interferencia"></div>
+          <div class="erro-msg">Adicione a foto do formulário de interferência.</div>
         </div>
       </div>
     </section>
@@ -814,6 +815,7 @@ async function adicionarFotos(tipo, files){
   }
   if(falhas.length) alert('Não consegui ler estas imagens (tente tirar a foto de novo ou usar JPG):\n' + falhas.join('\n'));
   if(fotos.atividade.length) $('[data-q=fotosAtividade]').classList.remove('invalido');
+  if(fotos.interferencia.length) $('[data-q=fotosInterferencia]').classList.remove('invalido');
 }
 
 function atualizarFotos(tipo){
@@ -871,6 +873,10 @@ function validar(p){
     if(i === 'Sim'){
       r.push(marcar('causador', $$('input[name=causador]:checked').length > 0));
       r.push(marcar('descInterf', preenchido('#descInterf')));
+      if(pedeFotoFormulario()){
+        if(processando.interferencia){ alert('Aguarde a foto do formulário terminar de processar.'); return false; }
+        r.push(marcar('fotosInterferencia', fotos.interferencia.length > 0));
+      } else marcar('fotosInterferencia', true);
     }
   }
   if(p === PASSO_PRODUCAO && !semLiberacao()) r.push(marcar('descricao', preenchido('#descricao')));
