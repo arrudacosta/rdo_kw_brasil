@@ -150,6 +150,12 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .chip.atrasada{background:#fdecea;border-color:var(--erro)}
 .chip.atrasada small{color:var(--erro)}
 .badge.laranja{background:var(--laranja-esc)}
+.sugestoes{margin-top:10px}
+.sugestoes .sug-tit{font-size:13px;color:var(--sub);margin-bottom:6px}
+.sugestoes .sug-lista{display:flex;flex-wrap:wrap;gap:8px}
+.sugestoes button{font:inherit;font-size:14px;border:1px solid var(--verde);background:#eef6f0;color:var(--verde-esc);
+  border-radius:999px;padding:6px 12px;cursor:pointer;text-align:left}
+.sugestoes button:active{background:#d6eadc}
 .rodape{text-align:center;color:var(--sub);font-size:12px;margin-top:18px}
 </style>
 </head>
@@ -261,6 +267,10 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         <label class="q" for="subarea">Subárea <span class="req">*</span></label>
         <p class="ajuda">Subárea da área escolhida.</p>
         <input type="text" id="subarea" name="subarea" placeholder="Sua resposta">
+        <div class="sugestoes oculto" id="sugSub">
+          <div class="sug-tit" id="sugSubTit">Mais usadas nesta área. Toque para usar:</div>
+          <div class="sug-lista" id="sugSubLista"></div>
+        </div>
         <div class="erro-msg">Informe a subárea.</div>
       </div>
 
@@ -275,7 +285,11 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         <label class="q" for="titulo">Título da atividade <span class="req">*</span></label>
         <p class="ajuda">Título da ordem de serviço da atividade, fornecido pelo cliente.</p>
         <input type="text" id="titulo" name="titulo" placeholder="Sua resposta">
-        <div class="erro-msg">Informe o título da atividade.</div>
+        <div class="sugestoes oculto" id="sugTit">
+          <div class="sug-tit" id="sugTitTit">Mais usados nesta área e subárea. Toque para usar:</div>
+          <div class="sug-lista" id="sugTitLista"></div>
+        </div>
+        <div class="erro-msg" id="tituloErro">Informe o título da atividade.</div>
       </div>
     </section>
 
@@ -484,7 +498,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados - Versão 3.0.14</div>
+  <div class="rodape">© PHCode – todos os direitos reservados - Versão 3.0.15</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -514,6 +528,9 @@ let SUPERVISORES = [];
 let AREAS = [];
 let EQUIPE = {};        // { 'Classificação': ['Apelido', ...] }
 let CAUSADORES = [];
+let SUBAREAS = {};      // { 'Área': ['Subárea mais usada', ...] }
+let TITULOS_ATIV = {};  // { 'Área': { 'Subárea': ['Título mais usado', ...] } }
+const SUGESTOES_VISIVEIS = 10;
 // "Foto do formulário de interferências" só aparece se algum causador marcado contiver um destes termos
 // (maiúsculas e acentos não importam): Tempo, ArcelorMittal, Prestador de serviços da ArcelorMittal.
 const TERMOS_PEDEM_FOTO_FORM = ['tempo', 'arcelor'];
@@ -561,6 +578,8 @@ function usarDados(d){
   if(Array.isArray(d.areas) && d.areas.length) AREAS = d.areas;
   if(Array.isArray(d.causadores) && d.causadores.length) CAUSADORES = d.causadores;
   if(d.equipe && Object.keys(d.equipe).length) EQUIPE = d.equipe;
+  if(d.subareas && typeof d.subareas === 'object') SUBAREAS = d.subareas;
+  if(d.titulos && typeof d.titulos === 'object') TITULOS_ATIV = d.titulos;
   return true;
 }
 
@@ -578,7 +597,7 @@ async function atualizarDadosDaPlanilha(){
     const r = await fetch(url, { redirect: 'follow' });
     const d = await r.json();
     if(!d.ok) { console.warn('Dados:', d.erro); verificarListas(); return false; }
-    const novo = JSON.stringify({ supervisores: d.supervisores, areas: d.areas, causadores: d.causadores, equipe: d.equipe });
+    const novo = JSON.stringify({ supervisores: d.supervisores, areas: d.areas, causadores: d.causadores, equipe: d.equipe, subareas: d.subareas || {}, titulos: d.titulos || {} });
     if(novo === armazenar.get(CHAVE_DADOS) && listasCarregadas()){ verificarListas(); return true; }   // nada mudou
     armazenar.set(CHAVE_DADOS, novo);
     // Se as listas estavam vazias, o que estava marcado só existe no rascunho guardado
@@ -701,6 +720,101 @@ function filtrar(){
     $$('label', g).forEach(l => { const ok = !q || l.dataset.busca.includes(q); l.style.display = ok ? '' : 'none'; if(ok) vis++; });
     g.style.display = vis ? '' : 'none';
   });
+}
+
+/* ---------- Sugestões de subárea e de título ---------- */
+// "Alto-Forno  2" e "alto forno 2" têm a mesma chave: altoforno2
+const chaveSub = s => normal(String(s || '')).replace(/[^a-z0-9]/g, '');
+
+// Procura pela chave exata e, se não achar, pela chave sem acento/maiúscula/espaço
+function porChave(obj, nome){
+  if(!obj || !nome) return null;
+  if(obj[nome]) return obj[nome];
+  const k = chaveSub(nome), achada = Object.keys(obj).find(a => chaveSub(a) === k);
+  return achada ? obj[achada] : null;
+}
+function subareasDaArea(area){ return porChave(SUBAREAS, area) || []; }
+function titulosDoLocal(area, sub){ return porChave(porChave(TITULOS_ATIV, area), sub) || []; }
+
+const CAMPOS_SUG = {
+  subarea: { box: '#sugSub', lista: '#sugSubLista', tit: '#sugSubTit', fonte: () => subareasDaArea($('#area').value),
+             vazio: 'Mais usadas nesta área. Toque para usar:', filtro: 'Subáreas parecidas. Toque para usar:' },
+  titulo:  { box: '#sugTit', lista: '#sugTitLista', tit: '#sugTitTit', fonte: () => titulosDoLocal($('#area').value, $('#subarea').value),
+             vazio: 'Mais usados nesta área e subárea. Toque para usar:', filtro: 'Títulos parecidos. Toque para usar:' }
+};
+
+function mostrarSugestoes(campo){
+  const cfg = CAMPOS_SUG[campo], inp = $('#' + campo), lista = $(cfg.lista);
+  const todas = cfg.fonte(), txt = inp.value.trim(), q = chaveSub(txt);
+  let itens = q ? todas.filter(s => chaveSub(s).includes(q) || normal(s).includes(normal(txt))) : todas;
+  if(itens.length === 1 && itens[0] === txt) itens = [];   // já escolhida
+  itens = itens.slice(0, SUGESTOES_VISIVEIS);
+  lista.innerHTML = '';
+  itens.forEach(s => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
+    b.addEventListener('pointerdown', e => e.preventDefault());   // não tira o foco do campo antes do toque
+    b.addEventListener('click', () => escolherSugestao(campo, s));
+    lista.append(b);
+  });
+  $(cfg.tit).textContent = q ? cfg.filtro : cfg.vazio;
+  $(cfg.box).classList.toggle('oculto', !itens.length);
+}
+function esconderSugestoes(campo){ $(CAMPOS_SUG[campo].box).classList.add('oculto'); }
+
+function escolherSugestao(campo, s){
+  const inp = $('#' + campo);
+  inp.value = s;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));   // salva o rascunho e tira o erro
+  esconderSugestoes(campo);
+  inp.blur();
+}
+
+// Distância entre dois textos (quantas letras mudar para um virar o outro)
+function distancia(a, b){
+  const m = a.length, n = b.length; let ant = Array.from({ length: n + 1 }, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++) cur[j] = Math.min(ant[j] + 1, cur[j-1] + 1, ant[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    ant = cur;
+  }
+  return ant[n];
+}
+
+// Padroniza o campo antes de sair da Identificação.
+// Mesma chave (só muda maiúscula, acento, espaço ou hífen): troca sozinho pela grafia padrão.
+// Quase igual (1 ou 2 letras de diferença, mesmos números): pergunta "Você quis dizer…?".
+const jaPerguntado = { subarea: '', titulo: '' };
+function padronizar(campo, nomeCampo){
+  const inp = $('#' + campo), txt = inp.value.trim(), k = chaveSub(txt);
+  const lista = CAMPOS_SUG[campo].fonte();
+  if(!k || !lista.length) return;
+  const igual = lista.find(s => chaveSub(s) === k);
+  if(igual){ if(igual !== txt){ inp.value = igual; salvarRascunho(); } return; }
+  if(jaPerguntado[campo] === k) return;
+  const nums = x => x.replace(/\D/g, '');
+  const limite = k.length <= 6 ? 1 : 2;
+  let melhor = null, dMin = Infinity;
+  lista.forEach(s => {
+    const ks = chaveSub(s);
+    if(nums(ks) !== nums(k)) return;   // "Alto Forno 1" e "Alto Forno 2" são diferentes
+    const d = distancia(ks, k);
+    if(d < dMin){ dMin = d; melhor = s; }
+  });
+  if(melhor && dMin <= limite){
+    jaPerguntado[campo] = k;
+    if(confirm(`${nomeCampo}: você quis dizer "${melhor}"?\n\nOK = usar "${melhor}"\nCancelar = manter "${txt}"`)){
+      inp.value = melhor; salvarRascunho();
+    }
+  }
+}
+
+// Título não pode ser só o número da OS (nem só números)
+function tituloEhNumero(){
+  const t = $('#titulo').value.trim(), os = $('#os').value.trim();
+  if(!t) return false;
+  if(/^[0-9.\-\/\s#º°]+$/.test(t)) return true;
+  const kt = chaveSub(t), ko = chaveSub(os);
+  return !!ko && (kt === ko || kt === 'os' + ko || kt === 'ordemdeservico' + ko);
 }
 
 /* ---------- Coleta / rascunho ---------- */
@@ -895,7 +1009,11 @@ function validar(p){
     if(osOk && OS_SOMENTE_NUMEROS && !/^[0-9][0-9.\-\/ ]*$/.test(os)){ osOk = false; msg = 'Use apenas números na OS.'; }
     $('#osErro').textContent = msg;
     r.push(marcar('os', osOk));
-    r.push(marcar('titulo', preenchido('#titulo')));
+    const numTit = tituloEhNumero();
+    $('#tituloErro').textContent = numTit
+      ? 'O título não pode ser o número da OS. Escreva o nome da atividade (ex.: Troca de telhas do galpão).'
+      : 'Informe o título da atividade.';
+    r.push(marcar('titulo', preenchido('#titulo') && !numTit));
   }
   if(p === 1){
     const chegada = $('#hChegadaArea').value, sala = $('#hSalaLiberador').value;
@@ -1023,6 +1141,7 @@ function mostrar(p){
 function avancar(){
   if(passo === PASSOS.length - 1){ enviar(); return; }
   if(!validar(passo)) return;
+  if(passo === 0){ padronizar('subarea', 'Subárea'); padronizar('titulo', 'Título da atividade'); }
   let prox = passo + 1;
   if(prox === PASSO_PRODUCAO && semLiberacao()) prox++;
   mostrar(prox); salvarRascunho();
@@ -1586,6 +1705,13 @@ function iniciar(){
   });
   form.addEventListener('submit', e => e.preventDefault());
   $('#busca').addEventListener('input', filtrar);
+  Object.keys(CAMPOS_SUG).forEach(campo => {
+    const inp = $('#' + campo);
+    inp.addEventListener('focus', () => mostrarSugestoes(campo));
+    inp.addEventListener('input', () => mostrarSugestoes(campo));
+    inp.addEventListener('blur', () => setTimeout(() => esconderSugestoes(campo), 150));
+  });
+  $('#area').addEventListener('change', () => { if(document.activeElement === $('#subarea')) mostrarSugestoes('subarea'); });
   $('#btnLimparIntegrantes').addEventListener('click', limparIntegrantes);
   $('#btnAvancar').addEventListener('click', avancar);
   $('#btnVoltar').addEventListener('click', voltar);
