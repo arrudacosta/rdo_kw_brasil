@@ -310,6 +310,17 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         <div class="erro-msg">Informe o horário.</div>
       </div>
 
+      <div class="card" data-q="hFimExtra">
+        <label class="linha-check" style="margin-top:0;font-weight:600"><input type="checkbox" id="horaExtra"> Houve hora extra?</label>
+        <p class="ajuda" style="margin:6px 0 0">Marque se a atividade passou do seu horário normal de saída deste dia.</p>
+        <div id="blocoHoraExtra" class="oculto" style="margin-top:12px">
+          <label class="q" for="hFimExtra">Horário de término da atividade <span class="req">*</span></label>
+          <p class="ajuda">Até que horas a atividade foi encerrada.</p>
+          <input type="time" id="hFimExtra" name="hFimExtra">
+        </div>
+        <div class="erro-msg">Informe até que horas a atividade foi encerrada.</div>
+      </div>
+
     </section>
 
     <!-- PASSO 3: INTERFERÊNCIAS -->
@@ -706,7 +717,9 @@ function coletar(){
       salaLiberador: $('#hSalaLiberador').value,
       liberacao: sem ? '00:00' : $('#hLiberacao').value,
       semLiberacao: sem,
-      inicioAlmoco: $('#hInicioAlmoco').value
+      inicioAlmoco: $('#hInicioAlmoco').value,
+      horaExtra: $('#horaExtra').checked,
+      fimHoraExtra: $('#horaExtra').checked ? $('#hFimExtra').value : ''
     },
     interferencia: interf,
     causadores: interf === 'Sim' ? $$('input[name=causador]:checked').map(c => c.value) : [],
@@ -727,6 +740,8 @@ function aplicar(d){
   $('#semLiberacao').checked = !!h.semLiberacao;
   set('#hLiberacao', h.semLiberacao ? '' : h.liberacao);
   set('#hInicioAlmoco', h.inicioAlmoco);
+  $('#horaExtra').checked = !!h.horaExtra; set('#hFimExtra', h.fimHoraExtra || '');
+  toggleHoraExtra();
   if(d.interferencia){ const r = $(`input[name=interf][value="${d.interferencia}"]`); if(r) r.checked = true; }
   const cz = new Set(d.causadores || []);
   $$('input[name=causador]').forEach(c => c.checked = cz.has(c.value));
@@ -752,6 +767,12 @@ function restaurarRascunho(){
 }
 
 /* ---------- Comportamentos ---------- */
+function toggleHoraExtra(){
+  const on = $('#horaExtra').checked;
+  $('#blocoHoraExtra').classList.toggle('oculto', !on);
+  if(!on){ $('#hFimExtra').value = ''; $('[data-q=hFimExtra]').classList.remove('invalido'); }
+}
+
 function toggleLiberacao(){
   const sem = $('#semLiberacao').checked, h = $('#hLiberacao');
   h.disabled = sem; if(sem) h.value = '';
@@ -871,6 +892,7 @@ function validar(p){
     r.push(marcar('hLiberacao', sem || !!lib));
 
     r.push(marcar('hInicioAlmoco', !!$('#hInicioAlmoco').value));
+    r.push(marcar('hFimExtra', !$('#horaExtra').checked || !!$('#hFimExtra').value));
   }
   if(p === 2){
     const i = valorInterf();
@@ -914,7 +936,8 @@ function blocosResumo(d, fts, mostrarFotoForm){
   blocos.push(['Horários', [
     ['Chegada na área', h.chegadaArea], ['Sala do liberador', h.salaLiberador],
     ['Liberação', h.semLiberacao ? '00:00 (não houve liberação)' : h.liberacao],
-    ['Início do almoço', h.inicioAlmoco]
+    ['Início do almoço', h.inicioAlmoco],
+    ['Hora extra', h.horaExtra ? `Sim, até ${h.fimHoraExtra}` : 'Não']
   ]]);
   blocos.push(['Interferências', d.interferencia === 'Sim'
     ? [['Houve interferência', 'Sim'], ['Causador', (d.causadores||[]).join(', ')], ['Descritivo', d.descInterferencia]]
@@ -1538,6 +1561,7 @@ function iniciar(){
     }
     if(e.target.name === 'interf' || e.target.name === 'causador') toggleInterf();
     if(e.target.id === 'semLiberacao') toggleLiberacao();
+    if(e.target.id === 'horaExtra') toggleHoraExtra();
     if(e.target.name === 'integrantes') atualizarContador();
     const c = e.target.closest('.card'); if(c) c.classList.remove('invalido');
     salvarRascunho();
