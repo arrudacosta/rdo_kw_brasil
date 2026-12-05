@@ -353,12 +353,16 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         </div>
 
         <div class="card" data-q="fotosInterferencia">
+          <label class="linha-check" style="margin-top:0;font-weight:600"><input type="checkbox" id="interf1h"> A interferência foi superior a 1 hora?</label>
+          <p class="ajuda" style="margin:6px 0 0">Marque apenas se a atividade ficou parada por mais de 1 hora. Nesse caso, é preciso enviar a foto do formulário de interferência.</p>
+          <div id="blocoFotoForm" class="oculto" style="margin-top:12px">
           <span class="q">Foto do formulário de interferências <span class="req">*</span></span>
-          <p class="ajuda">Obrigatória quando a interferência foi causada por Tempo, ArcelorMittal ou Prestador de serviços da ArcelorMittal. Carregue a foto do formulário de interferência.</p>
+          <p class="ajuda">Carregue a foto do formulário de interferência.</p>
           <button type="button" class="btn-up" data-fotos="interferencia">⬆ Adicionar foto</button>
           <input type="file" accept="image/*" multiple class="oculto" data-input="interferencia">
           <div class="limite" data-limite="interferencia"></div>
           <div class="fotos-grid" data-grid="interferencia"></div>
+          </div>
           <div class="erro-msg">Adicione a foto do formulário de interferência.</div>
         </div>
       </div>
@@ -480,7 +484,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados - Versão 3.0.13</div>
+  <div class="rodape">© PHCode – todos os direitos reservados - Versão 3.0.14</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -725,6 +729,7 @@ function coletar(){
     interferencia: interf,
     causadores: interf === 'Sim' ? $$('input[name=causador]:checked').map(c => c.value) : [],
     descInterferencia: interf === 'Sim' ? $('#descInterf').value.trim() : '',
+    interfAcima1h: perguntaUmaHora() && $('#interf1h').checked,
     descricao: $('#descricao').value.trim()
   };
 }
@@ -747,6 +752,7 @@ function aplicar(d){
   const cz = new Set(d.causadores || []);
   $$('input[name=causador]').forEach(c => c.checked = cz.has(c.value));
   set('#descInterf', d.descInterferencia); set('#descricao', d.descricao);
+  $('#interf1h').checked = !!d.interfAcima1h;
   atualizarContador(); toggleLiberacao(); toggleInterf();
 }
 
@@ -797,12 +803,22 @@ function semLiberacao(){ return $('#semLiberacao').checked; }
 function descricaoParaEnvio(d){ return (d.horarios && d.horarios.semLiberacao) ? 'N/A' : d.descricao; }
 function toggleInterf(){
   $('#blocoInterf').classList.toggle('oculto', valorInterf() !== 'Sim');
-  $('[data-q=fotosInterferencia]').classList.toggle('oculto', !pedeFotoFormulario());
+  const card = $('[data-q=fotosInterferencia]');
+  card.classList.toggle('oculto', !perguntaUmaHora());
+  $('#blocoFotoForm').classList.toggle('oculto', !pedeFotoFormulario());
+  if(!pedeFotoFormulario()) card.classList.remove('invalido');
 }
-// true se houve interferência e algum causador marcado é Tempo, ArcelorMittal ou Prestador da ArcelorMittal
+// Algum causador da lista é Tempo, ArcelorMittal ou Prestador da ArcelorMittal?
+function causadorPedeFoto(lista){
+  return (lista || []).some(v => TERMOS_PEDEM_FOTO_FORM.some(t => normal(String(v)).includes(t)));
+}
+// Mostra a pergunta "superior a 1 hora?" quando houve interferência por esses causadores
+function perguntaUmaHora(){
+  return valorInterf() === 'Sim' && causadorPedeFoto($$('input[name=causador]:checked').map(c => c.value));
+}
+// A foto do formulário só é pedida se a interferência passou de 1 hora
 function pedeFotoFormulario(){
-  if(valorInterf() !== 'Sim') return false;
-  return $$('input[name=causador]:checked').some(c => TERMOS_PEDEM_FOTO_FORM.some(t => normal(c.value).includes(t)));
+  return perguntaUmaHora() && $('#interf1h').checked;
 }
 
 /* ---------- Fotos ---------- */
@@ -942,6 +958,7 @@ function blocosResumo(d, fts, mostrarFotoForm){
   ]]);
   blocos.push(['Interferências', d.interferencia === 'Sim'
     ? [['Houve interferência', 'Sim'], ['Causador', (d.causadores||[]).join(', ')], ['Descritivo', d.descInterferencia]]
+        .concat(causadorPedeFoto(d.causadores) ? [['Acima de 1 hora', d.interfAcima1h ? 'Sim' : 'Não']] : [])
         .concat(mostrarFotoForm ? [['Foto do formulário', { fotos: fts.interferencia || [] }]] : [])
     : [['Houve interferência', 'Não']]]);
   blocos.push(['Produção do dia', [['Descrição geral', h.semLiberacao ? 'N/A (não houve liberação)' : d.descricao]]]);
@@ -1560,7 +1577,7 @@ function iniciar(){
     if(e.target.name === 'integrantes' && $('#busca').value){
       const b = $('#busca'); b.value = ''; filtrar(); b.focus();   // pronto para o próximo nome
     }
-    if(e.target.name === 'interf' || e.target.name === 'causador') toggleInterf();
+    if(e.target.name === 'interf' || e.target.name === 'causador' || e.target.id === 'interf1h') toggleInterf();
     if(e.target.id === 'semLiberacao') toggleLiberacao();
     if(e.target.id === 'horaExtra') toggleHoraExtra();
     if(e.target.name === 'integrantes') atualizarContador();
