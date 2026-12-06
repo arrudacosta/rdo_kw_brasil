@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#215e3c">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Tema: "auto" segue o celular (claro/escuro); "claro" e "escuro" ficam fixos. Escolha guardada no aparelho.
+  (function(){
+    var pref = 'auto'; try { pref = localStorage.getItem('kw_tema') || 'auto'; } catch(e){}
+    var escuro = pref === 'escuro' || (pref === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
+    document.documentElement.setAttribute('data-tema-pref', pref);
+  })();
+</script>
 <!-- App instalável (funciona quando publicado em https, ex.: GitHub Pages) -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -46,6 +56,65 @@ html.portao .portao-tela{display:flex;flex-direction:column;min-height:100vh;min
   --campo:#cfc8bd;--erro:#d66b6b;--ok:#2e7d32;--raio:12px
 }
 *{box-sizing:border-box}
+html[data-tema="claro"]{color-scheme:light}
+/* ===== Tema escuro ===== */
+html[data-tema="escuro"]{color-scheme:dark;
+  --verde:#2f7d52;--verde-esc:#9fd8b4;--laranja:#e0962f;--laranja-esc:#f0a948;
+  --fundo:#121614;--card:#1c211e;--texto:#d6dbd7;--sub:#9ba59e;--borda:#2f3832;
+  --campo:#424c45;--erro:#ef8a8a;--ok:#5cbf74;
+  --claro-verde:#8fd0a8;--sup:#252b27;--sup2:#2b322d}
+html[data-tema="escuro"] .topo .tag,html[data-tema="escuro"] .grupo-titulo,html[data-tema="escuro"] .resumo h3,
+html[data-tema="escuro"] .portao-topo h1,html[data-tema="escuro"] .itens-lista li::before,
+html[data-tema="escuro"] .rel-card .rel-acoes button:not(.prim){color:var(--claro-verde)}
+html[data-tema="escuro"] .mod-card .mod-ic svg,html[data-tema="escuro"] .portao-mod .mod-ic svg{fill:var(--claro-verde)}
+html[data-tema="escuro"] input[type=text],html[data-tema="escuro"] input[type=email],html[data-tema="escuro"] input[type=date],
+html[data-tema="escuro"] input[type=time],html[data-tema="escuro"] input[type=search],html[data-tema="escuro"] select,
+html[data-tema="escuro"] textarea{background:var(--sup);color:var(--texto)}
+html[data-tema="escuro"] input:disabled{background:#1a1e1b}
+html[data-tema="escuro"] .btn,html[data-tema="escuro"] .btn-limpar,html[data-tema="escuro"] .btn-up,
+html[data-tema="escuro"] .rel-card .rel-acoes button:not(.prim){background:var(--sup)}
+html[data-tema="escuro"] .btn.prim{background:var(--verde);border-color:var(--verde);color:#fff}
+html[data-tema="escuro"] .btn.enviar{background:#c97a1c;border-color:#c97a1c;color:#fff}
+html[data-tema="escuro"] .btn-up,html[data-tema="escuro"] .rel-card .links a,html[data-tema="escuro"] .arq-lista a{color:#7fb2ff}
+html[data-tema="escuro"] .secao-head{color:#1b1b1b}
+html[data-tema="escuro"] .passos span{background:#333b35}
+html[data-tema="escuro"] .opcoes label:active,html[data-tema="escuro"] .menu-item:active,html[data-tema="escuro"] .mod-card:active,
+html[data-tema="escuro"] .env-item:active{background:var(--sup2)}
+html[data-tema="escuro"] .mod-card .mod-ic,html[data-tema="escuro"] .portao-mod .mod-ic{background:#22392b}
+html[data-tema="escuro"] .mod-card.breve .mod-ic{background:var(--sup2)}
+html[data-tema="escuro"] .thumb,html[data-tema="escuro"] .mini-grid img{background:var(--sup2)}
+html[data-tema="escuro"] .nav,html[data-tema="escuro"] .rel-barra{background:rgba(22,27,24,.97)}
+html[data-tema="escuro"] .rel-tela{background:#0e110f}
+html[data-tema="escuro"] .rel-carregando{background:var(--card);color:var(--sub)}
+html[data-tema="escuro"] .overlay .box{background:var(--card)}
+html[data-tema="escuro"] .spin{border-color:#333b35;border-top-color:var(--claro-verde)}
+html[data-tema="escuro"] .aviso{background:#2e2414;border-color:#8a6421}
+html[data-tema="escuro"] #avisoVisEdit{background:#18291f!important;border-color:var(--verde)!important}
+html[data-tema="escuro"] #avisoSemListas,html[data-tema="escuro"] .aviso-app .aviso-app-alerta,
+html[data-tema="escuro"] .tag-interf,html[data-tema="escuro"] .chip.atrasada{background:#3a1f1f}
+html[data-tema="escuro"] .tag-ok{background:#1c3324}
+html[data-tema="escuro"] .em-breve{background:#1f3d27;color:#8fd0a8}
+html[data-tema="escuro"] .balao{background:#1f3326;border-color:#2f5039;color:#b9e3c8}
+html[data-tema="escuro"] .sugestoes button,html[data-tema="escuro"] .env-card .sug-lista button{background:#1b2b21;color:#b9e3c8;border-color:#3a6b4c}
+html[data-tema="escuro"] .sugestoes button:active{background:#22392b}
+html[data-tema="escuro"] .itens-lista li{background:var(--sup)}
+html[data-tema="escuro"] .itens-lista li button:active{background:var(--sup2)}
+html[data-tema="escuro"] .chip{background:#2e2414}
+html[data-tema="escuro"] .chip:active{background:#3b2e17}
+html[data-tema="escuro"] .portao-passos{background:var(--sup)}
+html[data-tema="escuro"] .sucesso code{background:var(--sup2)}
+html[data-tema="escuro"] .tag-email{background:#1a2a3d;color:#9cc3f0;border-color:#2c4a6e}
+html[data-tema="escuro"] .tag-email[aria-expanded=true]{background:#3b7bd0;color:#fff;border-color:#3b7bd0}
+html[data-tema="escuro"] .env-lista,html[data-tema="escuro"] .env-ja{background:#16212e;border-color:#2c4a6e;color:#b7d2f2}
+html[data-tema="escuro"] .env-lista b{color:#9cc3f0}
+html[data-tema="escuro"] .env-lista .balao{background:#1c2a3a;border-color:#2c4a6e;color:#cfe0f5}
+html[data-tema="escuro"] .mapa{background:#1a201c}
+/* ----- Escolha do tema (tela inicial) ----- */
+.tema-cx{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tema-cx > span{font-size:13px;color:var(--sub);font-weight:600}
+.tema-opcoes{display:inline-flex;border:1px solid var(--borda);border-radius:999px;background:var(--card);padding:3px}
+.tema-opcoes button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--sub);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tema-opcoes button[aria-pressed=true]{background:var(--verde);color:#fff}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 /* A página (barra verde + conteúdo) ocupa no mínimo a altura da tela; o conteúdo cresce e empurra o rodapé para o fim.
@@ -359,6 +428,14 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         <span><strong>Instalar no celular</strong><small>Cria um ícone na tela inicial, como um aplicativo</small></span>
         <span class="seta">›</span>
       </button>
+    </div>
+    <div class="tema-cx">
+      <span id="temaRotulo">Tema</span>
+      <div class="tema-opcoes" role="group" aria-labelledby="temaRotulo">
+        <button type="button" data-tema="auto">Automático</button>
+        <button type="button" data-tema="claro">Claro</button>
+        <button type="button" data-tema="escuro">Escuro</button>
+      </div>
     </div>
   </div>
 
@@ -849,7 +926,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.1.0</div>
+  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.0</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -909,9 +986,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 // Cole aqui a URL do App da Web gerada no Apps Script (termina em /exec).
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRSMJ6ag303xs14zNRPIfaI2OkBtIoUqbRWY0ccjQtSRL8D4D38hq-E5lmbc6zX42RiQ/exec';
 // Precisa ser igual à CHAVE do Apps Script.
-const CHAVE = 'kw-rdo-2026';
-// true = Número da OS aceita só números (e . - /). false = aceita qualquer texto.
-const OS_SOMENTE_NUMEROS = true;
+const CHAVE = 'phcode-scdc-4.1.0-2026';
 
 // Listas do formulário: começam vazias e são carregadas da aba "Dados" da planilha.
 // Na primeira vez é preciso internet; depois ficam guardadas no aparelho e funcionam sem sinal.
@@ -1406,7 +1481,7 @@ function validar(p){
     r.push(marcar('subarea', preenchido('#subarea')));
     const os = $('#os').value.trim();
     let osOk = os !== '', msg = 'Informe o número da OS.';
-    if(osOk && OS_SOMENTE_NUMEROS && !/^[0-9][0-9.\-\/ ]*$/.test(os)){ osOk = false; msg = 'Use apenas números na OS.'; }
+    if(osOk && true && !/^[0-9][0-9.\-\/ ]*$/.test(os)){ osOk = false; msg = 'Use apenas números na OS.'; }
     $('#osErro').textContent = msg;
     r.push(marcar('os', osOk));
     const numTit = tituloEhNumero();
@@ -3529,7 +3604,28 @@ function instaladoPeloPortao(){
 }
 window.addEventListener('appinstalled', () => { if(naPortaria()) instaladoPeloPortao(); });
 
+/* ---------- Tema claro / escuro ---------- */
+const mqEscuro = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+const temaPref = () => document.documentElement.getAttribute('data-tema-pref') || 'auto';
+function aplicarTema(pref){
+  const escuro = pref === 'escuro' || (pref === 'auto' && !!(mqEscuro && mqEscuro.matches));
+  document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
+  document.documentElement.setAttribute('data-tema-pref', pref);
+  document.querySelectorAll('.tema-opcoes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === pref)));
+}
+function escolherTema(pref){
+  try { localStorage.setItem('kw_tema', pref); } catch(e){}
+  aplicarTema(pref);
+}
+// No automático, acompanha o celular na hora em que ele troca de claro para escuro
+if(mqEscuro){
+  const mudou = () => { if(temaPref() === 'auto') aplicarTema('auto'); };
+  mqEscuro.addEventListener ? mqEscuro.addEventListener('change', mudou) : mqEscuro.addListener(mudou);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  aplicarTema(temaPref());
+  document.querySelectorAll('.tema-opcoes button').forEach(b => b.addEventListener('click', () => escolherTema(b.dataset.tema)));
   if(naPortaria()){ iniciarPortao(); return; }   // no navegador: nada do app roda, só a apresentação
   setTimeout(avisoMudancaApp, 800);
   iniciar();
