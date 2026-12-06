@@ -2009,7 +2009,7 @@ function irPara(tela, historico = true){
   $('#barra').classList.toggle('oculto', tela === 'inicio');
   $('#barraTitulo').textContent = TITULOS[tela] || '';
   // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
-  $('#topoTag').innerHTML = (tela === 'inicio' || tela === 'escopo') ? 'Projetos' : ehVisita(tela) ? 'Visitas' : 'Relatório Diário<br>de Obra';
+  $('#topoTag').innerHTML = (tela === 'inicio' || tela === 'escopo') ? 'Sistema de coleta de campo' : ehVisita(tela) ? 'Visitas' : 'Relatório Diário<br>de Obra';
   $('#nav').classList.toggle('oculto', tela !== 'novo' || !$('#telaSucesso').classList.contains('oculto'));
   if(tela === 'novo') mostrar(passo);
   if(tela === 'naoEnviados') renderNaoEnviados();
