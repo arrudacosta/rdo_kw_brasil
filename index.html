@@ -1835,7 +1835,7 @@ async function renderNaoEnviados(){
   try { lista = await NaoEnviados.listar(); }
   catch(e){ box.innerHTML = '<div class="card vazio">Não foi possível ler os formulários guardados neste aparelho.</div>'; return; }
   $('#btnEnviarTodos').classList.toggle('oculto', lista.length < 2);
-  if(!lista.length){ box.innerHTML = '<div class="card vazio">Nenhum formulário esperando envio. 👍</div>'; return; }
+  if(!lista.length){ box.innerHTML = '<div class="card vazio">Nenhum formulário esperando envio.</div>'; return; }
   lista.forEach(item => {
     const p = item.payload, f = p.fotos || {};
     const c = document.createElement('div'); c.className = 'card ne-item';
@@ -1935,7 +1935,7 @@ function renderPendentes(){
   if(!cache){ box.innerHTML = '<div class="vazio" style="padding:10px">Ainda não foi possível ler as pendências. Conecte à internet e toque em Atualizar.</div>'; info.textContent = ''; return; }
   const datas = datasPendentes(sup), hoje = hojeISO();
   if(!datas.length){
-    box.innerHTML = '<div class="vazio" style="padding:10px">Nenhuma data pendente para ' + sup.replace(/[<>&]/g,'') + '. 👍</div>';
+    box.innerHTML = '<div class="vazio" style="padding:10px">Nenhuma data pendente para ' + sup.replace(/[<>&]/g,'') + '.</div>';
   } else {
     datas.forEach(iso => {
       const [a, m, d] = iso.split('-').map(Number);
