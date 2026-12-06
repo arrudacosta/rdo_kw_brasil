@@ -521,11 +521,11 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
       <label>Subárea<select id="fSub"><option value="">Todas</option></select></label>
       <label>Data<input type="date" id="fData"></label>
       <label>Ordem<select id="fOrdem"><option value="desc">Mais recentes</option><option value="asc">Mais antigas</option></select></label>
-      <button type="button" class="btn-limpar" id="btnLimparFiltro">✕ Limpar filtro</button>
+      <button type="button" class="btn-limpar" id="btnLimparFiltro">Limpar filtro</button>
     </div>
     <p class="ajuda" id="visRelInfo" style="margin:0 4px 10px"></p>
     <div id="listaVisRel"></div>
-    <button type="button" class="btn" id="btnVisRelAtualizar" style="width:100%">↻ Atualizar</button>
+    <button type="button" class="btn" id="btnVisRelAtualizar" style="width:100%">Atualizar</button>
   </div>
   <div class="tela oculto" id="telaVisDet">
     <div class="card resumo" id="resumoVis"></div>
@@ -831,7 +831,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
       <div class="chips" id="listaPend"></div>
       <p class="ajuda" id="pendInfo" style="margin:12px 0 0"></p>
     </div>
-    <button type="button" class="btn" id="btnAtualizarPend" style="width:100%">↻ Atualizar pendências</button>
+    <button type="button" class="btn" id="btnAtualizarPend" style="width:100%">Atualizar pendências</button>
   </div>
 
   <!-- ===== ESCOPO DA ATIVIDADE (em breve) ===== -->
@@ -864,7 +864,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
   <div class="rel-folha" id="relFolha"></div>
   <div class="rel-barra">
     <button type="button" class="btn" id="btnRelFechar">Fechar</button>
-    <button type="button" class="btn prim" id="btnRelSalvar">⬇ Salvar PDF</button>
+    <button type="button" class="btn prim" id="btnRelSalvar">Salvar PDF</button>
   </div>
 </div>
 
@@ -2671,7 +2671,7 @@ async function renderVisNE(){
   const box = $('#listaVisNE'); box.innerHTML = '';
   let lista = []; try { lista = await VisNE.listar(); } catch(e){ box.innerHTML = '<div class="card vazio">Não foi possível ler as visitas guardadas.</div>'; return; }
   $('#btnVisEnviarTodas').classList.toggle('oculto', lista.length < 2);
-  if(!lista.length){ box.innerHTML = '<div class="card vazio">Nenhuma visita esperando envio. 👍</div>'; return; }
+  if(!lista.length){ box.innerHTML = '<div class="card vazio">Nenhuma visita esperando envio.</div>'; return; }
   lista.forEach(reg => {
     const d = reg.dados, c = document.createElement('div'); c.className = 'card ne-item';
     const enviados = reg.arquivos.filter(a => a.url).length;
@@ -2844,9 +2844,9 @@ function renderVisRel(){
     link('📍 Mapa', v.mapa || (v.lat && v.lng ? `https://www.google.com/maps?q=${v.lat},${v.lng}` : ''));
     link('📁 Arquivos', v.pastaUrl);
     const ac = document.createElement('div'); ac.className = 'rel-acoes';
-    const bG = document.createElement('button'); bG.type = 'button'; bG.className = 'prim'; bG.textContent = '📄 Gerar PDF';
+    const bG = document.createElement('button'); bG.type = 'button'; bG.className = 'prim'; bG.textContent = 'Gerar PDF';
     bG.addEventListener('click', () => abrirRelatorioVisita(v));
-    const bE = document.createElement('button'); bE.type = 'button'; bE.textContent = '✉ Enviar PDF';
+    const bE = document.createElement('button'); bE.type = 'button'; bE.textContent = 'Enviar PDF';
     bE.addEventListener('click', () => abrirEnvioVisita(v));
     ac.append(bG, bE);
     // Rodapé do cartão: à esquerda a situação (em cima) e os links (embaixo); à direita os botões
@@ -2856,7 +2856,7 @@ function renderVisRel(){
     let painel = null;
     if(enviados.length){
       const te = document.createElement('button'); te.type = 'button'; te.className = 'tag-email'; te.setAttribute('aria-expanded', 'false');
-      te.textContent = `✉ Enviado por e-mail (${enviados.length})`;
+      te.textContent = `Enviado por e-mail (${enviados.length})`;
       painel = document.createElement('div'); painel.className = 'env-lista oculto';
       const pb = document.createElement('b'); pb.textContent = 'Relatório enviado para:'; painel.append(pb);
       const pn = document.createElement('div'); pn.className = 'rel-nomes'; pn.style.margin = '0';
