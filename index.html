@@ -8,7 +8,7 @@
 <script>
   // Tema: "auto" segue o celular (claro/escuro); "claro" e "escuro" ficam fixos. Escolha guardada no aparelho.
   (function(){
-    var pref = 'auto'; try { pref = localStorage.getItem('kw_tema') || 'auto'; } catch(e){}
+    var pref = 'auto'; try { pref = localStorage.getItem('sistem_tema') || 'auto'; } catch(e){}
     var escuro = pref === 'escuro' || (pref === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
     document.documentElement.setAttribute('data-tema-pref', pref);
@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RDO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Relatório Diário de Obra | KW Brasil</title>
+<title>Sistema de coleta de campo</title>
 <style>
 /* ----- Apresentação + instalação (só no navegador) ----- */
 .portao-tela{display:none}
@@ -647,7 +647,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
   <!-- ===== Novo formulário ===== -->
   <div class="tela oculto" id="telaNovo">
   <div class="card titulo" id="cabecalho">
-    <h1>Relatório Diário de Obra | KW Brasil</h1>
+    <h1>Relatório Diário de Obra</h1>
     <p>Preenchimento diário de atividade. <span class="req">*</span> indica pergunta obrigatória.</p>
     <div class="passos" id="passos"></div>
     <div class="passo-label" id="passoLabel"></div>
@@ -3071,7 +3071,7 @@ async function salvarRelatorioPDF(){
 }
 const limparNomeArquivo = t => t.replace(/[\\/:*?"<>|]+/g, '-').slice(0, 150);
 
-/* ---------- Relatório de visita em PDF (modelo KW Brasil · ArcelorMittal) ----------
+/* ---------- Relatório de visita em PDF ----------
  * Um único desenho serve ao "Gerar PDF" e ao "Enviar PDF": cada folha A4 é desenhada num canvas
  * (medidas em mm, tiradas do modelo aprovado) e as folhas viram um PDF aqui mesmo, sem biblioteca externa.
  * Fonte Inter e logos vão embutidas no app, então o resultado é igual em qualquer aparelho.
@@ -3265,7 +3265,7 @@ async function desenharRelatorioCanvas(v, m){
   const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
   return folhas.map((f, i) => {
     ret(f.c, PDF.x0, 281.1, W, 0.2, 0, PDF.linhaRodape);
-    txt(f.c, `KW Brasil · Relatório de Visita ${v.id}`, PDF.x0, 286.6, 7.9, 400, PDF.cinzaTxt);
+    txt(f.c, `Relatório de Visita ${v.id}`, PDF.x0, 286.6, 7.9, 400, PDF.cinzaTxt);
     txt(f.c, `${gerado} · ${i + 1}/${folhas.length}`, PDF.x1, 286.6, 7.9, 400, PDF.cinzaTxt, 'right');
     const jpg = f.cv.toDataURL('image/jpeg', 0.88);
     const pag = { jpg, w: f.cv.width, h: f.cv.height, links: f.links };
@@ -3626,7 +3626,7 @@ function aplicarTema(pref){
   document.querySelectorAll('.tema-opcoes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === pref)));
 }
 function escolherTema(pref){
-  try { localStorage.setItem('kw_tema', pref); } catch(e){}
+  try { localStorage.setItem('sistem_tema', pref); } catch(e){}
   aplicarTema(pref);
 }
 // No automático, acompanha o celular na hora em que ele troca de claro para escuro
