@@ -1815,6 +1815,16 @@
         flex: 1 1 140px;
         min-width: 0;
       }
+      @media (max-width: 699px) {
+        /* celular: Área e Subárea numa linha; Data, Ordem e os botões na outra */
+        .filtros label {
+          flex: 1 1 calc(50% - 4px);
+        }
+        .filtros label:nth-of-type(3),
+        .filtros label:nth-of-type(4) {
+          flex: 1 1 0;
+        }
+      }
       .filtros select,
       .filtros input {
         min-height: 40px;
@@ -1822,9 +1832,59 @@
         font-size: 14px;
         max-width: none;
       }
-      .filtros .btn_limpar {
-        min-height: 40px;
+      .filtros_acoes {
+        display: flex;
+        gap: 8px;
         flex: 0 0 auto;
+        margin-left: auto;
+      }
+      /* Botões só com ícone (limpar filtro / atualizar) */
+      .btn_icone {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid var(--campo);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--cor);
+        cursor: pointer;
+      }
+      .btn_icone svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      .btn_icone.lixo {
+        color: var(--erro);
+      }
+      .btn_icone:disabled {
+        color: var(--sub);
+        opacity: 0.5;
+        cursor: default;
+      }
+      .btn_icone.girando svg {
+        animation: g 0.8s linear infinite;
+      }
+      html[data-tema='escuro'] .btn_icone {
+        background: var(--sup);
+        color: var(--cor_clara);
+      }
+      html[data-tema='escuro'] .btn_icone.lixo {
+        color: var(--erro);
+      }
+      .info_linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 4px 10px;
+      }
+      .info_linha .ajuda {
+        margin: 0;
       }
       @media (min-width: 700px) {
         .filtros {
@@ -2669,7 +2729,12 @@
             >Todas as visitas gravadas no banco de dados, de todos os aparelhos. Toque em uma para ver o resumo.</small
           >
         </div>
-        <p class="ajuda" id="vis_env_info" style="margin: 0 4px 10px"></p>
+        <div class="info_linha">
+          <p class="ajuda" id="vis_env_info"></p>
+          <button type="button" class="btn_icone" id="btn_vis_env_atualizar" aria-label="Atualizar" title="Atualizar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z" /></svg>
+          </button>
+        </div>
         <div id="lista_vis_env"></div>
       </div>
       <div class="tela oculto" id="tela_vis_rel">
@@ -2696,11 +2761,17 @@
               <option value="asc">Mais antigas</option>
             </select></label
           >
-          <button type="button" class="btn_limpar" id="btn_limpar_filtro">Limpar filtro</button>
+          <div class="filtros_acoes">
+            <button type="button" class="btn_icone lixo" id="btn_limpar_filtro" aria-label="Limpar filtro" title="Limpar filtro">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H22V8H20V21C20 21.5523 19.5523 22 19 22H5C4.44772 22 4 21.5523 4 21V8H2V6H7V3C7 2.44772 7.44772 2 8 2H16C16.5523 2 17 2.44772 17 3V6ZM18 8H6V20H18V8ZM9 11H11V17H9V11ZM13 11H15V17H13V11ZM9 4V6H15V4H9Z" /></svg>
+            </button>
+            <button type="button" class="btn_icone" id="btn_vis_rel_atualizar" aria-label="Atualizar" title="Atualizar">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z" /></svg>
+            </button>
+          </div>
         </div>
         <p class="ajuda" id="vis_rel_info" style="margin: 0 4px 10px"></p>
         <div id="lista_vis_rel"></div>
-        <button type="button" class="btn" id="btn_vis_rel_atualizar" style="width: 100%">Atualizar</button>
       </div>
       <div class="tela oculto" id="tela_vis_det">
         <div class="card resumo" id="resumo_vis"></div>
@@ -3096,7 +3167,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.6</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.7</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7736,7 +7807,21 @@
           } catch (e) {}
         });
         window.addEventListener('popstate', fechar_foto);
-        $('#btn_vis_rel_atualizar').addEventListener('click', () => atualizar_vis_rel(true));
+        const atualizar_com_botao = async b => {
+          if (b.classList.contains('girando')) return;
+          b.classList.add('girando');
+          b.disabled = true;
+          if (tela_atual === 'visEnv') $('#vis_env_info').textContent = 'Atualizando…';
+          try {
+            await atualizar_vis_rel(true);
+          } finally {
+            b.classList.remove('girando');
+            b.disabled = false;
+            if (tela_atual === 'visEnv') render_vis_env();
+          }
+        };
+        $('#btn_vis_rel_atualizar').addEventListener('click', e => atualizar_com_botao(e.currentTarget));
+        $('#btn_vis_env_atualizar').addEventListener('click', e => atualizar_com_botao(e.currentTarget));
         $('#f_area').addEventListener('change', () => {
           $('#f_sub').value = '';
           render_vis_rel();
