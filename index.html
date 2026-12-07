@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#215e3c">
 <meta name="color-scheme" content="light dark">
 <script>
@@ -56,6 +56,13 @@ html.portao .portao-tela{display:flex;flex-direction:column;min-height:100vh;min
   --campo:#cfc8bd;--erro:#d66b6b;--ok:#2e7d32;--raio:12px
 }
 *{box-sizing:border-box}
+/* ----- Sem seleção de texto e sem zoom na interface ----- */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-drag:none}
+/* Prévia do PDF: aqui o zoom (pinça ou Ctrl + roda do mouse) aumenta só as páginas */
+.zoom-pdf{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.zoom-pdf img{max-width:calc(794px * var(--zoom,1))!important;width:calc(100% * var(--zoom,1))!important}
 html[data-tema="claro"]{color-scheme:light}
 /* ===== Tema escuro ===== */
 html[data-tema="escuro"]{color-scheme:dark;
@@ -935,7 +942,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.3</div>
+  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.4</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -947,7 +954,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 
 <!-- ===== RELATÓRIO DA VISITA (tela cheia; também é o que vai para o PDF) ===== -->
 <div class="rel-tela oculto" id="relVisita">
-  <div class="rel-folha" id="relFolha"></div>
+  <div class="rel-folha zoom-pdf" id="relFolha"></div>
   <div class="rel-barra">
     <button type="button" class="btn" id="btnRelFechar">Fechar</button>
     <button type="button" class="btn prim" id="btnRelSalvar">Salvar PDF</button>
@@ -977,7 +984,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
       <p class="erro-txt oculto" id="envErro" style="color:var(--erro);font-size:14px;margin:8px 0 0"></p>
     </div>
     <h3 class="env-previa-tit">Prévia do relatório que será enviado</h3>
-    <div id="envPrevia"></div>
+    <div id="envPrevia" class="zoom-pdf"></div>
   </div>
   <div class="rel-barra">
     <button type="button" class="btn" id="btnEnvFechar">Fechar</button>
@@ -2967,7 +2974,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&am
 let relAtual = null, relFolhas = null;
 
 async function abrirRelatorioVisita(v){
-  relAtual = v; relFolhas = null;
+  relAtual = v; relFolhas = null; if($('#relFolha').zerarZoom) $('#relFolha').zerarZoom();
   const tela = $('#relVisita'), folha = $('#relFolha');
   folha.innerHTML = '<div class="rel-carregando"><div class="spin"></div>Montando o relatório e baixando as fotos…</div>';
   tela.classList.remove('oculto'); tela.scrollTop = 0; document.body.style.overflow = 'hidden';
@@ -3309,7 +3316,7 @@ const previaFolhas = (folhas, aviso) => (aviso ? `<div class="aviso">${esc(aviso
 /* ---------- Tela "Enviar PDF" ---------- */
 let envAtual = null, envFolhas = null, envPara = [];
 async function abrirEnvioVisita(v){
-  envAtual = v; envFolhas = null; envPara = [];
+  envAtual = v; envFolhas = null; envPara = []; if($('#envPrevia').zerarZoom) $('#envPrevia').zerarZoom();
   const tela = $('#envVisita');
   $('#envSub').textContent = `${v.area} · ${v.subarea} · visita de ${v.data} · ${v.id}`;
   $('#envBusca').value = ''; $('#envErro').classList.add('oculto');
@@ -3634,6 +3641,64 @@ if(mqEscuro){
   const mudou = () => { if(temaPref() === 'auto') aplicarTema('auto'); };
   mqEscuro.addEventListener ? mqEscuro.addEventListener('change', mudou) : mqEscuro.addListener(mudou);
 }
+
+/* ---------- Sem copiar e sem zoom ----------
+ * Copiar só pelos botões de copiar do próprio app (eles usam a área de transferência direto).
+ * Nos campos de digitação o usuário continua podendo selecionar e copiar o que ele mesmo escreveu. */
+const ehCampo = el => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
+['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => { if(!ehCampo(e.target) && !ehCampo(document.activeElement)) e.preventDefault(); }));
+document.addEventListener('selectstart', e => { if(!ehCampo(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if(!ehCampo(e.target)) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if(e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+// Zoom da tela: pinça (iPhone), Ctrl + roda do mouse e Ctrl +/-/0 no computador
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => {
+  if(e.touches.length > 1 && !(e.target.closest && e.target.closest('.zoom-pdf'))) e.preventDefault();
+}, { passive: false });
+let ultimoToque = 0;
+document.addEventListener('touchend', e => {          // toque duplo não amplia (iPhones antigos)
+  const agora = Date.now();
+  if(agora - ultimoToque < 300 && !ehCampo(e.target) && !(e.target.closest && e.target.closest('.zoom-pdf'))) e.preventDefault();
+  ultimoToque = agora;
+}, { passive: false });
+document.addEventListener('wheel', e => { if(e.ctrlKey && !(e.target.closest && e.target.closest('.zoom-pdf'))) e.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && ['+', '=', '-', '_', '0'].includes(e.key)) e.preventDefault();
+  if((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A') && !ehCampo(e.target)) e.preventDefault();
+});
+
+/* Zoom só nas páginas da prévia do PDF: pinça com dois dedos ou Ctrl + roda do mouse; dois toques voltam ao normal */
+function ativarZoomPDF(box){
+  let z = 1, ini = null;
+  const rolador = () => box.closest('.rel-tela') || document.scrollingElement;
+  const aplicar = (novo, cx, cy) => {
+    novo = Math.min(4, Math.max(1, novo));
+    const r = box.getBoundingClientRect(), rol = rolador();
+    const fx = (box.scrollLeft + cx - r.left) / z, fy = (rol.scrollTop + cy - r.top) / z;   // ponto sob os dedos
+    z = novo; box.style.setProperty('--zoom', z);
+    box.scrollLeft = fx * z - (cx - r.left);
+    rol.scrollTop = fy * z - (cy - r.top);
+  };
+  box.zerarZoom = () => { z = 1; box.style.setProperty('--zoom', 1); box.scrollLeft = 0; };
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  box.addEventListener('touchstart', e => { if(e.touches.length === 2){ ini = { d: dist(e.touches), z }; } }, { passive: true });
+  box.addEventListener('touchmove', e => {
+    if(e.touches.length !== 2 || !ini) return;
+    e.preventDefault();
+    const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    aplicar(ini.z * dist(e.touches) / ini.d, cx, cy);
+  }, { passive: false });
+  box.addEventListener('touchend', e => {
+    if(e.touches.length < 2) ini = null;
+    if(e.touches.length === 0 && e.changedTouches.length === 1){
+      const agora = Date.now();
+      if(agora - (box._ult || 0) < 300){ e.preventDefault(); z > 1 ? box.zerarZoom() : aplicar(2, e.changedTouches[0].clientX, e.changedTouches[0].clientY); }
+      box._ult = agora;
+    }
+  }, { passive: false });
+  box.addEventListener('wheel', e => { if(e.ctrlKey){ e.preventDefault(); aplicar(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); } }, { passive: false });
+}
+document.querySelectorAll('.zoom-pdf').forEach(ativarZoomPDF);
 
 /* ---------- Altura real da tela ----------
  * Depois de arrastar para atualizar, alguns Android calculam a altura da tela errado e cortam o fim da página.
