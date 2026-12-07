@@ -20,6 +20,11 @@
           (pref === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
         document.documentElement.setAttribute('data-tema-pref', pref);
+        var cor = 'verde';
+        try {
+          cor = localStorage.getItem('sistem_cor') || 'verde';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-cor', cor);
       })();
     </script>
     <!-- App instalável (funciona quando publicado em https, ex.: GitHub Pages) -->
@@ -74,7 +79,7 @@
         margin: 0;
         font-size: 30px;
         line-height: 1;
-        color: var(--verde);
+        color: var(--cor);
       }
       .portao_topo span {
         font-size: 13px;
@@ -103,7 +108,7 @@
         width: 46px;
         height: 46px;
         border-radius: 12px;
-        background: #e8f1eb;
+        background: var(--cor_suave);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -111,11 +116,11 @@
       .portao_mod .mod_ic svg {
         width: 26px;
         height: 26px;
-        fill: var(--verde);
+        fill: var(--cor);
       }
       .portao_mod b {
         font-size: 17px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
       }
       .portao_mod p {
         margin: 4px 0 0;
@@ -126,14 +131,14 @@
       .portao_inst {
         margin-top: 14px;
         background: var(--card);
-        border: 2px solid var(--verde);
+        border: 2px solid var(--cor);
         border-radius: var(--raio);
         padding: 18px 18px 16px;
       }
       .portao_inst h2 {
         margin: 0 0 8px;
         font-size: 20px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
       }
       .portao_vant {
         margin: 0 0 14px;
@@ -176,8 +181,18 @@
         padding-top: 18px;
       }
       :root {
-        --verde: #215e3c;
-        --verde_esc: #17452c;
+        --cor: #215e3c;
+        --cor_esc: #17452c;
+        --cor_suave: #e8f1eb;
+        --cor_balao: #e3f1e7;
+        --cor_balao_borda: #c7e2cf;
+        --cor_balao_txt: #17452c;
+        --cor_sug: #eef6f0;
+        --cor_sug_ativo: #d6eadc;
+        --cor_sug_borda: #215e3c;
+        --cor_breve: #cbffd1;
+        --cor_breve_txt: #4c935b;
+        --titulo: #34393d;
         --laranja: #f6a73b;
         --laranja_esc: #c96f12;
         --fundo: #fdf1e3;
@@ -231,8 +246,8 @@
       /* ===== Tema escuro ===== */
       html[data-tema='escuro'] {
         color-scheme: dark;
-        --verde: #2f7d52;
-        --verde_esc: #9fd8b4;
+        --cor: #2f7d52;
+        --cor_esc: #9fd8b4;
         --laranja: #e0962f;
         --laranja_esc: #f0a948;
         --fundo: #000000;
@@ -243,9 +258,264 @@
         --campo: #424c45;
         --erro: #ef8a8a;
         --ok: #5cbf74;
-        --claro_verde: #8fd0a8;
+        --cor_clara: #8fd0a8;
+        --cor_suave: #22392b;
+        --cor_balao: #1f3326;
+        --cor_balao_borda: #2f5039;
+        --cor_balao_txt: #b9e3c8;
+        --cor_sug: #1b2b21;
+        --cor_sug_ativo: #22392b;
+        --cor_sug_borda: #3a6b4c;
+        --cor_breve: #1f3d27;
+        --cor_breve_txt: #8fd0a8;
+        --titulo: #eceeee;
         --sup: #252b27;
         --sup2: #2b322d;
+      }
+      /* ===== Paletas de cor (escolha no botão da paleta, na tela inicial) =====
+         Cada paleta repete os tons do verde original (mesma claridade e intensidade), só muda a cor. */
+      html[data-cor='verde'] {
+        --cor: #215e3c;
+        --cor_esc: #17452c;
+        --cor_suave: #e8f1eb;
+        --cor_balao: #e3f1e7;
+        --cor_balao_borda: #c7e2cf;
+        --cor_balao_txt: #17452c;
+        --cor_sug: #eef6f0;
+        --cor_sug_ativo: #d6eadc;
+        --cor_sug_borda: #215e3c;
+        --cor_breve: #cbffd1;
+        --cor_breve_txt: #4c935b;
+      }
+      html[data-tema='escuro'][data-cor='verde'] {
+        --cor: #2f7d52;
+        --cor_esc: #9fd8b4;
+        --cor_clara: #8fd0a8;
+        --cor_suave: #22392b;
+        --cor_balao: #1f3326;
+        --cor_balao_borda: #2f5039;
+        --cor_balao_txt: #b9e3c8;
+        --cor_sug: #1b2b21;
+        --cor_sug_ativo: #22392b;
+        --cor_sug_borda: #3a6b4c;
+        --cor_breve: #1f3d27;
+        --cor_breve_txt: #8fd0a8;
+      }
+      html[data-cor='azul'] {
+        --cor: #213d5e;
+        --cor_esc: #172c45;
+        --cor_suave: #e8ecf1;
+        --cor_balao: #e3eaf1;
+        --cor_balao_borda: #c7d4e2;
+        --cor_balao_txt: #172c45;
+        --cor_sug: #eef2f6;
+        --cor_sug_ativo: #d6dfea;
+        --cor_sug_borda: #213d5e;
+        --cor_breve: #cbe3ff;
+        --cor_breve_txt: #4c6d93;
+      }
+      html[data-tema='escuro'][data-cor='azul'] {
+        --cor: #2f537d;
+        --cor_esc: #9fbad8;
+        --cor_clara: #8fadd0;
+        --cor_suave: #222d39;
+        --cor_balao: #1f2833;
+        --cor_balao_borda: #2f3e50;
+        --cor_balao_txt: #b9cde3;
+        --cor_sug: #1b222b;
+        --cor_sug_ativo: #222d39;
+        --cor_sug_borda: #3a516b;
+        --cor_breve: #1f2d3d;
+        --cor_breve_txt: #8fadd0;
+      }
+      html[data-cor='indigo'] {
+        --cor: #21275e;
+        --cor_esc: #171c45;
+        --cor_suave: #e8e9f1;
+        --cor_balao: #e3e4f1;
+        --cor_balao_borda: #c7cae2;
+        --cor_balao_txt: #171c45;
+        --cor_sug: #eeeff6;
+        --cor_sug_ativo: #d6d8ea;
+        --cor_sug_borda: #21275e;
+        --cor_breve: #cbd0ff;
+        --cor_breve_txt: #4c5393;
+      }
+      html[data-tema='escuro'][data-cor='indigo'] {
+        --cor: #2f377d;
+        --cor_esc: #9fa5d8;
+        --cor_clara: #8f95d0;
+        --cor_suave: #222439;
+        --cor_balao: #1f2133;
+        --cor_balao_borda: #2f3250;
+        --cor_balao_txt: #b9bde3;
+        --cor_sug: #1b1d2b;
+        --cor_sug_ativo: #222439;
+        --cor_sug_borda: #3a3f6b;
+        --cor_breve: #1f223d;
+        --cor_breve_txt: #8f95d0;
+      }
+      html[data-cor='turquesa'] {
+        --cor: #215a5e;
+        --cor_esc: #174245;
+        --cor_suave: #e8f0f1;
+        --cor_balao: #e3f0f1;
+        --cor_balao_borda: #c7e0e2;
+        --cor_balao_txt: #174245;
+        --cor_sug: #eef5f6;
+        --cor_sug_ativo: #d6e9ea;
+        --cor_sug_borda: #215a5e;
+        --cor_breve: #cbfcff;
+        --cor_breve_txt: #4c8e93;
+      }
+      html[data-tema='escuro'][data-cor='turquesa'] {
+        --cor: #2f787d;
+        --cor_esc: #9fd4d8;
+        --cor_clara: #8fccd0;
+        --cor_suave: #223739;
+        --cor_balao: #1f3233;
+        --cor_balao_borda: #2f4e50;
+        --cor_balao_txt: #b9e0e3;
+        --cor_sug: #1b2a2b;
+        --cor_sug_ativo: #223739;
+        --cor_sug_borda: #3a686b;
+        --cor_breve: #1f3b3d;
+        --cor_breve_txt: #8fccd0;
+      }
+      html[data-cor='roxo'] {
+        --cor: #42215e;
+        --cor_esc: #301745;
+        --cor_suave: #ede8f1;
+        --cor_balao: #eae3f1;
+        --cor_balao_borda: #d5c7e2;
+        --cor_balao_txt: #301745;
+        --cor_sug: #f2eef6;
+        --cor_sug_ativo: #e1d6ea;
+        --cor_sug_borda: #42215e;
+        --cor_breve: #e7cbff;
+        --cor_breve_txt: #724c93;
+      }
+      html[data-tema='escuro'][data-cor='roxo'] {
+        --cor: #592f7d;
+        --cor_esc: #bd9fd8;
+        --cor_clara: #b28fd0;
+        --cor_suave: #2e2239;
+        --cor_balao: #2a1f33;
+        --cor_balao_borda: #412f50;
+        --cor_balao_txt: #cfb9e3;
+        --cor_sug: #241b2b;
+        --cor_sug_ativo: #2e2239;
+        --cor_sug_borda: #543a6b;
+        --cor_breve: #2f1f3d;
+        --cor_breve_txt: #b28fd0;
+      }
+      html[data-cor='rosa'] {
+        --cor: #5e2140;
+        --cor_esc: #45172e;
+        --cor_suave: #f1e8ec;
+        --cor_balao: #f1e3ea;
+        --cor_balao_borda: #e2c7d4;
+        --cor_balao_txt: #45172e;
+        --cor_sug: #f6eef2;
+        --cor_sug_ativo: #ead6e0;
+        --cor_sug_borda: #5e2140;
+        --cor_breve: #ffcbe5;
+        --cor_breve_txt: #934c70;
+      }
+      html[data-tema='escuro'][data-cor='rosa'] {
+        --cor: #7d2f56;
+        --cor_esc: #d89fbc;
+        --cor_clara: #d08fb0;
+        --cor_suave: #39222e;
+        --cor_balao: #331f29;
+        --cor_balao_borda: #502f40;
+        --cor_balao_txt: #e3b9ce;
+        --cor_sug: #2b1b23;
+        --cor_sug_ativo: #39222e;
+        --cor_sug_borda: #6b3a53;
+        --cor_breve: #3d1f2e;
+        --cor_breve_txt: #d08fb0;
+      }
+      html[data-cor='vermelho'] {
+        --cor: #60221f;
+        --cor_esc: #461716;
+        --cor_suave: #f1e8e8;
+        --cor_balao: #f1e3e3;
+        --cor_balao_borda: #e3c7c6;
+        --cor_balao_txt: #461716;
+        --cor_sug: #f6eeee;
+        --cor_sug_ativo: #ebd6d5;
+        --cor_sug_borda: #60221f;
+        --cor_breve: #ffcdcb;
+        --cor_breve_txt: #954d4a;
+      }
+      html[data-tema='escuro'][data-cor='vermelho'] {
+        --cor: #7f302d;
+        --cor_esc: #d9a09e;
+        --cor_clara: #d2908d;
+        --cor_suave: #3a2221;
+        --cor_balao: #341f1f;
+        --cor_balao_borda: #512f2e;
+        --cor_balao_txt: #e4b9b8;
+        --cor_sug: #2b1b1b;
+        --cor_sug_ativo: #3a2221;
+        --cor_sug_borda: #6c3a39;
+        --cor_breve: #3e1f1e;
+        --cor_breve_txt: #d2908d;
+      }
+      html[data-cor='marrom'] {
+        --cor: #523c2d;
+        --cor_esc: #3c2b20;
+        --cor_suave: #efecea;
+        --cor_balao: #eee9e6;
+        --cor_balao_borda: #ddd3cc;
+        --cor_balao_txt: #3c2b20;
+        --cor_sug: #f4f2f0;
+        --cor_sug_ativo: #e6dfda;
+        --cor_sug_borda: #523c2d;
+        --cor_breve: #f5e2d5;
+        --cor_breve_txt: #856b5a;
+      }
+      html[data-tema='escuro'][data-cor='marrom'] {
+        --cor: #6d513f;
+        --cor_esc: #cdb8aa;
+        --cor_clara: #c3ac9c;
+        --cor_suave: #342c27;
+        --cor_balao: #2f2823;
+        --cor_balao_borda: #493e36;
+        --cor_balao_txt: #dbcbc1;
+        --cor_sug: #28221e;
+        --cor_sug_ativo: #342c27;
+        --cor_sug_borda: #615044;
+        --cor_breve: #372c25;
+        --cor_breve_txt: #c3ac9c;
+      }
+      html[data-cor='grafite'] {
+        --cor: #3c4043;
+        --cor_esc: #2b2e31;
+        --cor_suave: #ececed;
+        --cor_balao: #e9eaeb;
+        --cor_balao_borda: #d3d4d6;
+        --cor_balao_txt: #2b2e31;
+        --cor_sug: #f2f2f2;
+        --cor_sug_ativo: #dfe0e1;
+        --cor_sug_borda: #3c4043;
+        --cor_breve: #e2e5e8;
+        --cor_breve_txt: #6b7074;
+      }
+      html[data-tema='escuro'][data-cor='grafite'] {
+        --cor: #51565b;
+        --cor_esc: #b8bcbf;
+        --cor_clara: #acb0b3;
+        --cor_suave: #2c2e2f;
+        --cor_balao: #28292a;
+        --cor_balao_borda: #3e4041;
+        --cor_balao_txt: #cbced1;
+        --cor_sug: #222324;
+        --cor_sug_ativo: #2c2e2f;
+        --cor_sug_borda: #505255;
+        --cor_breve: #2c2e30;
+        --cor_breve_txt: #acb0b3;
       }
       html[data-tema='escuro'] .topo .tag,
       html[data-tema='escuro'] .grupo_titulo,
@@ -253,11 +523,11 @@
       html[data-tema='escuro'] .portao_topo h1,
       html[data-tema='escuro'] .itens_lista li::before,
       html[data-tema='escuro'] .rel_card .rel_acoes button:not(.prim) {
-        color: var(--claro_verde);
+        color: var(--cor_clara);
       }
       html[data-tema='escuro'] .mod_card .mod_ic svg,
       html[data-tema='escuro'] .portao_mod .mod_ic svg {
-        fill: var(--claro_verde);
+        fill: var(--cor_clara);
       }
       html[data-tema='escuro'] input[type='text'],
       html[data-tema='escuro'] input[type='email'],
@@ -279,8 +549,8 @@
         background: var(--sup);
       }
       html[data-tema='escuro'] .btn.prim {
-        background: var(--verde);
-        border-color: var(--verde);
+        background: var(--cor);
+        border-color: var(--cor);
         color: #fff;
       }
       html[data-tema='escuro'] .btn.enviar {
@@ -307,7 +577,7 @@
       }
       html[data-tema='escuro'] .mod_card .mod_ic,
       html[data-tema='escuro'] .portao_mod .mod_ic {
-        background: #22392b;
+        background: var(--cor_suave);
       }
       html[data-tema='escuro'] .mod_card.breve .mod_ic {
         background: var(--sup2);
@@ -332,15 +602,15 @@
       }
       html[data-tema='escuro'] .spin {
         border-color: #333b35;
-        border-top-color: var(--claro_verde);
+        border-top-color: var(--cor_clara);
       }
       html[data-tema='escuro'] .aviso {
         background: #2e2414;
         border-color: #8a6421;
       }
       html[data-tema='escuro'] #aviso_vis_edit {
-        background: #18291f !important;
-        border-color: var(--verde) !important;
+        background: var(--cor_sug) !important;
+        border-color: var(--cor) !important;
       }
       html[data-tema='escuro'] #aviso_sem_listas,
       html[data-tema='escuro'] .aviso_app .aviso_app_alerta,
@@ -352,22 +622,22 @@
         background: #1c3324;
       }
       html[data-tema='escuro'] .em_breve {
-        background: #1f3d27;
-        color: #8fd0a8;
+        background: var(--cor_breve);
+        color: var(--cor_breve_txt);
       }
       html[data-tema='escuro'] .balao {
-        background: #1f3326;
-        border-color: #2f5039;
-        color: #b9e3c8;
+        background: var(--cor_balao);
+        border-color: var(--cor_balao_borda);
+        color: var(--cor_balao_txt);
       }
       html[data-tema='escuro'] .sugestoes button,
       html[data-tema='escuro'] .env_card .sug_lista button {
-        background: #1b2b21;
-        color: #b9e3c8;
-        border-color: #3a6b4c;
+        background: var(--cor_sug);
+        color: var(--cor_balao_txt);
+        border-color: var(--cor_sug_borda);
       }
       html[data-tema='escuro'] .sugestoes button:active {
-        background: #22392b;
+        background: var(--cor_sug_ativo);
       }
       html[data-tema='escuro'] .itens_lista li {
         background: var(--sup);
@@ -432,29 +702,6 @@
       body.tela_inicio .wrap {
         padding-bottom: 76px;
       }
-      .btn_atualizar {
-        flex: none;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border: 1px solid var(--borda);
-        background: var(--card);
-        color: var(--sub);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        padding: 0;
-      }
-      .btn_atualizar svg {
-        width: 20px;
-        height: 20px;
-        fill: currentColor;
-      }
-      .btn_atualizar:active {
-        background: var(--verde);
-        color: #fff;
-      }
       .tema_cx > span {
         font-size: 13px;
         color: var(--sub);
@@ -479,7 +726,7 @@
         cursor: pointer;
       }
       .tema_opcoes button[aria-pressed='true'] {
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
       }
       html {
@@ -546,7 +793,7 @@
         display: block;
       }
       .topo .tag {
-        color: var(--verde);
+        color: var(--cor);
         font-weight: 500;
         text-align: right;
         font-size: 25px;
@@ -577,7 +824,7 @@
         transition: background 0.2s;
       }
       .passos span.feito {
-        background: var(--verde);
+        background: var(--cor);
       }
       .passos span.atual {
         background: var(--laranja);
@@ -645,9 +892,9 @@
       input:focus,
       select:focus,
       textarea:focus {
-        outline: 2px solid var(--verde);
+        outline: 2px solid var(--cor);
         outline-offset: 1px;
-        border-color: var(--verde);
+        border-color: var(--cor);
       }
       input:disabled {
         background: #f3f1ee;
@@ -680,7 +927,7 @@
       .opcoes input {
         width: 20px;
         height: 20px;
-        accent-color: var(--verde);
+        accent-color: var(--cor);
         flex: none;
         margin: 0;
       }
@@ -696,7 +943,7 @@
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--verde);
+        color: var(--cor);
         margin: 14px 0 2px;
         padding-bottom: 4px;
         border-bottom: 1px solid var(--borda);
@@ -728,7 +975,7 @@
       }
       .contador {
         display: inline-block;
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
         border-radius: 999px;
         padding: 1px 10px;
@@ -777,7 +1024,7 @@
       .linha_check input {
         width: 20px;
         height: 20px;
-        accent-color: var(--verde);
+        accent-color: var(--cor);
         margin: 0;
       }
       .btn_up {
@@ -866,9 +1113,9 @@
         cursor: pointer;
       }
       .btn.prim {
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
-        border-color: var(--verde);
+        border-color: var(--cor);
       }
       .btn.enviar {
         background: var(--laranja_esc);
@@ -900,7 +1147,7 @@
       .resumo h3 {
         margin: 18px 0 8px;
         font-size: 15px;
-        color: var(--verde);
+        color: var(--cor);
       }
       .resumo h3:first-child {
         margin-top: 0;
@@ -972,7 +1219,7 @@
       }
       .aviso_app h2 {
         margin: 0 0 8px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
         font-size: 20px;
       }
       .aviso_app p,
@@ -999,7 +1246,7 @@
         width: 42px;
         height: 42px;
         border: 4px solid #eee;
-        border-top-color: var(--verde);
+        border-top-color: var(--cor);
         border-radius: 50%;
         animation: g 1s linear infinite;
         margin: 0 auto 12px;
@@ -1036,7 +1283,7 @@
         position: sticky;
         top: 0;
         z-index: 6;
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
         display: flex;
         align-items: center;
@@ -1102,10 +1349,15 @@
         color: var(--sub);
         font-size: 22px;
       }
+      .menu_item .seta > svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--sub);
+      }
       .em_breve {
         display: inline-block;
-        background: #cbffd1;
-        color: #4c935b;
+        background: var(--cor_breve);
+        color: var(--cor_breve_txt);
         border-radius: 999px;
         padding: 1px 8px;
         font-size: 12px;
@@ -1178,7 +1430,7 @@
       .resumo dt input {
         width: 18px;
         height: 18px;
-        accent-color: var(--verde);
+        accent-color: var(--cor);
         margin: 1px 0 0;
         flex: none;
       }
@@ -1301,16 +1553,16 @@
       .sugestoes button {
         font: inherit;
         font-size: 14px;
-        border: 1px solid var(--verde);
-        background: #eef6f0;
-        color: var(--verde_esc);
+        border: 1px solid var(--cor_sug_borda);
+        background: var(--cor_sug);
+        color: var(--cor_balao_txt);
         border-radius: 999px;
         padding: 6px 12px;
         cursor: pointer;
         text-align: left;
       }
       .sugestoes button:active {
-        background: #d6eadc;
+        background: var(--cor_sug_ativo);
       }
       #tela_inicio {
         flex: 1 0 auto;
@@ -1357,7 +1609,7 @@
         width: 52px;
         height: 52px;
         border-radius: 14px;
-        background: #e8f1eb;
+        background: var(--cor_suave);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1365,11 +1617,11 @@
       .mod_card .mod_ic svg {
         width: 30px;
         height: 30px;
-        fill: var(--verde);
+        fill: var(--cor);
       }
       .mod_card strong {
         font-size: 19px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
         line-height: 1.2;
       }
       .mod_card small {
@@ -1408,7 +1660,7 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
         border-radius: 999px;
         padding: 6px 6px 6px 12px;
@@ -1453,7 +1705,7 @@
       .itens_lista li::before {
         content: counter(item) '.';
         font-weight: 700;
-        color: var(--verde);
+        color: var(--cor);
         min-width: 20px;
       }
       .itens_lista li span {
@@ -1588,7 +1840,7 @@
         display: flex;
         justify-content: space-between;
         gap: 8px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
       }
       .rel_card h3 small {
         font-weight: 400;
@@ -1637,9 +1889,9 @@
       }
       .balao {
         display: inline-block;
-        background: #e3f1e7;
-        color: var(--verde_esc);
-        border: 1px solid #c7e2cf;
+        background: var(--cor_balao);
+        color: var(--cor_balao_txt);
+        border: 1px solid var(--cor_balao_borda);
         border-radius: 999px;
         padding: 2px 10px;
         font-size: 13px;
@@ -1749,12 +2001,12 @@
         border-radius: 8px;
         padding: 8px 12px;
         cursor: pointer;
-        border: 1px solid var(--verde);
+        border: 1px solid var(--cor);
         background: #fff;
-        color: var(--verde);
+        color: var(--cor);
       }
       .rel_card .rel_acoes button.prim {
-        background: var(--verde);
+        background: var(--cor);
         color: #fff;
       }
       .rel_tela {
@@ -1820,7 +2072,7 @@
       .env_card .env_tit {
         margin: 0 0 4px;
         font-size: 19px;
-        color: var(--verde_esc);
+        color: var(--cor_esc);
       }
       .env_card .sug_lista {
         display: flex;
@@ -1830,9 +2082,9 @@
       .env_card .sug_lista button {
         font: inherit;
         font-size: 14px;
-        border: 1px solid var(--verde);
-        background: #eef6f0;
-        color: var(--verde_esc);
+        border: 1px solid var(--cor_sug_borda);
+        background: var(--cor_sug);
+        color: var(--cor_balao_txt);
         border-radius: 999px;
         padding: 6px 12px;
         cursor: pointer;
@@ -1863,6 +2115,87 @@
         font-size: 12px;
         margin-top: auto;
         padding-top: 18px;
+      }
+      /* Títulos sempre em cinza chumbo (no escuro, quase branco), nunca na cor do sistema */
+      .mod_card strong, .topo .tag, .portao_topo h1, .portao_mod b, .portao_inst h2, .titulo h1,
+      .menu_item strong, .rel_card h3, .ne_item h3, .env_item h3, .env_card .env_tit, .aviso_app h2, .sucesso h2 {
+        color: var(--titulo) !important;
+      }
+      /* ----- Escolha de cor (paleta) ----- */
+      .btn_redondo {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--sub);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .btn_redondo svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      .btn_redondo:active,
+      .btn_redondo[aria-expanded='true'] {
+        background: var(--cor);
+        border-color: var(--cor);
+        color: #fff;
+      }
+      .paletas_caixa {
+        position: fixed;
+        right: 12px;
+        bottom: calc(70px + env(safe-area-inset-bottom));
+        z-index: 7;
+        width: 280px;
+        max-width: calc(100vw - 24px);
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 14px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+        padding: 14px;
+      }
+      .paletas_caixa h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        color: var(--titulo);
+      }
+      .paletas_grade {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .paletas_grade button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sub);
+        cursor: pointer;
+        padding: 4px 0;
+        border-radius: 10px;
+      }
+      .paletas_grade .bola {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+      }
+      .paletas_grade button[aria-pressed='true'] {
+        color: var(--titulo);
+      }
+      .paletas_grade button[aria-pressed='true'] .bola {
+        box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--titulo);
       }
     </style>
   </head>
@@ -1997,7 +2330,7 @@
               ><strong>Instalar no celular</strong
               ><small>Cria um ícone na tela inicial, como um aplicativo</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
         </div>
         <div class="tema_cx">
@@ -2007,13 +2340,52 @@
             <button type="button" data-tema="claro">Claro</button>
             <button type="button" data-tema="escuro">Escuro</button>
           </div>
-          <button type="button" class="btn_atualizar" id="btn_atualizar_app" aria-label="Atualizar" title="Atualizar">
+          <button type="button" class="btn_redondo" id="btn_atualizar_app" aria-label="Atualizar" title="Atualizar">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
               <path
                 d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"
               />
             </svg>
           </button>
+          <button type="button" class="btn_redondo" id="btn_paletas" aria-label="Cores" title="Cores" aria-expanded="false" aria-controls="paletas_caixa">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path
+                d="M12 2C17.5222 2 22 5.97778 22 10.8889C22 13.9556 19.5111 16.4444 16.4444 16.4444H14.4778C13.5556 16.4444 12.8111 17.1889 12.8111 18.1111C12.8111 18.5333 12.9778 18.9222 13.2333 19.2111C13.5 19.5111 13.6667 19.9 13.6667 20.3333C13.6667 21.2556 12.9 22 12 22C6.47778 22 2 17.5222 2 12C2 6.47778 6.47778 2 12 2ZM10.8111 18.1111C10.8111 16.0843 12.451 14.4444 14.4778 14.4444H16.4444C18.4065 14.4444 20 12.851 20 10.8889C20 7.1392 16.4677 4 12 4C7.58172 4 4 7.58172 4 12C4 16.1053 7.09199 19.4886 11.0735 19.9478C10.9021 19.3734 10.8111 18.7558 10.8111 18.1111ZM7.5 12C6.67157 12 6 11.3284 6 10.5C6 9.67157 6.67157 9 7.5 9C8.32843 9 9 9.67157 9 10.5C9 11.3284 8.32843 12 7.5 12ZM16.5 12C15.6716 12 15 11.3284 15 10.5C15 9.67157 15.6716 9 16.5 9C17.3284 9 18 9.67157 18 10.5C18 11.3284 17.3284 12 16.5 12ZM12 9C11.1716 9 10.5 8.32843 10.5 7.5C10.5 6.67157 11.1716 6 12 6C12.8284 6 13.5 6.67157 13.5 7.5C13.5 8.32843 12.8284 9 12 9Z"
+              />
+            </svg>
+          </button>
+          <div class="paletas_caixa oculto" id="paletas_caixa" role="dialog" aria-label="Escolha a cor do sistema">
+            <h3>Cor do sistema</h3>
+            <div class="paletas_grade">
+                <button type="button" data-cor="verde" aria-pressed="false">
+                  <span class="bola" style="background: #215e3c"></span>Verde
+                </button>
+                <button type="button" data-cor="azul" aria-pressed="false">
+                  <span class="bola" style="background: #213d5e"></span>Azul
+                </button>
+                <button type="button" data-cor="indigo" aria-pressed="false">
+                  <span class="bola" style="background: #21275e"></span>Índigo
+                </button>
+                <button type="button" data-cor="turquesa" aria-pressed="false">
+                  <span class="bola" style="background: #215a5e"></span>Turquesa
+                </button>
+                <button type="button" data-cor="roxo" aria-pressed="false">
+                  <span class="bola" style="background: #42215e"></span>Roxo
+                </button>
+                <button type="button" data-cor="rosa" aria-pressed="false">
+                  <span class="bola" style="background: #5e2140"></span>Rosa
+                </button>
+                <button type="button" data-cor="vermelho" aria-pressed="false">
+                  <span class="bola" style="background: #60221f"></span>Vermelho
+                </button>
+                <button type="button" data-cor="marrom" aria-pressed="false">
+                  <span class="bola" style="background: #523c2d"></span>Marrom
+                </button>
+                <button type="button" data-cor="grafite" aria-pressed="false">
+                  <span class="bola" style="background: #3c4043"></span>Grafite
+                </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2026,7 +2398,7 @@
                 <path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z"></path></svg
             ></span>
             <span><strong>Nova visita</strong><small>Cadastrar uma visita na área</small></span>
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item" data-ir="visNE">
             <span class="ic_m"
@@ -2039,7 +2411,7 @@
               ><strong>Visitas não enviadas <span class="badge oculto" id="badge_vis_ne">0</span></strong
               ><small>Guardadas no aparelho, esperando envio</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item" data-ir="visEnv">
             <span class="ic_m"
@@ -2052,7 +2424,7 @@
               ><strong>Visitas já enviadas <span class="badge verde oculto" id="badge_vis_env">0</span></strong
               ><small>Visitas enviadas deste aparelho</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item" data-ir="visRel">
             <span class="ic_m"
@@ -2065,7 +2437,7 @@
               ><strong>Relatório de visitas <span class="badge verde oculto" id="badge_vis_rel">0</span></strong
               ><small>Todas as visitas já enviadas, de todos os aparelhos</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
         </div>
       </div>
@@ -2076,7 +2448,7 @@
           <h1>Nova visita</h1>
           <p>Registro de visita na área para levantar o que o cliente precisa. Todos os campos são obrigatórios.</p>
         </div>
-        <div class="aviso oculto" id="aviso_vis_edit" style="border-color: var(--verde); background: #eef6f0">
+        <div class="aviso oculto" id="aviso_vis_edit" style="border-color: var(--cor); background: var(--cor_sug)">
           <span id="aviso_vis_edit_txt">Editando uma visita não enviada.</span>
           <button type="button" id="btn_vis_cancelar_edit">Cancelar edição</button>
         </div>
@@ -2297,7 +2669,7 @@
                 ></path></svg
             ></span>
             <span><strong>Novo formulário</strong><small>Preencher o relatório do dia</small></span>
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item laranja" data-ir="naoEnviados">
             <span class="ic_m"
@@ -2310,7 +2682,7 @@
               ><strong>Não enviados <span class="badge oculto" id="badge_ne">0</span></strong
               ><small>Formulários guardados no aparelho, esperando envio</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item verde2" data-ir="enviados">
             <span class="ic_m"
@@ -2323,7 +2695,7 @@
               ><strong>Já enviados <span class="badge verde oculto" id="badge_env">0</span></strong
               ><small>Formulários enviados deste aparelho</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
           <button type="button" class="menu_item cinza" data-ir="pendentes">
             <span class="ic_m"
@@ -2336,7 +2708,7 @@
               ><strong>Pendentes <span class="badge laranja oculto" id="badge_pend">0</span></strong
               ><small>Datas com formulário pendente de envio</small></span
             >
-            <span class="seta">›</span>
+            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
           </button>
         </div>
       </div>
@@ -2672,7 +3044,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.3.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7379,6 +7751,7 @@
         document
           .querySelectorAll('.tema_opcoes button')
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === pref)));
+        atualizar_cor_barra();
       }
       function escolher_tema(pref) {
         try {
@@ -7517,6 +7890,31 @@
       }
       document.querySelectorAll('.zoom_pdf').forEach(ativar_zoom_pdf);
 
+      /* ---------- Cor do sistema (paletas) ---------- */
+      const CORES_META = {"verde": {"claro": "#215e3c", "escuro": "#2f7d52"}, "azul": {"claro": "#213d5e", "escuro": "#2f537d"}, "indigo": {"claro": "#21275e", "escuro": "#2f377d"}, "turquesa": {"claro": "#215a5e", "escuro": "#2f787d"}, "roxo": {"claro": "#42215e", "escuro": "#592f7d"}, "rosa": {"claro": "#5e2140", "escuro": "#7d2f56"}, "vermelho": {"claro": "#60221f", "escuro": "#7f302d"}, "marrom": {"claro": "#523c2d", "escuro": "#6d513f"}, "grafite": {"claro": "#3c4043", "escuro": "#51565b"}};
+      function aplicar_cor(cor) {
+        if (!CORES_META[cor]) cor = 'verde';
+        document.documentElement.setAttribute('data-cor', cor);
+        document.querySelectorAll('.paletas_grade button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cor === cor)));
+        atualizar_cor_barra();
+      }
+      // cor da barra de status do celular acompanha a paleta e o tema
+      function atualizar_cor_barra() {
+        const cor = CORES_META[document.documentElement.getAttribute('data-cor')] || CORES_META.verde;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-tema') === 'escuro' ? cor.escuro : cor.claro);
+      }
+      function escolher_cor(cor) {
+        try {
+          localStorage.setItem('sistem_cor', cor);
+        } catch (e) {}
+        aplicar_cor(cor);
+      }
+      function abrir_paletas(abrir) {
+        $('#paletas_caixa').classList.toggle('oculto', !abrir);
+        $('#btn_paletas').setAttribute('aria-expanded', String(abrir));
+      }
+
       /* ---------- Altura real da tela ----------
        * Depois de arrastar para atualizar, alguns Android calculam a altura da tela errado e cortam o fim da página.
        * Aqui a altura é medida de verdade e refeita sempre que a tela muda. */
@@ -7535,6 +7933,21 @@
         aplicar_tema(tema_pref());
         medir_tela();
         $('#btn_atualizar_app').addEventListener('click', () => location.reload());
+        aplicar_cor(document.documentElement.getAttribute('data-cor'));
+        $('#btn_paletas').addEventListener('click', e => {
+          e.stopPropagation();
+          abrir_paletas($('#paletas_caixa').classList.contains('oculto'));
+        });
+        document.querySelectorAll('.paletas_grade button').forEach(b =>
+          b.addEventListener('click', () => {
+            escolher_cor(b.dataset.cor);
+            abrir_paletas(false);
+          })
+        );
+        // fecha a lista ao tocar fora dela
+        document.addEventListener('click', e => {
+          if (!$('#paletas_caixa').classList.contains('oculto') && !e.target.closest('#paletas_caixa, #btn_paletas')) abrir_paletas(false);
+        });
         document
           .querySelectorAll('.tema_opcoes button')
           .forEach(b => b.addEventListener('click', () => escolher_tema(b.dataset.tema)));
