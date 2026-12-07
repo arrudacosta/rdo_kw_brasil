@@ -563,10 +563,7 @@
       html[data-tema='escuro'] .arq_lista a {
         color: #7fb2ff;
       }
-      html[data-tema='escuro'] .secao_head {
-        color: #1b1b1b;
-      }
-      html[data-tema='escuro'] .passos span {
+      html[data-tema='escuro'] .passos span:not(.feito):not(.atual) {
         background: #333b35;
       }
       html[data-tema='escuro'] .opcoes label:active,
@@ -617,6 +614,10 @@
       html[data-tema='escuro'] .tag_interf,
       html[data-tema='escuro'] .chip.atrasada {
         background: #3a1f1f;
+      }
+      html[data-tema='escuro'] #aviso_sem_listas {
+        background: #3a1f1f !important;
+        color: var(--texto);
       }
       html[data-tema='escuro'] .tag_ok {
         background: #1c3324;
@@ -800,7 +801,7 @@
         line-height: 1.25;
       }
       .titulo {
-        border-top: 8px solid var(--laranja);
+        border-top: 8px solid var(--cor);
       }
       h1 {
         margin: 0 0 4px;
@@ -825,9 +826,10 @@
       }
       .passos span.feito {
         background: var(--cor);
+        opacity: 0.45;
       }
       .passos span.atual {
-        background: var(--laranja);
+        background: var(--cor);
       }
       .passo_label {
         font-size: 13px;
@@ -835,7 +837,8 @@
         margin-top: 6px;
       }
       .secao_head {
-        background: var(--laranja);
+        background: var(--cor);
+        color: #fff;
         border-radius: var(--raio);
         padding: 12px 18px;
         font-weight: 600;
@@ -843,6 +846,7 @@
         margin-bottom: 12px;
       }
       .secao_head small {
+        opacity: 0.9;
         display: block;
         font-weight: 400;
         font-size: 14px;
@@ -1348,11 +1352,6 @@
         margin-left: auto;
         color: var(--sub);
         font-size: 22px;
-      }
-      .menu_item .seta > svg {
-        width: 16px;
-        height: 16px;
-        fill: var(--sub);
       }
       .em_breve {
         display: inline-block;
@@ -2330,7 +2329,7 @@
               ><strong>Instalar no celular</strong
               ><small>Cria um ícone na tela inicial, como um aplicativo</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
         </div>
         <div class="tema_cx">
@@ -2398,7 +2397,7 @@
                 <path d="M11 11V5H13V11H19V13H13V19H11V13H5V11H11Z"></path></svg
             ></span>
             <span><strong>Nova visita</strong><small>Cadastrar uma visita na área</small></span>
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item" data-ir="visNE">
             <span class="ic_m"
@@ -2411,7 +2410,7 @@
               ><strong>Visitas não enviadas <span class="badge oculto" id="badge_vis_ne">0</span></strong
               ><small>Guardadas no aparelho, esperando envio</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item" data-ir="visEnv">
             <span class="ic_m"
@@ -2424,7 +2423,7 @@
               ><strong>Visitas já enviadas <span class="badge verde oculto" id="badge_vis_env">0</span></strong
               ><small>Visitas enviadas deste aparelho</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item" data-ir="visRel">
             <span class="ic_m"
@@ -2437,7 +2436,7 @@
               ><strong>Relatório de visitas <span class="badge verde oculto" id="badge_vis_rel">0</span></strong
               ><small>Todas as visitas já enviadas, de todos os aparelhos</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
         </div>
       </div>
@@ -2669,7 +2668,7 @@
                 ></path></svg
             ></span>
             <span><strong>Novo formulário</strong><small>Preencher o relatório do dia</small></span>
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item laranja" data-ir="naoEnviados">
             <span class="ic_m"
@@ -2682,7 +2681,7 @@
               ><strong>Não enviados <span class="badge oculto" id="badge_ne">0</span></strong
               ><small>Formulários guardados no aparelho, esperando envio</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item verde2" data-ir="enviados">
             <span class="ic_m"
@@ -2695,7 +2694,7 @@
               ><strong>Já enviados <span class="badge verde oculto" id="badge_env">0</span></strong
               ><small>Formulários enviados deste aparelho</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item cinza" data-ir="pendentes">
             <span class="ic_m"
@@ -2708,7 +2707,7 @@
               ><strong>Pendentes <span class="badge laranja oculto" id="badge_pend">0</span></strong
               ><small>Datas com formulário pendente de envio</small></span
             >
-            <span class="seta"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg></span>
+            <span class="seta">›</span>
           </button>
         </div>
       </div>
@@ -3044,7 +3043,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.3.1</div>
     </div>
 
     <nav class="nav" id="nav">
