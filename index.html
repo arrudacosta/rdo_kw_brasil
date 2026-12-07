@@ -2489,8 +2489,10 @@
       <!-- ===== VISITAS: nova visita ===== -->
       <div class="tela oculto" id="tela_vis_nova">
         <div class="card titulo">
-          <h1>Nova visita</h1>
-          <p>Registro de visita na área para levantar o que o cliente precisa. Todos os campos são obrigatórios.</p>
+          <h1 id="vis_form_titulo">Nova visita</h1>
+          <p id="vis_form_sub">
+            Registro de visita na área para levantar o que o cliente precisa. Todos os campos são obrigatórios.
+          </p>
         </div>
         <div class="aviso oculto" id="aviso_vis_edit" style="border-color: var(--cor); background: var(--cor_sug)">
           <span id="aviso_vis_edit_txt">Editando uma visita não enviada.</span>
@@ -3092,7 +3094,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.6</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5275,6 +5277,9 @@
         editando_vis = null;
         $('#aviso_vis_edit').classList.add('oculto');
         $('#btn_enviar_vis').textContent = 'Enviar visita';
+        $('#vis_form_titulo').textContent = 'Nova visita';
+        $('#vis_form_sub').textContent =
+          'Registro de visita na área para levantar o que o cliente precisa. Todos os campos são obrigatórios.';
       }
 
       // Abre uma visita de "Não enviadas" no formulário para corrigir e enviar de novo
@@ -5295,8 +5300,14 @@
         editando_vis = Object.assign({}, reg, {
           enviada: !!enviada,
           editar: !!(enviada || reg.editar),
-          pastaId: reg.pastaId || pasta_id_de(reg.pastaUrl)
+          pastaId: reg.pastaId || pasta_id_de(reg.pastaUrl),
+          // ao cancelar, volta pelo histórico (sem empilhar telas): já enviada = resumo → lista; não enviada = lista
+          passos_voltar: enviada ? 2 : 1
         });
+        $('#vis_form_titulo').textContent = 'Editar visita';
+        $('#vis_form_sub').textContent = enviada
+          ? `Protocolo ${reg.id}. Altere o que precisar e toque em "Salvar alterações".`
+          : `Visita não enviada ${reg.id}. Corrija o que precisar e toque em "Reenviar visita".`;
         const d = reg.dados;
         montar_listas_vis();
         $('#v_data').value = d.data || hoje_iso();
@@ -5330,7 +5341,7 @@
         $('#form_vis').classList.remove('oculto');
         $('#vis_sucesso').classList.add('oculto');
         ir_para('visNova');
-        if (editando_vis.editar) $('#barra_titulo').textContent = 'Editar visita';
+        $('#barra_titulo').textContent = 'Editar visita';
       }
       function restaurar_rasc_vis() {
         let r = null;
@@ -7692,8 +7703,11 @@
             ? 'Cancelar a edição? Nada será alterado: a visita continua como foi enviada.'
             : 'Cancelar a edição? A visita continua guardada em "Visitas não enviadas", como estava.';
           if (confirm(msg)) {
+            const passos = (editando_vis && editando_vis.passos_voltar) || 1;
             limpar_form_vis(true);
-            ir_para(enviada ? 'visEnv' : 'visNE');
+            // volta pelo histórico, para o "Voltar" de cima continuar funcionando normalmente depois
+            if (history.state && history.state.tela && history.length > passos) history.go(-passos);
+            else ir_para(enviada ? 'visEnv' : 'visNE');
           }
         });
         $('#btn_vis_descartar').addEventListener('click', () => {
