@@ -2654,7 +2654,10 @@
       </div>
       <div class="tela oculto" id="tela_vis_det">
         <div class="card resumo" id="resumo_vis"></div>
-        <button type="button" class="btn" id="btn_vis_copiar" style="width: 100%">📋 Copiar resumo</button>
+        <div class="acoes_detalhe">
+          <button type="button" class="btn" id="btn_vis_copiar">📋 Copiar resumo</button>
+          <button type="button" class="btn prim" id="btn_vis_editar">Editar visita</button>
+        </div>
       </div>
 
       <!-- ===== MENU DO RDO ===== -->
@@ -3043,7 +3046,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.3.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5099,6 +5102,7 @@
             id: reg.id,
             dados: reg.dados,
             pastaUrl: reg.pastaUrl || '',
+            pastaId: reg.pastaId || '',
             enviadoEm: Date.now(),
             arquivos: reg.arquivos.map(a => ({
               nome: a.nome,
@@ -5204,7 +5208,13 @@
       }
 
       // Abre uma visita de "Não enviadas" no formulário para corrigir e enviar de novo
-      function editar_vis_guardada(reg) {
+      // id da pasta a partir do link (visitas enviadas antes desta versão só guardavam o link)
+      const pasta_id_de = url => {
+        const m = /folders\/([\w-]+)/.exec(String(url || ''));
+        return m ? m[1] : '';
+      };
+      // enviada = true: visita de "Visitas já enviadas"; ao enviar, atualiza a mesma linha do protocolo no banco de dados
+      function editar_vis_guardada(reg, enviada) {
         if (
           !editando_vis &&
           arquivos_vis.length &&
@@ -5212,7 +5222,11 @@
         )
           return;
         limpar_form_vis(false);
-        editando_vis = reg;
+        editando_vis = Object.assign({}, reg, {
+          enviada: !!enviada,
+          editar: !!(enviada || reg.editar),
+          pastaId: reg.pastaId || pasta_id_de(reg.pastaUrl)
+        });
         const d = reg.dados;
         montar_listas_vis();
         $('#v_data').value = d.data || hoje_iso();
@@ -5237,14 +5251,16 @@
         }));
         atualizar_arq_vis();
         atualizar_ponto_vis(true);
-        $('#aviso_vis_edit_txt').textContent =
-          `Editando a visita não enviada ${reg.id}. Corrija o que precisar e toque em "Reenviar visita".`;
+        $('#aviso_vis_edit_txt').textContent = editando_vis.editar
+          ? `Editando a visita ${reg.id}, já enviada. Ao salvar, os dados desse protocolo serão atualizados no banco de dados (não cria uma visita nova).`
+          : `Editando a visita não enviada ${reg.id}. Corrija o que precisar e toque em "Reenviar visita".`;
         $('#aviso_vis_edit').classList.remove('oculto');
         $('#aviso_vis_rasc').classList.add('oculto');
-        $('#btn_enviar_vis').textContent = 'Reenviar visita';
+        $('#btn_enviar_vis').textContent = editando_vis.editar ? 'Salvar alterações' : 'Reenviar visita';
         $('#form_vis').classList.remove('oculto');
         $('#vis_sucesso').classList.add('oculto');
         ir_para('visNova');
+        if (editando_vis.editar) $('#barra_titulo').textContent = 'Editar visita';
       }
       function restaurar_rasc_vis() {
         let r = null;
@@ -5761,13 +5777,13 @@
             const v = document.createElement('div');
             v.className = 'video_ic';
             v.innerHTML = `<b>${a.tipo === 'video' ? '▶' : '🖼'}</b>`;
-            v.append(fmt_mb(a.tamanho));
+            v.append(a.blob ? fmt_mb(a.tamanho) : 'já enviado');
             d.append(v);
           }
           if (a.tipo === 'video') {
             const t = document.createElement('span');
             t.className = 'tag_vid';
-            t.textContent = '▶ ' + fmt_mb(a.tamanho);
+            t.textContent = a.blob ? '▶ ' + fmt_mb(a.tamanho) : '▶ vídeo';
             d.append(t);
           }
           const b = document.createElement('button');
@@ -5783,11 +5799,13 @@
         });
         const fotos_n = arquivos_vis.filter(a => a.tipo === 'foto').length,
           vid_n = arquivos_vis.length - fotos_n;
-        const total = arquivos_vis.reduce((s, a) => s + a.tamanho, 0);
+        const total = arquivos_vis.reduce((s, a) => s + (a.tamanho || 0), 0);
         $('#v_arq_info').textContent = processando_vis
           ? `Processando ${processando_vis} arquivo(s)…`
           : arquivos_vis.length
-            ? `${fotos_n} foto(s) e ${vid_n} vídeo(s) · ${fmt_mb(total)} no total`
+            ? `${fotos_n} foto(s) e ${vid_n} vídeo(s)` +
+              (arquivos_vis.some(a => !a.blob) ? ` · ${arquivos_vis.filter(a => !a.blob).length} já enviado(s)` : '') +
+              (total ? ` · ${fmt_mb(total)} para enviar` : '')
             : 'Nenhum arquivo adicionado.';
       }
 
@@ -5914,11 +5932,13 @@
               lat: d.lat,
               lng: d.lng,
               pastaUrl: reg.pastaUrl || '',
+              pastaId: reg.pastaId || '',
+              editar: !!reg.editar,
               arquivos: reg.arquivos.map(a => ({ nome: a.nome, url: a.url, mime: a.mime }))
             },
             base
           ),
-          reg.id
+          reg.editar ? '' : reg.id // na edição, se a resposta se perder, a visita fica em "Não enviadas" para salvar de novo
         );
       }
 
@@ -6008,10 +6028,12 @@
         const dados = coletar_vis(),
           ed = editando_vis;
         // O protocolo leva a data da visita. Se a data foi trocada na edição, gera um protocolo novo com a data certa.
-        const id = ed && ed.dados.data === dados.data ? ed.id : gerar_id_vis(dados.data);
+        const id = ed && (ed.editar || ed.dados.data === dados.data) ? ed.id : gerar_id_vis(dados.data);
         armazenar.set(CHAVE_VIS_RESP, dados.responsavel);
         // Na edição: se mudou data, responsável, área ou subárea, a pasta muda de nome e os arquivos sobem de novo
-        const mesma_pasta = ed && ['data', 'responsavel', 'area', 'subarea'].every(k => ed.dados[k] === dados[k]);
+        // Visita já enviada: sempre a mesma pasta (o servidor só troca o nome dela, se precisar)
+        const mesma_pasta =
+          ed && (ed.editar || ['data', 'responsavel', 'area', 'subarea'].every(k => ed.dados[k] === dados[k]));
         const cont = { foto: 0, video: 0 };
         arquivos_vis.forEach(a => {
           const m = /_(\d+)\./.exec(a.nome || '');
@@ -6022,6 +6044,7 @@
           dados,
           guardadoEm: Date.now(),
           erro: '',
+          editar: !!(ed && ed.editar),
           pastaId: mesma_pasta ? ed.pastaId || '' : '',
           pastaUrl: mesma_pasta ? ed.pastaUrl || '' : '',
           arquivos: arquivos_vis.map(a => ({
@@ -6061,7 +6084,8 @@
           lembrar_subarea_vis(dados.area, dados.subarea);
           pessoas_campo.lembrar(dados.presentes);
           emails_campo.lembrar(dados.emails);
-          sucesso_vis(id, false);
+          sucesso_vis(id, false, reg.editar);
+          if (reg.editar) atualizar_vis_rel(false);
         } catch (e) {
           reg.erro = e.message;
           try {
@@ -6098,15 +6122,21 @@
           }
         } catch (e) {}
       }
-      function sucesso_vis(id, guardado) {
+      function sucesso_vis(id, guardado, editada) {
         limpar_form_vis(true);
         $('#form_vis').classList.add('oculto');
         $('#vis_sucesso').classList.remove('oculto');
         $('#vis_protocolo').textContent = id;
-        $('#vis_suc_titulo').textContent = guardado ? 'Visita guardada em Não enviadas' : 'Visita enviada';
+        $('#vis_suc_titulo').textContent = guardado
+          ? 'Visita guardada em Não enviadas'
+          : editada
+            ? 'Visita atualizada'
+            : 'Visita enviada';
         $('#vis_suc_txt').textContent = guardado
           ? 'Ela ainda não está no banco de dados. Abra "Visitas não enviadas" e envie quando tiver internet.'
-          : 'Os dados foram gravados no banco de dados e os arquivos salvos.';
+          : editada
+            ? 'Os dados desse protocolo foram atualizados no banco de dados.'
+            : 'Os dados foram gravados no banco de dados e os arquivos salvos.';
         $('#vis_sucesso .ic').textContent = guardado ? '📤' : '✓';
         $('#vis_sucesso .ic').style.background = guardado ? 'var(--laranja)' : '';
         window.scrollTo({ top: 0 });
@@ -7449,9 +7479,13 @@
         });
         $('#btn_enviar_vis').addEventListener('click', enviar_visita);
         $('#btn_vis_cancelar_edit').addEventListener('click', () => {
-          if (confirm('Cancelar a edição? A visita continua guardada em "Visitas não enviadas", como estava.')) {
+          const enviada = editando_vis && editando_vis.enviada;
+          const msg = enviada
+            ? 'Cancelar a edição? Nada será alterado: a visita continua como foi enviada.'
+            : 'Cancelar a edição? A visita continua guardada em "Visitas não enviadas", como estava.';
+          if (confirm(msg)) {
             limpar_form_vis(true);
-            ir_para('visNE');
+            ir_para(enviada ? 'visEnv' : 'visNE');
           }
         });
         $('#btn_vis_descartar').addEventListener('click', () => {
@@ -7470,6 +7504,17 @@
         });
         $('#btn_vis_enviar_todas').addEventListener('click', async () => enviar_vis_guardadas(await vis_ne.listar()));
         $('#btn_vis_copiar').addEventListener('click', copiar_resumo_vis);
+        $('#btn_vis_editar').addEventListener('click', async () => {
+          let v = null;
+          try {
+            v = await vis_env.obter(vis_detalhe_id);
+          } catch (e) {}
+          if (!v) {
+            alert('Visita não encontrada neste aparelho.');
+            return;
+          }
+          editar_vis_guardada(v, true);
+        });
         $('#btn_vis_rel_atualizar').addEventListener('click', () => atualizar_vis_rel(true));
         $('#f_area').addEventListener('change', () => {
           $('#f_sub').value = '';
