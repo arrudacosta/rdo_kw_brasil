@@ -227,7 +227,8 @@
       }
       img {
         -webkit-user-drag: none;
-        user-drag: none;
+        user-select: none;
+        -webkit-user-select: none;
       }
       /* Prévia do PDF: aqui o zoom (pinça ou Ctrl + roda do mouse) aumenta só as páginas */
       .zoom_pdf {
@@ -1858,6 +1859,7 @@
         font-size: 15px;
         display: -webkit-box;
         -webkit-line-clamp: 3;
+        line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
