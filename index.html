@@ -60,7 +60,7 @@ html[data-tema="claro"]{color-scheme:light}
 /* ===== Tema escuro ===== */
 html[data-tema="escuro"]{color-scheme:dark;
   --verde:#2f7d52;--verde-esc:#9fd8b4;--laranja:#e0962f;--laranja-esc:#f0a948;
-  --fundo:#000000;--card:#232323;--texto:#d6dbd7;--sub:#9ba59e;--borda:#3c3c3c;
+  --fundo:#121614;--card:#1c211e;--texto:#d6dbd7;--sub:#9ba59e;--borda:#2f3832;
   --campo:#424c45;--erro:#ef8a8a;--ok:#5cbf74;
   --claro-verde:#8fd0a8;--sup:#252b27;--sup2:#2b322d}
 html[data-tema="escuro"] .topo .tag,html[data-tema="escuro"] .grupo-titulo,html[data-tema="escuro"] .resumo h3,
@@ -110,7 +110,13 @@ html[data-tema="escuro"] .env-lista b{color:#9cc3f0}
 html[data-tema="escuro"] .env-lista .balao{background:#1c2a3a;border-color:#2c4a6e;color:#cfe0f5}
 html[data-tema="escuro"] .mapa{background:#1a201c}
 /* ----- Escolha do tema (tela inicial) ----- */
-.tema-cx{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tema-cx{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--fundo);border-top:1px solid var(--borda)}
+body.tela-inicio .wrap{padding-bottom:76px}
+.btn-atualizar{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--borda);background:var(--card);color:var(--sub);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.btn-atualizar svg{width:20px;height:20px;fill:currentColor}
+.btn-atualizar:active{background:var(--verde);color:#fff}
 .tema-cx > span{font-size:13px;color:var(--sub);font-weight:600}
 .tema-opcoes{display:inline-flex;border:1px solid var(--borda);border-radius:999px;background:var(--card);padding:3px}
 .tema-opcoes button{font:inherit;font-size:13px;font-weight:600;border:0;background:none;color:var(--sub);padding:6px 12px;border-radius:999px;cursor:pointer}
@@ -119,7 +125,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 /* A página (barra verde + conteúdo) ocupa no mínimo a altura da tela; o conteúdo cresce e empurra o rodapé para o fim.
    O espaço extra embaixo (110px) só existe quando a barra Voltar/Avançar está aparecendo, para ela não cobrir nada. */
-body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;min-height:var(--alt-tela,100dvh)}
 .wrap{width:100%;max-width:720px;margin:0 auto;padding:12px;box-sizing:border-box;flex:1 0 auto;display:flex;flex-direction:column}
 .wrap > *{flex-shrink:0}
 body.com-nav .wrap{padding-bottom:110px}
@@ -354,7 +360,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 .rodape{text-align:center;color:var(--sub);font-size:12px;margin-top:auto;padding-top:18px}
 </style>
 </head>
-<body>
+<body class="tela-inicio">
 <script>
   // Só usa o app instalado: no navegador, mostra a apresentação + instalação
   (function(){
@@ -436,6 +442,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
         <button type="button" data-tema="claro">Claro</button>
         <button type="button" data-tema="escuro">Escuro</button>
       </div>
+      <button type="button" class="btn-atualizar" id="btnAtualizarApp" aria-label="Atualizar" title="Atualizar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
     </div>
   </div>
 
@@ -926,7 +933,7 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
     </div>
   </div>
 
-  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.0</div>
+  <div class="rodape">© PHCode – todos os direitos reservados - Versão 4.2.1</div>
 </div>
 
 <nav class="nav" id="nav">
@@ -986,7 +993,9 @@ input:disabled{background:#f3f1ee;color:var(--sub)}
 // Cole aqui a URL do App da Web gerada no Apps Script (termina em /exec).
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRSMJ6ag303xs14zNRPIfaI2OkBtIoUqbRWY0ccjQtSRL8D4D38hq-E5lmbc6zX42RiQ/exec';
 // Precisa ser igual à CHAVE do Apps Script.
-const CHAVE = 'phcode-scdc-4.1.0-2026';
+const CHAVE = 'kw-rdo-2026';
+// true = Número da OS aceita só números (e . - /). false = aceita qualquer texto.
+const OS_SOMENTE_NUMEROS = true;
 
 // Listas do formulário: começam vazias e são carregadas da aba "Dados" da planilha.
 // Na primeira vez é preciso internet; depois ficam guardadas no aparelho e funcionam sem sinal.
@@ -1481,7 +1490,7 @@ function validar(p){
     r.push(marcar('subarea', preenchido('#subarea')));
     const os = $('#os').value.trim();
     let osOk = os !== '', msg = 'Informe o número da OS.';
-    if(osOk && true && !/^[0-9][0-9.\-\/ ]*$/.test(os)){ osOk = false; msg = 'Use apenas números na OS.'; }
+    if(osOk && OS_SOMENTE_NUMEROS && !/^[0-9][0-9.\-\/ ]*$/.test(os)){ osOk = false; msg = 'Use apenas números na OS.'; }
     $('#osErro').textContent = msg;
     r.push(marcar('os', osOk));
     const numTit = tituloEhNumero();
@@ -2080,6 +2089,7 @@ function irPara(tela, historico = true){
   if(tela === 'detalhe' && !detalheId) tela = 'enviados';
   if(tela === 'visDet' && !visDetalheId) tela = 'visEnv';
   telaAtual = tela;
+  document.body.classList.toggle('tela-inicio', tela === 'inicio');
   Object.entries(TELAS).forEach(([k, sel]) => $(sel).classList.toggle('oculto', k !== tela));
   $('#barra').classList.toggle('oculto', tela === 'inicio');
   $('#barraTitulo').textContent = TITULOS[tela] || '';
@@ -3623,8 +3633,22 @@ if(mqEscuro){
   mqEscuro.addEventListener ? mqEscuro.addEventListener('change', mudou) : mqEscuro.addListener(mudou);
 }
 
+/* ---------- Altura real da tela ----------
+ * Depois de arrastar para atualizar, alguns Android calculam a altura da tela errado e cortam o fim da página.
+ * Aqui a altura é medida de verdade e refeita sempre que a tela muda. */
+function medirTela(){
+  const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  if(h) document.documentElement.style.setProperty('--alt-tela', Math.round(h) + 'px');
+}
+medirTela();
+['resize', 'orientationchange', 'pageshow', 'load'].forEach(ev => window.addEventListener(ev, medirTela));
+if(window.visualViewport) visualViewport.addEventListener('resize', medirTela);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(medirTela, 50); });
+
 document.addEventListener('DOMContentLoaded', () => {
   aplicarTema(temaPref());
+  medirTela();
+  $('#btnAtualizarApp').addEventListener('click', () => location.reload());
   document.querySelectorAll('.tema-opcoes button').forEach(b => b.addEventListener('click', () => escolherTema(b.dataset.tema)));
   if(naPortaria()){ iniciarPortao(); return; }   // no navegador: nada do app roda, só a apresentação
   setTimeout(avisoMudancaApp, 800);
