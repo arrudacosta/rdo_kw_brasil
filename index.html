@@ -3092,7 +3092,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.5</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7088,6 +7088,16 @@
         return m ? new Date(+m[3], +m[2] - 1, +m[1]).toLocaleDateString('pt-BR', { weekday: 'long' }) : '';
       };
 
+      // "Josiane Dias, Ivan Bower, Alan Kauan" → "Alan Kauan, Ivan Bower e Josiane Dias" (ordem alfabética, "e" antes do último)
+      function nomes_em_ordem(texto) {
+        const nomes = String(texto || '')
+          .split(/\s*[,;\n]\s*/)
+          .map(n => n.trim())
+          .filter(Boolean)
+          .sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+        if (nomes.length < 2) return nomes.join('');
+        return nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+      }
       async function desenhar_relatorio_canvas(v, m) {
         await carregar_fontes_pdf();
         const K = PDF.esc,
@@ -7226,7 +7236,7 @@
           };
           const lin1 = [par('Data:', data_txt, 11.3, fim_col1), par('Responsável:', v.responsavel, col2, fim_col2)];
           const lin2 = [par('Área:', v.area, 11.3, fim_col1), par('Subárea:', v.subarea, col2, fim_col2)];
-          const pes = par('Pessoas presentes:', v.presentes, 11.3, fim_col2);
+          const pes = par('Pessoas presentes:', nomes_em_ordem(v.presentes), 11.3, fim_col2);
           const alt = l => 7.4 + (Math.max(...l.map(p => p.ls.length)) - 1) * lh;
           const h1 = alt(lin1),
             h2 = alt(lin2),
