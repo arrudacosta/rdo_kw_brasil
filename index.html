@@ -3167,7 +3167,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.7</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.8</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5265,6 +5265,9 @@
         obter(id) {
           return banco_local.tx('visEnviadas', 'readonly', s => s.get(id));
         },
+        remover(id) {
+          return banco_local.tx('visEnviadas', 'readwrite', s => s.delete(id));
+        },
         async listar() {
           const l = await banco_local.tx('visEnviadas', 'readonly', s => s.getAll());
           return (l || []).sort((a, b) => b.enviadoEm - a.enviadoEm);
@@ -6460,7 +6463,10 @@
           locais = await vis_env.listar();
         } catch (e) {}
         const ids = new Set(banco.map(v => v.id));
-        const so_aqui = locais.filter(v => !ids.has(v.id)); // enviadas agora há pouco, antes da lista atualizar
+        // A lista é a da aba Visitas. Do aparelho só entra o que foi enviado depois da última busca
+        // (acabou de ser enviada e ainda não veio na lista); o que foi apagado ou mudado na aba some/muda aqui também.
+        const ultima_busca = rel ? rel.atualizadoEm || 0 : 0;
+        const so_aqui = locais.filter(v => !ids.has(v.id) && (v.enviadoEm || 0) > ultima_busca);
         const lista = so_aqui.concat(banco);
         const chave_ord = v => (v.do_banco ? data_para_num(v.enviado_txt) : v.enviadoEm || 0);
         return { lista: lista.sort((a, b) => chave_ord(b) - chave_ord(a)), atualizado: rel ? rel.atualizadoEm : 0 };
@@ -6688,11 +6694,26 @@
         }
         if (mostrar) $('#vis_rel_info').textContent = 'Atualizando…';
         try {
+          const inicio = Date.now();
           const url =
-            SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=visitas&chave=' + encodeURIComponent(CHAVE);
-          const d = await (await fetch(url, { redirect: 'follow' })).json();
+            SCRIPT_URL +
+            (SCRIPT_URL.includes('?') ? '&' : '?') +
+            'acao=visitas&chave=' +
+            encodeURIComponent(CHAVE) +
+            '&_=' +
+            inicio; // evita resposta guardada pelo navegador
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok) throw new Error(d.erro || 'erro');
-          armazenar.set(CHAVE_VIS_REL, JSON.stringify({ visitas: d.visitas || [], atualizadoEm: Date.now() }));
+          const visitas = d.visitas || [];
+          armazenar.set(CHAVE_VIS_REL, JSON.stringify({ visitas, atualizadoEm: inicio }));
+          // fotos guardadas na memória podem estar velhas (arquivos trocados na aba): busca de novo quando abrir
+          Object.keys(midias_cache).forEach(k => delete midias_cache[k]);
+          // cópias do aparelho de visitas que não estão mais na aba (apagadas) saem também
+          try {
+            const ids = new Set(visitas.map(v => v.id));
+            for (const v of await vis_env.listar())
+              if (!ids.has(v.id) && (v.enviadoEm || 0) < inicio) await vis_env.remover(v.id);
+          } catch (e) {}
         } catch (e) {
           console.warn('Relatório de visitas:', e);
           if (mostrar) alert('Não foi possível atualizar agora. Mostrando a última lista guardada.');
