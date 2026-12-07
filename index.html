@@ -2701,7 +2701,7 @@
       <div class="tela oculto" id="tela_vis_det">
         <div class="card resumo" id="resumo_vis"></div>
         <div class="acoes_detalhe">
-          <button type="button" class="btn" id="btn_vis_copiar">Copiar resumo</button>
+          <button type="button" class="btn" id="btn_vis_copiar">📋 Copiar resumo</button>
           <button type="button" class="btn prim" id="btn_vis_editar">Editar visita</button>
         </div>
       </div>
@@ -3055,8 +3055,8 @@
         <div class="sel_todos"><button type="button" id="btn_sel_todos">Desmarcar todos</button></div>
         <div class="card resumo" id="resumo_enviado"></div>
         <div class="acoes_detalhe">
-          <button type="button" class="btn" id="btn_copiar">Copiar selecionados</button>
-          <button type="button" class="btn prim" id="btn_reenviar">Reenviar</button>
+          <button type="button" class="btn" id="btn_copiar">📋 Copiar selecionados</button>
+          <button type="button" class="btn prim" id="btn_reenviar">↻ Reenviar</button>
         </div>
       </div>
 
@@ -3092,7 +3092,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7256,7 +7256,7 @@
         {
           const pt = 8,
             lh = 3.4,
-            PAD = 3.1,
+            PAD = 1.4, // espaço acima e abaixo de cada item (antes 3,1: ficavam muito afastados)
             D = 4.6,
             xt = 16.0;
           const itens = String(v.descricao || '')
@@ -7269,11 +7269,11 @@
             const ls = quebrar(t, pt, 400, PDF.x1 - 4 - xt),
               h = Math.max(ls.length * lh, D) + 2 * PAD;
             const primeiro = i === 0,
-              extra = primeiro ? ALT_TIT - 0.7 : 0;
+              extra = primeiro ? ALT_TIT + 1.0 : 0;
             if (!cabe(extra + h)) nova_folha();
             if (primeiro) {
               titulo('Itens solicitados pelo cliente');
-              y -= 0.7;
+              y += 1.0;
             }
             const c = pg.c,
               cy = y + h / 2;
@@ -7286,7 +7286,7 @@
             ls.forEach((l, k) => txt(c, l, xt, y0 + k * lh + 2.55, pt, 400, PDF.verdeTxt));
             y += h;
           });
-          y += 3.0;
+          y += 4.7;
         }
 
         // ---- Observações (só se houver) ----
@@ -7303,10 +7303,14 @@
         }
 
         // ---- Localização do ativo ----
+        let mapa_em_folha_nova = false;
         {
           const h_m = mapa ? 82 : 0,
             h_tot = ALT_TIT + h_m + (mapa ? 7.4 : 4.5) + 1.5;
-          if (!cabe(h_tot)) nova_folha();
+          if (!cabe(h_tot)) {
+            nova_folha();
+            mapa_em_folha_nova = true;
+          }
           titulo('Localização do ativo');
           const c = pg.c;
           if (mapa) {
@@ -7325,12 +7329,24 @@
           y += 1.5 + GAP;
         }
 
-        // ---- Registro fotográfico: sempre em folha nova, 2 colunas, até 3 linhas por folha ----
+        // ---- Registro fotográfico: 2 colunas, até 3 linhas por folha ----
+        // Começa em folha nova. Se o mapa precisou ir para outra folha, as fotos começam logo abaixo dele
+        // (assim o mapa não fica sozinho numa folha; o espaço que sobrar fica no fim do relatório).
         const POR_FOLHA = 6,
           GAPF = 4,
           w_f = (W - GAPF) / 2,
-          area = PDF.limite - PDF.fotosTopo;
-        for (let i = 0; i < fotos.length; i += POR_FOLHA) {
+          area = PDF.limite - PDF.fotosTopo,
+          h_linha = (area - 2 * GAPF) / 3; // altura de uma linha numa folha cheia (3 linhas)
+        let ini_fotos = 0;
+        if (mapa_em_folha_nova && fotos.length && cabe(ALT_TIT + h_linha)) {
+          titulo('Registro fotográfico');
+          while (ini_fotos < fotos.length && cabe(h_linha)) {
+            fotos.slice(ini_fotos, ini_fotos + 2).forEach((f, k) => img_cover(pg.c, f, PDF.x0 + k * (w_f + GAPF), y, w_f, h_linha, 1.8));
+            ini_fotos += 2;
+            y += h_linha + GAPF;
+          }
+        }
+        for (let i = ini_fotos; i < fotos.length; i += POR_FOLHA) {
           nova_folha();
           titulo('Registro fotográfico');
           const grupo = fotos.slice(i, i + POR_FOLHA),
