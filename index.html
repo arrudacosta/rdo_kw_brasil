@@ -2196,6 +2196,51 @@
       .paletas_grade button[aria-pressed='true'] .bola {
         box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--titulo);
       }
+      /* Fotos do resumo da visita: 2 por linha; toque abre em tela cheia */
+      .fotos_resumo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .fotos_resumo img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+        background: var(--sup2, #eee);
+        cursor: zoom-in;
+      }
+      .foto_tela {
+        background: #000;
+        padding: 0 0 90px;
+        display: flex;
+        align-items: center;
+      }
+      .foto_tela.oculto {
+        display: none;
+      }
+      .foto_zoom {
+        width: 100%;
+        max-height: 100%;
+      }
+      .foto_zoom img {
+        display: block;
+        margin: 0 auto;
+        box-shadow: none !important;
+        background: none !important;
+      }
+      .link_mapa {
+        display: block;
+        margin-top: 2px;
+        font-weight: 600;
+        color: #1a73e8;
+        white-space: nowrap;
+      }
+      html[data-tema='escuro'] .link_mapa {
+        color: #7fb2ff;
+      }
     </style>
   </head>
   <body class="tela_inicio">
@@ -2617,9 +2662,10 @@
       <div class="tela oculto" id="tela_vis_env">
         <div class="secao_head">
           Visitas já enviadas<small
-            >Enviadas deste aparelho (as 50 mais recentes). Toque em uma para ver o resumo.</small
+            >Todas as visitas gravadas no banco de dados, de todos os aparelhos. Toque em uma para ver o resumo.</small
           >
         </div>
+        <p class="ajuda" id="vis_env_info" style="margin: 0 4px 10px"></p>
         <div id="lista_vis_env"></div>
       </div>
       <div class="tela oculto" id="tela_vis_rel">
@@ -2655,7 +2701,7 @@
       <div class="tela oculto" id="tela_vis_det">
         <div class="card resumo" id="resumo_vis"></div>
         <div class="acoes_detalhe">
-          <button type="button" class="btn" id="btn_vis_copiar">📋 Copiar resumo</button>
+          <button type="button" class="btn" id="btn_vis_copiar">Copiar resumo</button>
           <button type="button" class="btn prim" id="btn_vis_editar">Editar visita</button>
         </div>
       </div>
@@ -3009,8 +3055,8 @@
         <div class="sel_todos"><button type="button" id="btn_sel_todos">Desmarcar todos</button></div>
         <div class="card resumo" id="resumo_enviado"></div>
         <div class="acoes_detalhe">
-          <button type="button" class="btn" id="btn_copiar">📋 Copiar selecionados</button>
-          <button type="button" class="btn prim" id="btn_reenviar">↻ Reenviar</button>
+          <button type="button" class="btn" id="btn_copiar">Copiar selecionados</button>
+          <button type="button" class="btn prim" id="btn_reenviar">Reenviar</button>
         </div>
       </div>
 
@@ -3046,7 +3092,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -3062,6 +3108,14 @@
       <div class="rel_barra">
         <button type="button" class="btn" id="btn_rel_fechar">Fechar</button>
         <button type="button" class="btn prim" id="btn_rel_salvar">Salvar PDF</button>
+      </div>
+    </div>
+
+    <!-- ===== FOTO EM TELA CHEIA (resumo da visita) ===== -->
+    <div class="rel_tela foto_tela oculto" id="foto_tela">
+      <div class="zoom_pdf foto_zoom" id="foto_zoom"><img id="foto_img" alt="" /></div>
+      <div class="rel_barra">
+        <button type="button" class="btn" id="btn_foto_voltar">Voltar</button>
       </div>
     </div>
 
@@ -3980,6 +4034,19 @@
                 });
                 dd.append(g);
               }
+            } else if (v && typeof v === 'object' && v.link) {
+              dt.textContent = k;
+              const tx = document.createElement('span');
+              tx.style.whiteSpace = 'nowrap';
+              tx.textContent = v.texto;
+              dd.append(tx);
+              const a = document.createElement('a');
+              a.href = v.link;
+              a.target = '_blank';
+              a.rel = 'noopener';
+              a.className = 'link_mapa';
+              a.textContent = v.rotulo || 'Abrir';
+              dd.append(a);
             } else {
               const valor = v === undefined || v === null || v === '' ? '—' : String(v);
               if (selecionavel) {
@@ -4855,7 +4922,10 @@
         if (tela === 'inicio' || tela === 'visitas') atualizar_badges_vis();
         if (tela === 'visNova') abrir_vis_nova();
         if (tela === 'visNE') render_vis_ne();
-        if (tela === 'visEnv') render_vis_env();
+        if (tela === 'visEnv') {
+          render_vis_env();
+          atualizar_vis_rel(false);
+        }
         if (tela === 'visDet') render_vis_det();
         if (tela === 'visRel') {
           render_vis_rel();
@@ -5133,7 +5203,7 @@
           n = (await vis_ne.listar()).length;
         } catch (e) {}
         try {
-          m = (await vis_env.listar()).length;
+          m = (await visitas_enviadas()).lista.length;
         } catch (e) {}
         const rel = vis_rel_guardado(),
           r = rel ? (rel.visitas || []).length : 0;
@@ -6085,7 +6155,10 @@
           pessoas_campo.lembrar(dados.presentes);
           emails_campo.lembrar(dados.emails);
           sucesso_vis(id, false, reg.editar);
-          if (reg.editar) atualizar_vis_rel(false);
+          if (reg.editar) {
+            delete midias_cache[id];
+            atualizar_vis_rel(false);
+          }
         } catch (e) {
           reg.erro = e.message;
           try {
@@ -6264,15 +6337,63 @@
               : 'Visita enviada.'
         );
       }
+      /* Visitas já enviadas: vêm do banco de dados (todas, de todos os aparelhos).
+       * A lista é a mesma do Relatório de visitas (guardada no aparelho para abrir sem internet).
+       * Visitas enviadas daqui que ainda não apareceram na lista do banco de dados entram também. */
+      const br_para_iso = t => {
+        const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || ''));
+        return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : String(t || '');
+      };
+      // registro do banco de dados → mesmo formato das visitas guardadas no aparelho
+      function visita_do_banco(v) {
+        return {
+          id: v.id,
+          do_banco: true,
+          enviado_txt: v.enviadoEm || '',
+          verificado: !!v.verificado,
+          pastaUrl: v.pastaUrl || '',
+          pastaId: pasta_id_de(v.pastaUrl),
+          arquivos: (v.arquivos || []).map(url => ({ url, nome: '', tipo: '', mime: '' })),
+          dados: {
+            data: br_para_iso(v.data),
+            responsavel: v.responsavel || '',
+            area: v.area || '',
+            subarea: v.subarea || '',
+            presentes: v.presentes || '',
+            emails: v.emails || '',
+            descricao: v.descricao || '',
+            obs: v.obs || '',
+            lat: numero(v.lat),
+            lng: numero(v.lng)
+          }
+        };
+      }
+      async function visitas_enviadas() {
+        const rel = vis_rel_guardado();
+        const banco = ((rel && rel.visitas) || []).map(visita_do_banco);
+        let locais = [];
+        try {
+          locais = await vis_env.listar();
+        } catch (e) {}
+        const ids = new Set(banco.map(v => v.id));
+        const so_aqui = locais.filter(v => !ids.has(v.id)); // enviadas agora há pouco, antes da lista atualizar
+        const lista = so_aqui.concat(banco);
+        const chave_ord = v => (v.do_banco ? data_para_num(v.enviado_txt) : v.enviadoEm || 0);
+        return { lista: lista.sort((a, b) => chave_ord(b) - chave_ord(a)), atualizado: rel ? rel.atualizadoEm : 0 };
+      }
+      async function buscar_visita_enviada(id) {
+        const { lista } = await visitas_enviadas();
+        return lista.find(v => v.id === id) || null;
+      }
       async function render_vis_env() {
         const box = $('#lista_vis_env');
+        const { lista, atualizado } = await visitas_enviadas();
         box.innerHTML = '';
-        let lista = [];
-        try {
-          lista = await vis_env.listar();
-        } catch (e) {}
+        $('#vis_env_info').textContent = atualizado
+          ? `${lista.length} visita(s) · atualizado em ${fmt_quando(atualizado)}`
+          : 'Buscando as visitas no banco de dados…';
         if (!lista.length) {
-          box.innerHTML = '<div class="card vazio">Nenhuma visita enviada por este aparelho ainda.</div>';
+          box.innerHTML = atualizado ? '<div class="card vazio">Nenhuma visita enviada ainda.</div>' : '';
           return;
         }
         lista.forEach(v => {
@@ -6284,7 +6405,7 @@
           const ht = document.createElement('span');
           ht.textContent = `${fmt_data(d.data)} · ${d.area}`;
           const hs = document.createElement('small');
-          hs.textContent = fmt_quando(v.enviadoEm);
+          hs.textContent = v.do_banco ? v.enviado_txt : fmt_quando(v.enviadoEm);
           h.append(ht, hs);
           const m1 = document.createElement('p');
           m1.className = 'meta';
@@ -6321,15 +6442,13 @@
       async function render_vis_det() {
         const box = $('#resumo_vis');
         box.innerHTML = '';
-        let v = null;
-        try {
-          v = await vis_env.obter(vis_detalhe_id);
-        } catch (e) {}
+        const v = await buscar_visita_enviada(vis_detalhe_id);
         if (!v) {
-          box.innerHTML = '<div class="vazio">Visita não encontrada neste aparelho.</div>';
+          box.innerHTML = '<div class="vazio">Visita não encontrada.</div>';
           return;
         }
         const d = v.dados;
+        const mapa = `https://www.google.com/maps?q=${d.lat},${d.lng}`;
         desenhar_resumo(
           box,
           [
@@ -6337,7 +6456,8 @@
               'Envio',
               [
                 ['Protocolo', v.id],
-                ['Enviada em', fmt_quando(v.enviadoEm)]
+                ['Enviada em', v.do_banco ? v.enviado_txt : fmt_quando(v.enviadoEm)],
+                ...(v.do_banco ? [['Situação', v.verificado ? 'Verificada' : 'Não verificada']] : [])
               ]
             ],
             [
@@ -6351,38 +6471,99 @@
                 ['E-mails', d.emails || '—'],
                 ['Itens solicitados', d.descricao],
                 ['Observações', d.obs || '—'],
-                ['Local', `${d.lat}, ${d.lng}`]
+                ['Local', { texto: `${String(d.lat).replace('.', ',')}; ${String(d.lng).replace('.', ',')}`, link: mapa, rotulo: 'Abrir no Google Maps' }]
               ]
-            ],
-            ['Fotos', [['Miniaturas', { fotos: v.arquivos.filter(a => a.thumb).map(a => a.thumb) }]]]
+            ]
           ],
           false
         );
-        const links = document.createElement('div');
-        links.innerHTML = '<h3>Links</h3>';
-        const ul = document.createElement('ul');
-        ul.className = 'arq_lista';
-        const li = (txt, url) => {
-          const l = document.createElement('li');
-          const a = document.createElement('a');
-          a.href = url;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          a.textContent = txt;
-          l.append(a);
-          ul.append(l);
-        };
-        li('📍 Abrir o local no Google Maps', `https://www.google.com/maps?q=${d.lat},${d.lng}`);
-        if (v.pastaUrl) li('📁 Pasta com todos os arquivos', v.pastaUrl);
-        v.arquivos.forEach(a => a.url && li((a.tipo === 'video' ? '▶ ' : '🖼 ') + a.nome, a.url));
-        links.append(ul);
-        box.append(links);
+        // Fotos: 2 por linha; tocar abre em tela cheia
+        const t = document.createElement('h3');
+        t.textContent = 'Fotos';
+        const info = document.createElement('p');
+        info.className = 'ajuda';
+        info.textContent = 'Carregando as fotos…';
+        const grade = document.createElement('div');
+        grade.className = 'fotos_resumo';
+        box.append(t, info, grade);
+        const id = v.id;
+        let fotos = [],
+          videos = 0;
+        const locais = (v.arquivos || []).filter(a => a.thumb).map(a => a.thumb);
+        if (navigator.onLine) {
+          const { m } = await obter_midias_visita({ id: v.id, lat: d.lat, lng: d.lng, mapa: '' });
+          if (vis_detalhe_id !== id || tela_atual !== 'visDet') return; // saiu da tela enquanto carregava
+          fotos = (m.midias || []).filter(x => x.base64 && x.tipo === 'foto').map(x => `data:${x.mime || 'image/jpeg'};base64,${x.base64}`);
+          videos = (m.midias || []).filter(x => x.tipo === 'video').length;
+        }
+        if (!fotos.length && locais.length) fotos = locais; // sem internet: as miniaturas guardadas no aparelho
+        info.textContent = fotos.length
+          ? `${fotos.length} foto(s)${videos ? ` · ${videos} vídeo(s) na pasta da visita` : ''}. Toque em uma para ampliar.`
+          : navigator.onLine
+            ? 'Nenhuma foto nesta visita.'
+            : 'Sem internet: não foi possível carregar as fotos.';
+        fotos.forEach((src, i) => {
+          const im = document.createElement('img');
+          im.src = src;
+          im.alt = `Foto ${i + 1}`;
+          im.addEventListener('click', () => abrir_foto(src));
+          grade.append(im);
+        });
+      }
+      // Editar: busca os arquivos da visita no banco de dados (tipo, nome e miniatura) e abre no formulário
+      async function editar_visita_enviada() {
+        const v = await buscar_visita_enviada(vis_detalhe_id);
+        if (!v) {
+          alert('Visita não encontrada.');
+          return;
+        }
+        if (v.do_banco) {
+          if (!navigator.onLine) {
+            alert('Sem internet. Conecte-se para editar a visita.');
+            return;
+          }
+          const ov = $('#overlay'),
+            txt = $('#overlay_txt');
+          txt.textContent = 'Abrindo a visita…';
+          ov.classList.remove('oculto');
+          try {
+            const { m, aviso } = await obter_midias_visita({ id: v.id, lat: v.dados.lat, lng: v.dados.lng, mapa: '' });
+            if (aviso) throw new Error(aviso);
+            v.arquivos = (m.midias || []).map(x => ({
+              url: x.url,
+              nome: x.nome || '',
+              tipo: x.tipo === 'foto' ? 'foto' : 'video',
+              mime: x.mime || '',
+              thumb: x.base64 ? `data:${x.mime || 'image/jpeg'};base64,${x.base64}` : ''
+            }));
+          } catch (e) {
+            alert('Não foi possível abrir a visita para edição agora. Tente de novo.');
+            return;
+          } finally {
+            ov.classList.add('oculto');
+            txt.textContent = 'Enviando formulário…';
+          }
+        }
+        editar_vis_guardada(v, true);
+      }
+      // Foto em tela cheia com zoom (pinça ou dois toques); "Voltar" volta para o resumo
+      function abrir_foto(src) {
+        $('#foto_img').src = src;
+        if ($('#foto_zoom').zerar_zoom) $('#foto_zoom').zerar_zoom();
+        $('#foto_tela').classList.remove('oculto');
+        document.body.style.overflow = 'hidden';
+        try {
+          history.pushState({ tela: 'visDet', foto: true }, '', '#visDet');
+        } catch (e) {}
+      }
+      function fechar_foto() {
+        if ($('#foto_tela').classList.contains('oculto')) return;
+        $('#foto_tela').classList.add('oculto');
+        $('#foto_img').removeAttribute('src');
+        document.body.style.overflow = '';
       }
       async function copiar_resumo_vis() {
-        let v = null;
-        try {
-          v = await vis_env.obter(vis_detalhe_id);
-        } catch (e) {}
+        const v = await buscar_visita_enviada(vis_detalhe_id);
         if (!v) return;
         const texto = texto_resumo_vis(v);
         let ok = false;
@@ -6433,6 +6614,7 @@
           if (mostrar) alert('Não foi possível atualizar agora. Mostrando a última lista guardada.');
         }
         if (tela_atual === 'visRel') render_vis_rel();
+        if (tela_atual === 'visEnv') render_vis_env();
         atualizar_badges_vis();
       }
       // "dd/mm/aaaa" ou "dd/mm/aaaa hh:mm:ss" → número para ordenar
@@ -7504,17 +7686,14 @@
         });
         $('#btn_vis_enviar_todas').addEventListener('click', async () => enviar_vis_guardadas(await vis_ne.listar()));
         $('#btn_vis_copiar').addEventListener('click', copiar_resumo_vis);
-        $('#btn_vis_editar').addEventListener('click', async () => {
-          let v = null;
+        $('#btn_vis_editar').addEventListener('click', editar_visita_enviada);
+        $('#btn_foto_voltar').addEventListener('click', () => {
+          fechar_foto();
           try {
-            v = await vis_env.obter(vis_detalhe_id);
+            history.back();
           } catch (e) {}
-          if (!v) {
-            alert('Visita não encontrada neste aparelho.');
-            return;
-          }
-          editar_vis_guardada(v, true);
         });
+        window.addEventListener('popstate', fechar_foto);
         $('#btn_vis_rel_atualizar').addEventListener('click', () => atualizar_vis_rel(true));
         $('#f_area').addEventListener('change', () => {
           $('#f_sub').value = '';
