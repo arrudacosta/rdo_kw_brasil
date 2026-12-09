@@ -2755,6 +2755,18 @@
             <small>Gera os PDFs dos RDOs de uma vez, direto do banco de dados</small>
           </button>
 
+          <button type="button" class="mod_card breve bloqueado" data-ir="orcamentos">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
+            </span>
+            <span class="mod_ic">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM8.5 14H14C14.2761 14 14.5 13.7761 14.5 13.5C14.5 13.2239 14.2761 13 14 13H10C8.61929 13 7.5 11.8807 7.5 10.5C7.5 9.11929 8.61929 8 10 8H11V6H13V8H15.5V10H10C9.72386 10 9.5 10.2239 9.5 10.5C9.5 10.7761 9.72386 11 10 11H14C15.3807 11 16.5 12.1193 16.5 13.5C16.5 14.8807 15.3807 16 14 16H13V18H11V16H8.5V14Z"></path></svg>
+            </span>
+            <strong>Orçamentos</strong>
+            <small>Preparação de orçamentos, visualização, atualizações e acompanhamento</small>
+            <span class="em_breve">Em breve</span>
+          </button>
+
         </div>
         <div class="inicio_extra">
           <button type="button" class="menu_item azul oculto" id="btn_instalar">
@@ -3499,6 +3511,19 @@
         </div>
       </div>
 
+      <div class="tela oculto" id="tela_orcamentos">
+        <div class="secao_head">Orçamentos<small>Em breve.</small></div>
+        <div class="card">
+          <p style="margin: 0 0 6px"><b>Esta área está em desenvolvimento.</b></p>
+          <p class="ajuda" style="margin: 0">Aqui vai ser possível:</p>
+          <ul class="lista_escopo">
+            <li>Preparar orçamentos</li>
+            <li>Visualizar os orçamentos</li>
+            <li>Atualizar e acompanhar cada orçamento</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="tela oculto" id="tela_lote">
         <div class="lote_grade">
           <div class="lote_col lote_esq">
@@ -3616,7 +3641,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.20</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.21</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5388,6 +5413,7 @@
         detalhe: '#tela_detalhe',
         pendentes: '#tela_pendentes',
         escopo: '#tela_escopo',
+        orcamentos: '#tela_orcamentos',
         lote: '#tela_lote'
       };
       const TITULOS = {
@@ -5404,6 +5430,7 @@
         detalhe: 'Formulário enviado',
         pendentes: 'Pendentes',
         escopo: 'Projetos',
+        orcamentos: 'Orçamentos',
         lote: 'Visualizar RDOs'
       };
       let tela_atual = 'inicio';
@@ -5419,6 +5446,7 @@
         menu: 'inicio',
         visitas: 'inicio',
         escopo: 'inicio',
+        orcamentos: 'inicio',
         lote: 'inicio',
         detalhe: 'enviados',
         visNova: 'visitas',
@@ -5432,8 +5460,9 @@
 
       // Visitas e Projetos só abrem com senha. Vale até voltar para a tela inicial.
       const SENHA_RESTRITA = '159357';
-      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote';
-      const nome_restrita = t => (eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : 'Projetos');
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote' || t === 'orcamentos';
+      const nome_restrita = t =>
+        eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : t === 'orcamentos' ? 'Orçamentos' : 'Projetos';
       let acesso_liberado = false;
       let senha_destino = null;
 
@@ -5500,7 +5529,7 @@
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo' || tela === 'lote'
+          tela === 'inicio' || tela === 'escopo' || tela === 'lote' || tela === 'orcamentos'
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
