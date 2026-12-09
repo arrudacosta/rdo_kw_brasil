@@ -1906,6 +1906,7 @@
           height: calc(var(--alt_tela, 100vh) - 112px);
         }
         .lote_col {
+          min-width: 0;
           min-height: 0;
           height: 100%;
           margin-bottom: 0;
@@ -1938,6 +1939,177 @@
         }
         .lote_dir.vazia .lote_preview {
           display: none;
+        }
+      }
+      /* Galeria de fotos do RDO (no lugar do PDF) */
+      .btn_icone_lote {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn_icone_lote svg {
+        width: 22px;
+        height: 22px;
+      }
+      .btn_icone_lote .ic_pdf,
+      .lote_dir.modo_fotos .btn_icone_lote .ic_fotos {
+        display: none;
+      }
+      .lote_dir.modo_fotos .btn_icone_lote .ic_pdf {
+        display: block;
+      }
+      .lote_galeria {
+        min-width: 0;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .lote_dir.modo_fotos .lote_galeria {
+        display: flex;
+      }
+      .lote_dir.modo_fotos .lote_preview {
+        display: none !important;
+      }
+      .gal_palco {
+        position: relative;
+        overflow: hidden;
+        background: #111;
+        border-radius: 8px;
+        height: 62vh;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+      .gal_palco.arrastando {
+        cursor: grabbing;
+      }
+      .gal_palco img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        max-width: none;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      .gal_aviso {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ddd;
+        font-size: 15px;
+        text-align: center;
+        padding: 20px;
+        pointer-events: none;
+      }
+      .gal_aviso:empty {
+        display: none;
+      }
+      .gal_seta {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .gal_seta svg,
+      .gal_btn svg {
+        width: 24px;
+        height: 24px;
+      }
+      .gal_seta:hover,
+      .gal_btn:hover {
+        background: rgba(0, 0, 0, 0.8);
+      }
+      .gal_seta:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+      .gal_esq {
+        left: 10px;
+      }
+      .gal_dir {
+        right: 10px;
+      }
+      .gal_topo {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gal_topo span {
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 13px;
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+      .gal_btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .gal_mini {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        flex: 0 0 auto;
+      }
+      .gal_mini button {
+        flex: 0 0 auto;
+        width: 96px;
+        height: 72px;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #222;
+        cursor: pointer;
+        opacity: 0.4;
+        transition: opacity 0.15s;
+      }
+      .gal_mini button:hover {
+        opacity: 0.75;
+      }
+      .gal_mini button.atual {
+        opacity: 1;
+        border-color: var(--cor);
+      }
+      .gal_mini img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      @media (min-width: 1000px) {
+        .lote_dir.modo_fotos .lote_galeria {
+          flex: 1 1 auto;
+          min-height: 0;
+        }
+        .gal_palco {
+          height: auto;
+          flex: 1 1 auto;
+          min-height: 0;
         }
       }
       /* Cadeado no canto dos cards que pedem senha */
@@ -3631,6 +3803,9 @@
             <div class="lote_dir_topo">
               <h2 class="lote_h" id="lote_prev_tit">Pré-visualização</h2>
               <div class="lote_btns lote_dir_btns oculto" id="lote_dir_btns">
+                <button type="button" class="btn prim btn_icone_lote" id="btn_lote_fotos" title="Ver fotos" aria-label="Ver fotos">
+                  <svg class="ic_fotos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="15" height="13" rx="2"></rect><path d="M6 15l3.5-4 3 3 2-2 3.5 3"></path><circle cx="8" cy="9" r="1.3"></circle><path d="M21 8v11a2 2 0 0 1-2 2H7"></path></svg><svg class="ic_pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>
+                </button>
                 <button type="button" class="btn prim" id="btn_lote_baixar">Baixar este PDF</button>
                 <button type="button" class="btn oculto" id="btn_lote_imp_um">Imprimir este RDO</button>
               </div>
@@ -3638,11 +3813,30 @@
             <p class="ajuda lote_prev_vazia">Toque num RDO da lista para ver o PDF aqui.</p>
             <p class="ajuda lote_prev_dica" id="lote_prev_info"></p>
             <div id="lote_preview" class="lote_preview zoom_pdf"></div>
+            <div class="lote_galeria" id="lote_galeria">
+              <div class="gal_palco" id="gal_palco">
+                <img id="gal_img" alt="" draggable="false" />
+                <div class="gal_aviso" id="gal_aviso"></div>
+                <button type="button" class="gal_seta gal_esq" id="gal_ant" title="Foto anterior" aria-label="Foto anterior">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+                </button>
+                <button type="button" class="gal_seta gal_dir" id="gal_prox" title="Próxima foto" aria-label="Próxima foto">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+                </button>
+                <div class="gal_topo">
+                  <span id="gal_cont">1 / 1</span>
+                  <button type="button" class="gal_btn" id="gal_baixar" title="Baixar esta foto" aria-label="Baixar esta foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="gal_mini" id="gal_mini"></div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.22</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.23</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10046,6 +10240,7 @@
           if ($('lote_l' + i)) $('lote_l' + i).setAttribute('data-sel', '');
           $('lote_prev_tit').textContent = d.nome_arq;
           $('lote_dir_btns').classList.add('oculto');
+          if (GAL.d) abrir_galeria(d);
           $('lote_prev_info').textContent = 'Montando o PDF…';
           $('lote_dir').classList.remove('vazia');
           $('lote_preview').innerHTML = '';
@@ -10081,6 +10276,186 @@
         });
         $('btn_lote_imp_um').addEventListener('click', () => {
           if (prev_atual) imprimir_idx(prev_atual.i);
+        });
+
+        /* ---------- Galeria de fotos do RDO aberto ---------- */
+        const GAL = { d: null, i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0 };
+        const miniatura = u => (/lh3\.googleusercontent\.com\/d\//.test(u) ? u + '=w240' : u);
+        function abrir_galeria(d) {
+          GAL.d = d;
+          GAL.i = 0;
+          $('lote_dir').classList.add('modo_fotos');
+          $('btn_lote_fotos').title = 'Ver PDF';
+          $('btn_lote_fotos').setAttribute('aria-label', 'Ver PDF');
+          $('gal_mini').innerHTML = d.fotos
+            .map((u, k) => `<button type="button" data-k="${k}" aria-label="Foto ${k + 1}"><img src="${esc_html(miniatura(u))}" alt="" loading="lazy" draggable="false" /></button>`)
+            .join('');
+          mostrar_foto(0);
+        }
+        function fechar_galeria() {
+          GAL.d = null;
+          $('lote_dir').classList.remove('modo_fotos');
+          $('btn_lote_fotos').title = 'Ver fotos';
+          $('btn_lote_fotos').setAttribute('aria-label', 'Ver fotos');
+          $('gal_img').removeAttribute('src');
+        }
+        function mostrar_foto(k) {
+          const fotos = GAL.d ? GAL.d.fotos : [];
+          const img = $('gal_img');
+          $('gal_aviso').textContent = fotos.length ? 'Carregando a foto…' : 'Este RDO não tem fotos.';
+          $('gal_cont').parentNode.style.display = fotos.length ? '' : 'none';
+          img.style.display = 'none';
+          if (!fotos.length) {
+            $('gal_ant').disabled = $('gal_prox').disabled = true;
+            return;
+          }
+          GAL.i = Math.max(0, Math.min(fotos.length - 1, k));
+          $('gal_cont').textContent = GAL.i + 1 + ' / ' + fotos.length;
+          $('gal_ant').disabled = GAL.i === 0;
+          $('gal_prox').disabled = GAL.i === fotos.length - 1;
+          document.querySelectorAll('#gal_mini button').forEach(b => b.classList.toggle('atual', +b.dataset.k === GAL.i));
+          const atual = $('gal_mini').querySelector('button.atual');
+          if (atual) atual.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+          const vez = GAL.i;
+          img.onload = () => {
+            if (vez !== GAL.i) return;
+            $('gal_aviso').textContent = '';
+            img.style.display = 'block';
+            encaixar_foto();
+          };
+          img.onerror = () => {
+            if (vez === GAL.i) $('gal_aviso').textContent = 'Não foi possível abrir esta foto.';
+          };
+          img.src = fotos[GAL.i];
+        }
+        // Foto inteira dentro do quadro, centralizada
+        function encaixar_foto() {
+          const img = $('gal_img'),
+            p = $('gal_palco');
+          if (!img.naturalWidth) return;
+          const W = p.clientWidth,
+            H = p.clientHeight;
+          const k = Math.min(W / img.naturalWidth, H / img.naturalHeight);
+          GAL.bw = img.naturalWidth * k;
+          GAL.bh = img.naturalHeight * k;
+          GAL.z = 1;
+          GAL.x = (W - GAL.bw) / 2;
+          GAL.y = (H - GAL.bh) / 2;
+          desenhar_foto();
+        }
+        function desenhar_foto() {
+          const p = $('gal_palco'),
+            W = p.clientWidth,
+            H = p.clientHeight;
+          const w = GAL.bw * GAL.z,
+            h = GAL.bh * GAL.z;
+          // não deixa a foto fugir do quadro
+          GAL.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, GAL.x));
+          GAL.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, GAL.y));
+          const img = $('gal_img');
+          img.style.width = w + 'px';
+          img.style.height = h + 'px';
+          img.style.left = GAL.x + 'px';
+          img.style.top = GAL.y + 'px';
+          $('gal_palco').style.cursor = GAL.z > 1 ? '' : 'default';
+        }
+        function zoom_foto(novo, cx, cy) {
+          novo = Math.max(1, Math.min(8, novo));
+          const r = $('gal_palco').getBoundingClientRect();
+          const px = cx - r.left,
+            py = cy - r.top;
+          GAL.x = px - ((px - GAL.x) * novo) / GAL.z;
+          GAL.y = py - ((py - GAL.y) * novo) / GAL.z;
+          GAL.z = novo;
+          desenhar_foto();
+        }
+        $('btn_lote_fotos').addEventListener('click', () => {
+          if ($('lote_dir').classList.contains('modo_fotos')) fechar_galeria();
+          else if (prev_atual) abrir_galeria(prev_atual.d);
+        });
+        $('gal_ant').addEventListener('click', () => mostrar_foto(GAL.i - 1));
+        $('gal_prox').addEventListener('click', () => mostrar_foto(GAL.i + 1));
+        $('gal_mini').addEventListener('click', ev => {
+          const b = ev.target.closest('button[data-k]');
+          if (b) mostrar_foto(+b.dataset.k);
+        });
+        $('gal_baixar').addEventListener('click', async () => {
+          if (!GAL.d || !GAL.d.fotos.length) return;
+          const url = GAL.d.fotos[GAL.i],
+            nome = `${GAL.d.nome_arq} - foto ${pad2(GAL.i + 1)}.jpg`;
+          try {
+            const blob = await (await fetch(url, { mode: 'cors' })).blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = nome;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          } catch (e) {
+            window.open(url, '_blank'); // sem permissão para baixar direto: abre a foto para salvar
+          }
+        });
+        // zoom com a roda do mouse, arrastar com o mouse ou o dedo, pinça com dois dedos, dois cliques/toques
+        const palco = $('gal_palco'),
+          toques = new Map();
+        let pinca = null,
+          ultimo_toque = 0;
+        palco.addEventListener(
+          'wheel',
+          e => {
+            if (!GAL.d) return;
+            e.preventDefault();
+            zoom_foto(GAL.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
+          },
+          { passive: false }
+        );
+        palco.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          palco.setPointerCapture(e.pointerId);
+          toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (toques.size === 2) {
+            const [a, b] = [...toques.values()];
+            pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), z: GAL.z };
+          }
+          palco.classList.add('arrastando');
+        });
+        palco.addEventListener('pointermove', e => {
+          const ant = toques.get(e.pointerId);
+          if (!ant) return;
+          const agora = { x: e.clientX, y: e.clientY };
+          toques.set(e.pointerId, agora);
+          if (toques.size === 2 && pinca) {
+            const [a, b] = [...toques.values()];
+            zoom_foto((pinca.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinca.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+          } else if (toques.size === 1) {
+            GAL.x += agora.x - ant.x;
+            GAL.y += agora.y - ant.y;
+            desenhar_foto();
+          }
+        });
+        const soltar = e => {
+          toques.delete(e.pointerId);
+          if (toques.size < 2) pinca = null;
+          if (!toques.size) palco.classList.remove('arrastando');
+        };
+        palco.addEventListener('pointerup', e => {
+          soltar(e);
+          if (e.pointerType === 'touch') {
+            const t = Date.now();
+            if (t - ultimo_toque < 300) zoom_foto(GAL.z > 1 ? 1 : 2.5, e.clientX, e.clientY);
+            ultimo_toque = t;
+          }
+        });
+        palco.addEventListener('pointercancel', soltar);
+        palco.addEventListener('dblclick', e => {
+          if (!e.target.closest('button')) zoom_foto(GAL.z > 1 ? 1 : 2.5, e.clientX, e.clientY);
+        });
+        document.addEventListener('keydown', e => {
+          if (!GAL.d || tela_atual !== 'lote' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+          if (e.key === 'ArrowLeft') mostrar_foto(GAL.i - 1);
+          if (e.key === 'ArrowRight') mostrar_foto(GAL.i + 1);
+        });
+        window.addEventListener('resize', () => {
+          if (GAL.d) encaixar_foto();
         });
 
         $('btn_lote_parar').addEventListener('click', () => {
