@@ -535,6 +535,7 @@
       html[data-tema='escuro'] input[type='date'],
       html[data-tema='escuro'] input[type='time'],
       html[data-tema='escuro'] input[type='search'],
+      html[data-tema='escuro'] input[type='password'],
       html[data-tema='escuro'] select,
       html[data-tema='escuro'] textarea {
         background: var(--sup);
@@ -875,6 +876,7 @@
       input[type='date'],
       input[type='time'],
       input[type='search'],
+      input[type='password'],
       select,
       textarea {
         width: 100%;
@@ -1246,6 +1248,41 @@
       .aviso_app .btn {
         width: 100%;
         margin-top: 8px;
+      }
+      /* Senha de Visitas e Projetos */
+      .senha_tela .box {
+        max-width: 340px;
+        width: 100%;
+        text-align: left;
+      }
+      .senha_tela h2 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        color: var(--titulo) !important;
+      }
+      .senha_tela p {
+        margin: 0 0 12px;
+        font-size: 15px;
+        color: var(--sub);
+      }
+      .senha_tela input {
+        text-align: center;
+        font-size: 22px;
+        letter-spacing: 6px;
+      }
+      .senha_tela .erro_msg {
+        text-align: center;
+      }
+      .senha_tela.errada .erro_msg {
+        display: block;
+      }
+      .senha_tela.errada input {
+        border-color: var(--erro);
+      }
+      .senha_acoes {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
       }
       .spin {
         width: 42px;
@@ -3167,7 +3204,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.8</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.9</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -3232,6 +3269,19 @@
         <button type="button" class="btn" id="btn_env_fechar">Fechar</button>
         <button type="button" class="btn prim" id="btn_env_enviar" disabled>Enviar PDF</button>
       </div>
+    </div>
+
+    <div class="overlay senha_tela oculto" id="senha_tela" role="dialog" aria-modal="true" aria-labelledby="senha_titulo">
+      <form class="box" id="senha_form" autocomplete="off">
+        <h2 id="senha_titulo">Acesso restrito</h2>
+        <p id="senha_txt">Digite a senha para entrar.</p>
+        <input type="password" id="senha_campo" inputmode="numeric" maxlength="20" aria-label="Senha" />
+        <div class="erro_msg">Senha incorreta. Tente de novo.</div>
+        <div class="senha_acoes">
+          <button type="button" class="btn" id="btn_senha_cancelar">Cancelar</button>
+          <button type="submit" class="btn prim">Entrar</button>
+        </div>
+      </form>
     </div>
 
     <div class="overlay oculto" id="overlay">
@@ -4965,7 +5015,60 @@
       const eh_visita = t => t === 'visitas' || /^vis[A-Z]/.test(t);
       const pai_de = t => PAI[t] || (t === 'inicio' ? null : 'menu');
 
+      // Visitas e Projetos só abrem com senha. Vale até voltar para a tela inicial.
+      const SENHA_RESTRITA = '159357';
+      const eh_restrita = t => eh_visita(t) || t === 'escopo';
+      let acesso_liberado = false;
+      let senha_destino = null;
+
+      function pedir_senha(tela, historico) {
+        senha_destino = { tela, historico };
+        $('#senha_txt').textContent =
+          'Digite a senha para entrar em ' + (eh_visita(tela) ? 'Visitas' : 'Projetos') + '.';
+        $('#senha_tela').classList.remove('errada');
+        $('#senha_campo').value = '';
+        $('#senha_tela').classList.remove('oculto');
+        setTimeout(() => $('#senha_campo').focus(), 50);
+      }
+      function fechar_senha() {
+        $('#senha_tela').classList.add('oculto');
+        $('#senha_campo').blur();
+        senha_destino = null;
+      }
+      function conferir_senha(ev) {
+        ev.preventDefault();
+        if ($('#senha_campo').value !== SENHA_RESTRITA) {
+          $('#senha_tela').classList.add('errada');
+          $('#senha_campo').value = '';
+          $('#senha_campo').focus();
+          return;
+        }
+        const destino = senha_destino;
+        fechar_senha();
+        acesso_liberado = true;
+        if (destino) ir_para(destino.tela, destino.historico);
+      }
+      function cancelar_senha() {
+        fechar_senha();
+        // Fica onde estava (se o endereço já apontava para a tela restrita, volta para o início)
+        const seguro = eh_restrita(tela_atual) ? 'inicio' : tela_atual;
+        try {
+          history.replaceState(
+            seguro === 'inicio' ? null : { tela: seguro },
+            '',
+            location.pathname + location.search + (seguro === 'inicio' ? '' : '#' + seguro)
+          );
+        } catch (e) {}
+        if (seguro !== tela_atual || $(TELAS[tela_atual]).classList.contains('oculto')) ir_para(seguro, false);
+      }
+
       function ir_para(tela, historico = true) {
+        if (senha_destino && !eh_restrita(tela)) fechar_senha(); // ex.: botão Voltar do celular com a senha aberta
+        if (tela === 'inicio') acesso_liberado = false;
+        if (eh_restrita(tela) && !acesso_liberado) {
+          pedir_senha(tela, historico);
+          return;
+        }
         // Voltando ao Novo formulário depois de um envio (ou de guardar em Não enviados): abre já limpo
         if (tela === 'novo' && !$('#tela_sucesso').classList.contains('oculto')) {
           recarregar('novo');
@@ -5138,6 +5241,12 @@
         $('#btn_atualizar_pend').addEventListener('click', () => atualizar_pendentes(true));
 
         $$('[data-ir]').forEach(b => b.addEventListener('click', () => ir_para(b.dataset.ir)));
+        $('#senha_form').addEventListener('submit', conferir_senha);
+        $('#btn_senha_cancelar').addEventListener('click', cancelar_senha);
+        $('#senha_campo').addEventListener('input', () => $('#senha_tela').classList.remove('errada'));
+        $('#senha_tela').addEventListener('keydown', e => {
+          if (e.key === 'Escape') cancelar_senha();
+        });
         $('#btn_menu').addEventListener('click', () => {
           if (history.state && history.state.tela) history.back();
           else ir_para(pai_de(tela_atual) || 'inicio');
