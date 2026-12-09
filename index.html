@@ -1748,6 +1748,9 @@
       .lote_dir:not(.vazia) .lote_prev_vazia {
         display: none;
       }
+      #lote_prev_info:empty {
+        display: none;
+      }
       .lote_dir_topo {
         display: flex;
         flex-wrap: wrap;
@@ -3580,8 +3583,8 @@
                   <input type="search" id="lote_f_os" placeholder="Parte do número" disabled />
                 </div>
                 <div>
-                  <label class="q" for="lote_f_texto">Título, descrição ou ID</label>
-                  <input type="search" id="lote_f_texto" placeholder="Palavra ou ID do formulário" disabled />
+                  <label class="q" for="lote_f_texto">Busca (título, área, descrição, ID)</label>
+                  <input type="search" id="lote_f_texto" placeholder="Qualquer parte do texto" disabled />
                 </div>
                 <div>
                   <label class="q" for="lote_f_fotos">Fotos</label>
@@ -3633,15 +3636,13 @@
               </div>
             </div>
             <p class="ajuda lote_prev_vazia">Toque num RDO da lista para ver o PDF aqui.</p>
-            <p class="ajuda lote_prev_dica" id="lote_prev_info">
-              No celular, use dois dedos (ou toque duas vezes) para dar zoom. No computador, Ctrl + roda do mouse.
-            </p>
+            <p class="ajuda lote_prev_dica" id="lote_prev_info"></p>
             <div id="lote_preview" class="lote_preview zoom_pdf"></div>
           </div>
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.21</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.22</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9947,9 +9948,7 @@
               fotos = v('lote_f_fotos'),
               sit = v('lote_f_sit');
             // Texto que bate com o ID de um formulário: mostra esse(s) RDO(s) sem olhar os outros filtros
-            const por_id = txt.length >= 3 ? MONTADOS.filter(({ r }) => norm(r['ID']).includes(txt)) : [];
-            if (por_id.length) lista = por_id;
-            else lista = MONTADOS.filter(({ r, d }) => {
+            lista = MONTADOS.filter(({ r, d }) => {
               if (area && r['Área'] !== area) return false;
               if (sub && r['Subárea'] !== sub) return false;
               if (mes && r['Data da atividade'].slice(3) !== mes) return false;
@@ -9982,7 +9981,16 @@
               if (
                 txt &&
                 !norm(
-                  [r['ID'], r['Título da atividade'], r['Descrição geral'], r._ativ, r['Descritivo das interferências']].join(' ')
+                  [
+                    r['ID'],
+                    r['Área'],
+                    r['Subárea'],
+                    r['Título da atividade'],
+                    r['Número da OS'],
+                    r['Descrição geral'],
+                    r._ativ,
+                    r['Descritivo das interferências']
+                  ].join(' ')
                 ).includes(txt)
               )
                 return false;
@@ -9992,6 +10000,8 @@
               if (sit === 'pend' && !d.pendencias.length) return false;
               return true;
             });
+            // Nada com os filtros, mas o texto é parte de um ID: mostra esse formulário mesmo assim
+            if (!lista.length && txt.length >= 3) lista = MONTADOS.filter(({ r }) => norm(r['ID']).includes(txt));
           }
           const sinal = -1; // mais recentes primeiro
           lista = lista
@@ -10044,9 +10054,9 @@
             if (vez !== vez_prev) return; // outro RDO foi escolhido enquanto este montava
             prev_atual = { d, i, pags };
             pags.forEach(c => $('lote_preview').appendChild(c));
-            $('lote_prev_info').textContent =
-              (avisos.length ? '⚠ Não abriram sem login: ' + avisos.join('; ') + '. Use "Imprimir este RDO".\n' : '') +
-              'Zoom: dois dedos ou dois toques no celular; Ctrl + roda do mouse no computador.';
+            $('lote_prev_info').textContent = avisos.length
+              ? '⚠ Não abriram sem login: ' + avisos.join('; ') + '. Use "Imprimir este RDO".'
+              : '';
             $('btn_lote_imp_um').classList.toggle('oculto', !avisos.length);
             $('lote_dir_btns').classList.remove('oculto');
           } catch (e) {
