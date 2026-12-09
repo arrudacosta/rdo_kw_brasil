@@ -1992,6 +1992,38 @@
         user-select: none;
         -webkit-user-drag: none;
       }
+      #gal_video {
+        position: absolute;
+        inset: 0 0 0 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: none;
+        background: #000;
+      }
+      .gal_palco.com_video {
+        cursor: default;
+      }
+      .gal_palco.com_video .gal_seta {
+        top: auto;
+        bottom: 60px;
+        transform: none;
+      }
+      .gal_mini button {
+        position: relative;
+      }
+      .gal_play {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .gal_play svg {
+        width: 30px;
+        height: 30px;
+      }
       .gal_aviso {
         position: absolute;
         inset: 0;
@@ -2050,6 +2082,10 @@
         gap: 8px;
       }
       .gal_topo span {
+        max-width: 60vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         background: rgba(0, 0, 0, 0.55);
         color: #fff;
         font-size: 13px;
@@ -3816,6 +3852,7 @@
             <div class="lote_galeria" id="lote_galeria">
               <div class="gal_palco" id="gal_palco">
                 <img id="gal_img" alt="" draggable="false" />
+                <iframe id="gal_video" title="Vídeo do RDO" allow="autoplay; fullscreen" allowfullscreen></iframe>
                 <div class="gal_aviso" id="gal_aviso"></div>
                 <button type="button" class="gal_seta gal_esq" id="gal_ant" title="Foto anterior" aria-label="Foto anterior">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
@@ -3836,7 +3873,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.23</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.24</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9231,6 +9268,26 @@
           return { rows, curto, classe, esp, tem_esp: !!e, esp_dias, esp_nomes: Object.keys(esp).length, falta };
         }
 
+        // Arquivos enviados no RDO (para a galeria): fotos da atividade, outras fotos e foto do formulário de interferência
+        function midias_do_rdo(r) {
+          const lista = [],
+            vistos = new Set();
+          [
+            ['Fotos da atividade', 'Foto da atividade'],
+            ['Outras fotos', 'Outra foto'],
+            ['Foto do formulário de interferências', 'Formulário de interferência']
+          ].forEach(([col, grupo]) =>
+            urls(r[col]).forEach(u => {
+              const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+              const fid = m ? m[1] : '';
+              const chave = fid || u;
+              if (vistos.has(chave)) return;
+              vistos.add(chave);
+              lista.push({ fid, url: u, grupo, tipo: 'foto', nome: '' });
+            })
+          );
+          return lista;
+        }
         function montar(r) {
           const g = h => (r[h] || '').trim();
           const pend = [];
@@ -9310,6 +9367,7 @@
             ativ: r._ativ,
             fotos,
             pendencias: [...new Set(pend)],
+            midias: midias_do_rdo(r),
             nome_arq:
               `${g('ID')} - ${data.replace(/\//g, '.')} - ${g('Área')} - ${g('Subárea')} (${g('Supervisor')})`.replace(
                 /[\\/:*?"<>|]/g,
@@ -10279,18 +10337,62 @@
         });
 
         /* ---------- Galeria de fotos do RDO aberto ---------- */
-        const GAL = { d: null, i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0 };
-        const miniatura = u => (/lh3\.googleusercontent\.com\/d\//.test(u) ? u + '=w240' : u);
-        function abrir_galeria(d) {
+        // Mostra tudo o que foi enviado no RDO: fotos da atividade, outras fotos, formulário de interferência e vídeos
+        const GAL = { d: null, itens: [], i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0 };
+        const TIPOS_RDO = {}; // id do RDO -> tipos dos arquivos (foto/vídeo) vindos do servidor
+        const ver_imagem = (it, lado) =>
+          it.fid ? 'https://lh3.googleusercontent.com/d/' + it.fid + (lado ? '=w' + lado : '') : it.url;
+        const IC_PLAY =
+          '<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,.55)"></circle><path d="M10 8l6 4-6 4z"></path></svg>';
+        function montar_miniaturas() {
+          $('gal_mini').innerHTML = GAL.itens
+            .map((it, k) => {
+              const capa = it.thumb || (it.tipo === 'foto' || it.tipo === 'video' ? ver_imagem(it, 240) : '');
+              return (
+                `<button type="button" data-k="${k}" title="${esc_html(it.grupo + (it.nome ? ' · ' + it.nome : ''))}" aria-label="${esc_html(it.grupo)} ${k + 1}">` +
+                (capa ? `<img src="${esc_html(capa)}" alt="" loading="lazy" draggable="false" />` : '') +
+                (it.tipo === 'video' ? `<span class="gal_play">${IC_PLAY}</span>` : '') +
+                `</button>`
+              );
+            })
+            .join('');
+        }
+        async function abrir_galeria(d) {
           GAL.d = d;
+          GAL.itens = (d.midias || []).map(it => Object.assign({}, it));
+          if (!GAL.itens.length) GAL.itens = d.fotos.map(u => ({ fid: '', url: u, grupo: 'Foto', tipo: 'foto', nome: '' }));
           GAL.i = 0;
           $('lote_dir').classList.add('modo_fotos');
           $('btn_lote_fotos').title = 'Ver PDF';
           $('btn_lote_fotos').setAttribute('aria-label', 'Ver PDF');
-          $('gal_mini').innerHTML = d.fotos
-            .map((u, k) => `<button type="button" data-k="${k}" aria-label="Foto ${k + 1}"><img src="${esc_html(miniatura(u))}" alt="" loading="lazy" draggable="false" /></button>`)
-            .join('');
+          aplicar_tipos(d.id);
+          montar_miniaturas();
           mostrar_foto(0);
+          if (!TIPOS_RDO[d.id] && GAL.itens.some(it => it.fid)) {
+            try {
+              const url =
+                SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=rdoMidias&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(d.id);
+              const resp = await (await fetch(url, { redirect: 'follow' })).json();
+              if (resp.ok) TIPOS_RDO[d.id] = resp.itens || [];
+            } catch (e) {
+              console.warn('Tipos dos arquivos não carregados:', e);
+            }
+            if (GAL.d === d && TIPOS_RDO[d.id]) {
+              aplicar_tipos(d.id);
+              montar_miniaturas();
+              mostrar_foto(GAL.i);
+            }
+          }
+        }
+        function aplicar_tipos(id) {
+          const tipos = TIPOS_RDO[id];
+          if (!tipos) return;
+          const por_fid = {};
+          tipos.forEach(t => (por_fid[t.fid] = t));
+          GAL.itens.forEach(it => {
+            const t = por_fid[it.fid];
+            if (t) Object.assign(it, { tipo: t.tipo, nome: t.nome || '', thumb: t.thumb || '' });
+          });
         }
         function fechar_galeria() {
           GAL.d = null;
@@ -10298,24 +10400,38 @@
           $('btn_lote_fotos').title = 'Ver fotos';
           $('btn_lote_fotos').setAttribute('aria-label', 'Ver fotos');
           $('gal_img').removeAttribute('src');
+          $('gal_video').removeAttribute('src');
         }
         function mostrar_foto(k) {
-          const fotos = GAL.d ? GAL.d.fotos : [];
-          const img = $('gal_img');
-          $('gal_aviso').textContent = fotos.length ? 'Carregando a foto…' : 'Este RDO não tem fotos.';
-          $('gal_cont').parentNode.style.display = fotos.length ? '' : 'none';
+          const itens = GAL.d ? GAL.itens : [];
+          const img = $('gal_img'),
+            vid = $('gal_video');
+          $('gal_aviso').textContent = itens.length ? 'Carregando…' : 'Este RDO não tem fotos nem vídeos.';
+          $('gal_cont').parentNode.style.display = itens.length ? '' : 'none';
           img.style.display = 'none';
-          if (!fotos.length) {
+          vid.style.display = 'none';
+          if (!itens.length) {
             $('gal_ant').disabled = $('gal_prox').disabled = true;
             return;
           }
-          GAL.i = Math.max(0, Math.min(fotos.length - 1, k));
-          $('gal_cont').textContent = GAL.i + 1 + ' / ' + fotos.length;
+          GAL.i = Math.max(0, Math.min(itens.length - 1, k));
+          const it = itens[GAL.i];
+          $('gal_cont').textContent = GAL.i + 1 + ' / ' + itens.length + ' · ' + it.grupo + (it.tipo === 'video' ? ' (vídeo)' : '');
           $('gal_ant').disabled = GAL.i === 0;
-          $('gal_prox').disabled = GAL.i === fotos.length - 1;
+          $('gal_prox').disabled = GAL.i === itens.length - 1;
+          $('gal_palco').classList.toggle('com_video', it.tipo === 'video' || it.tipo === 'outro');
           document.querySelectorAll('#gal_mini button').forEach(b => b.classList.toggle('atual', +b.dataset.k === GAL.i));
           const atual = $('gal_mini').querySelector('button.atual');
           if (atual) atual.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+          if ((it.tipo === 'video' || it.tipo === 'outro') && it.fid) {
+            // vídeo: toca no próprio player do servidor de arquivos
+            img.removeAttribute('src');
+            vid.src = 'https://drive.google.com/file/d/' + it.fid + '/preview';
+            vid.style.display = 'block';
+            $('gal_aviso').textContent = '';
+            return;
+          }
+          vid.removeAttribute('src');
           const vez = GAL.i;
           img.onload = () => {
             if (vez !== GAL.i) return;
@@ -10324,9 +10440,9 @@
             encaixar_foto();
           };
           img.onerror = () => {
-            if (vez === GAL.i) $('gal_aviso').textContent = 'Não foi possível abrir esta foto.';
+            if (vez === GAL.i) $('gal_aviso').textContent = 'Não foi possível abrir este arquivo aqui. Use o botão de baixar para abrir.';
           };
-          img.src = fotos[GAL.i];
+          img.src = ver_imagem(it, 2000);
         }
         // Foto inteira dentro do quadro, centralizada
         function encaixar_foto() {
@@ -10380,9 +10496,14 @@
           if (b) mostrar_foto(+b.dataset.k);
         });
         $('gal_baixar').addEventListener('click', async () => {
-          if (!GAL.d || !GAL.d.fotos.length) return;
-          const url = GAL.d.fotos[GAL.i],
-            nome = `${GAL.d.nome_arq} - foto ${pad2(GAL.i + 1)}.jpg`;
+          if (!GAL.d || !GAL.itens.length) return;
+          const it = GAL.itens[GAL.i];
+          if (it.tipo !== 'foto') {
+            window.open(it.fid ? 'https://drive.google.com/uc?export=download&id=' + it.fid : it.url, '_blank');
+            return;
+          }
+          const url = ver_imagem(it, 0) + (it.fid ? '=s0' : ''),
+            nome = `${GAL.d.nome_arq} - ${pad2(GAL.i + 1)} ${it.grupo.toLowerCase()}.jpg`;
           try {
             const blob = await (await fetch(url, { mode: 'cors' })).blob();
             const a = document.createElement('a');
@@ -10391,7 +10512,7 @@
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 60000);
           } catch (e) {
-            window.open(url, '_blank'); // sem permissão para baixar direto: abre a foto para salvar
+            window.open(it.url, '_blank'); // sem permissão para baixar direto: abre o arquivo para salvar
           }
         });
         // zoom com a roda do mouse, arrastar com o mouse ou o dedo, pinça com dois dedos, dois cliques/toques
@@ -10402,14 +10523,14 @@
         palco.addEventListener(
           'wheel',
           e => {
-            if (!GAL.d) return;
+            if (!GAL.d || palco.classList.contains('com_video')) return;
             e.preventDefault();
             zoom_foto(GAL.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
           },
           { passive: false }
         );
         palco.addEventListener('pointerdown', e => {
-          if (e.target.closest('button')) return;
+          if (e.target.closest('button') || palco.classList.contains('com_video')) return;
           palco.setPointerCapture(e.pointerId);
           toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (toques.size === 2) {
