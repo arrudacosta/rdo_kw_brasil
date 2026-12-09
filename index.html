@@ -1812,18 +1812,63 @@
         margin-top: 10px;
         accent-color: var(--cor);
       }
+      /* Pré-visualização: uma folha embaixo da outra, na largura toda, com zoom */
       .lote_preview {
-        margin-top: 12px;
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
+        margin-top: 10px;
       }
       .lote_preview canvas {
-        width: 220px;
-        max-width: calc(50% - 5px);
+        display: block;
+        width: calc(100% * var(--zoom, 1));
+        max-width: none;
+        height: auto;
+        margin: 0 0 12px;
         border: 1px solid #ddd;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
         background: #fff;
+      }
+      .lote_dir.vazia .lote_prev_dica,
+      .lote_dir:not(.vazia) .lote_prev_vazia {
+        display: none;
+      }
+      /* Celular: uma coluna só; o quadro da pré-visualização só aparece quando tem PDF */
+      @media (max-width: 899px) {
+        .lote_dir.vazia {
+          display: none;
+        }
+      }
+      /* Tela larga (computador, tablet deitado): filtros à esquerda, PDF à direita (~70%) */
+      @media (min-width: 900px) {
+        body.tela_lote_ativa .wrap {
+          max-width: 1680px;
+        }
+        .lote_grade {
+          display: grid;
+          grid-template-columns: minmax(320px, 30%) 1fr;
+          gap: 12px;
+          align-items: start;
+        }
+        .lote_esq .card:last-child {
+          margin-bottom: 0;
+        }
+        .lote_dir {
+          position: sticky;
+          top: 66px;
+          margin-bottom: 0;
+          display: flex;
+          flex-direction: column;
+          height: calc(var(--alt_tela, 100vh) - 78px);
+        }
+        .lote_dir .lote_preview {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow: auto;
+          border-radius: 8px;
+          background: var(--fundo, #eee);
+          padding: 12px;
+        }
+        .lote_dir.vazia .lote_preview {
+          display: none;
+        }
       }
       /* Cadeado no canto dos cards que pedem senha */
       .mod_card .cadeado {
@@ -3389,6 +3434,8 @@
 
       <div class="tela oculto" id="tela_lote">
         <div class="secao_head">Gerador de RDOs em lote<small>PDFs no layout aprovado, com os dados do banco de dados.</small></div>
+        <div class="lote_grade">
+        <div class="lote_esq">
         <div class="card lote_cx">
           <h2 class="lote_h"><span class="lote_n">1</span>Dados</h2>
           <p class="ajuda">Abas usadas: <b>RDO</b>, <b>Dados</b> e <b>Espelho de ponto</b>. Os dados vêm direto do banco de dados.</p>
@@ -3443,11 +3490,18 @@
           </p>
           <progress id="lote_prog" value="0" max="1" style="display: none"></progress>
           <div id="lote_status" class="lote_status"></div>
-          <div id="lote_preview" class="lote_preview"></div>
+        </div>
+        </div>
+        <div class="card lote_dir vazia" id="lote_dir">
+          <h2 class="lote_h">Pré-visualização</h2>
+          <p class="ajuda lote_prev_vazia">Toque em "Pré-visualizar o 1º" para ver o PDF aqui.</p>
+          <p class="ajuda lote_prev_dica">No celular, use dois dedos (ou toque duas vezes) para dar zoom. No computador, Ctrl + roda do mouse.</p>
+          <div id="lote_preview" class="lote_preview zoom_pdf"></div>
+        </div>
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.11</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.12</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5325,6 +5379,7 @@
         if (tela === 'visDet' && !vis_detalhe_id) tela = 'visEnv';
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
+        document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
         Object.entries(TELAS).forEach(([k, sel]) => $(sel).classList.toggle('oculto', k !== tela));
         $('#barra').classList.toggle('oculto', tela === 'inicio');
         $('#barra_titulo').textContent = TITULOS[tela] || '';
@@ -7296,7 +7351,7 @@
       async function abrir_relatorio_visita(v) {
         rel_atual = v;
         rel_folhas = null;
-        if ($('#rel_folha').zerarZoom) $('#rel_folha').zerarZoom();
+        if ($('#rel_folha').zerar_zoom) $('#rel_folha').zerar_zoom();
         const tela = $('#rel_visita'),
           folha = $('#rel_folha');
         folha.innerHTML =
@@ -7936,7 +7991,7 @@
         env_atual = v;
         env_folhas = null;
         env_para = [];
-        if ($('#env_previa').zerarZoom) $('#env_previa').zerarZoom();
+        if ($('#env_previa').zerar_zoom) $('#env_previa').zerar_zoom();
         const tela = $('#env_visita');
         $('#env_sub').textContent = `${v.area} · ${v.subarea} · visita de ${v.data} · ${v.id}`;
         $('#env_busca').value = '';
@@ -8552,7 +8607,10 @@
       function ativar_zoom_pdf(box) {
         let z = 1,
           ini = null;
-        const rolador = () => box.closest('.rel_tela') || document.scrollingElement;
+        const rolador = () =>
+          box.closest('.rel_tela') ||
+          (getComputedStyle(box).overflowY === 'auto' ? box : null) ||
+          document.scrollingElement;
         const aplicar = (novo, cx, cy) => {
           novo = Math.min(4, Math.max(1, novo));
           const r = box.getBoundingClientRect(),
@@ -8564,7 +8622,7 @@
           box.scrollLeft = fx * z - (cx - r.left);
           rol.scrollTop = fy * z - (cy - r.top);
         };
-        box.zerarZoom = () => {
+        box.zerar_zoom = () => {
           z = 1;
           box.style.setProperty('--zoom', 1);
           box.scrollLeft = 0;
@@ -8598,7 +8656,7 @@
               const agora = Date.now();
               if (agora - (box._ult || 0) < 300) {
                 e.preventDefault();
-                z > 1 ? box.zerarZoom() : aplicar(2, e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                z > 1 ? box.zerar_zoom() : aplicar(2, e.changedTouches[0].clientX, e.changedTouches[0].clientY);
               }
               box._ult = agora;
             }
@@ -8617,6 +8675,24 @@
         );
       }
       document.querySelectorAll('.zoom_pdf').forEach(ativar_zoom_pdf);
+
+      // Gerador em lote: mostra o quadro da pré-visualização quando chega PDF e volta o zoom ao normal
+      (() => {
+        const prev = $('#lote_preview');
+        if (!prev) return;
+        let tinha = false;
+        new MutationObserver(() => {
+          const tem = prev.children.length > 0;
+          $('#lote_dir').classList.toggle('vazia', !tem);
+          if (tem && !tinha) {
+            if (prev.zerar_zoom) prev.zerar_zoom();
+            prev.scrollTop = 0;
+            if (!matchMedia('(min-width: 900px)').matches)
+              $('#lote_dir').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          tinha = tem;
+        }).observe(prev, { childList: true });
+      })();
 
       /* ---------- Cor do sistema (paletas) ---------- */
       const CORES_META = {"verde": {"claro": "#215e3c", "escuro": "#2f7d52"}, "azul": {"claro": "#213d5e", "escuro": "#2f537d"}, "indigo": {"claro": "#21275e", "escuro": "#2f377d"}, "turquesa": {"claro": "#215a5e", "escuro": "#2f787d"}, "roxo": {"claro": "#42215e", "escuro": "#592f7d"}, "rosa": {"claro": "#5e2140", "escuro": "#7d2f56"}, "vermelho": {"claro": "#60221f", "escuro": "#7f302d"}, "marrom": {"claro": "#523c2d", "escuro": "#6d513f"}, "grafite": {"claro": "#3c4043", "escuro": "#51565b"}};
