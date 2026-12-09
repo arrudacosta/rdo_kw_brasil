@@ -1,8 +1,8 @@
 // Service worker do formulário KW Brasil.
 // Guarda os arquivos do formulário no aparelho para ele abrir mesmo sem internet.
 // Com internet, sempre busca a versão mais nova primeiro.
-const CACHE = 'kw-form-v2';   // mudar este nome força todos os aparelhos a trocarem os arquivos guardados
-const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'kw-form-v3';   // mudar este nome força todos os aparelhos a trocarem os arquivos guardados
+const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
