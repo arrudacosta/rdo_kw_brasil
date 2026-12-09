@@ -1678,7 +1678,7 @@
       .mod_card.breve .mod_ic {
         background: #f1efec;
       }
-      /* ----- Gerador de RDOs em lote ----- */
+      /* ----- Visualizar RDOs (gerador em lote) ----- */
       .lote_h {
         display: flex;
         align-items: center;
@@ -1686,18 +1686,6 @@
         margin: 0 0 10px;
         font-size: 17px;
         color: var(--titulo) !important;
-      }
-      .lote_n {
-        background: var(--cor);
-        color: #fff;
-        border-radius: 50%;
-        width: 24px;
-        height: 24px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 13px;
-        flex: 0 0 auto;
       }
       .lote_cx .ajuda {
         margin: 6px 0 0;
@@ -2684,7 +2672,7 @@
             <span class="mod_ic">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2C17.5523 2 18 2.44772 18 3V7H21C21.5523 7 22 7.44772 22 8V18C22 18.5523 21.5523 19 21 19H18V21C18 21.5523 17.5523 22 17 22H7C6.44772 22 6 21.5523 6 21V19H3C2.44772 19 2 18.5523 2 18V8C2 7.44772 2.44772 7 3 7H6V3C6 2.44772 6.44772 2 7 2H17ZM16 17H8V20H16V17ZM20 9H4V17H6V16C6 15.4477 6.44772 15 7 15H17C17.5523 15 18 15.4477 18 16V17H20V9ZM8 10V12H5V10H8ZM16 4H8V7H16V4Z"></path></svg>
             </span>
-            <strong>Gerador de RDOs em lote</strong>
+            <strong>Visualizar RDOs</strong>
             <small>Gera os PDFs dos RDOs de uma vez, direto do banco de dados</small>
           </button>
 
@@ -3433,11 +3421,10 @@
       </div>
 
       <div class="tela oculto" id="tela_lote">
-        <div class="secao_head">Gerador de RDOs em lote<small>PDFs no layout aprovado, com os dados do banco de dados.</small></div>
         <div class="lote_grade">
         <div class="lote_esq">
         <div class="card lote_cx">
-          <h2 class="lote_h"><span class="lote_n">1</span>Dados</h2>
+          <h2 class="lote_h">Dados</h2>
           <p class="ajuda">Abas usadas: <b>RDO</b>, <b>Dados</b> e <b>Espelho de ponto</b>. Os dados vêm direto do banco de dados.</p>
           <div class="lote_btns">
             <button type="button" class="btn prim" id="btn_lote_atualizar">Atualizar dados</button>
@@ -3445,7 +3432,7 @@
           <div id="lote_info" class="lote_info"></div>
         </div>
         <div class="card lote_cx">
-          <h2 class="lote_h"><span class="lote_n">2</span>O que gerar</h2>
+          <h2 class="lote_h">O que gerar</h2>
           <div class="lote_linha">
             <div>
               <label class="q" for="lote_f_par">Área - Subárea</label>
@@ -3474,7 +3461,7 @@
           </div>
         </div>
         <div class="card lote_cx">
-          <h2 class="lote_h"><span class="lote_n">3</span>Gerar PDFs</h2>
+          <h2 class="lote_h">Gerar PDFs</h2>
           <div class="lote_btns">
             <button type="button" class="btn prim" id="btn_lote_pasta" disabled>Escolher pasta e gerar</button>
             <button type="button" class="btn" id="btn_lote_zip" disabled>Gerar e baixar ZIP</button>
@@ -3501,7 +3488,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.12</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.13</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5289,7 +5276,7 @@
         detalhe: 'Formulário enviado',
         pendentes: 'Pendentes',
         escopo: 'Projetos',
-        lote: 'Gerador de RDOs em lote'
+        lote: 'Visualizar RDOs'
       };
       let tela_atual = 'inicio';
       // Espaço extra no fim da página só enquanto a barra Voltar/Avançar estiver visível
@@ -5318,7 +5305,7 @@
       // Visitas e Projetos só abrem com senha. Vale até voltar para a tela inicial.
       const SENHA_RESTRITA = '159357';
       const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote';
-      const nome_restrita = t => (eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Gerador de RDOs em lote' : 'Projetos');
+      const nome_restrita = t => (eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : 'Projetos');
       let acesso_liberado = false;
       let senha_destino = null;
 
@@ -8767,7 +8754,7 @@
       });
     </script>
     <script>
-      /* ================= Gerador de RDOs em lote =================
+      /* ================= Visualizar RDOs (gerador em lote) =================
        * Mesmo gerador do arquivo "Gerador de RDO" (layout aprovado), agora lendo direto do banco de dados:
        * abas RDO, Dados e Espelho de ponto, buscadas pelo servidor. Nada é enviado: os PDFs são montados aqui no aparelho.
        */
