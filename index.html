@@ -1678,6 +1678,31 @@
       .mod_card.breve .mod_ic {
         background: #f1efec;
       }
+      /* Cadeado no canto dos cards que pedem senha */
+      .mod_card .cadeado {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--cor_suave);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mod_card .cadeado svg {
+        width: 17px;
+        height: 17px;
+        fill: var(--cor_esc);
+      }
+      html[data-tema='escuro'] .mod_card .cadeado svg {
+        fill: var(--cor_clara);
+      }
+      .mod_card.bloqueado .badge {
+        right: 50px;
+        top: 16px;
+      }
       .mod_card.breve .mod_ic svg {
         fill: var(--sub);
       }
@@ -2439,8 +2464,14 @@
             <strong>RDO</strong>
             <small>Relatório diário de obra: novo formulário, envios e pendências</small>
           </button>
-          <button type="button" class="mod_card" data-ir="visitas">
+          <button type="button" class="mod_card bloqueado" data-ir="visitas">
             <span class="badge oculto" id="badge_vis">0</span>
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha"
+              ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                  d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"
+                ></path></svg
+            ></span>
             <span class="mod_ic"
               ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <path
@@ -2450,7 +2481,13 @@
             <strong>Visitas</strong>
             <small>Visitas na área: local no mapa, solicitação do cliente, fotos e vídeos</small>
           </button>
-          <button type="button" class="mod_card breve" data-ir="escopo">
+          <button type="button" class="mod_card breve bloqueado" data-ir="escopo">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha"
+              ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                  d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"
+                ></path></svg
+            ></span>
             <span class="mod_ic"
               ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <path
@@ -2458,6 +2495,16 @@
                 ></path></svg
             ></span>
             <strong>Projetos</strong>
+            <span class="em_breve">Em breve</span>
+          </button>
+          <button type="button" class="mod_card breve bloqueado" data-ir="lote">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha"
+              ><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                  d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"
+                ></path></svg
+            ></span>
+            <strong>Gerador de RDOs em lote</strong>
             <span class="em_breve">Em breve</span>
           </button>
         </div>
@@ -3204,7 +3251,15 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.9</div>
+      <div class="tela oculto" id="tela_lote">
+        <div class="secao_head">Gerador de RDOs em lote<small>Em breve.</small></div>
+        <div class="card">
+          <p style="margin: 0 0 6px"><b>Esta área está em desenvolvimento.</b></p>
+          <p class="ajuda" style="margin: 0">Aqui vai ser possível gerar vários RDOs de uma vez.</p>
+        </div>
+      </div>
+
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.10</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -4975,7 +5030,8 @@
         enviados: '#tela_enviados',
         detalhe: '#tela_detalhe',
         pendentes: '#tela_pendentes',
-        escopo: '#tela_escopo'
+        escopo: '#tela_escopo',
+        lote: '#tela_lote'
       };
       const TITULOS = {
         menu: 'Relatório Diário de Obra',
@@ -4990,7 +5046,8 @@
         enviados: 'Já enviados',
         detalhe: 'Formulário enviado',
         pendentes: 'Pendentes',
-        escopo: 'Projetos'
+        escopo: 'Projetos',
+        lote: 'Gerador de RDOs em lote'
       };
       let tela_atual = 'inicio';
       // Espaço extra no fim da página só enquanto a barra Voltar/Avançar estiver visível
@@ -5005,6 +5062,7 @@
         menu: 'inicio',
         visitas: 'inicio',
         escopo: 'inicio',
+        lote: 'inicio',
         detalhe: 'enviados',
         visNova: 'visitas',
         visNE: 'visitas',
@@ -5017,14 +5075,15 @@
 
       // Visitas e Projetos só abrem com senha. Vale até voltar para a tela inicial.
       const SENHA_RESTRITA = '159357';
-      const eh_restrita = t => eh_visita(t) || t === 'escopo';
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote';
+      const nome_restrita = t => (eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Gerador de RDOs em lote' : 'Projetos');
       let acesso_liberado = false;
       let senha_destino = null;
 
       function pedir_senha(tela, historico) {
         senha_destino = { tela, historico };
         $('#senha_txt').textContent =
-          'Digite a senha para entrar em ' + (eh_visita(tela) ? 'Visitas' : 'Projetos') + '.';
+          'Digite a senha para entrar em ' + nome_restrita(tela) + '.';
         $('#senha_tela').classList.remove('errada');
         $('#senha_campo').value = '';
         $('#senha_tela').classList.remove('oculto');
@@ -5083,7 +5142,7 @@
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo'
+          tela === 'inicio' || tela === 'escopo' || tela === 'lote'
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
