@@ -3524,8 +3524,8 @@
                   <select id="lote_f_sup" disabled><option value="">(todos)</option></select>
                 </div>
                 <div>
-                  <label class="q" for="lote_f_pessoa">Pessoa no RDO</label>
-                  <input type="search" id="lote_f_pessoa" list="lote_pessoas" placeholder="Nome de quem estava" disabled />
+                  <label class="q" for="lote_f_pessoa">Colaborador</label>
+                  <input type="search" id="lote_f_pessoa" list="lote_pessoas" placeholder="Nome completo" disabled />
                   <datalist id="lote_pessoas"></datalist>
                 </div>
                 <div>
@@ -3586,18 +3586,11 @@
                 ><input type="checkbox" id="lote_f_pend" /> Gerar também os que têm pendência (horário em branco)</label
               >
               <div class="lote_btns">
-                <button type="button" class="btn prim" id="btn_lote_pasta" disabled>Escolher pasta e gerar</button>
-                <button type="button" class="btn" id="btn_lote_zip" disabled>Gerar e baixar ZIP</button>
-                <button type="button" class="btn" id="btn_lote_prev" disabled>Pré-visualizar o 1º</button>
+                <button type="button" class="btn prim" id="btn_lote_pasta" disabled>Escolher pasta e gerar em lote</button>
+                <button type="button" class="btn" id="btn_lote_zip" disabled>Gerar em lote e baixar ZIP</button>
                 <button type="button" class="btn" id="btn_lote_parar" disabled>Parar</button>
                 <button type="button" class="btn" id="btn_lote_imp" style="display: none">Imprimir os que precisam de login</button>
               </div>
-              <p class="ajuda">
-                Fotos que só abrem com o seu login do Google não podem entrar no PDF automático; esses RDOs ficam marcados e
-                saem pelo botão <b>Imprimir</b> (uma janela "Salvar como PDF" por RDO, já com o nome certo).<br />"Escolher
-                pasta" salva cada PDF direto numa pasta do computador (Chrome/Edge). As fotos são baixadas dos links do banco
-                de dados, então é preciso internet durante a geração.
-              </p>
               <progress id="lote_prog" value="0" max="1" style="display: none"></progress>
               <div id="lote_status" class="lote_status"></div>
             </div>
@@ -3624,7 +3617,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.14</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.15</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9828,7 +9821,12 @@
           const meses = unicos(rows.map(r => r['Data da atividade'].slice(3)).filter(m => /^\d{2}\/\d{4}$/.test(m)));
           meses.sort((a, b) => (b.slice(3) + b.slice(0, 2)).localeCompare(a.slice(3) + a.slice(0, 2)));
           $('lote_f_mes').innerHTML = opcoes(meses, '(todos)');
-          $('lote_f_sup').innerHTML = opcoes(unicos(rows.map(r => r['Supervisor'])), '(todos)');
+          const sups = unicos(rows.map(r => r['Supervisor']))
+            .map(c => [c, BASE.curto[c] || c])
+            .sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+          $('lote_f_sup').innerHTML =
+            '<option value="">(todos)</option>' +
+            sups.map(([c, n]) => `<option value="${esc_html(c)}">${esc_html(n)}</option>`).join('');
           const caus = unicos(
             rows.flatMap(r =>
               String(r['Causador das interferências'] || '')
@@ -9837,16 +9835,20 @@
             )
           );
           $('lote_f_caus').innerHTML = opcoes(caus, '(todos)');
-          const pessoas = unicos(
-            rows
-              .flatMap(r =>
-                [r['Nome do efetivo'], r['Integrantes presentes']]
-                  .join(',')
-                  .split(',')
-                  .map(t => t.trim())
-              )
-              .concat(Object.values(BASE.curto))
-          );
+          const vistos = new Set(),
+            pessoas = [];
+          Object.values(BASE.curto)
+            .concat(rows.flatMap(r => String(r['Nome do efetivo'] || '').split(',')))
+            .map(t => t.trim())
+            .filter(Boolean)
+            .forEach(n => {
+              const k = norm(n);
+              if (!vistos.has(k)) {
+                vistos.add(k);
+                pessoas.push(n);
+              }
+            });
+          pessoas.sort((a, b) => a.localeCompare(b, 'pt-BR'));
           $('lote_pessoas').innerHTML = pessoas.map(n => `<option value="${esc_html(n)}"></option>`).join('');
           FILTROS.forEach(i => {
             $(i).disabled = false;
@@ -9906,9 +9908,16 @@
               if (sup && r['Supervisor'] !== sup) return false;
               if (
                 pessoa &&
-                !norm([r['Nome do efetivo'], r['Integrantes presentes'], r['Supervisor'], d.supervisor].join(' | ')).includes(
-                  pessoa
-                )
+                !norm(
+                  [
+                    r['Nome do efetivo'],
+                    String(r['Integrantes presentes'] || '')
+                      .split(',')
+                      .map(t => BASE.curto[t.trim()] || t.trim())
+                      .join(', '),
+                    d.supervisor
+                  ].join(' | ')
+                ).includes(pessoa)
               )
                 return false;
               if (interf && (interf === 'sim') !== d.sim) return false;
@@ -9961,9 +9970,7 @@
               `<div class="li_sub">${esc_html(d.atividade)}</div>` +
               `<div class="st">${d.pendencias.length ? '⚠ ' + esc_html(d.pendencias.join('; ')) : 'OK'}</div></div>`
           ).join('');
-          ['btn_lote_pasta', 'btn_lote_zip', 'btn_lote_prev'].forEach(
-            b => ($(b).disabled = (!gera && b !== 'btn_lote_prev') || !SEL.length)
-          );
+          ['btn_lote_pasta', 'btn_lote_zip'].forEach(b => ($(b).disabled = !gera || !SEL.length));
           if (!window.showDirectoryPicker) $('btn_lote_pasta').disabled = true;
         }
 
@@ -10017,7 +10024,6 @@
           if (prev_atual) imprimir_idx(prev_atual.i);
         });
 
-        $('btn_lote_prev').addEventListener('click', () => mostrar_rdo(0));
         $('btn_lote_parar').addEventListener('click', () => {
           parar = true;
           $('btn_lote_parar').disabled = true;
@@ -10063,7 +10069,7 @@
           const lista = SEL.map((d, i) => [d, i]).filter(([d]) => $('lote_f_pend').checked || !d.pendencias.length);
           if (!lista.length) return false;
           parar = false;
-          ['btn_lote_pasta', 'btn_lote_zip', 'btn_lote_prev'].forEach(b => ($(b).disabled = true));
+          ['btn_lote_pasta', 'btn_lote_zip'].forEach(b => ($(b).disabled = true));
           $('btn_lote_parar').disabled = false;
           $('lote_prog').style.display = '';
           $('lote_prog').max = lista.length;
@@ -10124,7 +10130,7 @@
           if (erros.length) s += `\n❌ Erros:\n- ` + erros.join('\n- ');
           $('lote_status').textContent = s;
           $('btn_lote_parar').disabled = true;
-          ['btn_lote_zip', 'btn_lote_prev'].forEach(b => ($(b).disabled = false));
+          $('btn_lote_zip').disabled = false;
           $('btn_lote_pasta').disabled = !window.showDirectoryPicker;
           return feitos > 0;
         }
