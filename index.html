@@ -3555,8 +3555,8 @@
                   <input type="search" id="lote_f_os" placeholder="Parte do número" disabled />
                 </div>
                 <div>
-                  <label class="q" for="lote_f_texto">Título ou descrição</label>
-                  <input type="search" id="lote_f_texto" placeholder="Palavra no título ou na descrição" disabled />
+                  <label class="q" for="lote_f_texto">Título, descrição ou ID</label>
+                  <input type="search" id="lote_f_texto" placeholder="Palavra ou ID do formulário" disabled />
                 </div>
                 <div>
                   <label class="q" for="lote_f_fotos">Fotos</label>
@@ -3616,7 +3616,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.18</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.19</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9875,6 +9875,31 @@
           atualizar_sel();
         });
 
+        // Pendências em poucas palavras: até 3 nomes e "mais N colaboradores" por motivo
+        function resumo_pendencias(lista) {
+          const grupos = new Map(),
+            outras = [];
+          lista.forEach(p => {
+            const m = p.match(/^(.+?) (sem ponto em .+|não está no espelho)$/);
+            if (!m) return outras.push(p);
+            if (!grupos.has(m[2])) grupos.set(m[2], []);
+            grupos.get(m[2]).push(m[1]);
+          });
+          const partes = [];
+          grupos.forEach((nomes, motivo) => {
+            const plural = nomes.length > 1;
+            const fim = motivo === 'não está no espelho' ? (plural ? 'não estão no espelho de ponto' : 'não está no espelho de ponto') : motivo;
+            let txt;
+            if (nomes.length <= 3) txt = nomes.length === 1 ? nomes[0] : nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
+            else {
+              const resto = nomes.length - 3;
+              txt = nomes.slice(0, 3).join(', ') + ' e mais ' + resto + (resto === 1 ? ' colaborador' : ' colaboradores');
+            }
+            partes.push(txt + ' ' + fim);
+          });
+          return partes.concat(outras).join('; ');
+        }
+
         function atualizar_sel() {
           if (!BASE) return;
           const v = i => $(i).value.trim();
@@ -9892,7 +9917,10 @@
               caus = v('lote_f_caus'),
               fotos = v('lote_f_fotos'),
               sit = v('lote_f_sit');
-            lista = MONTADOS.filter(({ r, d }) => {
+            // Texto que bate com o ID de um formulário: mostra esse(s) RDO(s) sem olhar os outros filtros
+            const por_id = txt.length >= 4 ? MONTADOS.filter(({ r }) => norm(r['ID']).includes(txt)) : [];
+            if (por_id.length) lista = por_id;
+            else lista = MONTADOS.filter(({ r, d }) => {
               if (area && r['Área'] !== area) return false;
               if (sub && r['Subárea'] !== sub) return false;
               if (mes && r['Data da atividade'].slice(3) !== mes) return false;
@@ -9960,7 +9988,7 @@
               `<div class="li_area">${esc_html(d.area)} · ${esc_html(d.subarea)}</div>` +
               `<div class="li_sub">${esc_html(d.sup_curto)} · ${d.fotos.length} foto(s)</div>` +
               `<div class="li_sub">${esc_html(d.atividade)}</div>` +
-              `<div class="st">${d.pendencias.length ? '⚠ ' + esc_html(d.pendencias.join('; ')) : 'OK'}</div></div>`
+              `<div class="st">${d.pendencias.length ? '⚠ ' + esc_html(resumo_pendencias(d.pendencias)) : 'OK'}</div></div>`
           ).join('');
           ['btn_lote_pasta', 'btn_lote_zip'].forEach(b => ($(b).disabled = !gera || !SEL.length));
           if (!window.showDirectoryPicker) $('btn_lote_pasta').disabled = true;
