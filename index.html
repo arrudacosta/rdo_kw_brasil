@@ -3616,7 +3616,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.19</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.20</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9918,7 +9918,7 @@
               fotos = v('lote_f_fotos'),
               sit = v('lote_f_sit');
             // Texto que bate com o ID de um formulário: mostra esse(s) RDO(s) sem olhar os outros filtros
-            const por_id = txt.length >= 4 ? MONTADOS.filter(({ r }) => norm(r['ID']).includes(txt)) : [];
+            const por_id = txt.length >= 3 ? MONTADOS.filter(({ r }) => norm(r['ID']).includes(txt)) : [];
             if (por_id.length) lista = por_id;
             else lista = MONTADOS.filter(({ r, d }) => {
               if (area && r['Área'] !== area) return false;
@@ -9953,7 +9953,7 @@
               if (
                 txt &&
                 !norm(
-                  [r['Título da atividade'], r['Descrição geral'], r._ativ, r['Descritivo das interferências']].join(' ')
+                  [r['ID'], r['Título da atividade'], r['Descrição geral'], r._ativ, r['Descritivo das interferências']].join(' ')
                 ).includes(txt)
               )
                 return false;
