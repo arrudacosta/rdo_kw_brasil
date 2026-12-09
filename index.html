@@ -1708,14 +1708,6 @@
         -webkit-user-select: text;
         user-select: text;
       }
-      .lote_linha {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-      }
-      .lote_linha > div {
-        flex: 1 1 220px;
-      }
       .lote_rot_ids {
         margin-top: 12px;
       }
@@ -1737,62 +1729,6 @@
       .lote_resumo {
         font-size: 14px;
         margin-top: 10px;
-      }
-      .lote_lista_cx {
-        max-height: 380px;
-        overflow: auto;
-        border: 1px solid var(--borda);
-        border-radius: 8px;
-        margin-top: 10px;
-      }
-      .lote_tabela {
-        width: 100%;
-        min-width: 680px;
-        border-collapse: collapse;
-        font-size: 12px;
-      }
-      .lote_tabela th {
-        background: #434343;
-        color: #fff;
-        text-align: left;
-        padding: 6px 8px;
-        font-weight: 600;
-        position: sticky;
-        top: 0;
-      }
-      .lote_tabela td {
-        padding: 5px 8px;
-        border-bottom: 1px solid var(--borda);
-        vertical-align: top;
-        -webkit-user-select: text;
-        user-select: text;
-      }
-      .lote_tabela tr.pend td {
-        background: #fff6e5;
-      }
-      .lote_tabela tr.ok td.st {
-        color: #38761d;
-      }
-      .lote_tabela tr.done td.st {
-        color: #1a73e8;
-      }
-      .lote_tabela tr.err td {
-        background: #fdecea;
-      }
-      html[data-tema='escuro'] .lote_tabela tr.pend td {
-        background: #3a2f17;
-      }
-      html[data-tema='escuro'] .lote_tabela tr.err td {
-        background: #3d1f1c;
-      }
-      html[data-tema='escuro'] .lote_tabela tr.ok td.st {
-        color: #8fce6e;
-      }
-      html[data-tema='escuro'] .lote_tabela tr.done td.st {
-        color: #8ab4f8;
-      }
-      .lote_tabela a {
-        color: var(--cor);
       }
       #lote_prog {
         width: 100%;
@@ -1818,33 +1754,166 @@
       .lote_dir:not(.vazia) .lote_prev_vazia {
         display: none;
       }
-      /* Celular: uma coluna só; o quadro da pré-visualização só aparece quando tem PDF */
-      @media (max-width: 899px) {
+      .lote_dir_topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      .lote_dir_topo .lote_h {
+        flex: 1 1 260px;
+        margin: 0;
+        font-size: 15px;
+        word-break: break-word;
+      }
+      .lote_dir_btns {
+        margin-top: 0;
+        flex: 0 1 auto;
+      }
+      .lote_dir_btns .btn {
+        flex: 0 1 auto;
+        padding: 9px 14px;
+      }
+      /* Filtros */
+      .lote_filtros {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 10px 12px;
+      }
+      .lote_filtros .q {
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .lote_filtros input[type='date'] {
+        max-width: none;
+      }
+      /* Lista de RDOs (coluna do meio) */
+      .lote_lista {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lote_lista > div {
+        border: 1px solid var(--borda);
+        border-left: 4px solid #38761d;
+        border-radius: 8px;
+        padding: 9px 11px;
+        cursor: pointer;
+        background: var(--card);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .lote_lista > div:hover {
+        border-color: var(--cor);
+      }
+      .lote_lista > div[data-sel] {
+        outline: 2px solid var(--cor);
+        outline-offset: -1px;
+        background: var(--cor_suave);
+      }
+      .lote_lista > div.pend {
+        border-left-color: #e0962f;
+      }
+      .lote_lista > div.done {
+        border-left-color: #1a73e8;
+      }
+      .lote_lista > div.err {
+        border-left-color: #d93025;
+      }
+      .lote_lista .li_top {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 14px;
+      }
+      .lote_lista .li_top span {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .lote_lista .li_area {
+        font-weight: 600;
+        color: var(--texto);
+      }
+      .lote_lista .li_sub {
+        color: var(--sub);
+      }
+      .lote_lista .st {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #38761d;
+      }
+      .lote_lista > div.pend .st {
+        color: #b36b00;
+      }
+      .lote_lista > div.done .st {
+        color: #1a73e8;
+      }
+      .lote_lista > div.err .st {
+        color: #d93025;
+      }
+      html[data-tema='escuro'] .lote_lista .st {
+        color: #8fce6e;
+      }
+      html[data-tema='escuro'] .lote_lista > div.pend .st {
+        color: #f0b45a;
+      }
+      html[data-tema='escuro'] .lote_lista > div.done .st {
+        color: #8ab4f8;
+      }
+      html[data-tema='escuro'] .lote_lista > div.err .st {
+        color: #f28b82;
+      }
+      .lote_lista a {
+        color: var(--cor);
+      }
+      /* Celular / tela estreita: uma coluna só; o quadro do PDF só aparece quando tem PDF */
+      @media (max-width: 999px) {
         .lote_dir.vazia {
           display: none;
         }
+        .lote_meio .lote_lista {
+          max-height: 70vh;
+          overflow: auto;
+        }
       }
-      /* Tela larga (computador, tablet deitado): filtros à esquerda, PDF à direita (~70%) */
-      @media (min-width: 900px) {
+      /* Tela larga: três colunas (filtros ~25% · lista ~25% · PDF ~50%), cada uma com a sua rolagem */
+      @media (min-width: 1000px) {
         body.tela_lote_ativa .wrap {
-          max-width: 1680px;
+          max-width: none;
+          padding-bottom: 4px;
+        }
+        body.tela_lote_ativa .wrap > .rodape {
+          padding: 4px 0 0;
         }
         .lote_grade {
           display: grid;
-          grid-template-columns: minmax(320px, 30%) 1fr;
+          grid-template-columns: minmax(300px, 25%) minmax(280px, 25%) 1fr;
           gap: 12px;
-          align-items: start;
+          height: calc(var(--alt_tela, 100vh) - 112px);
+        }
+        .lote_col {
+          min-height: 0;
+          height: 100%;
+          margin-bottom: 0;
+        }
+        .lote_esq {
+          overflow-y: auto;
+          padding-right: 4px;
         }
         .lote_esq .card:last-child {
           margin-bottom: 0;
         }
+        .lote_meio,
         .lote_dir {
-          position: sticky;
-          top: 66px;
-          margin-bottom: 0;
           display: flex;
           flex-direction: column;
-          height: calc(var(--alt_tela, 100vh) - 78px);
+        }
+        .lote_meio .lote_lista {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          padding-right: 4px;
         }
         .lote_dir .lote_preview {
           flex: 1 1 auto;
@@ -3422,73 +3491,140 @@
 
       <div class="tela oculto" id="tela_lote">
         <div class="lote_grade">
-        <div class="lote_esq">
-        <div class="card lote_cx">
-          <h2 class="lote_h">Dados</h2>
-          <p class="ajuda">Abas usadas: <b>RDO</b>, <b>Dados</b> e <b>Espelho de ponto</b>. Os dados vêm direto do banco de dados.</p>
-          <div class="lote_btns">
-            <button type="button" class="btn prim" id="btn_lote_atualizar">Atualizar dados</button>
-          </div>
-          <div id="lote_info" class="lote_info"></div>
-        </div>
-        <div class="card lote_cx">
-          <h2 class="lote_h">O que gerar</h2>
-          <div class="lote_linha">
-            <div>
-              <label class="q" for="lote_f_par">Área - Subárea</label>
-              <select id="lote_f_par" disabled><option value="">(todas)</option></select>
+          <div class="lote_col lote_esq">
+            <div class="card lote_cx">
+              <h2 class="lote_h">Dados</h2>
+              <p class="ajuda">Abas usadas: <b>RDO</b>, <b>Dados</b> e <b>Espelho de ponto</b>. Os dados vêm direto do banco de dados.</p>
+              <div class="lote_btns">
+                <button type="button" class="btn prim" id="btn_lote_atualizar">Atualizar dados</button>
+              </div>
+              <div id="lote_info" class="lote_info"></div>
             </div>
-            <div>
-              <label class="q" for="lote_f_mes">Mês da atividade</label>
-              <select id="lote_f_mes" disabled><option value="">(todos)</option></select>
+            <div class="card lote_cx">
+              <h2 class="lote_h">Filtros</h2>
+              <div class="lote_filtros">
+                <div>
+                  <label class="q" for="lote_f_area">Área</label>
+                  <select id="lote_f_area" disabled><option value="">(todas)</option></select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_sub">Subárea</label>
+                  <select id="lote_f_sub" disabled><option value="">(todas)</option></select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_mes">Mês da atividade</label>
+                  <select id="lote_f_mes" disabled><option value="">(todos)</option></select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_dia">Dia da atividade</label>
+                  <input type="date" id="lote_f_dia" disabled />
+                </div>
+                <div>
+                  <label class="q" for="lote_f_sup">Supervisor</label>
+                  <select id="lote_f_sup" disabled><option value="">(todos)</option></select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_pessoa">Pessoa no RDO</label>
+                  <input type="search" id="lote_f_pessoa" list="lote_pessoas" placeholder="Nome de quem estava" disabled />
+                  <datalist id="lote_pessoas"></datalist>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_interf">Houve interferência?</label>
+                  <select id="lote_f_interf" disabled>
+                    <option value="">(todos)</option>
+                    <option value="sim">Sim</option>
+                    <option value="nao">Não</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_caus">Causador da interferência</label>
+                  <select id="lote_f_caus" disabled><option value="">(todos)</option></select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_os">Número da OS</label>
+                  <input type="search" id="lote_f_os" placeholder="Parte do número" disabled />
+                </div>
+                <div>
+                  <label class="q" for="lote_f_texto">Título ou descrição</label>
+                  <input type="search" id="lote_f_texto" placeholder="Palavra no título ou na descrição" disabled />
+                </div>
+                <div>
+                  <label class="q" for="lote_f_fotos">Fotos</label>
+                  <select id="lote_f_fotos" disabled>
+                    <option value="">(todos)</option>
+                    <option value="com">Com fotos</option>
+                    <option value="sem">Sem fotos</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_sit">Situação</label>
+                  <select id="lote_f_sit" disabled>
+                    <option value="">(todos)</option>
+                    <option value="ok">Sem pendência</option>
+                    <option value="pend">Com pendência</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="q" for="lote_f_ordem">Ordem da lista</label>
+                  <select id="lote_f_ordem" disabled>
+                    <option value="recente">Mais recentes primeiro</option>
+                    <option value="antiga">Mais antigas primeiro</option>
+                  </select>
+                </div>
+              </div>
+              <label class="q lote_rot_ids" for="lote_f_ids"
+                >Ou IDs específicos (um por linha ou separados por vírgula). Se preencher, ignora os outros filtros.</label
+              >
+              <textarea id="lote_f_ids" rows="2" disabled></textarea>
+              <div class="lote_btns">
+                <button type="button" class="btn" id="btn_lote_limpar" disabled>Limpar filtros</button>
+              </div>
+            </div>
+            <div class="card lote_cx">
+              <h2 class="lote_h">Gerar PDFs</h2>
+              <label class="lote_check"
+                ><input type="checkbox" id="lote_f_pend" /> Gerar também os que têm pendência (horário em branco)</label
+              >
+              <div class="lote_btns">
+                <button type="button" class="btn prim" id="btn_lote_pasta" disabled>Escolher pasta e gerar</button>
+                <button type="button" class="btn" id="btn_lote_zip" disabled>Gerar e baixar ZIP</button>
+                <button type="button" class="btn" id="btn_lote_prev" disabled>Pré-visualizar o 1º</button>
+                <button type="button" class="btn" id="btn_lote_parar" disabled>Parar</button>
+                <button type="button" class="btn" id="btn_lote_imp" style="display: none">Imprimir os que precisam de login</button>
+              </div>
+              <p class="ajuda">
+                Fotos que só abrem com o seu login do Google não podem entrar no PDF automático; esses RDOs ficam marcados e
+                saem pelo botão <b>Imprimir</b> (uma janela "Salvar como PDF" por RDO, já com o nome certo).<br />"Escolher
+                pasta" salva cada PDF direto numa pasta do computador (Chrome/Edge). As fotos são baixadas dos links do banco
+                de dados, então é preciso internet durante a geração.
+              </p>
+              <progress id="lote_prog" value="0" max="1" style="display: none"></progress>
+              <div id="lote_status" class="lote_status"></div>
             </div>
           </div>
-          <label class="q lote_rot_ids" for="lote_f_ids"
-            >Ou IDs específicos (um por linha ou separados por vírgula). Se preencher, ignora os filtros acima.</label
-          >
-          <textarea id="lote_f_ids" rows="2" disabled></textarea>
-          <label class="lote_check"
-            ><input type="checkbox" id="lote_f_pend" /> Gerar também os que têm pendência (horário em branco)</label
-          >
-          <div id="lote_resumo" class="lote_resumo"></div>
-          <div class="lote_lista_cx" id="lote_lista_cx" style="display: none">
-            <table class="lote_tabela">
-              <thead>
-                <tr><th>ID</th><th>Data</th><th>Área - Subárea</th><th>Supervisor</th><th>Fotos</th><th>Situação</th></tr>
-              </thead>
-              <tbody id="lote_lista"></tbody>
-            </table>
+          <div class="card lote_col lote_meio">
+            <h2 class="lote_h">RDOs</h2>
+            <div id="lote_resumo" class="lote_resumo">Carregando…</div>
+            <div class="lote_lista" id="lote_lista"></div>
           </div>
-        </div>
-        <div class="card lote_cx">
-          <h2 class="lote_h">Gerar PDFs</h2>
-          <div class="lote_btns">
-            <button type="button" class="btn prim" id="btn_lote_pasta" disabled>Escolher pasta e gerar</button>
-            <button type="button" class="btn" id="btn_lote_zip" disabled>Gerar e baixar ZIP</button>
-            <button type="button" class="btn" id="btn_lote_prev" disabled>Pré-visualizar o 1º</button>
-            <button type="button" class="btn" id="btn_lote_parar" disabled>Parar</button>
-            <button type="button" class="btn" id="btn_lote_imp" style="display: none">Imprimir os que precisam de login</button>
+          <div class="card lote_col lote_dir vazia" id="lote_dir">
+            <div class="lote_dir_topo">
+              <h2 class="lote_h" id="lote_prev_tit">Pré-visualização</h2>
+              <div class="lote_btns lote_dir_btns oculto" id="lote_dir_btns">
+                <button type="button" class="btn prim" id="btn_lote_baixar">Baixar este PDF</button>
+                <button type="button" class="btn oculto" id="btn_lote_imp_um">Imprimir este RDO</button>
+              </div>
+            </div>
+            <p class="ajuda lote_prev_vazia">Toque num RDO da lista para ver o PDF aqui.</p>
+            <p class="ajuda lote_prev_dica" id="lote_prev_info">
+              No celular, use dois dedos (ou toque duas vezes) para dar zoom. No computador, Ctrl + roda do mouse.
+            </p>
+            <div id="lote_preview" class="lote_preview zoom_pdf"></div>
           </div>
-          <p class="ajuda">
-            Fotos que só abrem com o seu login do Google não podem entrar no PDF automático; esses RDOs ficam marcados e
-            saem pelo botão <b>Imprimir</b> (uma janela "Salvar como PDF" por RDO, já com o nome certo).<br />"Escolher
-            pasta" salva cada PDF direto numa pasta do computador (Chrome/Edge). As fotos são baixadas dos links do banco de
-            dados, então é preciso internet durante a geração.
-          </p>
-          <progress id="lote_prog" value="0" max="1" style="display: none"></progress>
-          <div id="lote_status" class="lote_status"></div>
-        </div>
-        </div>
-        <div class="card lote_dir vazia" id="lote_dir">
-          <h2 class="lote_h">Pré-visualização</h2>
-          <p class="ajuda lote_prev_vazia">Toque em "Pré-visualizar o 1º" para ver o PDF aqui.</p>
-          <p class="ajuda lote_prev_dica">No celular, use dois dedos (ou toque duas vezes) para dar zoom. No computador, Ctrl + roda do mouse.</p>
-          <div id="lote_preview" class="lote_preview zoom_pdf"></div>
-        </div>
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.13</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.14</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -8670,7 +8806,12 @@
         let tinha = false;
         new MutationObserver(() => {
           const tem = prev.children.length > 0;
-          $('#lote_dir').classList.toggle('vazia', !tem);
+          if (!tem && !$('#lote_prev_info').textContent.startsWith('Montando')) {
+            $('#lote_dir').classList.add('vazia');
+            $('#lote_dir_btns').classList.add('oculto');
+            $('#lote_prev_tit').textContent = 'Pré-visualização';
+          }
+          if (tem) $('#lote_dir').classList.remove('vazia');
           if (tem && !tinha) {
             if (prev.zerar_zoom) prev.zerar_zoom();
             prev.scrollTop = 0;
@@ -9436,9 +9577,9 @@
         /* ====================== IMPRESSÃO (fotos com login do Google) ====================== */
         function html_impressao(pags, slots, titulo) {
           let h = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${titulo.replace(/</g, '&lt;')}</title><style>
-        @page{size:A4;margin:0} html,body{margin:0;padding:0} .pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
-        .pg:last-child{page-break-after:auto;break-after:auto} .bg{position:absolute;left:0;top:0;width:210mm;height:297mm} .sl{position:absolute;object-fit:contain}
-        </style></head><body>`;
+              @page{size:A4;margin:0} html,body{margin:0;padding:0} .pg{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+              .pg:last-child{page-break-after:auto;break-after:auto} .bg{position:absolute;left:0;top:0;width:210mm;height:297mm} .sl{position:absolute;object-fit:contain}
+              </style></head><body>`;
           pags.forEach((c, i) => {
             h += `<div class="pg"><img class="bg" src="${c.toDataURL('image/jpeg', 0.9)}">`;
             slots
@@ -9648,41 +9789,177 @@
         let SEL = [],
           parar = false;
 
-        ['lote_f_par', 'lote_f_mes', 'lote_f_pend'].forEach(i => $(i).addEventListener('change', atualizar_sel));
-        $('lote_f_ids').addEventListener('input', atualizar_sel);
+        const FILTROS = [
+          'lote_f_area',
+          'lote_f_sub',
+          'lote_f_mes',
+          'lote_f_dia',
+          'lote_f_sup',
+          'lote_f_pessoa',
+          'lote_f_interf',
+          'lote_f_caus',
+          'lote_f_os',
+          'lote_f_texto',
+          'lote_f_fotos',
+          'lote_f_sit',
+          'lote_f_ordem',
+          'lote_f_ids'
+        ];
+        let MONTADOS = []; // todos os RDOs já montados (dados do PDF + linha da planilha)
+        const esc_html = t =>
+          String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const opcoes = (lista, rot) =>
+          `<option value="">${rot}</option>` +
+          lista.map(v => `<option value="${esc_html(v)}">${esc_html(v)}</option>`).join('');
+        const unicos = arr => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        // Subárea depende da área escolhida
+        function montar_subareas() {
+          const area = $('lote_f_area').value,
+            atual = $('lote_f_sub').value;
+          const subs = unicos(MONTADOS.filter(m => !area || m.r['Área'] === area).map(m => m.r['Subárea']));
+          $('lote_f_sub').innerHTML = opcoes(subs, '(todas)');
+          if (subs.includes(atual)) $('lote_f_sub').value = atual;
+        }
+        function montar_filtros() {
+          const guardar = {};
+          FILTROS.forEach(i => (guardar[i] = $(i).value));
+          const rows = BASE.rows;
+          $('lote_f_area').innerHTML = opcoes(unicos(rows.map(r => r['Área'])), '(todas)');
+          const meses = unicos(rows.map(r => r['Data da atividade'].slice(3)).filter(m => /^\d{2}\/\d{4}$/.test(m)));
+          meses.sort((a, b) => (b.slice(3) + b.slice(0, 2)).localeCompare(a.slice(3) + a.slice(0, 2)));
+          $('lote_f_mes').innerHTML = opcoes(meses, '(todos)');
+          $('lote_f_sup').innerHTML = opcoes(unicos(rows.map(r => r['Supervisor'])), '(todos)');
+          const caus = unicos(
+            rows.flatMap(r =>
+              String(r['Causador das interferências'] || '')
+                .split(',')
+                .map(t => t.trim())
+            )
+          );
+          $('lote_f_caus').innerHTML = opcoes(caus, '(todos)');
+          const pessoas = unicos(
+            rows
+              .flatMap(r =>
+                [r['Nome do efetivo'], r['Integrantes presentes']]
+                  .join(',')
+                  .split(',')
+                  .map(t => t.trim())
+              )
+              .concat(Object.values(BASE.curto))
+          );
+          $('lote_pessoas').innerHTML = pessoas.map(n => `<option value="${esc_html(n)}"></option>`).join('');
+          FILTROS.forEach(i => {
+            $(i).disabled = false;
+            if (
+              i !== 'lote_f_sub' &&
+              guardar[i] &&
+              [...($(i).options || [{ value: guardar[i] }])].some(o => o.value === guardar[i])
+            )
+              $(i).value = guardar[i];
+          });
+          montar_subareas();
+          if (guardar.lote_f_sub && [...$('lote_f_sub').options].some(o => o.value === guardar.lote_f_sub))
+            $('lote_f_sub').value = guardar.lote_f_sub;
+          $('btn_lote_limpar').disabled = false;
+        }
+        FILTROS.forEach(i =>
+          $(i).addEventListener(/^(SELECT)$/.test($(i).tagName) || $(i).type === 'date' ? 'change' : 'input', atualizar_sel)
+        );
+        $('lote_f_area').addEventListener('change', () => {
+          montar_subareas();
+          atualizar_sel();
+        });
+        $('lote_f_pend').addEventListener('change', atualizar_sel);
+        $('btn_lote_limpar').addEventListener('click', () => {
+          FILTROS.forEach(i => ($(i).value = i === 'lote_f_ordem' ? 'recente' : ''));
+          montar_subareas();
+          atualizar_sel();
+        });
 
         function atualizar_sel() {
           if (!BASE) return;
-          const ids = $('lote_f_ids')
-            .value.split(/[\s,;]+/)
+          const v = i => $(i).value.trim();
+          const ids = v('lote_f_ids')
+            .split(/[\s,;]+/)
             .map(s => s.trim())
             .filter(Boolean);
-          let rows;
-          if (ids.length) rows = BASE.rows.filter(r => ids.includes(r['ID']));
+          let lista;
+          if (ids.length) lista = MONTADOS.filter(m => ids.includes(m.r['ID']));
           else {
-            const par = $('lote_f_par').value,
-              mes = $('lote_f_mes').value;
-            const [a, s] = par.split('|||');
-            rows = BASE.rows.filter(
-              r => (!par || (r['Área'] === a && r['Subárea'] === s)) && (!mes || r['Data da atividade'].slice(3) === mes)
-            );
+            const area = v('lote_f_area'),
+              sub = v('lote_f_sub'),
+              mes = v('lote_f_mes'),
+              sup = v('lote_f_sup');
+            const dia = v('lote_f_dia') ? v('lote_f_dia').split('-').reverse().join('/') : '';
+            const pessoa = norm(v('lote_f_pessoa')),
+              os = norm(v('lote_f_os')),
+              txt = norm(v('lote_f_texto'));
+            const interf = v('lote_f_interf'),
+              caus = v('lote_f_caus'),
+              fotos = v('lote_f_fotos'),
+              sit = v('lote_f_sit');
+            lista = MONTADOS.filter(({ r, d }) => {
+              if (area && r['Área'] !== area) return false;
+              if (sub && r['Subárea'] !== sub) return false;
+              if (mes && r['Data da atividade'].slice(3) !== mes) return false;
+              if (dia && r['Data da atividade'] !== dia) return false;
+              if (sup && r['Supervisor'] !== sup) return false;
+              if (
+                pessoa &&
+                !norm([r['Nome do efetivo'], r['Integrantes presentes'], r['Supervisor'], d.supervisor].join(' | ')).includes(
+                  pessoa
+                )
+              )
+                return false;
+              if (interf && (interf === 'sim') !== d.sim) return false;
+              if (
+                caus &&
+                !String(r['Causador das interferências'] || '')
+                  .split(',')
+                  .map(t => t.trim())
+                  .includes(caus)
+              )
+                return false;
+              if (os && !norm(r['Número da OS']).includes(os)) return false;
+              if (
+                txt &&
+                !norm(
+                  [r['Título da atividade'], r['Descrição geral'], r._ativ, r['Descritivo das interferências']].join(' ')
+                ).includes(txt)
+              )
+                return false;
+              if (fotos === 'com' && !d.fotos.length) return false;
+              if (fotos === 'sem' && d.fotos.length) return false;
+              if (sit === 'ok' && d.pendencias.length) return false;
+              if (sit === 'pend' && !d.pendencias.length) return false;
+              return true;
+            });
           }
-          rows.sort(
-            (p, q) => data_num(p['Data da atividade']) - data_num(q['Data da atividade']) || p['ID'].localeCompare(q['ID'])
-          );
-          SEL = rows.map(montar);
+          const sinal = $('lote_f_ordem').value === 'antiga' ? 1 : -1;
+          lista = lista
+            .slice()
+            .sort(
+              (p, q) =>
+                sinal * (data_num(p.r['Data da atividade']) - data_num(q.r['Data da atividade'])) ||
+                p.r['ID'].localeCompare(q.r['ID'])
+            );
+          SEL = lista.map(m => m.d);
           const com_pend = SEL.filter(d => d.pendencias.length).length;
           const gera = $('lote_f_pend').checked ? SEL.length : SEL.length - com_pend;
           $('lote_resumo').innerHTML = SEL.length
-            ? `<b>${SEL.length}</b> RDOs selecionados · <b>${gera}</b> serão gerados` +
+            ? `<b>${SEL.length}</b> RDO(s) · <b>${gera}</b> serão gerados` +
               (com_pend
                 ? ` · <span style="color:#b36b00">${com_pend} com pendência${$('lote_f_pend').checked ? ' (gerados com horário em branco)' : ' (não serão gerados)'}</span>`
                 : '')
             : 'Nenhum RDO com esses filtros.';
-          $('lote_lista_cx').style.display = SEL.length ? '' : 'none';
           $('lote_lista').innerHTML = SEL.map(
             (d, i) =>
-              `<tr id="lote_l${i}" class="${d.pendencias.length ? 'pend' : 'ok'}"><td>${d.id}</td><td>${d.data}</td><td>${d.area} - ${d.subarea}</td><td>${d.sup_curto}</td><td>${d.fotos.length}</td><td class="st">${d.pendencias.length ? '⚠ ' + d.pendencias.join('; ') : 'OK'}</td></tr>`
+              `<div id="lote_l${i}" class="${d.pendencias.length ? 'pend' : 'ok'}" data-i="${i}"${d.id === rdo_aberto ? ' data-sel=""' : ''}>` +
+              `<div class="li_top"><b>${esc_html(d.data)}</b><span>${esc_html(d.id)}</span></div>` +
+              `<div class="li_area">${esc_html(d.area)} · ${esc_html(d.subarea)}</div>` +
+              `<div class="li_sub">${esc_html(d.sup_curto)} · ${d.fotos.length} foto(s)</div>` +
+              `<div class="li_sub">${esc_html(d.atividade)}</div>` +
+              `<div class="st">${d.pendencias.length ? '⚠ ' + esc_html(d.pendencias.join('; ')) : 'OK'}</div></div>`
           ).join('');
           ['btn_lote_pasta', 'btn_lote_zip', 'btn_lote_prev'].forEach(
             b => ($(b).disabled = (!gera && b !== 'btn_lote_prev') || !SEL.length)
@@ -9690,23 +9967,57 @@
           if (!window.showDirectoryPicker) $('btn_lote_pasta').disabled = true;
         }
 
-        $('btn_lote_prev').addEventListener('click', async () => {
-          if (!SEL.length) return;
-          $('lote_status').textContent = 'Montando pré-visualização de ' + SEL[0].id + '...';
+        /* ---------- Ver um RDO na coluna do PDF ---------- */
+        let rdo_aberto = '',
+          vez_prev = 0,
+          prev_atual = null;
+        async function mostrar_rdo(i) {
+          const d = SEL[i];
+          if (!d) return;
+          const vez = ++vez_prev;
+          rdo_aberto = d.id;
+          document.querySelectorAll('#lote_lista > div[data-sel]').forEach(e => e.removeAttribute('data-sel'));
+          if ($('lote_l' + i)) $('lote_l' + i).setAttribute('data-sel', '');
+          $('lote_prev_tit').textContent = d.nome_arq;
+          $('lote_dir_btns').classList.add('oculto');
+          $('lote_prev_info').textContent = 'Montando o PDF…';
+          $('lote_dir').classList.remove('vazia');
           $('lote_preview').innerHTML = '';
           try {
-            const { pags, avisos } = await renderizar(SEL[0]);
+            const { pags, avisos } = await renderizar(d);
+            if (vez !== vez_prev) return; // outro RDO foi escolhido enquanto este montava
+            prev_atual = { d, i, pags };
             pags.forEach(c => $('lote_preview').appendChild(c));
-            if (avisos.length) {
-              $('lote_status').textContent = '';
-            }
-            $('lote_status').textContent =
-              'Pré-visualização de ' + SEL[0].nome_arq + (avisos.length ? '\n⚠ ' + avisos.join('; ') : '');
+            $('lote_prev_info').textContent =
+              (avisos.length ? '⚠ Não abriram sem login: ' + avisos.join('; ') + '. Use "Imprimir este RDO".\n' : '') +
+              'Zoom: dois dedos ou dois toques no celular; Ctrl + roda do mouse no computador.';
+            $('btn_lote_imp_um').classList.toggle('oculto', !avisos.length);
+            $('lote_dir_btns').classList.remove('oculto');
           } catch (e) {
-            $('lote_status').textContent = '❌ ' + e.message;
+            if (vez === vez_prev) $('lote_prev_info').textContent = '❌ ' + e.message;
             console.error(e);
           }
+        }
+        $('btn_lote_baixar').addEventListener('click', async () => {
+          if (!prev_atual) return;
+          const b = $('btn_lote_baixar');
+          b.disabled = true;
+          try {
+            const pdf = await montar_pdf(prev_atual.pags, prev_atual.d.nome_arq);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(pdf);
+            a.download = prev_atual.d.nome_arq + '.pdf';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          } finally {
+            b.disabled = false;
+          }
         });
+        $('btn_lote_imp_um').addEventListener('click', () => {
+          if (prev_atual) imprimir_idx(prev_atual.i);
+        });
+
+        $('btn_lote_prev').addEventListener('click', () => mostrar_rdo(0));
         $('btn_lote_parar').addEventListener('click', () => {
           parar = true;
           $('btn_lote_parar').disabled = true;
@@ -9737,8 +10048,10 @@
           if (ok) {
             const a = document.createElement('a');
             a.href = URL.createObjectURL(z.blob());
-            const par = $('lote_f_par').value.replace('|||', ' - '),
-              mes = $('lote_f_mes').value.replace('/', '.');
+            const par = [$('lote_f_area').value, $('lote_f_sub').value].filter(Boolean).join(' - '),
+              mes = $('lote_f_dia').value
+                ? $('lote_f_dia').value.split('-').reverse().join('.')
+                : $('lote_f_mes').value.replace('/', '.');
             a.download =
               ('RDOs ' + (par || 'todas as áreas') + (mes ? ' - ' + mes : '')).replace(/[\\/:*?"<>|]/g, '') + '.zip';
             a.click();
@@ -9840,30 +10153,8 @@
               if (resp.abas[k]) sh[k] = resp.abas[k];
             });
             BASE = preparar_base(sh);
-            const pares = {},
-              meses = {};
-            BASE.rows.forEach(r => {
-              pares[r['Área'] + '|||' + r['Subárea']] = 1;
-              const m = r['Data da atividade'].slice(3);
-              if (/^\d{2}\/\d{4}$/.test(m)) meses[m] = 1;
-            });
-            const par_atual = $('lote_f_par').value,
-              mes_atual = $('lote_f_mes').value;
-            $('lote_f_par').innerHTML =
-              '<option value="">(todas)</option>' +
-              Object.keys(pares)
-                .sort()
-                .map(k => `<option value="${k.replace(/"/g, '&quot;')}">${k.replace('|||', ' - ')}</option>`)
-                .join('');
-            $('lote_f_mes').innerHTML =
-              '<option value="">(todos)</option>' +
-              Object.keys(meses)
-                .sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2)))
-                .map(m => `<option>${m}</option>`)
-                .join('');
-            if (pares[par_atual]) $('lote_f_par').value = par_atual;
-            if (meses[mes_atual]) $('lote_f_mes').value = mes_atual;
-            ['lote_f_par', 'lote_f_mes', 'lote_f_ids'].forEach(i => ($(i).disabled = false));
+            MONTADOS = BASE.rows.map(r => ({ r, d: montar(r) }));
+            montar_filtros();
             let info = `✔ ${BASE.rows.length} RDOs na aba RDO · ${Object.keys(BASE.curto).length} colaboradores na aba Dados · `;
             info += BASE.tem_esp
               ? `Espelho de ponto: ${BASE.esp_nomes} colaboradores, ${BASE.esp_dias} dias`
@@ -9890,9 +10181,13 @@
         $('btn_lote_atualizar').addEventListener('click', () => carregar_banco(true));
         $('lote_lista').addEventListener('click', ev => {
           const a = ev.target.closest('[data-imprimir]');
-          if (!a) return;
-          ev.preventDefault();
-          imprimir_idx(+a.dataset.imprimir);
+          if (a) {
+            ev.preventDefault();
+            imprimir_idx(+a.dataset.imprimir);
+            return;
+          }
+          const item = ev.target.closest('#lote_lista > div[data-i]');
+          if (item) mostrar_rdo(+item.dataset.i);
         });
         // Abre a tela: busca os dados na primeira vez
         window.abrir_gerador_lote = () => carregar_banco(false);
