@@ -1708,12 +1708,6 @@
         -webkit-user-select: text;
         user-select: text;
       }
-      .lote_rot_ids {
-        margin-top: 12px;
-      }
-      #lote_f_ids {
-        min-height: 70px;
-      }
       .lote_check {
         display: flex;
         align-items: center;
@@ -3564,18 +3558,7 @@
                     <option value="pend">Com pendência</option>
                   </select>
                 </div>
-                <div>
-                  <label class="q" for="lote_f_ordem">Ordem da lista</label>
-                  <select id="lote_f_ordem" disabled>
-                    <option value="recente">Mais recentes primeiro</option>
-                    <option value="antiga">Mais antigas primeiro</option>
-                  </select>
-                </div>
               </div>
-              <label class="q lote_rot_ids" for="lote_f_ids"
-                >Ou IDs específicos (um por linha ou separados por vírgula). Se preencher, ignora os outros filtros.</label
-              >
-              <textarea id="lote_f_ids" rows="2" disabled></textarea>
               <div class="lote_btns">
                 <button type="button" class="btn" id="btn_lote_limpar" disabled>Limpar filtros</button>
               </div>
@@ -3617,7 +3600,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.15</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.16</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9794,9 +9777,7 @@
           'lote_f_os',
           'lote_f_texto',
           'lote_f_fotos',
-          'lote_f_sit',
-          'lote_f_ordem',
-          'lote_f_ids'
+          'lote_f_sit'
         ];
         let MONTADOS = []; // todos os RDOs já montados (dados do PDF + linha da planilha)
         const esc_html = t =>
@@ -9873,7 +9854,7 @@
         });
         $('lote_f_pend').addEventListener('change', atualizar_sel);
         $('btn_lote_limpar').addEventListener('click', () => {
-          FILTROS.forEach(i => ($(i).value = i === 'lote_f_ordem' ? 'recente' : ''));
+          FILTROS.forEach(i => ($(i).value = ''));
           montar_subareas();
           atualizar_sel();
         });
@@ -9881,13 +9862,8 @@
         function atualizar_sel() {
           if (!BASE) return;
           const v = i => $(i).value.trim();
-          const ids = v('lote_f_ids')
-            .split(/[\s,;]+/)
-            .map(s => s.trim())
-            .filter(Boolean);
           let lista;
-          if (ids.length) lista = MONTADOS.filter(m => ids.includes(m.r['ID']));
-          else {
+          {
             const area = v('lote_f_area'),
               sub = v('lote_f_sub'),
               mes = v('lote_f_mes'),
@@ -9944,7 +9920,7 @@
               return true;
             });
           }
-          const sinal = $('lote_f_ordem').value === 'antiga' ? 1 : -1;
+          const sinal = -1; // mais recentes primeiro
           lista = lista
             .slice()
             .sort(
