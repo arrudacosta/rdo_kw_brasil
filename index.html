@@ -1646,6 +1646,21 @@
       .chip.atrasada small {
         color: var(--erro);
       }
+      /* Data que já tem RDO guardado em "Não enviados" neste aparelho */
+      .chip.guardada {
+        background: var(--cor_suave);
+        border: 1.5px dashed var(--cor);
+      }
+      .chip.guardada small {
+        color: var(--cor_esc);
+        text-transform: none;
+      }
+      html[data-tema='escuro'] .chip.guardada small {
+        color: var(--cor_clara);
+      }
+      .aviso_guardados {
+        border-color: var(--laranja);
+      }
       .badge.laranja {
         background: var(--laranja_esc);
       }
@@ -3789,6 +3804,10 @@
             <option value="">Escolher</option>
           </select>
         </div>
+        <div class="aviso aviso_guardados oculto" id="aviso_guardados">
+          <span id="aviso_guardados_txt"></span>
+          <button type="button" id="btn_ir_nao_env">Abrir Não enviados</button>
+        </div>
         <div class="card">
           <div class="chips" id="lista_pend"></div>
           <p class="ajuda" id="pend_info" style="margin: 12px 0 0"></p>
@@ -3962,7 +3981,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.26</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.27</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5033,6 +5052,23 @@
           return;
         }
         const d = coletar();
+        if (!editando_rdo) {
+          // Já existe RDO do mesmo supervisor, dia e OS esperando em "Não enviados"? Evita duplicar.
+          const iguais = ((await guardados_por_data(d.supervisor))[d.data] || []).filter(
+            p => p.id !== id_atual && String(p.os).trim() === String(d.os).trim()
+          );
+          if (
+            iguais.length &&
+            !confirm(
+              'Já existe um RDO de ' +
+                fmt_data(d.data) +
+                ' (OS ' +
+                d.os +
+                ') guardado em "Não enviados" neste aparelho.\n\nEnviar este também? Se for o mesmo, cancele e envie o de "Não enviados".'
+            )
+          )
+            return;
+        }
         if (editando_rdo) id_atual = editando_rdo.id;
         if (!id_atual) id_atual = gerar_id(d);
         salvar_rascunho();
@@ -5968,7 +6004,19 @@
         b.classList.toggle('oculto', !n);
       }
 
-      function render_pendentes() {
+      // RDOs guardados em "Não enviados" deste aparelho, por data (do supervisor escolhido)
+      async function guardados_por_data(sup) {
+        const mapa = {};
+        try {
+          (await nao_enviados.listar()).forEach(x => {
+            const p = x.payload || {};
+            if (p.data && (!sup || p.supervisor === sup)) (mapa[p.data] = mapa[p.data] || []).push(p);
+          });
+        } catch (e) {}
+        return mapa;
+      }
+
+      async function render_pendentes() {
         const sel = $('#sup_pend'),
           sup = supervisor_do_aparelho();
         sel.length = 1;
@@ -5993,6 +6041,17 @@
         }
         const datas = datas_pendentes(sup),
           hoje = hoje_iso();
+        // Antes de mostrar as pendências: datas que já têm RDO esperando em "Não enviados"
+        const guardados = await guardados_por_data(sup);
+        const com_guardado = datas.filter(iso => guardados[iso]);
+        $('#aviso_guardados').classList.toggle('oculto', !com_guardado.length);
+        if (com_guardado.length)
+          $('#aviso_guardados_txt').textContent =
+            (com_guardado.length === 1 ? 'O dia ' : 'Os dias ') +
+            com_guardado.map(iso => fmt_data(iso).slice(0, 5)).join(', ') +
+            (com_guardado.length === 1 ? ' já tem RDO preenchido' : ' já têm RDO preenchido') +
+            ', guardado em "Não enviados" neste aparelho. Envie de lá para não duplicar.';
+        box.innerHTML = '';
         if (!datas.length) {
           box.innerHTML =
             '<div class="vazio" style="padding: 10px">Nenhuma data pendente para ' +
@@ -6004,16 +6063,34 @@
             const dia = new Date(a, m - 1, d);
             const c = document.createElement('button');
             c.type = 'button';
-            c.className = 'chip' + (iso < hoje ? ' atrasada' : '');
+            const guardado = guardados[iso];
+            c.className = 'chip' + (guardado ? ' guardada' : iso < hoje ? ' atrasada' : '');
             const bb = document.createElement('b');
             bb.textContent =
               `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}` +
               (a !== new Date().getFullYear() ? `/${String(a).slice(2)}` : '');
             const sm = document.createElement('small');
-            sm.textContent = dia.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+            sm.textContent = guardado
+              ? 'Não enviado'
+              : dia.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
             c.append(bb, sm);
-            c.title = 'Preencher o formulário de ' + fmt_data(iso);
-            c.addEventListener('click', () => preencher_pendente(iso));
+            c.title = guardado ? 'Já tem RDO guardado em Não enviados' : 'Preencher o formulário de ' + fmt_data(iso);
+            c.addEventListener('click', () => {
+              if (!guardado) return preencher_pendente(iso);
+              const lista = guardado.map(p => '• OS ' + (p.os || '—') + ' · ' + (p.titulo || '')).join('\n');
+              if (
+                confirm(
+                  'O dia ' +
+                    fmt_data(iso) +
+                    ' já tem RDO preenchido, guardado em "Não enviados":\n' +
+                    lista +
+                    '\n\nAbrir "Não enviados" para enviar esse RDO?'
+                )
+              )
+                return ir_para('naoEnviados');
+              if (confirm('Preencher OUTRO RDO para o dia ' + fmt_data(iso) + ' mesmo assim? (ex.: outra atividade ou outra OS)'))
+                preencher_pendente(iso, true);
+            });
             box.append(c);
           });
         }
@@ -6022,6 +6099,7 @@
           : '';
         info.textContent =
           (datas.length ? `${datas.length} data(s) pendente(s). Toque em uma para preencher o formulário dela. ` : '') +
+          (com_guardado.length ? `${com_guardado.length} ${com_guardado.length === 1 ? 'delas já tem' : 'delas já têm'} RDO em Não enviados. ` : '') +
           (quando ? `Atualizado em ${quando}.` : '');
       }
 
@@ -6035,8 +6113,8 @@
             ' Não foi possível atualizar agora (sem internet ou banco de dados indisponível).';
       }
 
-      function preencher_pendente(iso) {
-        if (!confirm(`Preencher o formulário do dia ${fmt_data(iso)}?`)) return;
+      function preencher_pendente(iso, ja_confirmado) {
+        if (!ja_confirmado && !confirm(`Preencher o formulário do dia ${fmt_data(iso)}?`)) return;
         const sup = supervisor_do_aparelho();
         if (!$('#tela_sucesso').classList.contains('oculto')) {
           // depois de um envio: grava a data no rascunho e reabre o formulário limpo
@@ -6348,6 +6426,7 @@
         });
         atualizar_badge_pend();
         atualizar_pendentes(false);
+        $('#btn_ir_nao_env').addEventListener('click', () => ir_para('naoEnviados'));
         $('#btn_cancelar_edicao').addEventListener('click', () => {
           if (!confirm('Cancelar a edição? As alterações feitas aqui não serão gravadas.')) return;
           terminar_edicao();
