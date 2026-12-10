@@ -1438,6 +1438,23 @@
         font-size: 14px;
         margin: 0 0 3px;
       }
+      .aviso_edicao {
+        border-color: var(--cor);
+        background: var(--cor_suave);
+      }
+      .env_acoes {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .env_acoes .btn {
+        flex: 0 0 auto;
+        padding: 8px 18px;
+      }
+      .env_acoes .ajuda {
+        margin: 0;
+      }
       /* Já enviados: escolha do supervisor e lista do banco de dados */
       .env_filtro select,
       .env_filtro input {
@@ -3466,6 +3483,11 @@
           <button type="button" id="btn_carregar_listas">Carregar</button>
         </div>
 
+        <div class="aviso aviso_edicao oculto" id="aviso_edicao">
+          <span id="aviso_edicao_txt"></span>
+          <button type="button" id="btn_cancelar_edicao">Cancelar edição</button>
+        </div>
+
         <div class="aviso oculto" id="aviso_rascunho">
           <span id="aviso_txt"
             >Recuperamos o formulário que você estava preenchendo. As fotos precisam ser adicionadas de novo.</span
@@ -3940,7 +3962,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.25</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.26</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -4553,7 +4575,13 @@
       }
 
       function salvar_rascunho() {
-        armazenar.set(CHAVE_RASCUNHO, JSON.stringify({ dados: coletar(), passo, id: id_atual, salvoEm: Date.now() }));
+        const r = { dados: coletar(), passo, id: id_atual, salvoEm: Date.now() };
+        if (editando_rdo) {
+          r.editando = editando_rdo;
+          r.fotos_banco = {}; // fotos que já estão no banco continuam (são links, não ocupam espaço)
+          Object.keys(fotos).forEach(k => (r.fotos_banco[k] = fotos[k].filter(u => /^https?:/.test(u))));
+        }
+        armazenar.set(CHAVE_RASCUNHO, JSON.stringify(r));
       }
 
       function restaurar_rascunho() {
@@ -4563,6 +4591,17 @@
           const r = JSON.parse(raw);
           aplicar(r.dados);
           id_atual = r.id || '';
+          if (r.editando) {
+            editando_rdo = r.editando;
+            Object.keys(fotos).forEach(k => {
+              fotos[k].length = 0;
+              ((r.fotos_banco || {})[k] || []).forEach(u => fotos[k].push(u));
+              atualizar_fotos(k);
+            });
+            mostrar_aviso_edicao();
+            passo = 0;
+            return true;
+          }
           passo = 0; // sempre começa na primeira seção
           if (r.enviado)
             $('#aviso_txt').textContent =
@@ -4994,14 +5033,18 @@
           return;
         }
         const d = coletar();
+        if (editando_rdo) id_atual = editando_rdo.id;
         if (!id_atual) id_atual = gerar_id(d);
         salvar_rascunho();
         const pacote = tipo =>
-          fotos[tipo].map((u, i) => ({
-            nome: `${tipo}_${String(i + 1).padStart(2, '0')}.jpg`,
-            mime: 'image/jpeg',
-            base64: u.split(',')[1]
-          }));
+          fotos[tipo]
+            .filter(u => /^data:/.test(u))
+            .map((u, i) => ({
+              nome: `${tipo}_${editando_rdo ? 'ed' + Date.now().toString(36) + '_' : ''}${String(i + 1).padStart(2, '0')}.jpg`,
+              mime: 'image/jpeg',
+              base64: u.split(',')[1]
+            }));
+        const manter_tipo = tipo => fotos[tipo].filter(u => /^https?:/.test(u)).map(fid_da_foto).filter(Boolean);
         const payload = Object.assign({}, d, {
           chave: CHAVE,
           id: id_atual,
@@ -5014,6 +5057,15 @@
             interferencia: pede_foto_formulario() ? pacote('interferencia') : []
           }
         });
+        if (editando_rdo) {
+          payload.editar = true;
+          payload.manter = {
+            atividade: d.horarios.semLiberacao ? [] : manter_tipo('atividade'),
+            outras: manter_tipo('outras'),
+            interferencia: pede_foto_formulario() ? manter_tipo('interferencia') : []
+          };
+        }
+        const era_edicao = !!editando_rdo;
 
         const btn = $('#btn_avancar');
         btn.disabled = true;
@@ -5031,7 +5083,7 @@
         }
         // Já está guardado em "Não enviados": o rascunho passa a ter só o que fica para o próximo formulário.
         // Assim, se a página fechar durante o envio, o Novo formulário reabre limpo.
-        if (guardado_antes) limpar_rascunho_para_proximo(d);
+        if (guardado_antes && !era_edicao) limpar_rascunho_para_proximo(d);
 
         try {
           const j = await postar(payload);
@@ -5039,7 +5091,11 @@
             await nao_enviados.remover(payload.id);
           } catch (_) {}
           await registrar_enviado(payload);
-          sucesso(j.id || id_atual, d.supervisor);
+          if (era_edicao) {
+            terminar_edicao();
+            limpar_cache_enviados(d.supervisor);
+            sucesso(j.id || id_atual, d.supervisor, false, j.versao || 'editado');
+          } else sucesso(j.id || id_atual, d.supervisor);
         } catch (e) {
           // Não chegou na planilha: fica em "Não enviados" para enviar depois
           let guardado = guardado_antes;
@@ -5048,7 +5104,8 @@
             guardado = true;
           } catch (e2) {}
           if (guardado) {
-            sucesso(payload.id, d.supervisor, true);
+            if (era_edicao) terminar_edicao(); // a edição fica em "Não enviados" e é gravada quando enviar de lá
+            sucesso(payload.id, d.supervisor, true, era_edicao ? 'pendente' : '');
             atualizar_badge();
             alert(
               'Não foi possível enviar agora (' +
@@ -5205,6 +5262,7 @@
         }
       };
       async function registrar_enviado(payload) {
+        if (payload && payload.editar) return; // edição: o resumo vem do banco de dados (Já enviados)
         try {
           await enviados_rdo.guardar(payload);
         } catch (e) {
@@ -5245,6 +5303,91 @@
         };
       };
       const fmt_quando = ms => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+      /* ----- Editar um RDO já enviado (só se ainda não foi verificado) ----- */
+      let editando_rdo = null; // { id, versao, supervisor }
+      const CHAVE_RASC_ANTES_EDICAO = 'kw_rasc_antes_edicao_v1';
+      const fid_da_foto = u => {
+        const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+        return m ? m[1].replace(/=.*$/, '') : '';
+      };
+      const hora_curta = t => {
+        const m = /(\d{1,2}):(\d{2})/.exec(String(t || ''));
+        return m ? m[1].padStart(2, '0') + ':' + m[2] : '';
+      };
+      function mostrar_aviso_edicao() {
+        const on = !!editando_rdo;
+        $('#aviso_edicao').classList.toggle('oculto', !on);
+        $('#aviso_rascunho').classList.add('oculto');
+        $('#cabecalho h1').textContent = on ? 'Editar RDO' : 'Relatório Diário de Obra';
+        if (on)
+          $('#aviso_edicao_txt').textContent =
+            'Editando o RDO ' + editando_rdo.id + ' (' + (editando_rdo.versao || 'V.1') + '). Ao enviar, ele é atualizado no banco de dados.';
+      }
+      function editar_rdo_enviado(r) {
+        if (r.verificado) return alert('Este RDO já foi verificado e não pode mais ser editado.');
+        if (editando_rdo && editando_rdo.id !== r.id && !confirm('Você já está editando o RDO ' + editando_rdo.id + '. Trocar para este?'))
+          return;
+        if (!editando_rdo) armazenar.set(CHAVE_RASC_ANTES_EDICAO, armazenar.get(CHAVE_RASCUNHO) || '');
+        editando_rdo = { id: r.id, versao: r.versao || 'V.1', supervisor: r.supervisor };
+        const iso = (/(\d{2})\/(\d{2})\/(\d{4})/.exec(r.data) || []).slice(1).reverse().join('-');
+        const sem = hora_curta(r.liberacao) === '00:00';
+        const links = r.links || {};
+        aplicar({
+          data: iso,
+          supervisor: r.supervisor,
+          integrantes: String(r.integrantes || '')
+            .split(',')
+            .map(t => t.trim())
+            .filter(Boolean),
+          area: r.area,
+          subarea: r.subarea,
+          os: r.os,
+          titulo: r.titulo,
+          horarios: {
+            chegadaArea: hora_curta(r.chegada),
+            salaLiberador: hora_curta(r.sala),
+            liberacao: sem ? '' : hora_curta(r.liberacao),
+            semLiberacao: sem,
+            inicioAlmoco: hora_curta(r.almoco),
+            horaExtra: String(r.extra).toLowerCase() === 'sim',
+            fimHoraExtra: String(r.extra).toLowerCase() === 'sim' ? hora_curta(r.saida) : ''
+          },
+          interferencia: r.interferencia,
+          causadores: String(r.causador || '')
+            .split(',')
+            .map(t => t.trim())
+            .filter(Boolean),
+          descInterferencia: r.descritivo,
+          interfAcima1h: (links.interferencia || []).length > 0,
+          descricao: r.descricao === 'N/A' ? '' : r.descricao
+        });
+        Object.keys(fotos).forEach(k => {
+          fotos[k].length = 0;
+          (links[k] || []).forEach(u => {
+            const fid = fid_da_foto(u);
+            fotos[k].push(fid ? 'https://lh3.googleusercontent.com/d/' + fid + '=w600' : u);
+          });
+          atualizar_fotos(k);
+        });
+        id_atual = r.id;
+        passo = 0;
+        mostrar_aviso_edicao();
+        salvar_rascunho();
+        ir_para('novo');
+      }
+      function terminar_edicao() {
+        editando_rdo = null;
+        const antes = armazenar.get(CHAVE_RASC_ANTES_EDICAO);
+        if (antes) armazenar.set(CHAVE_RASCUNHO, antes);
+        else armazenar.del(CHAVE_RASCUNHO);
+        armazenar.del(CHAVE_RASC_ANTES_EDICAO);
+      }
+      function limpar_cache_enviados(sup) {
+        const c = env_cache();
+        delete c[sup];
+        armazenar.set(CHAVE_ENV_BANCO, JSON.stringify(c));
+      }
 
       /* ----- Já enviados: RDOs do supervisor escolhido, direto do banco de dados ----- */
       const CHAVE_ENV_BANCO = 'kw_env_banco_v1',
@@ -5389,14 +5532,33 @@
         tag.className = sim ? 'tag_interf' : 'tag_ok';
         tag.textContent = sim ? 'Com interferência' : 'Sem interferência';
         c.append(h, m1, m2, m3, tag);
-        if (r.verificado) {
-          const v = document.createElement('span');
-          v.className = 'tag_verif';
-          v.textContent = 'Verificado';
-          c.append(v);
+        const vs = document.createElement('span');
+        vs.className = 'tag_verif';
+        vs.textContent = (r.verificado ? 'Verificado · ' : '') + (r.versao || 'V.1');
+        c.append(vs);
+        if (!r.local) {
+          const acoes = document.createElement('div');
+          acoes.className = 'env_acoes';
+          if (r.verificado) {
+            const t = document.createElement('p');
+            t.className = 'ajuda';
+            t.textContent = 'Já verificado: não pode mais ser editado.';
+            acoes.append(t);
+          } else {
+            const be = document.createElement('button');
+            be.type = 'button';
+            be.className = 'btn';
+            be.textContent = 'Editar';
+            be.addEventListener('click', ev => {
+              ev.stopPropagation();
+              editar_rdo_enviado(r);
+            });
+            acoes.append(be);
+          }
+          c.append(acoes);
         }
         c.addEventListener('click', async ev => {
-          if (ev.target.closest('.env_mais')) return;
+          if (ev.target.closest('.env_mais') || ev.target.closest('.env_acoes')) return;
           let local = null;
           try {
             local = await enviados_rdo.obter(r.id);
@@ -6096,15 +6258,23 @@
         );
       }
 
-      function sucesso(id, supervisor, guardado) {
-        limpar_rascunho_para_proximo();
+      function sucesso(id, supervisor, guardado, versao_editada) {
+        if (!versao_editada) limpar_rascunho_para_proximo();
         id_atual = '';
         armazenar.set(CHAVE_ULT_SUP, supervisor);
         $('#protocolo').textContent = id;
-        $('#sucesso_titulo').textContent = guardado ? 'Formulário guardado em Não enviados' : 'Formulário enviado';
+        $('#sucesso_titulo').textContent = guardado
+          ? versao_editada
+            ? 'Edição guardada em Não enviados'
+            : 'Formulário guardado em Não enviados'
+          : versao_editada
+            ? 'RDO atualizado'
+            : 'Formulário enviado';
         $('#sucesso_txt').textContent = guardado
-          ? 'Ele ainda não está no banco de dados. Abra "Não enviados" no menu e envie quando tiver internet.'
-          : 'Os dados foram gravados no banco de dados e as fotos salvas.';
+          ? 'Ainda não está no banco de dados. Abra "Não enviados" no menu e envie quando tiver internet.'
+          : versao_editada
+            ? 'As alterações foram gravadas no banco de dados' + (/^V\./.test(versao_editada) ? ' (agora na ' + versao_editada + ').' : '.')
+            : 'Os dados foram gravados no banco de dados e as fotos salvas.';
         $('#tela_sucesso .ic').textContent = guardado ? '📤' : '✓';
         $('#tela_sucesso .ic').style.background = guardado ? 'var(--laranja)' : '';
         $('#form').classList.add('oculto');
@@ -6178,6 +6348,11 @@
         });
         atualizar_badge_pend();
         atualizar_pendentes(false);
+        $('#btn_cancelar_edicao').addEventListener('click', () => {
+          if (!confirm('Cancelar a edição? As alterações feitas aqui não serão gravadas.')) return;
+          terminar_edicao();
+          recarregar('enviados');
+        });
         $('#sup_env').addEventListener('change', e => {
           armazenar.set(CHAVE_SUP_ENV, e.target.value);
           desenhar_enviados();
