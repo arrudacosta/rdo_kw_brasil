@@ -1438,6 +1438,64 @@
         font-size: 14px;
         margin: 0 0 3px;
       }
+      /* Já enviados: escolha do supervisor e lista do banco de dados */
+      .env_filtro select,
+      .env_filtro input {
+        margin-bottom: 10px;
+      }
+      .env_filtro_rodape {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .env_filtro_rodape .ajuda {
+        margin: 0;
+        flex: 1 1 auto;
+      }
+      .env_filtro_rodape .btn {
+        flex: 0 0 auto;
+        padding: 10px 22px;
+      }
+      .tag_verif {
+        display: inline-block;
+        background: var(--cor_suave);
+        color: var(--cor_esc);
+        border-radius: 6px;
+        padding: 1px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        margin: 4px 0 0 6px;
+      }
+      html[data-tema='escuro'] .tag_verif {
+        color: var(--cor_clara);
+      }
+      .env_mais {
+        margin-top: 10px;
+        border-top: 1px solid var(--borda);
+        padding-top: 8px;
+        font-size: 14px;
+      }
+      .env_mais div {
+        margin: 0 0 6px;
+      }
+      .env_mais b {
+        display: block;
+        font-size: 12px;
+        color: var(--sub);
+        font-weight: 600;
+      }
+      .env_mais span {
+        white-space: pre-wrap;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .env_titulo_lista {
+        margin: 14px 2px 8px;
+        font-size: 14px;
+        color: var(--sub);
+        font-weight: 600;
+      }
       .tag_interf {
         display: inline-block;
         background: #fdecea;
@@ -3673,9 +3731,18 @@
       <!-- ===== JÁ ENVIADOS ===== -->
       <div class="tela oculto" id="tela_enviados">
         <div class="secao_head">
-          Já enviados<small
-            >Formulários enviados deste aparelho (os 50 mais recentes). Toque em um para ver o resumo.</small
-          >
+          Já enviados<small>RDOs no banco de dados do supervisor escolhido. Toque em um para ver o resumo.</small>
+        </div>
+        <div class="card env_filtro">
+          <label class="q" for="sup_env">Supervisor</label>
+          <select id="sup_env">
+            <option value="">Escolher</option>
+          </select>
+          <input type="search" id="busca_env" placeholder="Buscar por data, OS, área, título ou ID" />
+          <div class="env_filtro_rodape">
+            <span class="ajuda" id="env_info"></span>
+            <button type="button" class="btn prim" id="btn_env_atualizar">Atualizar</button>
+          </div>
         </div>
         <div id="lista_env"></div>
       </div>
@@ -3873,7 +3940,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.24</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.25</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5179,9 +5246,208 @@
       };
       const fmt_quando = ms => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
+      /* ----- Já enviados: RDOs do supervisor escolhido, direto do banco de dados ----- */
+      const CHAVE_ENV_BANCO = 'kw_env_banco_v1',
+        CHAVE_SUP_ENV = 'kw_sup_env_v1';
+      let env_buscando = false;
+      function env_cache() {
+        try {
+          return JSON.parse(armazenar.get(CHAVE_ENV_BANCO) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function sup_env() {
+        return $('#sup_env').value || armazenar.get(CHAVE_SUP_ENV) || supervisor_do_aparelho() || '';
+      }
+      async function buscar_enviados_banco(sup, silencioso) {
+        if (!sup || env_buscando) return;
+        env_buscando = true;
+        const b = $('#btn_env_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        if (!silencioso) $('#env_info').textContent = 'Buscando no banco de dados…';
+        const inicio = Date.now();
+        try {
+          const url =
+            SCRIPT_URL +
+            (SCRIPT_URL.includes('?') ? '&' : '?') +
+            'acao=rdosSupervisor&chave=' +
+            encodeURIComponent(CHAVE) +
+            '&sup=' +
+            encodeURIComponent(sup) +
+            '&_=' +
+            inicio;
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          const c = env_cache();
+          c[sup] = { rdos: d.rdos || [], em: inicio };
+          armazenar.set(CHAVE_ENV_BANCO, JSON.stringify(c));
+        } catch (e) {
+          if (!silencioso) alert('Não foi possível atualizar agora: ' + e.message);
+        } finally {
+          env_buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          if (tela_atual === 'enviados') desenhar_enviados();
+        }
+      }
       async function render_enviados() {
-        const box = $('#lista_env');
+        const sel = $('#sup_env'),
+          sup = sup_env();
+        sel.length = 1;
+        SUPERVISORES.forEach(n => sel.add(new Option(n, n)));
+        if (sup && !SUPERVISORES.includes(sup)) sel.add(new Option(sup, sup));
+        sel.value = sup;
+        await desenhar_enviados();
+        if (sup) buscar_enviados_banco(sup, true); // sempre confere a versão mais nova ao abrir
+      }
+      async function desenhar_enviados() {
+        const box = $('#lista_env'),
+          sup = $('#sup_env').value;
         box.innerHTML = '';
+        if (!sup) {
+          $('#env_info').textContent = 'Escolha o supervisor para ver os RDOs enviados.';
+          const t = document.createElement('div');
+          t.className = 'env_titulo_lista';
+          t.textContent = 'Enviados deste aparelho';
+          box.append(t);
+          const lista = document.createElement('div');
+          box.append(lista);
+          return listar_enviados_aparelho(lista);
+        }
+        const cache = env_cache()[sup];
+        if (!cache) {
+          $('#env_info').textContent = env_buscando ? 'Buscando no banco de dados…' : 'Toque em Atualizar para buscar.';
+          return;
+        }
+        // enviados deste aparelho depois da última busca (ainda não vieram na lista)
+        let locais = [];
+        try {
+          locais = (await enviados_rdo.listar()).filter(
+            x => x.payload && x.payload.supervisor === sup && (x.enviadoEm || 0) > cache.em
+          );
+        } catch (e) {}
+        const ids = new Set(cache.rdos.map(r => r.id));
+        const novos = locais
+          .filter(x => !ids.has(x.payload.id))
+          .map(x => {
+            const p = x.payload;
+            return {
+              id: p.id,
+              data: fmt_data(p.data),
+              carimbo: fmt_quando(x.enviadoEm),
+              area: p.area,
+              subarea: p.subarea,
+              os: p.os,
+              titulo: p.titulo,
+              qtd: String(total_na_atividade(p)),
+              fotos: ['atividade', 'outras', 'interferencia'].reduce((n, k) => n + ((p.fotos || {})[k] || []).length, 0),
+              interferencia: p.interferencia,
+              local: true
+            };
+          });
+        const todos = novos.concat(cache.rdos);
+        const q = normalizar_txt($('#busca_env').value);
+        const lista = q
+          ? todos.filter(r => normalizar_txt([r.data, r.os, r.area, r.subarea, r.titulo, r.id, r.descricao].join(' ')).includes(q))
+          : todos;
+        const quando = new Date(cache.em);
+        $('#env_info').textContent =
+          lista.length +
+          ' RDO(s)' +
+          (q ? ' encontrados' : '') +
+          ' · atualizado em ' +
+          quando.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        if (!lista.length) {
+          box.innerHTML = '<div class="card vazio">' + (q ? 'Nenhum RDO com essa busca.' : 'Nenhum RDO deste supervisor no banco de dados.') + '</div>';
+          return;
+        }
+        lista.forEach(r => box.append(card_enviado_banco(r)));
+      }
+      function card_enviado_banco(r) {
+        const c = document.createElement('div');
+        c.className = 'card env_item';
+        c.setAttribute('role', 'button');
+        const h = document.createElement('h3');
+        const ht = document.createElement('span');
+        ht.textContent = r.data + (r.os ? ' · OS ' + r.os : '');
+        const hs = document.createElement('small');
+        hs.textContent = r.local ? 'enviado agora' : r.carimbo;
+        h.append(ht, hs);
+        const m1 = document.createElement('p');
+        m1.className = 'meta';
+        m1.textContent = r.titulo;
+        const m2 = document.createElement('p');
+        m2.className = 'meta';
+        m2.textContent = `${r.area}${r.subarea ? ' / ' + r.subarea : ''} · ${r.qtd || 0} pessoa(s) · ${r.fotos || 0} foto(s)`;
+        const m3 = document.createElement('p');
+        m3.className = 'meta';
+        m3.textContent = r.id;
+        const tag = document.createElement('span');
+        const sim = String(r.interferencia).toLowerCase() === 'sim';
+        tag.className = sim ? 'tag_interf' : 'tag_ok';
+        tag.textContent = sim ? 'Com interferência' : 'Sem interferência';
+        c.append(h, m1, m2, m3, tag);
+        if (r.verificado) {
+          const v = document.createElement('span');
+          v.className = 'tag_verif';
+          v.textContent = 'Verificado';
+          c.append(v);
+        }
+        c.addEventListener('click', async ev => {
+          if (ev.target.closest('.env_mais')) return;
+          let local = null;
+          try {
+            local = await enviados_rdo.obter(r.id);
+          } catch (e) {}
+          if (local) {
+            detalhe_id = r.id; // enviado deste aparelho: abre o resumo completo
+            ir_para('detalhe');
+            return;
+          }
+          const aberto = c.querySelector('.env_mais');
+          if (aberto) return aberto.remove();
+          const mais = document.createElement('div');
+          mais.className = 'env_mais';
+          const linha = (rot, txt) => {
+            if (!txt) return;
+            const d = document.createElement('div');
+            const b = document.createElement('b');
+            b.textContent = rot;
+            const sp = document.createElement('span');
+            sp.textContent = txt;
+            d.append(b, sp);
+            mais.append(d);
+          };
+          linha('Integrantes presentes', r.integrantes);
+          linha(
+            'Horários',
+            [
+              r.chegada && 'Chegada na área: ' + r.chegada,
+              r.sala && 'Sala do liberador: ' + r.sala,
+              r.liberacao && 'Liberação: ' + r.liberacao,
+              r.almoco && 'Início do almoço: ' + r.almoco,
+              r.saida && 'Saída: ' + r.saida
+            ]
+              .filter(Boolean)
+              .join('\n')
+          );
+          if (sim) linha('Interferência', [r.causador, r.descritivo].filter(Boolean).join('\n'));
+          linha('Descrição geral', r.descricao);
+          linha('Enviado em', r.carimbo);
+          if (!mais.children.length) linha('Resumo', 'Sem mais detalhes no banco de dados.');
+          c.append(mais);
+        });
+        return c;
+      }
+      const normalizar_txt = t =>
+        String(t || '')
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .toLowerCase();
+
+      async function listar_enviados_aparelho(box) {
         let lista = [];
         try {
           lista = await enviados_rdo.listar();
@@ -5912,6 +6178,17 @@
         });
         atualizar_badge_pend();
         atualizar_pendentes(false);
+        $('#sup_env').addEventListener('change', e => {
+          armazenar.set(CHAVE_SUP_ENV, e.target.value);
+          desenhar_enviados();
+          if (e.target.value) buscar_enviados_banco(e.target.value, !!env_cache()[e.target.value]);
+        });
+        $('#busca_env').addEventListener('input', () => desenhar_enviados());
+        $('#btn_env_atualizar').addEventListener('click', () => {
+          const sup = $('#sup_env').value;
+          if (!sup) return alert('Escolha o supervisor primeiro.');
+          buscar_enviados_banco(sup, false);
+        });
         $('#sup_pend').addEventListener('change', e => {
           armazenar.set(CHAVE_SUP_APARELHO, e.target.value);
           render_pendentes();
