@@ -3981,7 +3981,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.27</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.28</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -4053,10 +4053,10 @@
         <h2 id="senha_titulo">Acesso restrito</h2>
         <p id="senha_txt">Digite a senha para entrar.</p>
         <input type="password" id="senha_campo" inputmode="numeric" maxlength="20" aria-label="Senha" />
-        <div class="erro_msg">Senha incorreta. Tente de novo.</div>
+        <div class="erro_msg" id="senha_erro">Senha incorreta. Tente de novo.</div>
         <div class="senha_acoes">
           <button type="button" class="btn" id="btn_senha_cancelar">Cancelar</button>
-          <button type="submit" class="btn prim">Entrar</button>
+          <button type="submit" class="btn prim" id="btn_senha_entrar">Entrar</button>
         </div>
       </form>
     </div>
@@ -6197,11 +6197,13 @@
       const pai_de = t => PAI[t] || (t === 'inicio' ? null : 'menu');
 
       // Visitas e Projetos só abrem com senha. Vale até voltar para a tela inicial.
-      const SENHA_RESTRITA = '159357';
+      // A senha fica no banco de dados (tabela Dados, "Senhas de acesso"). Depois de certa, vale 5 dias neste aparelho.
+      const CHAVE_ACESSO_ATE = 'kw_acesso_ate_v1',
+        DIAS_ACESSO = 5;
+      const acesso_valido = () => Number(armazenar.get(CHAVE_ACESSO_ATE) || 0) > Date.now();
       const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote' || t === 'orcamentos';
       const nome_restrita = t =>
         eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : t === 'orcamentos' ? 'Orçamentos' : 'Projetos';
-      let acesso_liberado = false;
       let senha_destino = null;
 
       function pedir_senha(tela, historico) {
@@ -6209,6 +6211,7 @@
         $('#senha_txt').textContent =
           'Digite a senha para entrar em ' + nome_restrita(tela) + '.';
         $('#senha_tela').classList.remove('errada');
+        $('#senha_erro').textContent = 'Senha incorreta. Tente de novo.';
         $('#senha_campo').value = '';
         $('#senha_tela').classList.remove('oculto');
         setTimeout(() => $('#senha_campo').focus(), 50);
@@ -6218,18 +6221,42 @@
         $('#senha_campo').blur();
         senha_destino = null;
       }
-      function conferir_senha(ev) {
+      async function conferir_senha(ev) {
         ev.preventDefault();
-        if ($('#senha_campo').value !== SENHA_RESTRITA) {
-          $('#senha_tela').classList.add('errada');
-          $('#senha_campo').value = '';
-          $('#senha_campo').focus();
-          return;
+        const senha = $('#senha_campo').value.trim();
+        if (!senha) return $('#senha_campo').focus();
+        const b = $('#btn_senha_entrar'),
+          erro = txt => {
+            $('#senha_erro').textContent = txt;
+            $('#senha_tela').classList.add('errada');
+            $('#senha_campo').focus();
+          };
+        b.disabled = true;
+        b.textContent = 'Conferindo…';
+        try {
+          if (!navigator.onLine) throw new Error('offline');
+          const r = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ chave: CHAVE, acao: 'conferirSenha', senha })
+          });
+          const j = await r.json();
+          if (!j.ok) return erro(j.erro || 'Não foi possível conferir a senha.');
+          if (!j.valida) {
+            $('#senha_campo').value = '';
+            return erro('Senha incorreta. Tente de novo.');
+          }
+          armazenar.set(CHAVE_ACESSO_ATE, String(Date.now() + DIAS_ACESSO * 86400000));
+          const destino = senha_destino;
+          fechar_senha();
+          if (destino) ir_para(destino.tela, destino.historico);
+        } catch (e) {
+          erro('Sem conexão com o banco de dados. Conecte à internet para conferir a senha.');
+        } finally {
+          b.disabled = false;
+          b.textContent = 'Entrar';
         }
-        const destino = senha_destino;
-        fechar_senha();
-        acesso_liberado = true;
-        if (destino) ir_para(destino.tela, destino.historico);
       }
       function cancelar_senha() {
         fechar_senha();
@@ -6247,8 +6274,7 @@
 
       function ir_para(tela, historico = true) {
         if (senha_destino && !eh_restrita(tela)) fechar_senha(); // ex.: botão Voltar do celular com a senha aberta
-        if (tela === 'inicio') acesso_liberado = false;
-        if (eh_restrita(tela) && !acesso_liberado) {
+        if (eh_restrita(tela) && !acesso_valido()) {
           pedir_senha(tela, historico);
           return;
         }
