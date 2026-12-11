@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.1.1</title>
+    <title>Gerência de campo | PHCode - 5.1.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2568,6 +2568,104 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+      /* Filtro de múltipla escolha (mesmo visual do menu do botão direito) */
+      .orc_msel {
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border: 1px solid var(--campo);
+        border-radius: 6px;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+      }
+      html[data-tema='escuro'] .orc_msel {
+        background: var(--sup);
+        color: var(--texto);
+      }
+      .orc_msel .msel_txt {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .orc_msel .msel_seta {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .orc_msel.aberto {
+        outline: 2px solid var(--cor);
+        outline-offset: 1px;
+      }
+      /* Campo com filtro aplicado: cor do tema */
+      html .orc_filtros_grade .filtro_ativo {
+        border-color: var(--cor);
+        background: var(--cor_suave);
+        color: var(--titulo);
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px var(--cor);
+      }
+      .orc_msel_pop {
+        overflow-y: auto;
+        z-index: 31;
+      }
+      .orc_msel_pop .msel_div {
+        height: 1px;
+        background: var(--borda);
+        margin: 4px 6px;
+        flex: none;
+      }
+      .msel_bola {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 1.6px solid var(--sub);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+      }
+      .msel_bola svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+      }
+      .msel_bola.marcada {
+        background: var(--cor);
+        border-color: var(--cor);
+      }
+      .msel_bola.marcada svg {
+        opacity: 1;
+      }
+      .msel_bola.vazia {
+        visibility: hidden;
+      }
+      /* Orçamento com o menu do botão direito aberto */
+      .orc_item.ctx_ativo,
+      .orc_item.ctx_ativo:hover {
+        background: var(--cor_suave);
+        box-shadow: inset 0 0 0 2px var(--cor);
+      }
       .orc_destaque {
         color: var(--laranja_esc);
       }
@@ -4539,31 +4637,31 @@
             </div>
             <div>
               <label class="q" for="orc_f_versao">Versão</label>
-              <select id="orc_f_versao"><option value="">(todas)</option></select>
+              <button type="button" class="orc_msel" id="orc_f_versao" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
             <div class="orc_f_largo">
               <label class="q" for="orc_f_desc">Descrição</label>
               <input type="search" id="orc_f_desc" placeholder="Palavra da descrição" />
             </div>
             <div>
-              <label class="q" for="orc_f_setor">Setor</label>
-              <select id="orc_f_setor"><option value="">(todos)</option></select>
+              <label class="q" for="orc_f_setor">Área</label>
+              <button type="button" class="orc_msel" id="orc_f_setor" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
             <div>
               <label class="q" for="orc_f_cc">Centro de custo</label>
-              <select id="orc_f_cc"><option value="">(todos)</option></select>
+              <button type="button" class="orc_msel" id="orc_f_cc" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
             <div>
               <label class="q" for="orc_f_tserv">Tipo de serviço</label>
-              <select id="orc_f_tserv"><option value="">(todos)</option></select>
+              <button type="button" class="orc_msel" id="orc_f_tserv" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
             <div>
               <label class="q" for="orc_f_tatend">Tipo de atendimento</label>
-              <select id="orc_f_tatend"><option value="">(todos)</option></select>
+              <button type="button" class="orc_msel" id="orc_f_tatend" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
             <div>
               <label class="q" for="orc_f_status">Status</label>
-              <select id="orc_f_status"><option value="">(todos)</option></select>
+              <button type="button" class="orc_msel" id="orc_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
             </div>
           </div>
           <div class="orc_filtros_rodape">
@@ -4737,7 +4835,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6099,7 +6197,113 @@
       /* ----- Orçamentos feitos: lidos do banco de orçamentos (aba Orçamentos, colunas A a V) ----- */
       const CHAVE_ORC = 'kw_orcamentos_v1';
       let orc_buscando = false;
-      const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_tserv', 'orc_f_tatend', 'orc_f_status'];
+      const ORC_TEXTOS = ['orc_f_id', 'orc_f_desc'];
+      // Filtros de múltipla escolha: [id do campo, campo do orçamento, texto de "todos"]
+      const ORC_MULTI = [
+        ['orc_f_versao', 'versao', '(todas)'],
+        ['orc_f_setor', 'setor', '(todos)'],
+        ['orc_f_cc', 'centro_custo', '(todos)'],
+        ['orc_f_tserv', 'tipo_servico', '(todos)'],
+        ['orc_f_tatend', 'tipo_atendimento', '(todos)'],
+        ['orc_f_status', 'status', '(todos)']
+      ];
+      const orc_sel = {}; // id -> null (todos) ou Set com os valores marcados
+      const orc_opcoes = {}; // id -> valores existentes
+      // Um filtro só está aplicado quando não está em "todos" e nem com todas as opções marcadas
+      const multi_ativo = id => !!orc_sel[id] && orc_sel[id].size !== (orc_opcoes[id] || []).length;
+      const orc_algum_filtro = () => ORC_TEXTOS.some(id => $('#' + id).value.trim()) || ORC_MULTI.some(([id]) => multi_ativo(id));
+      function rotulo_multi(id) {
+        const [, , todos] = ORC_MULTI.find(m => m[0] === id);
+        const s = orc_sel[id],
+          ver = id === 'orc_f_versao' ? v => 'V.' + v : v => v;
+        if (!s || !multi_ativo(id)) return todos;
+        if (!s.size) return '(nenhum)';
+        if (s.size === 1) return ver([...s][0]);
+        return s.size + ' selecionados';
+      }
+      function pintar_filtros_orc() {
+        ORC_MULTI.forEach(([id]) => {
+          const b = $('#' + id);
+          b.querySelector('.msel_txt').textContent = rotulo_multi(id);
+          b.title = multi_ativo(id) ? [...orc_sel[id]].map(v => (id === 'orc_f_versao' ? 'V.' + v : v)).join(', ') || 'Nenhum marcado' : '';
+          b.classList.toggle('filtro_ativo', multi_ativo(id));
+        });
+        ORC_TEXTOS.forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value.trim()));
+      }
+      function fechar_msel() {
+        const p = $('#orc_msel_pop');
+        if (p) p.remove();
+        document.querySelectorAll('.orc_msel.aberto').forEach(b => b.classList.remove('aberto'));
+      }
+      function abrir_msel(id) {
+        const ja = $('#orc_msel_pop');
+        const mesmo = ja && ja.dataset.id === id;
+        fechar_msel();
+        if (mesmo) return;
+        const bt = $('#' + id),
+          ops = orc_opcoes[id] || [],
+          ver = id === 'orc_f_versao' ? v => 'V.' + v : v => v;
+        const [, , todos] = ORC_MULTI.find(m => m[0] === id);
+        const p = document.createElement('div');
+        p.id = 'orc_msel_pop';
+        p.className = 'orc_menu_ctx orc_msel_pop';
+        p.dataset.id = id;
+        p.setAttribute('role', 'listbox');
+        p.setAttribute('aria-multiselectable', 'true');
+        const item = (txt, marcado, acao, sem_bola) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const bola = document.createElement('span');
+          bola.className = 'msel_bola' + (marcado ? ' marcada' : '') + (sem_bola ? ' vazia' : '');
+          bola.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8"></path></svg>';
+          const sp = document.createElement('span');
+          sp.textContent = txt;
+          b.append(bola, sp);
+          b.addEventListener('click', () => {
+            acao();
+            desenhar_orc();
+            const rolagem = p.scrollTop;
+            fechar_msel();
+            abrir_msel(id);
+            const novo = $('#orc_msel_pop');
+            if (novo) novo.scrollTop = rolagem;
+          });
+          p.append(b);
+        };
+        const s = orc_sel[id];
+        item(todos, !s || s.size === ops.length, () => (orc_sel[id] = null));
+        item('Marcar todos', false, () => (orc_sel[id] = new Set(ops)), true);
+        item('Desmarcar todos', false, () => (orc_sel[id] = new Set()), true);
+        const linha = document.createElement('div');
+        linha.className = 'msel_div';
+        p.append(linha);
+        ops.forEach(v =>
+          item(ver(v), !!s && s.has(v), () => {
+            const n = orc_sel[id] ? new Set(orc_sel[id]) : new Set();
+            n.has(v) ? n.delete(v) : n.add(v);
+            orc_sel[id] = n;
+          })
+        );
+        document.body.append(p);
+        bt.classList.add('aberto');
+        const rb = bt.getBoundingClientRect();
+        p.style.minWidth = Math.max(220, rb.width) + 'px';
+        const r = p.getBoundingClientRect();
+        p.style.left = Math.max(8, Math.min(rb.left, window.innerWidth - r.width - 8)) + 'px';
+        const abaixo = window.innerHeight - rb.bottom - 12;
+        if (r.height > abaixo && rb.top > abaixo) {
+          p.style.maxHeight = Math.min(r.height, rb.top - 12) + 'px';
+          p.style.top = rb.top - 4 - Math.min(r.height, rb.top - 12) + 'px';
+        } else {
+          p.style.maxHeight = abaixo + 'px';
+          p.style.top = rb.bottom + 4 + 'px';
+        }
+      }
+      document.addEventListener('pointerdown', ev => {
+        if (!ev.target.closest('#orc_msel_pop, .orc_msel')) fechar_msel();
+      });
+      document.addEventListener('keydown', ev => ev.key === 'Escape' && fechar_msel());
+      window.addEventListener('resize', fechar_msel);
       // Ordem escolhida clicando no cabeçalho: 1º clique ordena, 2º inverte, 3º volta ao normal
       let orc_ordem = { col: '', dir: 0 };
       // Isolar: mostra só um orçamento e todas as versões dele (V.1, V.2, V.3…)
@@ -6122,7 +6326,7 @@
         ['ID', 'id', 'minmax(0, 1.3fr)'],
         ['Versão', 'versao', '54px'],
         ['Descrição', 'descricao', 'minmax(0, 3fr)'],
-        ['Setor', 'setor', 'minmax(0, 1.1fr)'],
+        ['Área', 'setor', 'minmax(0, 1.1fr)'],
         ['Centro de custo', 'centro_custo', 'minmax(0, 0.9fr)'],
         ['Supervisor', 'supervisor', 'minmax(0, 1.3fr)'],
         ['Rateio', 'rateio', '64px'],
@@ -6250,21 +6454,9 @@
         const g = orc_guardados();
         if (!g) return;
         const unicos = arr => [...new Set(arr.map(t => String(t || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-        const encher = (id, valores, todos) => {
-          const sel = $('#' + id),
-            atual = sel.value;
-          sel.length = 0;
-          sel.add(new Option(todos, ''));
-          valores.forEach(v => sel.add(new Option(id === 'orc_f_versao' ? 'V.' + v : v, v)));
-          if (valores.includes(atual)) sel.value = atual;
-        };
         const L = g.lista;
-        encher('orc_f_versao', unicos(L.map(o => o.versao)), '(todas)');
-        encher('orc_f_setor', unicos(L.map(o => o.setor)), '(todos)');
-        encher('orc_f_cc', unicos(L.map(o => o.centro_custo)), '(todos)');
-        encher('orc_f_tserv', unicos(L.map(o => o.tipo_servico)), '(todos)');
-        encher('orc_f_tatend', unicos(L.map(o => o.tipo_atendimento)), '(todos)');
-        encher('orc_f_status', unicos(L.map(o => o.status)), '(todos)');
+        ORC_MULTI.forEach(([id, campo]) => (orc_opcoes[id] = unicos(L.map(o => o[campo]))));
+        pintar_filtros_orc();
       }
       // A tela de orçamentos ocupa exatamente o espaço visível: filtros parados, lista rolando por dentro
       function ajustar_altura_orc() {
@@ -6298,6 +6490,7 @@
       function fechar_menu_orc() {
         const m = $('#orc_menu_ctx');
         if (m) m.remove();
+        document.querySelectorAll('.orc_item.ctx_ativo').forEach(e => e.classList.remove('ctx_ativo'));
       }
       function abrir_menu_orc(o, x, y) {
         fechar_menu_orc();
@@ -6379,13 +6572,8 @@
           .filter(o => {
             if (orc_isolado) return base_orc(o.id) === orc_isolado;
             if (fid && !sem_acento(o.id).includes(fid)) return false;
-            if (v('orc_f_versao') && o.versao !== v('orc_f_versao')) return false;
+            for (const [id, campo] of ORC_MULTI) if (multi_ativo(id) && !orc_sel[id].has(String(o[campo] || '').trim())) return false;
             if (fdesc && !sem_acento(o.descricao).includes(fdesc)) return false;
-            if (v('orc_f_setor') && o.setor !== v('orc_f_setor')) return false;
-            if (v('orc_f_cc') && o.centro_custo !== v('orc_f_cc')) return false;
-            if (v('orc_f_tserv') && String(o.tipo_servico || '').trim() !== v('orc_f_tserv')) return false;
-            if (v('orc_f_tatend') && String(o.tipo_atendimento || '').trim() !== v('orc_f_tatend')) return false;
-            if (v('orc_f_status') && o.status !== v('orc_f_status')) return false;
             return true;
           })
           .reverse(); // mais recentes primeiro
@@ -6411,7 +6599,8 @@
         }
         const total = lista.reduce((s, o) => s + valor_num(o.valor), 0);
         const quando = new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-        $('#btn_orc_limpar').disabled = !orc_isolado && !ORC_FILTROS.some(id => $('#' + id).value.trim());
+        $('#btn_orc_limpar').disabled = !orc_isolado && !orc_algum_filtro();
+        pintar_filtros_orc();
         const info = $('#orc_info');
         info.textContent = '';
         const dest = (txt, forte) => {
@@ -6575,6 +6764,7 @@
         c.addEventListener('contextmenu', ev => {
           ev.preventDefault();
           abrir_menu_orc(o, ev.clientX, ev.clientY);
+          c.classList.add('ctx_ativo');
         });
         c.addEventListener('click', ev => {
           if (ev.target.closest('.orc_mais')) return;
@@ -6586,7 +6776,7 @@
           [
             ['Descrição', o.descricao, true],
             ['Item / Ordem', [o.item, o.ordem].filter(Boolean).join(' / ')],
-            ['Setor', o.setor],
+            ['Área', o.setor],
             ['Centro de custo', o.centro_custo],
             ['Supervisor', o.supervisor],
             ['Rateio', o.rateio],
@@ -7760,9 +7950,12 @@
         atualizar_badge_pend();
         atualizar_pendentes(false);
         $('#btn_ir_nao_env').addEventListener('click', () => ir_para('naoEnviados'));
-        ORC_FILTROS.forEach(id => $('#' + id).addEventListener(id === 'orc_f_id' || id === 'orc_f_desc' ? 'input' : 'change', desenhar_orc));
+        ORC_TEXTOS.forEach(id => $('#' + id).addEventListener('input', desenhar_orc));
+        ORC_MULTI.forEach(([id]) => $('#' + id).addEventListener('click', () => abrir_msel(id)));
         $('#btn_orc_limpar').addEventListener('click', () => {
-          ORC_FILTROS.forEach(id => ($('#' + id).value = ''));
+          ORC_TEXTOS.forEach(id => ($('#' + id).value = ''));
+          ORC_MULTI.forEach(([id]) => (orc_sel[id] = null));
+          fechar_msel();
           if (orc_isolado) (orc_isolado = ''), (orc_ordem = { col: '', dir: 0 });
           desenhar_orc();
         });
