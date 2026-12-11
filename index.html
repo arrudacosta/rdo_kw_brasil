@@ -2324,6 +2324,28 @@
         top: 0;
         z-index: 2;
       }
+      .orc_cab_col {
+        cursor: pointer;
+        user-select: none;
+        border-bottom: 2px solid transparent;
+        justify-self: start;
+      }
+      .orc_cab span.orc_cab_col:nth-child(8) {
+        justify-self: end;
+      }
+      .orc_cab_col:hover {
+        color: #ffd9a3;
+      }
+      .orc_cab_col.ordenada {
+        color: #f6a73b;
+        border-bottom-color: #f6a73b;
+      }
+      .orc_destaque {
+        color: var(--laranja_esc);
+      }
+      b.orc_destaque {
+        font-weight: 700;
+      }
       .orc_cab span:nth-child(8),
       .orc_linha .orc_valor {
         text-align: right;
@@ -4190,14 +4212,6 @@
               <label class="q" for="orc_f_status">Status</label>
               <select id="orc_f_status"><option value="">(todos)</option></select>
             </div>
-            <div>
-              <label class="q" for="orc_f_ordem">Ordenar por</label>
-              <select id="orc_f_ordem">
-                <option value="">Mais recentes</option>
-                <option value="maior">Maior valor</option>
-                <option value="menor">Menor valor</option>
-              </select>
-            </div>
           </div>
           <div class="orc_filtros_rodape">
             <span class="ajuda" id="orc_info"></span>
@@ -4360,7 +4374,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.33</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.34</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5722,7 +5736,26 @@
       /* ----- Orçamentos feitos: lidos do banco de orçamentos (aba Orçamentos, colunas A a V) ----- */
       const CHAVE_ORC = 'kw_orcamentos_v1';
       let orc_buscando = false;
-      const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_tserv', 'orc_f_tatend', 'orc_f_status', 'orc_f_ordem'];
+      const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_tserv', 'orc_f_tatend', 'orc_f_status'];
+      // Ordem escolhida clicando no cabeçalho: 1º clique ordena, 2º inverte, 3º volta ao normal
+      let orc_ordem = { col: '', dir: 0 };
+      const ORC_COLUNAS = [
+        ['ID', 'id'],
+        ['Versão', 'versao'],
+        ['Descrição', 'descricao'],
+        ['Setor', 'setor'],
+        ['Centro de custo', 'centro_custo'],
+        ['Supervisor', 'supervisor'],
+        ['Status', 'status'],
+        ['Valor', 'valor']
+      ];
+      function clicar_cabecalho_orc(col) {
+        if (orc_ordem.col !== col) orc_ordem = { col, dir: 1 };
+        else if (orc_ordem.dir === 1) orc_ordem.dir = -1;
+        else orc_ordem = { col: '', dir: 0 };
+        desenhar_orc();
+        $('#orc_lista').scrollTop = 0;
+      }
       const valor_num = t => {
         const n = parseFloat(String(t || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
         return isNaN(n) ? 0 : n;
@@ -5820,8 +5853,7 @@
         }
         const v = id => $('#' + id).value.trim();
         const fid = sem_acento(v('orc_f_id')),
-          fdesc = sem_acento(v('orc_f_desc')),
-          ordem = v('orc_f_ordem');
+          fdesc = sem_acento(v('orc_f_desc'));
         const lista = g.lista
           .filter(o => {
             if (fid && !sem_acento(o.id).includes(fid)) return false;
@@ -5835,14 +5867,29 @@
             return true;
           })
           .reverse(); // mais recentes primeiro
-        if (ordem) {
-          // sem valor ("-" ou vazio) vai sempre para o fim
-          const sem_valor = o => !/\d/.test(String(o.valor || ''));
-          lista.sort((a, b) => sem_valor(a) - sem_valor(b) || (ordem === 'maior' ? valor_num(b.valor) - valor_num(a.valor) : valor_num(a.valor) - valor_num(b.valor)));
+        if (orc_ordem.col) {
+          const c = orc_ordem.col;
+          const vazio = o =>
+            c === 'valor' ? !/\d/.test(String(o.valor || '')) : !String(o[c] || '').trim() || String(o[c]).trim() === '-';
+          // Valor: 1º clique do maior para o menor; texto e números: A a Z / 1 a 10
+          const cmp = (a, b) =>
+            c === 'valor'
+              ? valor_num(b.valor) - valor_num(a.valor)
+              : String(a[c] || '').trim().localeCompare(String(b[c] || '').trim(), 'pt-BR', { numeric: true, sensitivity: 'base' });
+          // vazios ("-" ou em branco) ficam sempre no fim
+          lista.sort((a, b) => vazio(a) - vazio(b) || orc_ordem.dir * cmp(a, b));
         }
         const total = lista.reduce((s, o) => s + valor_num(o.valor), 0);
         const quando = new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-        $('#orc_info').textContent = `${lista.length} orçamento(s) · total ${reais(total)} · atualizado em ${quando}`;
+        const info = $('#orc_info');
+        info.textContent = '';
+        const dest = (txt, forte) => {
+          const e = document.createElement(forte ? 'b' : 'span');
+          e.className = 'orc_destaque';
+          e.textContent = txt;
+          return e;
+        };
+        info.append(dest(lista.length + ' orçamento(s)'), ' · total ', dest(reais(total), true), ' · atualizado em ' + quando);
         if (!lista.length) {
           box.innerHTML = '<div class="card vazio">Nenhum orçamento com esses filtros.</div>';
           return;
@@ -5850,9 +5897,21 @@
         const frag = document.createDocumentFragment();
         const cab = document.createElement('div');
         cab.className = 'orc_cab';
-        ['ID', 'Versão', 'Descrição', 'Setor', 'Centro de custo', 'Supervisor', 'Status', 'Valor'].forEach(t => {
+        ORC_COLUNAS.forEach(([t, col]) => {
           const sp = document.createElement('span');
           sp.textContent = t;
+          sp.className = 'orc_cab_col';
+          sp.setAttribute('role', 'button');
+          sp.tabIndex = 0;
+          if (orc_ordem.col === col) {
+            sp.classList.add('ordenada');
+            sp.title =
+              col === 'valor'
+                ? orc_ordem.dir === 1 ? 'Do maior para o menor. Clique para inverter.' : 'Do menor para o maior. Clique para tirar a ordem.'
+                : orc_ordem.dir === 1 ? 'Em ordem crescente. Clique para inverter.' : 'Em ordem decrescente. Clique para tirar a ordem.';
+          } else sp.title = 'Clique para ordenar por ' + t.toLowerCase();
+          sp.addEventListener('click', () => clicar_cabecalho_orc(col));
+          sp.addEventListener('keydown', ev => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), clicar_cabecalho_orc(col)));
           cab.append(sp);
         });
         frag.append(cab);
@@ -5881,7 +5940,7 @@
           el('span', 'orc_cinza', o.centro_custo || '—'),
           el('span', 'orc_cinza', o.supervisor || '—'),
           el('span', 'orc_st ' + cls, o.status || 'Sem status'),
-          el('span', 'orc_valor', o.valor ? reais(valor_num(o.valor)) : '—')
+          el('span', 'orc_valor', /\d/.test(String(o.valor || '')) ? reais(valor_num(o.valor)) : '—')
         );
         c.append(linha);
         c.addEventListener('click', ev => {
