@@ -2306,9 +2306,7 @@
       .orc_cab,
       .orc_linha {
         display: grid;
-        grid-template-columns:
-          minmax(150px, 1.3fr) 46px minmax(180px, 3fr) minmax(110px, 1.1fr) minmax(90px, 0.8fr)
-          minmax(120px, 1.3fr) minmax(150px, 1.3fr) 118px;
+        grid-template-columns: var(--orc_cols, 1fr);
         gap: 0 12px;
         align-items: center;
         padding: 7px 12px;
@@ -2325,12 +2323,16 @@
         z-index: 2;
       }
       .orc_cab_col {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         cursor: pointer;
         user-select: none;
         border-bottom: 2px solid transparent;
         justify-self: start;
       }
-      .orc_cab span.orc_cab_col:nth-child(8) {
+      .orc_cab span.c_valor {
         justify-self: end;
       }
       .orc_cab_col:hover {
@@ -2346,7 +2348,7 @@
       b.orc_destaque {
         font-weight: 700;
       }
-      .orc_cab span:nth-child(8),
+      .orc_cab span.c_valor,
       .orc_linha .orc_valor {
         text-align: right;
       }
@@ -2460,17 +2462,6 @@
       .orc_item .orc_mais {
         margin: 0 12px 10px;
       }
-      /* Telas médias: some Centro de custo (continua nos detalhes) */
-      @media (max-width: 1199px) {
-        .orc_cab,
-        .orc_linha {
-          grid-template-columns: minmax(140px, 1.3fr) 46px minmax(160px, 3fr) minmax(100px, 1fr) minmax(110px, 1.2fr) minmax(140px, 1.3fr) 112px;
-        }
-        .orc_cab > :nth-child(5),
-        .orc_linha > :nth-child(5) {
-          display: none;
-        }
-      }
       /* Celular: cada orçamento continua numa linha só da lista, em 3 linhas de texto */
       @media (max-width: 759px) {
         .orc_cab {
@@ -2478,39 +2469,106 @@
         }
         .orc_linha {
           grid-template-columns: minmax(0, 1fr) auto auto;
-          grid-auto-flow: row;
           gap: 2px 8px;
           padding: 8px 10px;
         }
-        .orc_linha > :nth-child(1) {
+        .orc_linha > span {
+          display: none;
+        }
+        .orc_linha > .c_id {
+          display: block;
           grid-column: 1;
           grid-row: 1;
         }
-        .orc_linha > :nth-child(2) {
+        .orc_linha > .c_versao {
+          display: block;
           grid-column: 2;
           grid-row: 1;
         }
-        .orc_linha > :nth-child(8) {
+        .orc_linha > .c_valor {
+          display: block;
           grid-column: 3;
           grid-row: 1;
         }
-        .orc_linha > :nth-child(3) {
+        .orc_linha > .c_descricao {
+          display: block;
           grid-column: 1 / -1;
           grid-row: 2;
         }
-        .orc_linha > :nth-child(4) {
+        .orc_linha > .c_setor {
+          display: block;
           grid-column: 1;
           grid-row: 3;
         }
-        .orc_linha > :nth-child(7) {
+        .orc_linha > .c_status {
+          display: block;
           grid-column: 2 / -1;
           grid-row: 3;
           justify-self: end;
         }
-        .orc_linha > :nth-child(5),
-        .orc_linha > :nth-child(6) {
-          display: none;
-        }
+      }
+      /* Engrenagem: escolher as colunas que aparecem na linha */
+      .btn.orc_engrenagem {
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        padding: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .orc_engrenagem svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+        fill-rule: evenodd;
+      }
+      .orc_engrenagem.ativo {
+        background: var(--cor_suave);
+      }
+      .orc_colunas {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--borda);
+      }
+      .orc_colunas_titulo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .orc_colunas_titulo .btn {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 5px 12px;
+        font-size: 13px;
+      }
+      .orc_colunas_grade {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 4px 12px;
+      }
+      .orc_colunas_grade label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      .orc_colunas_grade input {
+        width: 17px;
+        height: 17px;
+        min-height: 0;
+        margin: 0;
+        accent-color: var(--cor);
+      }
+      #btn_orc_limpar:disabled {
+        opacity: 0.4;
+        cursor: default;
       }
       .orc_mais {
         display: grid;
@@ -4215,8 +4273,18 @@
           </div>
           <div class="orc_filtros_rodape">
             <span class="ajuda" id="orc_info"></span>
+            <button type="button" class="btn orc_engrenagem" id="btn_orc_colunas" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg>
+            </button>
             <button type="button" class="btn" id="btn_orc_atualizar">Atualizar</button>
             <button type="button" class="btn prim" id="btn_orc_limpar">Limpar filtros</button>
+          </div>
+          <div class="orc_colunas oculto" id="orc_colunas">
+            <div class="orc_colunas_titulo">
+              <span>Colunas que aparecem na linha do orçamento</span>
+              <button type="button" class="btn" id="btn_orc_col_padrao">Voltar ao padrão</button>
+            </div>
+            <div class="orc_colunas_grade" id="orc_colunas_grade"></div>
           </div>
         </div>
         <div class="orc_lista" id="orc_lista"></div>
@@ -4374,7 +4442,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.34</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.35</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5739,16 +5807,73 @@
       const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_tserv', 'orc_f_tatend', 'orc_f_status'];
       // Ordem escolhida clicando no cabeçalho: 1º clique ordena, 2º inverte, 3º volta ao normal
       let orc_ordem = { col: '', dir: 0 };
-      const ORC_COLUNAS = [
-        ['ID', 'id'],
-        ['Versão', 'versao'],
-        ['Descrição', 'descricao'],
-        ['Setor', 'setor'],
-        ['Centro de custo', 'centro_custo'],
-        ['Supervisor', 'supervisor'],
-        ['Status', 'status'],
-        ['Valor', 'valor']
+      // Todas as colunas do banco de dados (do ID até a última atualização): [rótulo, campo, largura na linha]
+      const ORC_TODAS = [
+        ['Item', 'item', '60px'],
+        ['Ordem', 'ordem', '60px'],
+        ['ID', 'id', 'minmax(0, 1.3fr)'],
+        ['Versão', 'versao', '54px'],
+        ['Descrição', 'descricao', 'minmax(0, 3fr)'],
+        ['Setor', 'setor', 'minmax(0, 1.1fr)'],
+        ['Centro de custo', 'centro_custo', 'minmax(0, 0.9fr)'],
+        ['Supervisor', 'supervisor', 'minmax(0, 1.3fr)'],
+        ['Rateio', 'rateio', '64px'],
+        ['Tipo de serviço', 'tipo_servico', 'minmax(0, 0.9fr)'],
+        ['Tipo de atendimento', 'tipo_atendimento', 'minmax(0, 0.9fr)'],
+        ['Status', 'status', 'minmax(0, 1.3fr)'],
+        ['Valor', 'valor', '118px'],
+        ['Data de elaboração', 'data_elaboracao', '122px'],
+        ['Data de envio', 'data_envio', '122px'],
+        ['Data de aprovação', 'data_aprovacao', '122px'],
+        ['Status do cronograma', 'status_cronograma', 'minmax(0, 1fr)'],
+        ['Limite do cronograma', 'limite_cronograma', '122px'],
+        ['Status da documentação', 'status_documentacao', 'minmax(0, 1fr)'],
+        ['Limite da documentação', 'limite_documentacao', '122px'],
+        ['Última atualização', 'atualizacao', '122px']
       ];
+      const ORC_PADRAO = ['id', 'versao', 'descricao', 'setor', 'centro_custo', 'supervisor', 'status', 'valor'];
+      const CHAVE_ORC_COLS = 'kw_orc_colunas_v1';
+      function orc_cols_marcadas() {
+        try {
+          const c = JSON.parse(armazenar.get(CHAVE_ORC_COLS) || 'null');
+          if (Array.isArray(c) && c.length) return c;
+        } catch (e) {}
+        return ORC_PADRAO;
+      }
+      // Mantém a ordem das colunas do banco de dados (ID, Versão, Descrição…)
+      const ORC_COLUNAS_ATIVAS = () => {
+        const m = orc_cols_marcadas();
+        return ORC_TODAS.filter(c => m.includes(c[1]));
+      };
+      function montar_painel_colunas() {
+        const g = $('#orc_colunas_grade'),
+          m = orc_cols_marcadas();
+        g.innerHTML = '';
+        ORC_TODAS.forEach(([rot, col]) => {
+          const lb = document.createElement('label');
+          const ck = document.createElement('input');
+          ck.type = 'checkbox';
+          ck.value = col;
+          ck.checked = m.includes(col);
+          ck.addEventListener('change', () => {
+            const sel = [...g.querySelectorAll('input:checked')].map(x => x.value);
+            if (!sel.length) {
+              ck.checked = true; // pelo menos uma coluna
+              return;
+            }
+            armazenar.set(CHAVE_ORC_COLS, JSON.stringify(sel));
+            if (orc_ordem.col && !sel.includes(orc_ordem.col)) orc_ordem = { col: '', dir: 0 };
+            desenhar_orc();
+          });
+          lb.append(ck, ' ' + rot);
+          g.append(lb);
+        });
+      }
+      const eh_data_orc = c => /^data_|^limite_|^atualizacao$/.test(c);
+      const data_num = t => {
+        const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(String(t || ''));
+        return m ? Number(m[3].padStart(4, '20')) * 10000 + Number(m[2]) * 100 + Number(m[1]) : 0;
+      };
       function clicar_cabecalho_orc(col) {
         if (orc_ordem.col !== col) orc_ordem = { col, dir: 1 };
         else if (orc_ordem.dir === 1) orc_ordem.dir = -1;
@@ -5837,7 +5962,13 @@
         const sobra = document.scrollingElement.scrollHeight - window.innerHeight;
         if (sobra > 0) t.style.setProperty('--alt_orc', Math.max(320, alt - sobra) + 'px');
       }
-      window.addEventListener('resize', () => requestAnimationFrame(ajustar_altura_orc));
+      let orc_era_celular = window.innerWidth < 760;
+      window.addEventListener('resize', () => {
+        requestAnimationFrame(ajustar_altura_orc);
+        const cel = window.innerWidth < 760;
+        if (cel !== orc_era_celular && tela_atual === 'orcFeitos') desenhar_orc();
+        orc_era_celular = cel;
+      });
       function render_orc_feitos() {
         montar_filtros_orc();
         desenhar_orc();
@@ -5875,12 +6006,15 @@
           const cmp = (a, b) =>
             c === 'valor'
               ? valor_num(b.valor) - valor_num(a.valor)
+              : eh_data_orc(c)
+              ? data_num(a[c]) - data_num(b[c])
               : String(a[c] || '').trim().localeCompare(String(b[c] || '').trim(), 'pt-BR', { numeric: true, sensitivity: 'base' });
           // vazios ("-" ou em branco) ficam sempre no fim
           lista.sort((a, b) => vazio(a) - vazio(b) || orc_ordem.dir * cmp(a, b));
         }
         const total = lista.reduce((s, o) => s + valor_num(o.valor), 0);
         const quando = new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        $('#btn_orc_limpar').disabled = !ORC_FILTROS.some(id => $('#' + id).value.trim());
         const info = $('#orc_info');
         info.textContent = '';
         const dest = (txt, forte) => {
@@ -5897,10 +6031,12 @@
         const frag = document.createDocumentFragment();
         const cab = document.createElement('div');
         cab.className = 'orc_cab';
-        ORC_COLUNAS.forEach(([t, col]) => {
+        const ativas = ORC_COLUNAS_ATIVAS();
+        box.style.setProperty('--orc_cols', ativas.map(c => c[2]).join(' '));
+        ativas.forEach(([t, col]) => {
           const sp = document.createElement('span');
           sp.textContent = t;
-          sp.className = 'orc_cab_col';
+          sp.className = 'orc_cab_col c_' + col;
           sp.setAttribute('role', 'button');
           sp.tabIndex = 0;
           if (orc_ordem.col === col) {
@@ -5915,10 +6051,10 @@
           cab.append(sp);
         });
         frag.append(cab);
-        lista.forEach(o => frag.append(card_orcamento(o)));
+        lista.forEach(o => frag.append(card_orcamento(o, ativas)));
         box.append(frag);
       }
-      function card_orcamento(o) {
+      function card_orcamento(o, ativas) {
         const cls = classe_status(o.status);
         const el = (tag, classe, txt) => {
           const e = document.createElement(tag);
@@ -5932,16 +6068,25 @@
         c.setAttribute('role', 'button');
         const linha = el('div', 'orc_linha', '');
         linha.removeAttribute('title');
-        linha.append(
-          el('span', 'orc_id', o.id),
-          el('span', 'orc_v', 'V.' + (o.versao || '1')),
-          el('span', 'orc_desc', o.descricao || '—'),
-          el('span', '', o.setor || '—'),
-          el('span', 'orc_cinza', o.centro_custo || '—'),
-          el('span', 'orc_cinza', o.supervisor || '—'),
-          el('span', 'orc_st ' + cls, o.status || 'Sem status'),
-          el('span', 'orc_valor', /\d/.test(String(o.valor || '')) ? reais(valor_num(o.valor)) : '—')
-        );
+        const celula = col => {
+          const t = String(o[col] == null ? '' : o[col]).trim();
+          const vazio = !t || t === '-';
+          if (col === 'id') return el('span', 'orc_id', o.id);
+          if (col === 'versao') return el('span', 'orc_v', 'V.' + (o.versao || '1'));
+          if (col === 'descricao') return el('span', 'orc_desc', vazio ? '—' : t);
+          if (col === 'status') return el('span', 'orc_st ' + cls, vazio ? 'Sem status' : t);
+          if (col === 'valor') return el('span', 'orc_valor', /\d/.test(t) ? reais(valor_num(t)) : '—');
+          if (col === 'setor') return el('span', '', vazio ? '—' : t);
+          return el('span', 'orc_cinza', vazio ? '—' : t);
+        };
+        // no celular a linha sempre mostra ID, versão, valor, descrição, setor e status
+        const cols = ativas.map(c => c[1]);
+        if (window.innerWidth < 760) ['id', 'versao', 'valor', 'descricao', 'setor', 'status'].forEach(c => cols.includes(c) || cols.push(c));
+        cols.forEach(col => {
+          const sp = celula(col);
+          sp.classList.add('c_' + col);
+          linha.append(sp);
+        });
         c.append(linha);
         c.addEventListener('click', ev => {
           if (ev.target.closest('.orc_mais')) return;
@@ -7118,6 +7263,21 @@
           desenhar_orc();
         });
         $('#btn_orc_atualizar').addEventListener('click', () => buscar_orcamentos(false));
+        $('#btn_orc_colunas').addEventListener('click', () => {
+          const p = $('#orc_colunas'),
+            abrir = p.classList.contains('oculto');
+          if (abrir) montar_painel_colunas();
+          p.classList.toggle('oculto', !abrir);
+          $('#btn_orc_colunas').classList.toggle('ativo', abrir);
+          $('#btn_orc_colunas').setAttribute('aria-expanded', abrir);
+          ajustar_altura_orc();
+        });
+        $('#btn_orc_col_padrao').addEventListener('click', () => {
+          armazenar.set(CHAVE_ORC_COLS, JSON.stringify(ORC_PADRAO));
+          if (orc_ordem.col && !ORC_PADRAO.includes(orc_ordem.col)) orc_ordem = { col: '', dir: 0 };
+          montar_painel_colunas();
+          desenhar_orc();
+        });
         $('#btn_cancelar_edicao').addEventListener('click', () => {
           if (!confirm('Cancelar a edição? As alterações feitas aqui não serão gravadas.')) return;
           terminar_edicao();
