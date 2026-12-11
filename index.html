@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.0.38</title>
+    <title>Gerência de campo | PHCode - 5.1.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2416,8 +2416,9 @@
       }
       .orc_cab_col {
         max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         white-space: nowrap;
         cursor: pointer;
         user-select: none;
@@ -2426,6 +2427,30 @@
       }
       .orc_cab span.c_valor {
         justify-self: end;
+      }
+      .orc_cab_col .cab_txt {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .orc_cab_col .cab_seta {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .orc_cab_col.arrastando {
+        opacity: 0.4;
+      }
+      .orc_cab_col.alvo_esq {
+        box-shadow: -3px 0 0 #f6a73b;
+      }
+      .orc_cab_col.alvo_dir {
+        box-shadow: 3px 0 0 #f6a73b;
       }
       .orc_cab_col:hover {
         color: #ffd9a3;
@@ -2497,6 +2522,51 @@
       }
       .orc_acao:not(:disabled):hover {
         background: var(--cor_suave);
+      }
+      .orc_menu_ctx {
+        position: fixed;
+        z-index: 30;
+        min-width: 210px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+      }
+      .orc_menu_ctx button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 0;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        color: var(--texto);
+        font: inherit;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .orc_menu_ctx button:not(:disabled):hover {
+        background: var(--cor_suave);
+      }
+      .orc_menu_ctx button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .orc_menu_ctx svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .orc_destaque {
         color: var(--laranja_esc);
@@ -2683,8 +2753,21 @@
         fill-rule: evenodd;
       }
       /* Atualizar com o mesmo visual dos botões de tema da barra (pílula cinza) */
+      /* Botões da área de filtros: pílulas na altura do seletor de tema da barra */
+      html .orc_filtros_rodape .btn#btn_orc_limpar {
+        height: 36px;
+        min-height: 0;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: 14px;
+      }
+      .orc_filtros_rodape .orc_engrenagem {
+        width: 36px;
+        height: 36px;
+      }
       html .orc_filtros_rodape .btn.orc_btn_cinza {
-        height: 40px;
+        height: 36px;
+        min-height: 0;
         padding: 0 18px;
         border-radius: 999px;
         background: var(--card);
@@ -2734,11 +2817,18 @@
         font-weight: 600;
         margin-bottom: 8px;
       }
-      .orc_colunas_titulo .btn {
+      html .orc_colunas_titulo .btn.orc_btn_cinza {
         width: auto;
         flex: 0 0 auto;
-        padding: 5px 12px;
-        font-size: 13px;
+        height: 36px;
+        min-height: 0;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--sub);
+        font-size: 14px;
+        font-weight: 600;
       }
       .orc_colunas_grade {
         display: grid;
@@ -4487,7 +4577,7 @@
           <div class="orc_colunas oculto" id="orc_colunas">
             <div class="orc_colunas_titulo">
               <span>Colunas que aparecem na linha do orçamento</span>
-              <button type="button" class="btn" id="btn_orc_col_padrao">Voltar ao padrão</button>
+              <button type="button" class="btn orc_btn_cinza" id="btn_orc_col_padrao">Voltar ao padrão</button>
             </div>
             <div class="orc_colunas_grade" id="orc_colunas_grade"></div>
           </div>
@@ -4647,7 +4737,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.38</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6029,7 +6119,6 @@
       // Todas as colunas do banco de dados (do ID até a última atualização): [rótulo, campo, largura na linha]
       const ORC_TODAS = [
         ['Item', 'item', '60px'],
-        ['Ordem', 'ordem', '60px'],
         ['ID', 'id', 'minmax(0, 1.3fr)'],
         ['Versão', 'versao', '54px'],
         ['Descrição', 'descricao', 'minmax(0, 3fr)'],
@@ -6045,13 +6134,9 @@
         ['Data de elaboração', 'data_elaboracao', '122px'],
         ['Data de envio', 'data_envio', '122px'],
         ['Data de aprovação', 'data_aprovacao', '122px'],
-        ['Status do cronograma', 'status_cronograma', 'minmax(0, 1fr)'],
-        ['Limite do cronograma', 'limite_cronograma', '122px'],
-        ['Status da documentação', 'status_documentacao', 'minmax(0, 1fr)'],
-        ['Limite da documentação', 'limite_documentacao', '122px'],
         ['Última atualização', 'atualizacao', '122px']
       ];
-      const ORC_PADRAO = ['id', 'versao', 'descricao', 'setor', 'centro_custo', 'supervisor', 'status', 'variacao', 'valor'];
+      const ORC_PADRAO = ['id', 'descricao', 'setor', 'centro_custo', 'tipo_servico', 'status', 'variacao', 'valor'];
       const CHAVE_ORC_COLS = 'kw_orc_colunas_v1';
       function orc_cols_marcadas() {
         try {
@@ -6062,16 +6147,19 @@
               armazenar.set('kw_orc_var_v1', '1');
               if (!c.includes('variacao')) c.push('variacao'), armazenar.set(CHAVE_ORC_COLS, JSON.stringify(c));
             }
-            return c;
+            // só colunas que ainda existem na lista, sem repetir
+            const ok = c.filter((k, i) => c.indexOf(k) === i && ORC_TODAS.some(t => t[1] === k));
+            if (ok.length) return ok;
           }
         } catch (e) {}
-        return ORC_PADRAO;
+        return ORC_PADRAO.slice();
       }
-      // Mantém a ordem das colunas do banco de dados (ID, Versão, Descrição…)
-      const ORC_COLUNAS_ATIVAS = () => {
-        const m = orc_cols_marcadas();
-        return ORC_TODAS.filter(c => m.includes(c[1]));
-      };
+      // A ordem das colunas é a ordem guardada (pode ser mudada arrastando o cabeçalho)
+      const ORC_COLUNAS_ATIVAS = () => orc_cols_marcadas().map(k => ORC_TODAS.find(t => t[1] === k));
+      function salvar_cols_orc(lista) {
+        armazenar.set(CHAVE_ORC_COLS, JSON.stringify(lista));
+        if (orc_ordem.col && !lista.includes(orc_ordem.col)) orc_ordem = { col: '', dir: 0 };
+      }
       function montar_painel_colunas() {
         const g = $('#orc_colunas_grade'),
           m = orc_cols_marcadas();
@@ -6083,13 +6171,14 @@
           ck.value = col;
           ck.checked = m.includes(col);
           ck.addEventListener('change', () => {
-            const sel = [...g.querySelectorAll('input:checked')].map(x => x.value);
-            if (!sel.length) {
+            const atual = orc_cols_marcadas();
+            // desmarcar tira a coluna; marcar coloca no fim (mantendo a ordem já escolhida)
+            const nova = ck.checked ? atual.concat(atual.includes(col) ? [] : [col]) : atual.filter(k => k !== col);
+            if (!nova.length) {
               ck.checked = true; // pelo menos uma coluna
               return;
             }
-            armazenar.set(CHAVE_ORC_COLS, JSON.stringify(sel));
-            if (orc_ordem.col && !sel.includes(orc_ordem.col)) orc_ordem = { col: '', dir: 0 };
+            salvar_cols_orc(nova);
             desenhar_orc();
           });
           lb.append(ck, ' ' + rot);
@@ -6197,6 +6286,54 @@
         orc_era_celular = cel;
       });
       // Variação do valor em relação à versão anterior do mesmo orçamento (ID sem o "_REV_nn")
+      // Opções do orçamento: [nome na coluna, nome no menu do botão direito, ícone, já funciona?]
+      const ORC_ACOES = [
+        ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'],
+        ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+        ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5'],
+        ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
+        ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', true]
+      ];
+      // Menu do botão direito sobre um orçamento (mesmas opções da coluna Opções)
+      function fechar_menu_orc() {
+        const m = $('#orc_menu_ctx');
+        if (m) m.remove();
+      }
+      function abrir_menu_orc(o, x, y) {
+        fechar_menu_orc();
+        const m = document.createElement('div');
+        m.id = 'orc_menu_ctx';
+        m.className = 'orc_menu_ctx';
+        m.setAttribute('role', 'menu');
+        ORC_ACOES.forEach(([, nome, d, ativo]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'menuitem');
+          b.disabled = !ativo;
+          if (!ativo) b.title = 'Em breve';
+          const isolar = ativo && orc_isolado;
+          b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"></path></svg>';
+          const sp = document.createElement('span');
+          sp.textContent = isolar ? 'Mostrar todos' : nome;
+          b.append(sp);
+          if (ativo)
+            b.addEventListener('click', () => {
+              fechar_menu_orc();
+              isolar_orc(base_orc(o.id));
+            });
+          m.append(b);
+        });
+        document.body.append(m);
+        const r = m.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8)) + 'px';
+        m.style.top = Math.max(8, Math.min(y, window.innerHeight - r.height - 8)) + 'px';
+      }
+      document.addEventListener('pointerdown', ev => {
+        if (!ev.target.closest('#orc_menu_ctx')) fechar_menu_orc();
+      });
+      document.addEventListener('keydown', ev => ev.key === 'Escape' && fechar_menu_orc());
+      window.addEventListener('resize', fechar_menu_orc);
+      document.addEventListener('scroll', fechar_menu_orc, true);
       function calcular_variacoes(lista) {
         const tem_valor = o => /\d/.test(String(o.valor || ''));
         const grupos = {};
@@ -6305,17 +6442,56 @@
         box.style.setProperty('--orc_cols', ativas.map(c => c[2]).concat('140px').join(' '));
         ativas.forEach(([t, col]) => {
           const sp = document.createElement('span');
-          sp.textContent = t;
+          const txt = document.createElement('span');
+          txt.className = 'cab_txt';
+          txt.textContent = t;
+          sp.append(txt);
           sp.className = 'orc_cab_col c_' + col;
           sp.setAttribute('role', 'button');
           sp.tabIndex = 0;
+          // arrastar o cabeçalho muda a ordem das colunas (fica guardada)
+          sp.draggable = true;
+          sp.addEventListener('dragstart', ev => {
+            ev.dataTransfer.setData('text/plain', col);
+            ev.dataTransfer.effectAllowed = 'move';
+            sp.classList.add('arrastando');
+          });
+          sp.addEventListener('dragend', () => {
+            sp.classList.remove('arrastando');
+            cab.querySelectorAll('.alvo_esq, .alvo_dir').forEach(e => e.classList.remove('alvo_esq', 'alvo_dir'));
+          });
+          sp.addEventListener('dragover', ev => {
+            ev.preventDefault();
+            const r = sp.getBoundingClientRect(),
+              dir = ev.clientX > r.left + r.width / 2;
+            cab.querySelectorAll('.alvo_esq, .alvo_dir').forEach(e => e.classList.remove('alvo_esq', 'alvo_dir'));
+            sp.classList.add(dir ? 'alvo_dir' : 'alvo_esq');
+          });
+          sp.addEventListener('drop', ev => {
+            ev.preventDefault();
+            const de = ev.dataTransfer.getData('text/plain');
+            if (!de || de === col) return desenhar_orc();
+            const r = sp.getBoundingClientRect(),
+              depois = ev.clientX > r.left + r.width / 2;
+            const lista_cols = orc_cols_marcadas().filter(k => k !== de);
+            lista_cols.splice(lista_cols.indexOf(col) + (depois ? 1 : 0), 0, de);
+            salvar_cols_orc(lista_cols);
+            desenhar_orc();
+          });
           if (orc_ordem.col === col) {
             sp.classList.add('ordenada');
+            const desc_primeiro = col === 'valor' || col === 'variacao';
+            const sobe = desc_primeiro ? orc_ordem.dir === -1 : orc_ordem.dir === 1;
+            const seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            seta.setAttribute('viewBox', '0 0 24 24');
+            seta.setAttribute('class', 'cab_seta');
+            seta.innerHTML = sobe ? '<path d="M12 19V5M6 11l6-6 6 6"></path>' : '<path d="M12 5v14M6 13l6 6 6-6"></path>';
+            sp.append(seta);
             sp.title =
               col === 'valor' || col === 'variacao'
                 ? orc_ordem.dir === 1 ? 'Do maior para o menor. Clique para inverter.' : 'Do menor para o maior. Clique para tirar a ordem.'
                 : orc_ordem.dir === 1 ? 'Em ordem crescente. Clique para inverter.' : 'Em ordem decrescente. Clique para tirar a ordem.';
-          } else sp.title = 'Clique para ordenar por ' + t.toLowerCase();
+          } else sp.title = 'Clique para ordenar por ' + t.toLowerCase() + '. Arraste para mudar a coluna de lugar.';
           sp.addEventListener('click', () => clicar_cabecalho_orc(col));
           sp.addEventListener('keydown', ev => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), clicar_cabecalho_orc(col)));
           cab.append(sp);
@@ -6376,13 +6552,7 @@
         // Opções do orçamento (ainda em desenvolvimento: aparecem esmaecidas)
         const acoes = document.createElement('span');
         acoes.className = 'c_acoes orc_acoes';
-        [
-          ['Editar orçamento', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'],
-          ['Visualizar', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
-          ['Ver o orçamento em Excel', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5'],
-          ['E-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
-          ['Isolar este orçamento e as versões dele', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', true]
-        ].forEach(([rot, d, ativo]) => {
+        ORC_ACOES.forEach(([rot, , d, ativo]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'orc_acao';
@@ -6402,6 +6572,10 @@
         acoes.addEventListener('click', ev => ev.stopPropagation());
         linha.append(acoes);
         c.append(linha);
+        c.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          abrir_menu_orc(o, ev.clientX, ev.clientY);
+        });
         c.addEventListener('click', ev => {
           if (ev.target.closest('.orc_mais')) return;
           const aberto = c.querySelector('.orc_mais');
@@ -7602,8 +7776,7 @@
           ajustar_altura_orc();
         });
         $('#btn_orc_col_padrao').addEventListener('click', () => {
-          armazenar.set(CHAVE_ORC_COLS, JSON.stringify(ORC_PADRAO));
-          if (orc_ordem.col && !ORC_PADRAO.includes(orc_ordem.col)) orc_ordem = { col: '', dir: 0 };
+          salvar_cols_orc(ORC_PADRAO.slice());
           montar_painel_colunas();
           desenhar_orc();
         });
