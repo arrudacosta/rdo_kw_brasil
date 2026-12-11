@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.1.2</title>
+    <title>Gerência de campo | PHCode - 5.1.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2623,6 +2623,35 @@
         overflow-y: auto;
         z-index: 31;
       }
+      .orc_msel_pop .msel_topo {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 10px 2px;
+        flex: none;
+      }
+      .orc_menu_ctx.orc_msel_pop button.msel_link {
+        width: auto;
+        padding: 2px 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sub);
+        gap: 0;
+      }
+      .orc_menu_ctx.orc_msel_pop button.msel_link:not(:disabled):hover,
+      .orc_menu_ctx.orc_msel_pop button.msel_link:not(:disabled):active {
+        background: none;
+        color: var(--cor);
+      }
+      html[data-tema='escuro'] .orc_menu_ctx.orc_msel_pop button.msel_link:not(:disabled):hover {
+        color: var(--cor_clara);
+      }
+      .orc_menu_ctx.orc_msel_pop button.msel_link:disabled {
+        opacity: 0.35;
+      }
       .orc_msel_pop .msel_div {
         height: 1px;
         background: var(--borda);
@@ -4835,7 +4864,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6230,6 +6259,29 @@
         });
         ORC_TEXTOS.forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value.trim()));
       }
+      // Filtros guardados no aparelho: continuam aplicados (mesmo depois de atualizar o sistema)
+      // até usar Limpar filtros ou mudar o filtro
+      const CHAVE_ORC_FILTROS = 'kw_orc_filtros_v1';
+      let orc_filtros_carregados = false;
+      function salvar_filtros_orc() {
+        if (!orc_filtros_carregados) return;
+        const d = { textos: {}, multi: {} };
+        ORC_TEXTOS.forEach(id => (d.textos[id] = $('#' + id).value));
+        ORC_MULTI.forEach(([id]) => (d.multi[id] = orc_sel[id] ? [...orc_sel[id]] : null));
+        armazenar.set(CHAVE_ORC_FILTROS, JSON.stringify(d));
+      }
+      function carregar_filtros_orc() {
+        orc_filtros_carregados = true;
+        try {
+          const d = JSON.parse(armazenar.get(CHAVE_ORC_FILTROS) || 'null');
+          if (!d) return;
+          ORC_TEXTOS.forEach(id => ($('#' + id).value = (d.textos && d.textos[id]) || ''));
+          ORC_MULTI.forEach(([id]) => {
+            const v = d.multi && d.multi[id];
+            orc_sel[id] = Array.isArray(v) ? new Set(v) : null;
+          });
+        } catch (e) {}
+      }
       function fechar_msel() {
         const p = $('#orc_msel_pop');
         if (p) p.remove();
@@ -6271,15 +6323,39 @@
           p.append(b);
         };
         const s = orc_sel[id];
-        item(todos, !s || s.size === ops.length, () => (orc_sel[id] = null));
-        item('Marcar todos', false, () => (orc_sel[id] = new Set(ops)), true);
-        item('Desmarcar todos', false, () => (orc_sel[id] = new Set()), true);
+        const todos_marcados = !s || s.size === ops.length,
+          nenhum = !!s && !s.size;
+        // Marcar todos (esquerda) e Desmarcar todos (direita): texto pequeno, sem cara de botão
+        const topo = document.createElement('div');
+        topo.className = 'msel_topo';
+        [
+          ['Marcar todos', todos_marcados, () => (orc_sel[id] = null)],
+          ['Desmarcar todos', nenhum, () => (orc_sel[id] = new Set())]
+        ].forEach(([txt, desat, acao]) => {
+          const a = document.createElement('button');
+          a.type = 'button';
+          a.className = 'msel_link';
+          a.textContent = txt;
+          a.disabled = desat;
+          a.addEventListener('click', () => {
+            acao();
+            desenhar_orc();
+            const rolagem = p.scrollTop;
+            fechar_msel();
+            abrir_msel(id);
+            const novo = $('#orc_msel_pop');
+            if (novo) novo.scrollTop = rolagem;
+          });
+          topo.append(a);
+        });
+        p.append(topo);
         const linha = document.createElement('div');
         linha.className = 'msel_div';
         p.append(linha);
         ops.forEach(v =>
-          item(ver(v), !!s && s.has(v), () => {
-            const n = orc_sel[id] ? new Set(orc_sel[id]) : new Set();
+          item(ver(v), !s || s.has(v), () => {
+            // sem filtro todas as opções estão marcadas: clicar desmarca só aquela
+            const n = orc_sel[id] ? new Set(orc_sel[id]) : new Set(ops);
             n.has(v) ? n.delete(v) : n.add(v);
             orc_sel[id] = n;
           })
@@ -6599,6 +6675,7 @@
         }
         const total = lista.reduce((s, o) => s + valor_num(o.valor), 0);
         const quando = new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        salvar_filtros_orc();
         $('#btn_orc_limpar').disabled = !orc_isolado && !orc_algum_filtro();
         pintar_filtros_orc();
         const info = $('#orc_info');
@@ -7950,6 +8027,7 @@
         atualizar_badge_pend();
         atualizar_pendentes(false);
         $('#btn_ir_nao_env').addEventListener('click', () => ir_para('naoEnviados'));
+        carregar_filtros_orc();
         ORC_TEXTOS.forEach(id => $('#' + id).addEventListener('input', desenhar_orc));
         ORC_MULTI.forEach(([id]) => $('#' + id).addEventListener('click', () => abrir_msel(id)));
         $('#btn_orc_limpar').addEventListener('click', () => {
