@@ -2292,47 +2292,80 @@
         flex: 0 0 auto;
         padding: 9px 18px;
       }
+      /* Lista em forma de tabela: um orçamento por linha */
       .orc_lista {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-        gap: 10px;
-      }
-      .orc_card {
         background: var(--card);
         border: 1px solid var(--borda);
-        border-left: 4px solid var(--borda);
         border-radius: 10px;
-        padding: 10px 12px;
-        cursor: pointer;
-        min-width: 0;
-        font-size: 13px;
-        line-height: 1.35;
+        overflow: hidden;
       }
-      .orc_card:hover {
-        border-color: var(--cor);
+      .orc_lista > .vazio {
+        border: 0;
+        margin: 0;
       }
-      .orc_l1 {
-        display: flex;
+      .orc_cab,
+      .orc_linha {
+        display: grid;
+        grid-template-columns:
+          minmax(150px, 1.3fr) 46px minmax(180px, 3fr) minmax(110px, 1.1fr) minmax(90px, 0.8fr)
+          minmax(120px, 1.3fr) minmax(150px, 1.3fr) 118px 92px;
+        gap: 0 12px;
         align-items: center;
-        gap: 6px;
-        min-width: 0;
+        padding: 7px 12px;
+        font-size: 13px;
       }
-      .orc_l1 b {
-        font-size: 14px;
+      .orc_cab {
+        background: #434343;
+        color: #fff;
+        font-weight: 600;
+        font-size: 12px;
+        position: sticky;
+        top: 54px;
+        z-index: 2;
+      }
+      .orc_cab span:nth-child(8),
+      .orc_linha .orc_valor {
+        text-align: right;
+      }
+      .orc_item {
+        border-top: 1px solid var(--borda);
+        border-left: 4px solid transparent;
+        cursor: pointer;
+      }
+      .orc_item:nth-child(odd) {
+        background: rgba(127, 127, 127, 0.06);
+      }
+      .orc_item:hover {
+        background: var(--cor_suave);
+      }
+      .orc_item.aberto {
+        background: var(--cor_suave);
+      }
+      .orc_linha > span {
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        min-width: 0;
+      }
+      .orc_linha .orc_id {
+        font-weight: 700;
+      }
+      .orc_linha .orc_desc {
+        font-weight: 600;
+        color: var(--texto);
+      }
+      .orc_linha .orc_cinza {
+        color: var(--sub);
       }
       .orc_valor {
-        margin-left: auto;
         font-weight: 700;
         white-space: nowrap;
         color: var(--titulo);
       }
       .orc_v,
       .orc_st {
-        flex: 0 0 auto;
+        justify-self: start;
+        max-width: 100%;
         font-size: 11px;
         font-weight: 600;
         padding: 1px 7px;
@@ -2340,34 +2373,11 @@
         background: var(--cor_suave);
         color: var(--cor_esc);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       html[data-tema='escuro'] .orc_v {
         color: var(--cor_clara);
-      }
-      .orc_desc {
-        margin-top: 4px;
-        font-weight: 600;
-        color: var(--texto);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .orc_meta {
-        margin-top: 2px;
-        color: var(--sub);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .orc_l3 {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 6px;
-      }
-      .orc_l3 .orc_meta {
-        margin: 0 0 0 auto;
-        font-size: 12px;
       }
       .orc_st.st_ok {
         background: #e3f1e3;
@@ -2409,20 +2419,78 @@
         background: #43201d;
         color: #f2a49c;
       }
-      .orc_card.st_ok {
+      .orc_item.st_ok {
         border-left-color: #4caf50;
       }
-      .orc_card.st_pend {
+      .orc_item.st_pend {
         border-left-color: #f0a030;
       }
-      .orc_card.st_aprov {
+      .orc_item.st_aprov {
         border-left-color: #3b82f6;
       }
-      .orc_card.st_cinza {
+      .orc_item.st_cinza {
         border-left-color: #9e9e9e;
       }
-      .orc_card.st_erro {
+      .orc_item.st_erro {
         border-left-color: #e5534b;
+      }
+      .orc_item .orc_mais {
+        margin: 0 12px 10px;
+      }
+      /* Telas médias: some Centro de custo e Atualização (continuam nos detalhes) */
+      @media (max-width: 1199px) {
+        .orc_cab,
+        .orc_linha {
+          grid-template-columns: minmax(140px, 1.3fr) 46px minmax(160px, 3fr) minmax(100px, 1fr) minmax(110px, 1.2fr) minmax(140px, 1.3fr) 112px;
+        }
+        .orc_cab > :nth-child(5),
+        .orc_linha > :nth-child(5),
+        .orc_cab > :nth-child(9),
+        .orc_linha > :nth-child(9) {
+          display: none;
+        }
+      }
+      /* Celular: cada orçamento continua numa linha só da lista, em 3 linhas de texto */
+      @media (max-width: 759px) {
+        .orc_cab {
+          display: none;
+        }
+        .orc_linha {
+          grid-template-columns: minmax(0, 1fr) auto auto;
+          grid-auto-flow: row;
+          gap: 2px 8px;
+          padding: 8px 10px;
+        }
+        .orc_linha > :nth-child(1) {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        .orc_linha > :nth-child(2) {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .orc_linha > :nth-child(8) {
+          grid-column: 3;
+          grid-row: 1;
+        }
+        .orc_linha > :nth-child(3) {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        .orc_linha > :nth-child(4) {
+          grid-column: 1;
+          grid-row: 3;
+        }
+        .orc_linha > :nth-child(7) {
+          grid-column: 2 / -1;
+          grid-row: 3;
+          justify-self: end;
+        }
+        .orc_linha > :nth-child(5),
+        .orc_linha > :nth-child(6),
+        .orc_linha > :nth-child(9) {
+          display: none;
+        }
       }
       .orc_mais {
         display: grid;
@@ -2439,6 +2507,7 @@
         font-weight: 600;
       }
       .orc_mais div span {
+        font-size: 13px;
         -webkit-user-select: text;
         user-select: text;
         word-break: break-word;
@@ -2448,7 +2517,7 @@
       }
       @media (min-width: 900px) {
         body.tela_larga_ativa .wrap {
-          max-width: 1500px;
+          max-width: none;
         }
       }
       /* Cadeado no canto dos cards que pedem senha */
@@ -4091,20 +4160,24 @@
               <select id="orc_f_cc"><option value="">(todos)</option></select>
             </div>
             <div>
-              <label class="q" for="orc_f_sup">Supervisor</label>
-              <select id="orc_f_sup"><option value="">(todos)</option></select>
+              <label class="q" for="orc_f_tserv">Tipo de serviço</label>
+              <select id="orc_f_tserv"><option value="">(todos)</option></select>
+            </div>
+            <div>
+              <label class="q" for="orc_f_tatend">Tipo de atendimento</label>
+              <select id="orc_f_tatend"><option value="">(todos)</option></select>
             </div>
             <div>
               <label class="q" for="orc_f_status">Status</label>
               <select id="orc_f_status"><option value="">(todos)</option></select>
             </div>
             <div>
-              <label class="q" for="orc_f_min">Valor mínimo (R$)</label>
-              <input type="number" id="orc_f_min" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
-            </div>
-            <div>
-              <label class="q" for="orc_f_max">Valor máximo (R$)</label>
-              <input type="number" id="orc_f_max" inputmode="decimal" min="0" step="0.01" placeholder="0,00" />
+              <label class="q" for="orc_f_ordem">Ordenar por</label>
+              <select id="orc_f_ordem">
+                <option value="">Mais recentes</option>
+                <option value="maior">Maior valor</option>
+                <option value="menor">Menor valor</option>
+              </select>
             </div>
           </div>
           <div class="orc_filtros_rodape">
@@ -4268,7 +4341,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.30</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.0.32</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -5630,7 +5703,7 @@
       /* ----- Orçamentos feitos: lidos do banco de orçamentos (aba Orçamentos, colunas A a V) ----- */
       const CHAVE_ORC = 'kw_orcamentos_v1';
       let orc_buscando = false;
-      const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_sup', 'orc_f_status', 'orc_f_min', 'orc_f_max'];
+      const ORC_FILTROS = ['orc_f_id', 'orc_f_versao', 'orc_f_desc', 'orc_f_setor', 'orc_f_cc', 'orc_f_tserv', 'orc_f_tatend', 'orc_f_status', 'orc_f_ordem'];
       const valor_num = t => {
         const n = parseFloat(String(t || '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
         return isNaN(n) ? 0 : n;
@@ -5696,7 +5769,8 @@
         encher('orc_f_versao', unicos(L.map(o => o.versao)), '(todas)');
         encher('orc_f_setor', unicos(L.map(o => o.setor)), '(todos)');
         encher('orc_f_cc', unicos(L.map(o => o.centro_custo)), '(todos)');
-        encher('orc_f_sup', unicos(L.flatMap(o => String(o.supervisor || '').split(','))), '(todos)');
+        encher('orc_f_tserv', unicos(L.map(o => o.tipo_servico)), '(todos)');
+        encher('orc_f_tatend', unicos(L.map(o => o.tipo_atendimento)), '(todos)');
         encher('orc_f_status', unicos(L.map(o => o.status)), '(todos)');
       }
       function render_orc_feitos() {
@@ -5715,8 +5789,7 @@
         const v = id => $('#' + id).value.trim();
         const fid = sem_acento(v('orc_f_id')),
           fdesc = sem_acento(v('orc_f_desc')),
-          min = v('orc_f_min') === '' ? null : Number(v('orc_f_min')),
-          max = v('orc_f_max') === '' ? null : Number(v('orc_f_max'));
+          ordem = v('orc_f_ordem');
         const lista = g.lista
           .filter(o => {
             if (fid && !sem_acento(o.id).includes(fid)) return false;
@@ -5724,14 +5797,17 @@
             if (fdesc && !sem_acento(o.descricao).includes(fdesc)) return false;
             if (v('orc_f_setor') && o.setor !== v('orc_f_setor')) return false;
             if (v('orc_f_cc') && o.centro_custo !== v('orc_f_cc')) return false;
-            if (v('orc_f_sup') && !String(o.supervisor || '').split(',').map(t => t.trim()).includes(v('orc_f_sup'))) return false;
+            if (v('orc_f_tserv') && String(o.tipo_servico || '').trim() !== v('orc_f_tserv')) return false;
+            if (v('orc_f_tatend') && String(o.tipo_atendimento || '').trim() !== v('orc_f_tatend')) return false;
             if (v('orc_f_status') && o.status !== v('orc_f_status')) return false;
-            const n = valor_num(o.valor);
-            if (min !== null && n < min) return false;
-            if (max !== null && n > max) return false;
             return true;
           })
           .reverse(); // mais recentes primeiro
+        if (ordem) {
+          // sem valor ("-" ou vazio) vai sempre para o fim
+          const sem_valor = o => !/\d/.test(String(o.valor || ''));
+          lista.sort((a, b) => sem_valor(a) - sem_valor(b) || (ordem === 'maior' ? valor_num(b.valor) - valor_num(a.valor) : valor_num(a.valor) - valor_num(b.valor)));
+        }
         const total = lista.reduce((s, o) => s + valor_num(o.valor), 0);
         const quando = new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
         $('#orc_info').textContent = `${lista.length} orçamento(s) · total ${reais(total)} · atualizado em ${quando}`;
@@ -5740,39 +5816,57 @@
           return;
         }
         const frag = document.createDocumentFragment();
+        const cab = document.createElement('div');
+        cab.className = 'orc_cab';
+        ['ID', 'Versão', 'Descrição', 'Setor', 'Centro de custo', 'Supervisor', 'Status', 'Valor', 'Atualização'].forEach(t => {
+          const sp = document.createElement('span');
+          sp.textContent = t;
+          cab.append(sp);
+        });
+        frag.append(cab);
         lista.forEach(o => frag.append(card_orcamento(o)));
         box.append(frag);
       }
       function card_orcamento(o) {
         const cls = classe_status(o.status);
-        const c = document.createElement('div');
-        c.className = 'orc_card ' + cls;
-        c.setAttribute('role', 'button');
         const el = (tag, classe, txt) => {
           const e = document.createElement(tag);
           if (classe) e.className = classe;
           e.textContent = txt;
+          if (txt) e.title = txt;
           return e;
         };
-        const l1 = el('div', 'orc_l1', '');
-        l1.append(el('b', '', o.id), el('span', 'orc_v', 'V.' + (o.versao || '1')), el('span', 'orc_valor', o.valor ? reais(valor_num(o.valor)) : '—'));
-        l1.querySelector('b').title = o.id;
-        const desc = el('div', 'orc_desc', o.descricao || '—');
-        desc.title = o.descricao || '';
-        const meta = el('div', 'orc_meta', [o.setor, o.centro_custo, o.supervisor].filter(Boolean).join(' · '));
-        const l3 = el('div', 'orc_l3', '');
-        l3.append(el('span', 'orc_st ' + cls, o.status || 'Sem status'));
-        const data = o.atualizacao || o.data_envio || o.data_elaboracao;
-        if (data && data !== '-') l3.append(el('span', 'orc_meta', (o.atualizacao ? 'Atualizado ' : 'Em ') + data));
-        c.append(l1, desc, meta, l3);
+        const c = el('div', 'orc_item ' + cls, '');
+        c.removeAttribute('title');
+        c.setAttribute('role', 'button');
+        const linha = el('div', 'orc_linha', '');
+        linha.removeAttribute('title');
+        const data = o.atualizacao && o.atualizacao !== '-' ? o.atualizacao : '';
+        linha.append(
+          el('span', 'orc_id', o.id),
+          el('span', 'orc_v', 'V.' + (o.versao || '1')),
+          el('span', 'orc_desc', o.descricao || '—'),
+          el('span', '', o.setor || '—'),
+          el('span', 'orc_cinza', o.centro_custo || '—'),
+          el('span', 'orc_cinza', o.supervisor || '—'),
+          el('span', 'orc_st ' + cls, o.status || 'Sem status'),
+          el('span', 'orc_valor', o.valor ? reais(valor_num(o.valor)) : '—'),
+          el('span', 'orc_cinza', data || '—')
+        );
+        c.append(linha);
         c.addEventListener('click', ev => {
           if (ev.target.closest('.orc_mais')) return;
           const aberto = c.querySelector('.orc_mais');
+          c.classList.toggle('aberto', !aberto);
           if (aberto) return aberto.remove();
           const mais = el('div', 'orc_mais', '');
+          mais.removeAttribute('title');
           [
             ['Descrição', o.descricao, true],
             ['Item / Ordem', [o.item, o.ordem].filter(Boolean).join(' / ')],
+            ['Setor', o.setor],
+            ['Centro de custo', o.centro_custo],
+            ['Supervisor', o.supervisor],
             ['Rateio', o.rateio],
             ['Tipo de serviço', o.tipo_servico],
             ['Tipo de atendimento', o.tipo_atendimento],
@@ -5786,8 +5880,13 @@
             ['Última atualização', o.atualizacao]
           ].forEach(([rot, val, largo]) => {
             if (!val || val === '-') return;
-            const d = el('div', largo ? 'orc_mais_largo' : '', '');
-            d.append(el('b', '', rot), el('span', '', val));
+            const d = document.createElement('div');
+            if (largo) d.className = 'orc_mais_largo';
+            const b = document.createElement('b');
+            b.textContent = rot;
+            const sp = document.createElement('span');
+            sp.textContent = val;
+            d.append(b, sp);
             mais.append(d);
           });
           c.append(mais);
@@ -6923,7 +7022,7 @@
         atualizar_badge_pend();
         atualizar_pendentes(false);
         $('#btn_ir_nao_env').addEventListener('click', () => ir_para('naoEnviados'));
-        ORC_FILTROS.forEach(id => $('#' + id).addEventListener(id === 'orc_f_id' || id === 'orc_f_desc' || id === 'orc_f_min' || id === 'orc_f_max' ? 'input' : 'change', desenhar_orc));
+        ORC_FILTROS.forEach(id => $('#' + id).addEventListener(id === 'orc_f_id' || id === 'orc_f_desc' ? 'input' : 'change', desenhar_orc));
         $('#btn_orc_limpar').addEventListener('click', () => {
           ORC_FILTROS.forEach(id => ($('#' + id).value = ''));
           desenhar_orc();
