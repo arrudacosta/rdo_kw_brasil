@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.1</title>
+    <title>Gerência de campo | PHCode - 5.4.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2971,6 +2971,9 @@
       }
       .op_chip {
         display: inline-block;
+        font-size: 2.75mm;
+        line-height: 4.1mm;
+        vertical-align: 0.2mm;
         margin-left: 3.6mm;
         padding: 0 2.3mm;
         border-radius: 99mm;
@@ -5406,7 +5409,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7725,8 +7728,10 @@
         if (!f) return;
         const linha = f.scrollTop + f.clientHeight * 0.35;
         let ativa = 'orcamento';
-        f.querySelectorAll('.orc_pagina').forEach(sec => {
-          if (sec.offsetTop - f.offsetTop <= linha) ativa = sec.dataset.aba;
+        const topo_f = f.getBoundingClientRect().top;
+        f.querySelectorAll('.orc_pagina:not(.oculto)').forEach(sec => {
+          // seções escondidas (sem fotos/projeto) não contam
+          if (sec.getBoundingClientRect().top - topo_f + f.scrollTop <= linha) ativa = sec.dataset.aba;
         });
         marcar_aba_visual(ativa);
       }
