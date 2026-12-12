@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.2.0</title>
+    <title>Gerência de campo | PHCode - 5.2.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2768,14 +2768,41 @@
       /* Páginas A4 da visualização (montadas em 794 x 1123 e reduzidas com zoom) */
       .orc_folha {
         background: #e9ebe8;
+        overflow: auto !important;
       }
       .orc_pagina {
         padding: 10px 0;
       }
-      .orc_pagina .pdf_pag {
+      /* Cada página fica numa moldura que recebe o zoom e o giro */
+      .pdf_giro {
         zoom: var(--escala_pdf, 0.6);
-        margin: 0 auto 10px;
+        width: 794px;
+        height: 1123px;
+        position: relative;
+        margin: 0 auto 14px;
+      }
+      .orc_folha.girado .pdf_giro {
+        width: 1123px;
+        height: 794px;
+      }
+      .pdf_giro > .pdf_pag {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: top left;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        -webkit-user-select: text;
+        user-select: text;
+        cursor: text;
+      }
+      .orc_folha.gira_90 .pdf_giro > .pdf_pag {
+        transform: rotate(90deg) translateY(-100%);
+      }
+      .orc_folha.gira_180 .pdf_giro > .pdf_pag {
+        transform: rotate(180deg) translate(-100%, -100%);
+      }
+      .orc_folha.gira_270 .pdf_giro > .pdf_pag {
+        transform: rotate(270deg) translateX(-100%);
       }
       .pdf_medidor {
         position: absolute;
@@ -2965,13 +2992,56 @@
         border-color: var(--borda);
         font-weight: 800;
       }
+      /* Visualização em janela por cima da tela (modal) com fundo escurecido */
+      .orc_visual:not(.oculto) {
+        position: fixed;
+        inset: 100px 150px;
+        z-index: 61;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+      }
+      .orc_visual_fundo {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .orc_visual_fundo.oculto {
+        display: none;
+      }
+      @media (max-width: 1100px) {
+        .orc_visual:not(.oculto) {
+          inset: 40px 24px;
+        }
+      }
       @media (max-width: 759px) {
         .orc_visual:not(.oculto) {
-          position: fixed;
           inset: 0;
-          z-index: 40;
           border-radius: 0;
           border: 0;
+        }
+      }
+      .pdf_ferr {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      html .orc_visual_topo .btn.orc_btn_cinza.pdf_btn_q {
+        width: 32px;
+        padding: 0;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .pdf_zoom_txt {
+        min-width: 44px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--sub);
+      }
+      @media (max-width: 759px) {
+        .orc_visual_topo {
+          flex-wrap: wrap;
         }
       }
       .orc_destaque {
@@ -3313,14 +3383,6 @@
           overflow-y: auto;
           overflow-x: hidden;
           overscroll-behavior: contain;
-        }
-        /* Visualização do orçamento: folha A4 à direita, com a altura da lista */
-        .orc_corpo > .orc_visual:not(.oculto) {
-          flex: 0 0 auto;
-          height: 100%;
-          width: var(--larg_visual, auto);
-          aspect-ratio: 210 / 297;
-          max-width: 60%;
         }
         body.tela_larga_ativa .wrap {
           padding-bottom: 12px;
@@ -5010,12 +5072,19 @@
           <aside class="orc_visual oculto" id="orc_visual" aria-label="Visualização do orçamento">
             <div class="orc_visual_topo">
               <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
-              <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
+              <span class="pdf_ferr">
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_menos" title="Diminuir o zoom">−</button>
+                <span class="pdf_zoom_txt" id="pdf_zoom_txt">100%</span>
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_mais" title="Aumentar o zoom">+</button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_pdf_ajustar" title="Ajustar à largura">Ajustar</button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_pdf_girar" title="Girar 90°">Girar</button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
+              </span>
             </div>
             <div class="orc_folha" id="orc_folha">
               <div class="orc_pagina" data-aba="orcamento"></div>
-              <div class="orc_pagina oculto" data-aba="memorial"></div>
-              <div class="orc_pagina oculto" data-aba="projeto"></div>
+              <div class="orc_pagina" data-aba="memorial"></div>
+              <div class="orc_pagina" data-aba="projeto"></div>
             </div>
             <div class="orc_abas" role="tablist">
               <button type="button" class="orc_aba ativa" role="tab" aria-selected="true" data-aba="orcamento">Orçamento</button>
@@ -5178,7 +5247,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.2.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.2.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7039,7 +7108,10 @@
         }
         paginas.forEach((p, i) => {
           p.querySelector('.pdf_rodape').textContent = 'Página ' + (i + 1) + ' de ' + paginas.length;
-          destino.append(p);
+          const giro = document.createElement('div');
+          giro.className = 'pdf_giro';
+          giro.append(p);
+          destino.append(giro);
         });
         medidor.remove();
       }
@@ -7118,11 +7190,45 @@
         ajustar_escala_pdf();
       }
       // Reduz as páginas A4 para a largura da janela
+      let pdf_zoom = 1,
+        pdf_giro = 0;
+      const PDF_ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
       function ajustar_escala_pdf() {
         const f = $('#orc_folha');
         if (!f) return;
-        const larg = f.clientWidth - 20;
-        if (larg > 0) f.style.setProperty('--escala_pdf', Math.min(1.4, larg / PDF_LARG).toFixed(4));
+        const deitado = pdf_giro % 180 !== 0;
+        f.classList.toggle('girado', deitado);
+        ['gira_90', 'gira_180', 'gira_270'].forEach(c => f.classList.toggle(c, c === 'gira_' + pdf_giro));
+        const larg = f.clientWidth - 40;
+        if (larg <= 0) return;
+        const ajuste = Math.min(1.6, larg / (deitado ? PDF_ALT : PDF_LARG));
+        f.style.setProperty('--escala_pdf', (ajuste * pdf_zoom).toFixed(4));
+        $('#pdf_zoom_txt').textContent = Math.round(pdf_zoom * 100) + '%';
+      }
+      // Muda o zoom mantendo no centro o mesmo ponto do documento
+      function zoom_pdf(novo) {
+        const f = $('#orc_folha');
+        const prop = f.scrollHeight ? (f.scrollTop + f.clientHeight / 2) / f.scrollHeight : 0;
+        const propx = f.scrollWidth ? (f.scrollLeft + f.clientWidth / 2) / f.scrollWidth : 0;
+        pdf_zoom = Math.max(PDF_ZOOMS[0], Math.min(PDF_ZOOMS[PDF_ZOOMS.length - 1], novo));
+        ajustar_escala_pdf();
+        f.scrollTop = prop * f.scrollHeight - f.clientHeight / 2;
+        f.scrollLeft = propx * f.scrollWidth - f.clientWidth / 2;
+      }
+      const passo_zoom = dir => {
+        const i = PDF_ZOOMS.findIndex(z => z >= pdf_zoom - 0.001);
+        zoom_pdf(PDF_ZOOMS[Math.max(0, Math.min(PDF_ZOOMS.length - 1, (i < 0 ? PDF_ZOOMS.length - 1 : i) + dir))]);
+      };
+      // Ao rolar, a aba de baixo acompanha a parte do documento que está na tela
+      function aba_pela_rolagem() {
+        const f = $('#orc_folha');
+        if (!f) return;
+        const linha = f.scrollTop + f.clientHeight * 0.35;
+        let ativa = 'orcamento';
+        f.querySelectorAll('.orc_pagina').forEach(sec => {
+          if (sec.offsetTop - f.offsetTop <= linha) ativa = sec.dataset.aba;
+        });
+        marcar_aba_visual(ativa);
       }
       async function carregar_visual_orc(o) {
         const id = o.id;
@@ -7147,29 +7253,38 @@
         st.className = 'orc_st ' + classe_status(o.status);
         st.textContent = o.status && o.status !== '-' ? o.status : 'Sem status';
         $('#orc_visual').classList.remove('oculto');
+        $('#orc_visual_fundo').classList.remove('oculto');
+        pdf_zoom = 1;
+        pdf_giro = 0;
+        $('#orc_folha').scrollTop = 0;
+        marcar_aba_visual('orcamento');
         ajustar_largura_visual();
         desenhar_orc();
         carregar_visual_orc(o);
       }
-      function trocar_aba_visual(aba) {
+      function marcar_aba_visual(aba) {
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => {
           const sim = b.dataset.aba === aba;
           b.classList.toggle('ativa', sim);
           b.setAttribute('aria-selected', sim);
         });
-        document.querySelectorAll('#orc_folha .orc_pagina').forEach(pg => pg.classList.toggle('oculto', pg.dataset.aba !== aba));
-        $('#orc_folha').scrollTop = 0;
+      }
+      function trocar_aba_visual(aba) {
+        const f = $('#orc_folha'),
+          sec = f.querySelector('.orc_pagina[data-aba="' + aba + '"]');
+        marcar_aba_visual(aba);
+        if (sec) f.scrollTo({ top: sec.offsetTop - f.offsetTop, behavior: 'smooth' });
       }
       function fechar_visual_orc() {
+        if (!orc_visual_id) return;
         orc_visual_id = '';
         $('#orc_visual').classList.add('oculto');
+        $('#orc_visual_fundo').classList.add('oculto');
         desenhar_orc();
       }
       function ajustar_largura_visual() {
-        const v = $('#orc_visual'),
-          corpo = $('#orc_corpo');
-        if (!v || v.classList.contains('oculto') || window.innerWidth < 760) return;
-        v.style.setProperty('--larg_visual', Math.round((corpo.clientHeight * 210) / 297) + 'px');
+        const v = $('#orc_visual');
+        if (!v || v.classList.contains('oculto')) return;
         ajustar_escala_pdf();
       }
       // Menu do botão direito sobre um orçamento (mesmas opções da coluna Opções)
@@ -8657,6 +8772,32 @@
         $('#btn_orc_atualizar').addEventListener('click', () => buscar_orcamentos(false));
         $('#btn_orc_visual_fechar').addEventListener('click', fechar_visual_orc);
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => b.addEventListener('click', () => trocar_aba_visual(b.dataset.aba)));
+        // A janela fica direto no corpo da página, por cima de tudo, com o fundo escurecido
+        const fundo_vis = document.createElement('div');
+        fundo_vis.id = 'orc_visual_fundo';
+        fundo_vis.className = 'orc_visual_fundo oculto';
+        fundo_vis.addEventListener('click', fechar_visual_orc);
+        document.body.append(fundo_vis, $('#orc_visual'));
+        document.addEventListener('keydown', ev => ev.key === 'Escape' && fechar_visual_orc());
+        $('#btn_pdf_menos').addEventListener('click', () => passo_zoom(-1));
+        $('#btn_pdf_mais').addEventListener('click', () => passo_zoom(1));
+        $('#btn_pdf_ajustar').addEventListener('click', () => zoom_pdf(1));
+        $('#btn_pdf_girar').addEventListener('click', () => {
+          pdf_giro = (pdf_giro + 90) % 360;
+          ajustar_escala_pdf();
+          aba_pela_rolagem();
+        });
+        $('#orc_folha').addEventListener('scroll', aba_pela_rolagem, { passive: true });
+        // Ctrl + roda do mouse também dá zoom
+        $('#orc_folha').addEventListener(
+          'wheel',
+          ev => {
+            if (!ev.ctrlKey) return;
+            ev.preventDefault();
+            zoom_pdf(pdf_zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
+          },
+          { passive: false }
+        );
         $('#btn_orc_colunas').addEventListener('click', () => {
           const p = $('#orc_colunas'),
             abrir = p.classList.contains('oculto');
