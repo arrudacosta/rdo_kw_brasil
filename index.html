@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.0</title>
+    <title>Gerência de campo | PHCode - 5.4.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2983,7 +2983,7 @@
       }
       .op_lin {
         display: grid;
-        min-height: 4.45mm;
+        min-height: 7.4mm;
         background: #fff;
       }
       .op_lin.op_par {
@@ -2996,8 +2996,8 @@
         text-align: center;
         box-sizing: border-box;
         min-width: 0;
-        padding: 0.5mm 1.3mm;
-        font-size: 2.03mm;
+        padding: 0.8mm 1.3mm;
+        font-size: 2.54mm;
         line-height: 1.25;
         color: #696666;
         white-space: pre-wrap;
@@ -3016,8 +3016,8 @@
       .op_cab .op_c {
         color: #fff;
         font-weight: 700;
-        font-size: 2.29mm;
-        padding: 0.5mm 0.5mm;
+        font-size: 2.858mm;
+        padding: 0.8mm 0.5mm;
       }
       .op_cab .op_c:not(:nth-child(2)) {
         white-space: pre;
@@ -5245,10 +5245,10 @@
               <div class="orc_pagina oculto" data-aba="projeto"></div>
             </div>
             <div class="orc_abas" role="tablist">
-              <button type="button" class="orc_aba ativa" role="tab" aria-selected="true" data-aba="orcamento">Orçamento</button>
+              <button type="button" class="orc_aba ativa" role="tab" aria-selected="true" data-aba="orcamento">Quantitativo</button>
               <button type="button" class="orc_aba" role="tab" aria-selected="false" data-aba="memorial">Memorial</button>
               <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="fotos">Fotos</button>
-              <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="projeto">Projeto</button>
+              <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="projeto">Projetos</button>
             </div>
           </aside>
         </div>
@@ -5406,7 +5406,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9317,6 +9317,10 @@
         $('#orc_folha').addEventListener(
           'wheel',
           ev => {
+            // Fotos e Projetos: a roda dá zoom. Quantitativo e Memorial: a roda rola a página; zoom só com Ctrl
+            const sec = ev.target.closest && ev.target.closest('.orc_pagina');
+            const aba = sec ? sec.dataset.aba : (document.querySelector('#orc_visual .orc_aba.ativa') || {}).dataset?.aba;
+            if (!ev.ctrlKey && aba !== 'fotos' && aba !== 'projeto') return;
             ev.preventDefault();
             const f = $('#orc_folha'),
               r = f.getBoundingClientRect();
