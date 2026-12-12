@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.5</title>
+    <title>Gerência de campo | PHCode - 5.4.6</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2785,6 +2785,14 @@
         border-color: var(--cor);
         color: #fff;
       }
+      #btn_pdf_atualizar.girando svg {
+        animation: pdf_gira 0.9s linear infinite;
+      }
+      @keyframes pdf_gira {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       .pdf_cfg_box {
         position: relative;
         display: inline-flex;
@@ -5220,6 +5228,7 @@
             <div class="orc_visual_topo">
               <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
               <span class="pdf_ferr">
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_menos" title="Diminuir o zoom">−</button>
                 <span class="pdf_zoom_txt" id="pdf_zoom_txt">100%</span>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_mais" title="Aumentar o zoom">+</button>
@@ -5409,7 +5418,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.6</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9358,6 +9367,27 @@
           f.addEventListener('pointerup', soltar);
           f.addEventListener('pointercancel', soltar);
         }
+        // Atualizar: busca de novo os dados, as fotos e o projeto no banco de dados e refaz o PDF
+        $('#btn_pdf_atualizar').addEventListener('click', async () => {
+          const o = orc_visual_obj,
+            b = $('#btn_pdf_atualizar');
+          if (!o || b.classList.contains('girando')) return;
+          b.classList.add('girando');
+          try {
+            const det = await buscar_det_orc(o.id);
+            let mid = orc_midias_mem[o.id];
+            try {
+              mid = orc_midias_mem[o.id] = await buscar_midias_orc(o.id);
+            } catch (e) {
+              console.warn('Fotos/projeto do orçamento:', e);
+            }
+            if (orc_visual_id === o.id) await desenhar_pdf_orc(o, det, mid);
+          } catch (e) {
+            alert('Não foi possível atualizar agora. Confira a conexão e tente de novo.');
+          } finally {
+            b.classList.remove('girando');
+          }
+        });
         // Engrenagem: casas decimais dos números do PDF (fica guardado neste aparelho)
         $('#pdf_casas').value = String(casas_pdf);
         $('#btn_pdf_cfg').addEventListener('click', ev => {
