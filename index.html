@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.5.2</title>
+    <title>Gerência de campo | PHCode - 5.5.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5566,7 +5566,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7087,6 +7087,14 @@
       // Isolar: mostra só um orçamento e todas as versões dele (V.1, V.2, V.3…)
       let orc_isolado = '';
       const base_orc = id => String(id || '').replace(/_REV_?\d+\s*$/i, '').trim();
+      // Quantas versões o orçamento tem no banco de dados (Isolar só faz sentido com mais de uma)
+      function versoes_orc(id) {
+        const b = base_orc(id),
+          g = orc_guardados();
+        return g ? g.lista.filter(x => base_orc(x.id) === b).length : 0;
+      }
+      // Isolar fica disponível só com mais de uma versão (ou para voltar a mostrar todos)
+      const acao_ok = (ativo, o) => (ativo === 'isolar' ? !!orc_isolado || versoes_orc(o.id) > 1 : !!ativo);
       function isolar_orc(base) {
         if (orc_isolado === base) {
           orc_isolado = '';
@@ -8229,15 +8237,16 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.setAttribute('role', 'menuitem');
-          b.disabled = !ativo;
+          b.disabled = !acao_ok(ativo, o);
           if (!ativo) b.title = 'Em breve';
+          else if (b.disabled) b.title = 'Este orçamento tem só uma versão';
           const isolar = ativo === 'isolar' && orc_isolado;
           b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"></path></svg>';
           const sp = document.createElement('span');
           sp.textContent = isolar ? 'Mostrar todos' : nome;
           b.append(sp);
           if (ativo === 'visualizar' && orc_visual_id === o.id) sp.textContent = 'Fechar visualização';
-          if (ativo)
+          if (!b.disabled)
             b.addEventListener('click', () => {
               fechar_menu_orc();
               executar_acao_orc(ativo, o);
@@ -8474,16 +8483,18 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'orc_acao';
-          b.disabled = !ativo;
+          b.disabled = !acao_ok(ativo, o);
           const ligado = (ativo === 'isolar' && orc_isolado) || (ativo === 'visualizar' && orc_visual_id === o.id);
           b.title = !ativo
             ? rot + ' (em breve)'
-            : ativo === 'isolar' && orc_isolado
+            : b.disabled
+              ? rot + ' (este orçamento tem só uma versão)'
+              : ativo === 'isolar' && orc_isolado
               ? 'Mostrar todos os orçamentos'
               : ativo === 'visualizar' && ligado
                 ? 'Fechar visualização'
                 : rot;
-          if (ativo) {
+          if (!b.disabled) {
             if (ligado) b.classList.add('ativa');
             b.addEventListener('click', ev => {
               ev.stopPropagation();
