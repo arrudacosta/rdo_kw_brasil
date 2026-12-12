@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.7</title>
+    <title>Gerência de campo | PHCode - 5.4.8</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2785,6 +2785,13 @@
         border-color: var(--cor);
         color: #fff;
       }
+      html .orc_visual_topo .btn.pdf_btn_baixar svg {
+        fill: none;
+      }
+      #btn_pdf_baixar.gerando {
+        opacity: 0.5;
+        pointer-events: none;
+      }
       #btn_pdf_atualizar.girando svg {
         animation: pdf_gira 0.9s linear infinite;
       }
@@ -5228,6 +5235,7 @@
             <div class="orc_visual_topo">
               <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
               <span class="pdf_ferr">
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_baixar" title="Baixar o PDF" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_menos" title="Diminuir o zoom">−</button>
                 <span class="pdf_zoom_txt" id="pdf_zoom_txt">100%</span>
@@ -5418,7 +5426,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.7</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.8</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7694,6 +7702,119 @@
           aba_pela_rolagem();
         });
       }
+      /* ---- Baixar o PDF: cada folha (HTML) vira imagem e as imagens viram o PDF, como no relatório de visita ---- */
+      let css_op = null;
+      function css_das_folhas() {
+        if (css_op) return css_op;
+        const regras = [];
+        [...document.styleSheets].forEach(f => {
+          let lista;
+          try {
+            lista = f.cssRules;
+          } catch (e) {
+            return;
+          }
+          [...lista].forEach(r => {
+            if (r.selectorText && /\.op_|\.pdf_pag/.test(r.selectorText) && !/pdf_giro|orc_folha/.test(r.selectorText)) regras.push(r.cssText);
+          });
+        });
+        const fontes = Object.entries(PDF_FONTES)
+          .map(([peso, b64]) => `@font-face{font-family:'InterPDF';src:url(data:font/woff;base64,${b64}) format('woff');font-weight:${peso}}`)
+          .join('');
+        return (css_op = fontes + regras.join('\n'));
+      }
+      let h2c_pronto = null;
+      const carregar_h2c = () =>
+        (h2c_pronto =
+          h2c_pronto ||
+          new Promise((res, rej) => {
+            if (window.html2canvas) return res(window.html2canvas);
+            const sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+            sc.onload = () => res(window.html2canvas);
+            sc.onerror = () => {
+              h2c_pronto = null;
+              rej(new Error('não foi possível preparar o PDF'));
+            };
+            document.head.append(sc);
+          }));
+      async function folha_em_imagem(el, K) {
+        const W = 794,
+          H = 1123;
+        const copia = el.cloneNode(true);
+        copia.style.cssText = 'position:relative;left:0;top:0;transform:none;box-shadow:none;margin:0';
+        const xml = new XMLSerializer().serializeToString(copia);
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}">` +
+          `<div xmlns="http://www.w3.org/1999/xhtml"><style>${css_das_folhas()}</style>${xml}</div></foreignObject></svg>`;
+        const cv = document.createElement('canvas');
+        cv.width = W * K;
+        cv.height = H * K;
+        const c = cv.getContext('2d');
+        c.fillStyle = '#fff';
+        c.fillRect(0, 0, cv.width, cv.height);
+        try {
+          const img = await new Promise((res, rej) => {
+            const i = new Image();
+            i.onload = () => res(i);
+            i.onerror = () => rej(new Error('svg'));
+            i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          });
+          await new Promise(r => setTimeout(r, 30));
+          c.drawImage(img, 0, 0, cv.width, cv.height);
+          const jpg = cv.toDataURL('image/jpeg', 0.9); // no iPhone isso pode falhar: aí usa o html2canvas
+          return { jpg, w: cv.width, h: cv.height, links: [] };
+        } catch (e) {
+          const h2c = await carregar_h2c();
+          const med = medidor_op(),
+            tmp = el.cloneNode(true);
+          tmp.style.transform = 'none';
+          med.append(tmp);
+          const cv2 = await h2c(tmp, { scale: K, backgroundColor: '#ffffff', width: W, height: H });
+          tmp.remove();
+          return { jpg: cv2.toDataURL('image/jpeg', 0.9), w: cv2.width, h: cv2.height, links: [] };
+        }
+      }
+      async function baixar_pdf_orc() {
+        const o = orc_visual_obj,
+          b = $('#btn_pdf_baixar');
+        const folhas = [...document.querySelectorAll('#orc_folha .orc_pagina:not(.oculto) .pdf_pag')];
+        if (!o || !folhas.length || b.classList.contains('gerando')) return;
+        b.classList.add('gerando');
+        try {
+          const det = det_guardado(o.id) || { itens: [] },
+            p = det.itens[0] || {};
+          const rev = String(p.rev === undefined || p.rev === null ? '' : p.rev).trim();
+          const base = String(p.id || o.id).trim();
+          const nome = limpar_nome_arquivo(rev && rev !== '-' ? base + '_' + rev : base) + '.pdf';
+          await carregar_fontes_pdf();
+          const pags = [];
+          for (const f of folhas) pags.push(await folha_em_imagem(f, 2.5));
+          const blob = folhas_para_pdf(pags);
+          const arq = new File([blob], nome, { type: 'application/pdf' });
+          const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (ios && navigator.canShare && navigator.canShare({ files: [arq] })) {
+            try {
+              await navigator.share({ files: [arq], title: nome });
+              return;
+            } catch (e) {
+              if (e.name === 'AbortError') return;
+            }
+          }
+          const url = URL.createObjectURL(blob),
+            a = document.createElement('a');
+          a.href = url;
+          a.download = nome;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (e) {
+          alert('Não foi possível gerar o PDF agora (' + e.message + ').');
+        } finally {
+          b.classList.remove('gerando');
+        }
+      }
       // Fotos e Projeto só aparecem quando o orçamento tem esses arquivos
       function mostrar_abas_visual(tem) {
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => b.classList.toggle('oculto', !tem[b.dataset.aba]));
@@ -9370,6 +9491,7 @@
           f.addEventListener('pointerup', soltar);
           f.addEventListener('pointercancel', soltar);
         }
+        $('#btn_pdf_baixar').addEventListener('click', baixar_pdf_orc);
         // Atualizar: busca de novo os dados, as fotos e o projeto no banco de dados e refaz o PDF
         $('#btn_pdf_atualizar').addEventListener('click', async () => {
           const o = orc_visual_obj,
