@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.8</title>
+    <title>Gerência de campo | PHCode - 5.4.9</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2788,6 +2788,114 @@
       html .orc_visual_topo .btn.pdf_btn_baixar svg {
         fill: none;
       }
+      html .orc_visual_topo #btn_pdf_imprimir svg,
+      html .orc_visual_topo #btn_pdf_baixar svg {
+        fill: none !important;
+      }
+      #btn_pdf_imprimir[aria-expanded='true'] {
+        background: var(--cor_suave);
+        border-color: var(--cor);
+        color: var(--cor);
+      }
+      .pdf_imp {
+        position: absolute;
+        right: 0;
+        top: var(--topo_vis, 49px);
+        bottom: 0;
+        z-index: 4;
+        width: 300px;
+        max-width: 90%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+        background: var(--card);
+        border-left: 1px solid var(--borda);
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
+        overflow-y: auto;
+        cursor: default;
+      }
+      .pdf_imp.oculto {
+        display: none;
+      }
+      .pdf_imp_tit {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--titulo);
+      }
+      .pdf_imp_sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sub);
+        margin: 4px 0 2px;
+      }
+      .pdf_imp_op {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .pdf_imp_op input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .pdf_imp_marca {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid var(--borda);
+        box-sizing: border-box;
+      }
+      .pdf_imp_op input:checked + .pdf_imp_marca {
+        border: 5px solid var(--cor);
+      }
+      .pdf_imp_op:has(input:checked) {
+        border-color: var(--cor);
+        background: var(--cor_suave);
+      }
+      .pdf_imp_op:has(input:disabled) {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .pdf_imp_txt {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--titulo);
+      }
+      .pdf_imp_txt small {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--sub);
+      }
+      .pdf_imp_n {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      .pdf_imp_rodape {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: auto;
+        padding-top: 12px;
+      }
+      html .pdf_imp_rodape .btn {
+        width: auto;
+        height: 36px;
+        min-height: 0;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: 14px;
+      }
       #btn_pdf_baixar.gerando {
         opacity: 0.5;
         pointer-events: none;
@@ -5235,6 +5343,7 @@
             <div class="orc_visual_topo">
               <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
               <span class="pdf_ferr">
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_imprimir" title="Imprimir" aria-label="Imprimir" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path><path d="M17.5 12h.01"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_baixar" title="Baixar o PDF" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_menos" title="Diminuir o zoom">−</button>
@@ -5258,6 +5367,18 @@
                 <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="btn_orc_visual_fechar">Fechar</button>
               </span>
             </div>
+            <aside class="pdf_imp oculto" id="pdf_imp" aria-label="Imprimir">
+              <div class="pdf_imp_tit">Imprimir</div>
+              <div class="pdf_imp_sub">O que vai na impressão</div>
+              <label class="pdf_imp_op"><input type="checkbox" value="orcamento" checked><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Orçamento<small>Planilha de quantitativos e memorial descritivo</small></span><span class="pdf_imp_n" data-n="orcamento"></span></label>
+              <label class="pdf_imp_op"><input type="checkbox" value="fotos"><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Fotos<small>Registro fotográfico</small></span><span class="pdf_imp_n" data-n="fotos"></span></label>
+              <label class="pdf_imp_op"><input type="checkbox" value="projeto"><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Projeto<small>Páginas do projeto</small></span><span class="pdf_imp_n" data-n="projeto"></span></label>
+              <label class="pdf_imp_op"><input type="checkbox" value="visita" disabled><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Relatório de visita<small>Em breve</small></span><span class="pdf_imp_n"></span></label>
+              <div class="pdf_imp_rodape">
+                <button type="button" class="btn orc_btn_cinza" id="btn_pdf_imp_cancelar">Cancelar</button>
+                <button type="button" class="btn prim" id="btn_pdf_imp_ok">Imprimir</button>
+              </div>
+            </aside>
             <div class="orc_folha" id="orc_folha">
               <div class="orc_pagina" data-aba="orcamento"></div>
               <div class="orc_pagina" data-aba="memorial"></div>
@@ -5426,7 +5547,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.8</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.9</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7398,7 +7519,8 @@
       const mm_px = 96 / 25.4;
       const altura_mm = el => el.getBoundingClientRect().height / mm_px;
 
-      async function montar_pdf_orc(o, det, midias) {
+      async function montar_pdf_orc(o, det, midias, inc) {
+        inc = inc || { orcamento: 1, fotos: 1, projeto: 1 };
         await carregar_fontes_pdf();
         const [lkw, lam] = await carregar_logos_op();
         const p = det.itens[0] || {};
@@ -7502,6 +7624,7 @@
         const cel = (v, cls = '') => `<div class="op_c ${cls}">${sem_quebra(v === null || v === undefined ? '' : v)}</div>`;
         const rs = v => `<div class="op_c op_rs"><span>R$</span><span>${v === null || v === undefined ? '' : f2(v)}</span></div>`;
 
+        if (inc.orcamento) {
         // ================= Planilha de quantitativos =================
         const CAB_P = ['Item', 'QQP', 'Descrição', 'Qtd.', 'Unid.', 'R$ Unid.', 'R$ Total'].map(t => cel(t)).join('');
         nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
@@ -7620,8 +7743,9 @@
           });
         });
 
+        }
         // ================= Registro fotográfico (só se houver fotos) =================
-        const fotos = ((midias && midias.fotos) || []).filter(f => f.base64);
+        const fotos = inc.fotos ? ((midias && midias.fotos) || []).filter(f => f.base64) : [];
         const GF = 3.9,
           WF = (OP_W - GF) / 2,
           HF = (OP_AREA - 2 * GF) / 3;
@@ -7642,7 +7766,7 @@
         let projeto_erro = '';
         let pags = [];
         try {
-          pags = await paginas_projeto(midias && midias.projeto);
+          if (inc.projeto) pags = await paginas_projeto(midias && midias.projeto);
         } catch (e) {
           projeto_erro = e.message;
         }
@@ -7815,6 +7939,72 @@
           b.classList.remove('gerando');
         }
       }
+      /* ---- Imprimir: painel lateral para escolher o que vai na impressão ---- */
+      function abrir_imp_pdf(abrir) {
+        const pn = $('#pdf_imp');
+        if (abrir === undefined) abrir = pn.classList.contains('oculto');
+        if (abrir) {
+          $('#orc_visual').style.setProperty('--topo_vis', $('#orc_visual .orc_visual_topo').offsetHeight + 'px');
+          const n = a => document.querySelectorAll(`#orc_folha .orc_pagina[data-aba="${a}"] .pdf_pag`).length;
+          const qt = { orcamento: n('orcamento') + n('memorial'), fotos: n('fotos'), projeto: n('projeto') };
+          pn.querySelectorAll('.pdf_imp_op input:not([value="visita"])').forEach(i => {
+            const tem = qt[i.value] > 0;
+            i.disabled = !tem;
+            if (!tem) i.checked = false;
+          });
+          pn.querySelectorAll('.pdf_imp_n[data-n]').forEach(e => {
+            const k = qt[e.dataset.n];
+            e.textContent = k ? k + (k === 1 ? ' página' : ' páginas') : 'Não tem';
+          });
+          atualizar_botao_imp();
+        }
+        pn.classList.toggle('oculto', !abrir);
+        $('#btn_pdf_imprimir').setAttribute('aria-expanded', abrir);
+      }
+      const atualizar_botao_imp = () => ($('#btn_pdf_imp_ok').disabled = !document.querySelector('#pdf_imp input:checked'));
+      async function imprimir_pdf_orc() {
+        const o = orc_visual_obj,
+          b = $('#btn_pdf_imp_ok');
+        if (!o || b.disabled) return;
+        const inc = {};
+        document.querySelectorAll('#pdf_imp input:checked').forEach(i => (inc[i.value] = 1));
+        const det = det_guardado(o.id);
+        if (!det) return;
+        b.disabled = true;
+        b.textContent = 'Preparando…';
+        try {
+          // monta só o que foi marcado (assim a numeração "1/N" do rodapé fica certa na impressão)
+          const { folhas } = await montar_pdf_orc(o, det, orc_midias_mem[o.id], inc);
+          const imgs = [];
+          for (const f of folhas) imgs.push((await folha_em_imagem(f.el, 2.5)).jpg);
+          medidor_op().innerHTML = '';
+          let fr = document.getElementById('pdf_imp_quadro');
+          if (fr) fr.remove();
+          fr = document.createElement('iframe');
+          fr.id = 'pdf_imp_quadro';
+          fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+          document.body.append(fr);
+          const d = fr.contentDocument;
+          d.open();
+          d.write(
+            '<!DOCTYPE html><html><head><title>' +
+              esc_pdf(o.id) +
+              '</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>' +
+              imgs.map(s => `<img src="${s}">`).join('') +
+              '</body></html>'
+          );
+          d.close();
+          await Promise.all([...d.images].map(i => (i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r)))));
+          fr.contentWindow.focus();
+          fr.contentWindow.print();
+          abrir_imp_pdf(false);
+        } catch (e) {
+          alert('Não foi possível preparar a impressão agora (' + e.message + ').');
+        } finally {
+          b.textContent = 'Imprimir';
+          atualizar_botao_imp();
+        }
+      }
       // Fotos e Projeto só aparecem quando o orçamento tem esses arquivos
       function mostrar_abas_visual(tem) {
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => b.classList.toggle('oculto', !tem[b.dataset.aba]));
@@ -7936,6 +8126,7 @@
       function fechar_visual_orc() {
         if (!orc_visual_id) return;
         orc_visual_id = '';
+        abrir_imp_pdf(false);
         $('#orc_visual').classList.add('oculto');
         $('#orc_visual_fundo').classList.add('oculto');
         desenhar_orc();
@@ -9492,6 +9683,10 @@
           f.addEventListener('pointercancel', soltar);
         }
         $('#btn_pdf_baixar').addEventListener('click', baixar_pdf_orc);
+        $('#btn_pdf_imprimir').addEventListener('click', () => abrir_imp_pdf());
+        $('#btn_pdf_imp_cancelar').addEventListener('click', () => abrir_imp_pdf(false));
+        $('#btn_pdf_imp_ok').addEventListener('click', imprimir_pdf_orc);
+        document.querySelectorAll('#pdf_imp input').forEach(i => i.addEventListener('change', atualizar_botao_imp));
         // Atualizar: busca de novo os dados, as fotos e o projeto no banco de dados e refaz o PDF
         $('#btn_pdf_atualizar').addEventListener('click', async () => {
           const o = orc_visual_obj,
