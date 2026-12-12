@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.6</title>
+    <title>Gerência de campo | PHCode - 5.4.7</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5418,7 +5418,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.6</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.7</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7290,11 +7290,14 @@
         if (l < 0.6) return { fundo: '#' + c, cab: hsl_css(h, s * 0.3, l * 0.62), titulo: '#ffffff' }; // fundo escuro (bloco 8)
         return { fundo: '#' + c, cab: hsl_css(h, Math.min(s * 0.3, 0.35), 0.56), titulo: OP.cinza_txt };
       }
+      // Cabeçalho do bloco de dados do Memorial conforme a unidade da linha da QQP
       const rotulo_por_unid = u => {
         const t = String(u || '').trim(),
-          U = t.toUpperCase();
+          U = t.toUpperCase().replace(/\s+/g, ' ');
         if (U === 'KG') return 'Kg por unid.';
-        if (U === 'VB' || U.indexOf('VERBA') === 0) return 'VB por unid.';
+        if (U === 'M') return 'Mts por unid.';
+        if (U === 'M²' || U === 'M2') return 'M² por unid.';
+        if (U === 'UN' || U === 'UND' || U === 'UNID' || U === 'UNID.' || U === 'VB' || U.indexOf('VERBA') === 0) return '-';
         return (t || 'Unid.') + ' por unid.';
       };
       const e_hh = u => /^(HH|HE)$/i.test(String(u || '').trim());
