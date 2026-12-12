@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.3.1</title>
+    <title>Gerência de campo | PHCode - 5.3.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2979,8 +2979,8 @@
       }
       .op_bola {
         flex: none;
-        width: 1.9mm;
-        height: 1.9mm;
+        width: 2.85mm;
+        height: 2.85mm;
         border-radius: 50%;
         margin-right: 2.6mm;
         box-shadow: inset 0 0 0 0.15mm rgba(0, 0, 0, 0.18);
@@ -5338,7 +5338,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.3.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.3.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7354,7 +7354,8 @@
           const campo = (rot, val, extra = '') =>
             `<div class="op_campo"><div class="op_rot">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val)}${extra}</div></div>`;
           const rev = p.rev === undefined || p.rev === null ? '' : String(p.rev);
-          const chip = /\d/.test(rev) ? `<span class="op_chip">${esc_pdf(rev)}</span>` : ''; // só quando há revisão (REV_01, REV_02…)
+          // balão com o valor exato da coluna "Revisão"; sem revisão (vazio ou "-"), não aparece
+          const chip = rev.trim() !== '' && rev.trim() !== '-' ? `<span class="op_chip">${esc_pdf(rev)}</span>` : '';
           d.innerHTML =
             `<div class="op_col op_col1">${campo('Local:', p.local)}${campo('Serviço:', p.servico)}<div class="op_obs">${campo('Observações:', p.obs)}</div></div>` +
             `<div class="op_col op_col2">${campo('Nº do orçamento:', p.id, chip)}${campo('Área/Local:', p.area)}${campo('Solicitante:', p.solicitante)}${campo(
@@ -7435,8 +7436,8 @@
         lin_total.className = 'op_lin op_total';
         lin_total.style.gridTemplateColumns = grade(COLS_PLANILHA);
         lin_total.innerHTML =
-          '<div class="op_c op_total_rot" style="grid-column:1 / span 6">Total</div>' +
-          `<div class="op_c op_rs op_total_val"><span>R$</span><span>${f2(soma)}</span></div>`;
+          '<div class="op_c op_total_rot" style="grid-column:1 / span 5">Total</div>' +
+          `<div class="op_c op_rs op_total_val" style="grid-column:6 / span 2"><span>R$</span><span>${f2(soma)}</span></div>`;
         tab.after(lin_total);
         if (!cabe()) {
           lin_total.remove();
