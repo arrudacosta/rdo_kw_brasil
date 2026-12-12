@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.3.3</title>
+    <title>Gerência de campo | PHCode - 5.4.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2769,6 +2769,61 @@
       .orc_folha {
         background: #e9ebe8;
         overflow: auto !important;
+        cursor: grab;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .orc_folha.arrastando {
+        cursor: grabbing;
+      }
+      .orc_folha img {
+        -webkit-user-drag: none;
+        pointer-events: none;
+      }
+      html .orc_visual_topo .btn.orc_btn_cinza.pdf_btn_fechar {
+        background: var(--cor);
+        border-color: var(--cor);
+        color: #fff;
+      }
+      .pdf_cfg_box {
+        position: relative;
+        display: inline-flex;
+      }
+      html .orc_visual_topo .btn.pdf_btn_cfg svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+      .pdf_cfg {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 180px;
+        padding: 12px 14px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--titulo);
+      }
+      .pdf_cfg.oculto {
+        display: none;
+      }
+      .pdf_cfg select {
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--titulo);
+        font: inherit;
+        font-weight: 500;
       }
       .orc_pagina {
         padding: 10px 0;
@@ -2791,9 +2846,8 @@
         left: 0;
         transform-origin: top left;
         box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-        -webkit-user-select: text;
-        user-select: text;
-        cursor: text;
+        -webkit-user-select: none;
+        user-select: none;
       }
       .orc_folha.gira_90 .pdf_giro > .pdf_pag {
         transform: rotate(90deg) translateY(-100%);
@@ -3085,7 +3139,7 @@
       /* Visualização em janela por cima da tela (modal) com fundo escurecido */
       .orc_visual:not(.oculto) {
         position: fixed;
-        inset: 70px 150px;
+        inset: 50px 150px;
         z-index: 61;
         box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
       }
@@ -5168,7 +5222,20 @@
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_mais" title="Aumentar o zoom">+</button>
                 <button type="button" class="btn orc_btn_cinza" id="btn_pdf_ajustar" title="Ajustar à largura">Ajustar</button>
                 <button type="button" class="btn orc_btn_cinza" id="btn_pdf_girar" title="Girar 90°">Girar</button>
-                <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
+                <span class="pdf_cfg_box">
+                  <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_cfg" title="Configurações do PDF" aria-label="Configurações do PDF" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+                  <span class="pdf_cfg oculto" id="pdf_cfg">
+                    <label for="pdf_casas">Casas decimais</label>
+                    <select id="pdf_casas">
+                      <option value="0">Nenhuma</option>
+                      <option value="1">1</option>
+                      <option value="2">2 (padrão)</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </span>
+                </span>
+                <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="btn_orc_visual_fechar">Fechar</button>
               </span>
             </div>
             <div class="orc_folha" id="orc_folha">
@@ -5339,7 +5406,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.3.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7046,7 +7113,8 @@
         else if (acao === 'visualizar') abrir_visual_orc(o);
       }
       // Painel de visualização (folha A4 à direita da lista)
-      let orc_visual_id = '';
+      let orc_visual_id = '',
+        orc_visual_obj = null;
       /* ===== Visualização do orçamento em formato de PDF (Orçamento, Memorial e Projeto) =====
        * Os dados vêm da aba "Base de dados de orçamentos" (uma linha por item do Memorial) e a tabela de
        * preços da aba "QQP". As páginas são montadas no tamanho A4 (794 x 1123) e reduzidas para caber na janela.
@@ -7065,7 +7133,20 @@
         const n = Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
         return isNaN(n) ? null : n;
       };
-      const f2 = v => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      // casas decimais dos números do PDF (configuração da engrenagem; padrão 2)
+      const CHAVE_PDF_CASAS = 'kw_orc_pdf_casas_v1';
+      let casas_pdf = (() => {
+        const n = parseInt(armazenar.get(CHAVE_PDF_CASAS), 10);
+        return n >= 0 && n <= 4 ? n : 2;
+      })();
+      const f2 = v =>
+        v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: casas_pdf, maximumFractionDigits: casas_pdf });
+      // número vindo da planilha (ex.: "1,00") com as casas decimais escolhidas; texto que não é número fica como está
+      const num_txt = v => {
+        if (typeof v === 'number') return f2(v);
+        const t = String(v === null || v === undefined ? '' : v);
+        return /^\s*-?[\d.]+(,\d+)?\s*$/.test(t) && num_pdf(t) !== null ? f2(num_pdf(t)) : t;
+      };
       function guardar_det_orc(id, d) {
         orc_det_mem[id] = d;
         try {
@@ -7470,7 +7551,7 @@
         const lin_item = (b, it, k) => {
           const hh = e_hh(b.unidade);
           const vals = hh ? [it.qtd, it.dias, it.qpu, it.total] : [it.qtd, it.qpu, '', it.total];
-          return cel(b.n + '.' + (k + 1)) + cel(it.item, 'op_esq') + vals.map(v => cel(v)).join('');
+          return cel(b.n + '.' + (k + 1)) + cel(it.item, 'op_esq') + vals.map(v => cel(num_txt(v))).join('');
         };
         // grupos: bloco 0 (sem moldura) e blocos 1, 2, 3… (com moldura colorida)
         const grupos = [];
@@ -7691,6 +7772,7 @@
       function abrir_visual_orc(o) {
         if (orc_visual_id === o.id) return fechar_visual_orc();
         orc_visual_id = o.id;
+        orc_visual_obj = o;
         $('#orc_visual_titulo').textContent = o.id;
         const st = $('#orc_visual_status');
         st.className = 'orc_st ' + classe_status(o.status);
@@ -9231,16 +9313,68 @@
           aba_pela_rolagem();
         });
         $('#orc_folha').addEventListener('scroll', aba_pela_rolagem, { passive: true });
-        // Ctrl + roda do mouse também dá zoom
+        // Roda do mouse dá zoom (no ponto do cursor); segurar e arrastar move a folha (mãozinha)
         $('#orc_folha').addEventListener(
           'wheel',
           ev => {
-            if (!ev.ctrlKey) return;
             ev.preventDefault();
-            zoom_pdf(pdf_zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1));
+            const f = $('#orc_folha'),
+              r = f.getBoundingClientRect();
+            const mx = ev.clientX - r.left,
+              my = ev.clientY - r.top;
+            const px = f.scrollWidth ? (f.scrollLeft + mx) / f.scrollWidth : 0,
+              py = f.scrollHeight ? (f.scrollTop + my) / f.scrollHeight : 0;
+            pdf_zoom = Math.max(PDF_ZOOMS[0], Math.min(PDF_ZOOMS[PDF_ZOOMS.length - 1], pdf_zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)));
+            ajustar_escala_pdf();
+            f.scrollLeft = px * f.scrollWidth - mx;
+            f.scrollTop = py * f.scrollHeight - my;
           },
           { passive: false }
         );
+        {
+          const f = $('#orc_folha');
+          let arr = null;
+          f.addEventListener('pointerdown', ev => {
+            if (ev.button !== 0 || ev.pointerType === 'touch') return;
+            arr = { x: ev.clientX, y: ev.clientY, l: f.scrollLeft, t: f.scrollTop, id: ev.pointerId };
+            f.setPointerCapture(ev.pointerId);
+            f.classList.add('arrastando');
+            ev.preventDefault();
+          });
+          f.addEventListener('pointermove', ev => {
+            if (!arr || ev.pointerId !== arr.id) return;
+            f.scrollLeft = arr.l - (ev.clientX - arr.x);
+            f.scrollTop = arr.t - (ev.clientY - arr.y);
+          });
+          const soltar = ev => {
+            if (!arr || ev.pointerId !== arr.id) return;
+            arr = null;
+            f.classList.remove('arrastando');
+          };
+          f.addEventListener('pointerup', soltar);
+          f.addEventListener('pointercancel', soltar);
+        }
+        // Engrenagem: casas decimais dos números do PDF (fica guardado neste aparelho)
+        $('#pdf_casas').value = String(casas_pdf);
+        $('#btn_pdf_cfg').addEventListener('click', ev => {
+          ev.stopPropagation();
+          const p = $('#pdf_cfg'),
+            abrir = p.classList.contains('oculto');
+          p.classList.toggle('oculto', !abrir);
+          $('#btn_pdf_cfg').setAttribute('aria-expanded', abrir);
+        });
+        $('#pdf_cfg').addEventListener('click', ev => ev.stopPropagation());
+        document.addEventListener('click', () => {
+          $('#pdf_cfg').classList.add('oculto');
+          $('#btn_pdf_cfg').setAttribute('aria-expanded', false);
+        });
+        $('#pdf_casas').addEventListener('change', () => {
+          casas_pdf = parseInt($('#pdf_casas').value, 10) || 0;
+          armazenar.set(CHAVE_PDF_CASAS, String(casas_pdf));
+          const o = orc_visual_obj;
+          const det = det_guardado(orc_visual_id);
+          if (o && det) desenhar_pdf_orc(o, det, orc_midias_mem[orc_visual_id]);
+        });
         $('#btn_orc_colunas').addEventListener('click', () => {
           const p = $('#orc_colunas'),
             abrir = p.classList.contains('oculto');
