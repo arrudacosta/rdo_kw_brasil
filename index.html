@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.6.1</title>
+    <title>Gerência de campo | PHCode - 5.6.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2905,16 +2905,8 @@
         position: absolute;
         inset: 0;
       }
-      .pl_assin {
+      .pl_caixa {
         position: absolute;
-        left: 26px;
-        right: 18px;
-        top: 139px;
-        height: 154px;
-      }
-      .pl_assin > div {
-        position: absolute;
-        height: 133px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -5697,7 +5689,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.6.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.6.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -8046,13 +8038,17 @@
       /* ===== Visualizar planilha: o orçamento no layout da planilha KW_ORC (abas Orçamento, Memorial e Projeto) =====
        * Cópia do modelo KW_ORC_162_1226.xlsm: larguras das colunas, alturas das linhas, fontes, cores, bordas,
        * células mescladas e logos. Só para ver (não edita). Linhas sem uso ficam ocultas, como na planilha.
+       * O mesmo modelo (montar_modelo_plan) desenha a tela, a impressão e o arquivo .xlsx baixado.
        */
+      const PLAN_XS = [[["Aptos Narrow",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",14.0,1,0,"000000"],null,{},["","center",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",0]],[["Arial",20.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",1]],[["Arial",12.0,1,0,"FF0000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"FF0000"],"4EA72E",{"l":["thin","4EA72E"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["left","center",1]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["right","center",0]],[["Arial",18.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",12.0,1,0,"FF0000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,0,0,"000000"],null,{},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"FF0000"],"4EA72E",{"l":["thin","4EA72E"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"]},["","",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"b":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","center",0]]];
+      const PLAN_NF = {"ac": "_-* #,##0.00_-;\\-* #,##0.00_-;_-* \"-\"?_-;_-@_-", "d": "0.00", "i": "0", "rs": "_-\"R$\"\\ * #,##0.00_-;\\-\"R$\"\\ * #,##0.00_-;_-\"R$\"\\ * \"-\"??_-;_-@_-", "p": "0.00%"};
       const PLAN_ESTILOS = ["font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center;white-space:pre-wrap", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end;white-space:pre-wrap", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end", "font:700 20pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 12pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;background:#4EA72E;border-left:1px solid #4EA72E;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:left;--pl_v:center;white-space:pre-wrap", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:right;--pl_v:center", "font:700 18pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 12pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;background:#4EA72E;border-left:1px solid #4EA72E;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;--pl_v:flex-end", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-bottom:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:center"];
       const PLAN_MOD = {"orc":{"cols":[[32,0],[65,0],[102,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[1,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[4,"","PLANILHA DE QUANTITATIVOS"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[7,"","Local:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"5":[26.15,[[0,""],[7,"","Serviço:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"7":[26.15,[[0,""],[7,"","Obs:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"9":[40.0,[[0,""],[18,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[8,""],[0,""]]],"10":[5.15,[[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"11":[35.5,[[0,""],[22,"","Item"],[22,"","QQP"],[23,"","Descrição"],[22,"","Qtd."],[22,"","Unid."],[23,"","R$ Unid."],[24,"","R$ Total"],[25,"","R$ acumulado"],[23,"","R$ medido no mês"],[23,"","Qtd. medido no mês"],[23,"","% medido no mês"],[0,""]]],"12":[30.0,[[26,"d"],[27,"i"],[27,""],[28,""],[27,"d"],[27,"d"],[27,"rs"],[29,"rs"],[30,"rs"],[27,"rs"],[27,"d"],[27,"p"],[26,"d"]]],"116":[40.0,[[3,"d"],[31,"i","TOTAL"],[10,""],[10,""],[10,""],[8,""],[32,"rs"],[8,""],[33,"rs"],[11,"rs"],[11,"d"],[11,"p"],[3,"d"]]],"117":[5.15,[[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"118":[30.0,[[0,""],[34,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"119":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"120":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"121":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"122":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"123":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"124":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"125":[30.0,[[0,""],[12,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[13,""],[0,""]]],"126":[20.15,[[0,""],[1,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]]}},"mem":{"cols":[[32,0],[32,1],[167,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[0,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[0,""],[4,"","MEMORIAL DESCRITIVO"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[0,""],[7,"","Local:"],[9,"","Oficina Central - Tanque desmi"],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","KW_ORC_162_1226"],[13,""],[15,"","-"],[13,""],[0,""]]],"5":[26.15,[[0,""],[0,""],[7,"","Serviço:"],[9,"","Tratamento e pintura de chapas de tanque desmi (tampa e fundo)"],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","Oficina Central"],[13,""],[16,"","Alan Kauan"],[13,""],[0,""]]],"7":[26.15,[[0,""],[0,""],[7,"","Obs:"],[9,"","-"],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","-"],[13,""],[15,"","2026-12-08 00:00:00"],[13,""],[0,""]]],"9":[40.0,[[0,""],[0,""],[38,"","ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS."],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[40,""],[0,""]]],"10":[5.15,[[0,""],[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"11":[35.5,[[0,""],[41,""],[22,""],[42,""],[43,""],[43,""],[44,""],[22,""],[22,""],[22,""],[23,""],[23,""],[0,""]]],"12":[30.0,[[26,"d"],[26,"d"],[27,"i"],[28,"","Chapa circular de topo (Face A)"],[5,""],[5,""],[6,""],[27,"d"],[27,"d"],[27,"d"],[27,"d"],[27,""],[26,"d"]]],"2195":[30.0,[[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""]]]}},"proj":{"cols":[[32,0],[167,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[4,"","PROJETO / IMAGENS"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[7,"","Local:"],[9,""],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"5":[26.15,[[0,""],[7,"","Serviço:"],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"7":[26.15,[[0,""],[7,"","Obs:"],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"9":[40.0,[[0,""],[38,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[40,""],[0,""]]],"10":[5.15,[[0,""],[45,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[47,""],[0,""]]],"11":[35.5,[[0,""],[48,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[50,"i"],[0,""]]],"78":[30.0,[[0,""],[48,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[50,"i"],[0,""]]],"80":[30.0,[[0,""],[51,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[53,"i"],[0,""]]],"81":[15,[[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""]]]}}};
       const PLAN_AVISO = 'ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS.';
       let vis_modo = 'pdf', // 'pdf' ou 'planilha'
         plan_aba = 'orcamento',
-        plan_zoom = 0.7; // a planilha original está com 70% de zoom
+        plan_zoom = 0.7, // a planilha original está com 70% de zoom
+        plan_modelo = null; // último modelo desenhado (para imprimir e baixar)
       const plan_rolagem = {};
       const pt_px = pt => Math.round((pt * 4) / 3);
       const col_letra = i => {
@@ -8072,6 +8068,7 @@
       // Formatos de número da planilha (o número de casas segue a engrenagem)
       const plan_num = v => {
         if (typeof v === 'number') return v;
+        if (v && typeof v === 'object') return null;
         const t = String(v === null || v === undefined ? '' : v).trim();
         if (!/^-?[\d.]+(,\d+)?$/.test(t)) return null;
         return num_pdf(t);
@@ -8096,13 +8093,14 @@
         const [alt, cels] = PLAN_MOD[mod].linhas[modelo];
         return { n, h: h || alt, c: cels.map(([s, f, v]) => ({ s, f, v: v === undefined ? null : v })) };
       };
-      // Monta a folha (tabela com letras das colunas e números das linhas, como no Excel)
-      function plan_folha(mod, linhas, mescl) {
+      // Prepara as mesclas: início ganha colspan/rowspan; as outras células somem
+      function plan_mesclar(folha) {
+        const { mod, linhas, mescl } = folha;
         const cols = PLAN_MOD[mod].cols;
         const vis = cols.map((c, i) => i).filter(i => !cols[i][1]);
-        // mesclas: "B2:L2" → início ganha colspan/rowspan; as outras células somem
         const por_n = {};
         linhas.forEach((l, i) => (por_n[l.n] = i));
+        folha.mesclas = [];
         mescl.forEach(m => {
           const [, c0, r0, c1, r1] = m.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
           const a = col_idx(c0),
@@ -8110,28 +8108,52 @@
             ia = por_n[+r0],
             ib = por_n[+r1];
           if (ia === undefined || ib === undefined) return;
+          folha.mesclas.push(m);
           for (let i = ia; i <= ib; i++)
             for (let c = a; c <= b; c++) if (i !== ia || c !== a) linhas[i].c[c].pula = 1;
           linhas[ia].c[a].cs = vis.filter(c => c >= a && c <= b).length;
           linhas[ia].c[a].rs = ib - ia + 1;
           linhas[ia].c[a].alt = linhas.slice(ia, ib + 1).reduce((s, l) => s + pt_px(l.h), 0);
         });
-        let h = '<table class="pl_tab"><colgroup><col style="width:42px">';
+      }
+      // Desenhos (logos, imagens e caixas de texto) dentro da célula onde estão ancorados
+      function plan_desenho_html(d) {
+        const pos = `left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px`;
+        if (d.tipo === 'img') return `<img class="pl_img${d.foto ? ' pl_foto' : ''}" alt="" src="${d.src}" style="${pos}">`;
+        return `<div class="pl_caixa" style="${pos}">${d.linhas.map(t => `<span>${esc_pdf(t)}</span>`).join('')}</div>`;
+      }
+      /* Monta a tabela da folha.
+       * op.impressao: sem letras/números, sem grade, só as colunas da área de impressão e sem as linhas vazias do fim. */
+      function plan_folha(folha, op) {
+        op = op || {};
+        const { mod, linhas } = folha;
+        const cols = PLAN_MOD[mod].cols;
+        let vis = cols.map((c, i) => i).filter(i => !cols[i][1]);
+        if (op.impressao) vis = vis.filter(i => i >= folha.area[0] && i <= folha.area[1]);
+        const desenhos = {};
+        (folha.desenhos || []).forEach(d => (desenhos[d.cel] = (desenhos[d.cel] || '') + plan_desenho_html(d)));
+        const cab = !op.impressao;
+        let h = `<table class="pl_tab${op.impressao ? ' pl_imp' : ''}"><colgroup>${cab ? '<col style="width:42px">' : ''}`;
         vis.forEach(i => (h += `<col style="width:${cols[i][0]}px">`));
-        h += '</colgroup><thead><tr><th class="pl_canto"></th>';
-        vis.forEach(i => (h += `<th>${col_letra(i)}</th>`));
-        h += '</tr></thead><tbody>';
+        h += '</colgroup>';
+        if (cab) {
+          h += '<thead><tr><th class="pl_canto"></th>';
+          vis.forEach(i => (h += `<th>${col_letra(i)}</th>`));
+          h += '</tr></thead>';
+        }
+        h += '<tbody>';
         linhas.forEach(l => {
+          if (op.impressao && l.vazia) return;
           const px = pt_px(l.h);
-          h += `<tr style="height:${px}px"><th>${l.n}</th>`;
+          h += `<tr style="height:${px}px">${cab ? `<th>${l.n}</th>` : ''}`;
           vis.forEach(i => {
             const c = l.c[i];
             if (c.pula) return;
             const est = PLAN_ESTILOS[c.s] || '';
-            const grade = /background/.test(est) ? '' : ' pl_g';
-            const num = c.html === undefined && typeof c.v !== 'object' && plan_num(c.v) !== null && !/text-align/.test(est) ? ' pl_dir' : '';
+            const grade = op.impressao || /background/.test(est) ? '' : ' pl_g';
+            const num = typeof c.v !== 'object' && plan_num(c.v) !== null && !/text-align/.test(est) ? ' pl_dir' : '';
             const alt = c.alt || px;
-            const dentro = c.html !== undefined ? c.html : plan_valor(c.f, c.v);
+            const dentro = plan_valor(c.f, c.v) + (desenhos[col_letra(i) + l.n] || '');
             h +=
               `<td class="pl_s${c.s}${grade}${num}"${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}>` +
               `<div class="pl_in" style="height:${alt - 1}px">${dentro}</div></td>`;
@@ -8140,22 +8162,19 @@
         });
         return h + '</tbody></table>';
       }
-      // Logos KW (esquerda) e ArcelorMittal (direita), na mesma posição da planilha
-      const plan_logos = () =>
-        (window.LOGO_KW_SRC ? `<img class="pl_img" alt="" src="${window.LOGO_KW_SRC}" style="left:24px;top:14px;width:146px;height:77px">` : '') +
-        (window.LOGO_AM_SRC ? `<img class="pl_img" alt="" src="${window.LOGO_AM_SRC}" style="right:12px;top:14px;width:141px;height:81px">` : '');
-      // Cabeçalho comum (linhas 1 a 10): título, dados do orçamento e aviso
-      function plan_cabecalho(mod, p, titulo) {
+      const LOGO_POS = { kw: { x: 24, y: 14, w: 146, h: 77 }, am: { dir: 12, y: 14, w: 141, h: 81 } };
+      // Cabeçalho comum (linhas 1 a 10): título, dados do orçamento, aviso e logos
+      function plan_cabecalho(mod, p, titulo, desenhos) {
         const linhas = [];
         for (let n = 1; n <= 10; n++) linhas.push(plan_linha(mod, n, n));
-        // colunas onde cada sheet põe o rótulo (Orçamento e Projeto: B; Memorial: C) e os valores
-        const k = mod === 'mem' ? 1 : 0;
-        const rot = mod === 'proj' ? 'B' : mod === 'mem' ? 'C' : 'B';
+        // colunas onde cada aba põe o rótulo (Orçamento e Projeto: B; Memorial: C) e os valores
+        const rot = mod === 'mem' ? 'C' : 'B';
         const val = mod === 'proj' ? 'C' : 'D';
         const dir1 = mod === 'proj' ? 'H' : 'I',
           dir2 = mod === 'proj' ? 'J' : 'K';
+        const ult = mod === 'proj' ? 'K' : 'L';
         const pos = (l, n, v) => (linhas[n - 1].c[col_idx(l)].v = v === undefined || v === null ? '' : String(v));
-        linhas[1].c[col_idx(rot)].html = (titulo ? esc_pdf(titulo) : esc_pdf(linhas[1].c[col_idx(rot)].v || '')) + plan_logos();
+        if (titulo) pos(rot, 2, titulo);
         pos(val, 3, p.local);
         pos(val, 5, p.servico);
         pos(val, 7, p.obs);
@@ -8166,7 +8185,14 @@
         pos(dir1, 8, p.visita);
         pos(dir2, 8, p.envio);
         pos(rot, 9, PLAN_AVISO);
-        void k;
+        // logos na mesma posição da planilha: KW à esquerda e ArcelorMittal encostada na direita do título
+        const cols = PLAN_MOD[mod].cols;
+        let larg = 0;
+        for (let i = col_idx(rot); i <= col_idx(ult); i++) if (!cols[i][1]) larg += cols[i][0];
+        const cel = rot + '2';
+        if (window.LOGO_KW_SRC) desenhos.push(Object.assign({ tipo: 'img', cel, src: window.LOGO_KW_SRC, nome: 'Logo KW' }, LOGO_POS.kw));
+        if (window.LOGO_AM_SRC)
+          desenhos.push({ tipo: 'img', cel, src: window.LOGO_AM_SRC, nome: 'Logo ArcelorMittal', x: larg - LOGO_POS.am.dir - LOGO_POS.am.w, y: LOGO_POS.am.y, w: LOGO_POS.am.w, h: LOGO_POS.am.h });
         return linhas;
       }
       const PLAN_MESCLAS = {
@@ -8183,31 +8209,26 @@
         if (t in mapa) return ['Qtd.', mapa[t], '-'];
         return [t, t, t];
       }
-      const linhas_vazias = (mod, modelo, de, qtd, h) => Array.from({ length: qtd }, (_, i) => plan_linha(mod, modelo, de + i, h));
+      const linhas_vazias = (mod, modelo, de, qtd, h) =>
+        Array.from({ length: qtd }, (_, i) => Object.assign(plan_linha(mod, modelo, de + i, h), { vazia: 1 }));
 
-      async function desenhar_planilha_orc(o, det, midias) {
-        plan_css();
-        const caixa = $('#orc_planilha');
-        if (!det.itens.length) {
-          caixa.innerHTML = '<div class="pdf_vazio">Este orçamento ainda não tem itens na Base de dados de orçamentos.</div>';
-          mostrar_abas_visual({ orcamento: 1 });
-          return;
-        }
-        const vez = (desenhar_planilha_orc.vez = (desenhar_planilha_orc.vez || 0) + 1);
+      // Modelo das abas da planilha a partir dos dados do orçamento
+      async function montar_modelo_plan(o, det, midias) {
         const p = Object.assign({}, det.itens[0], { id: det.itens[0].id || o.id });
         // blocos na ordem em que foram lançados na planilha
         const blocos = montar_blocos_orc(det.itens, det.qqp || {}).sort((a, b) => a.ordem - b.ordem);
-        const folhas = {};
+        const folhas = [];
 
         // ---------- Orçamento ----------
         {
-          const L = plan_cabecalho('orc', p);
+          const desenhos = [];
+          const L = plan_cabecalho('orc', p, '', desenhos);
           L.push(plan_linha('orc', 11, 11));
           blocos.forEach((b, i) => {
             const l = plan_linha('orc', 12, 12 + i);
             const v = (c, x) => (l.c[col_idx(c)].v = x);
             v('B', i + 1);
-            v('C', b.cod);
+            v('C', { texto: b.cod });
             v('D', b.descricao);
             v('E', b.qtd);
             v('F', b.unidade);
@@ -8227,31 +8248,26 @@
           const d = nt - 116;
           L.push(plan_linha('orc', 117, 117 + d));
           for (let n = 118; n <= 126; n++) L.push(plan_linha('orc', n, n + d));
-          const assin = ['KW BRASIL', 'Fiscalização - ArcelorMittal', 'Solicitante - ArcelorMittal'];
-          const pos = [
-            [0, 24.05, 0],
-            [32.49, 24.89, 10],
-            [65.82, 34.18, 7]
-          ];
-          L[L.length - 9].c[col_idx('B')].html =
-            `<div class="pl_assin">` +
-            assin
-              .map(
-                (t, i) =>
-                  `<div style="left:${pos[i][0]}%;width:${pos[i][1]}%;top:${pos[i][2]}px"><span>${i === 2 ? '_____________________________' : '_______________________________'}</span><span>${esc_pdf(
-                    t
-                  )}</span><span>Data:</span></div>`
-              )
-              .join('') +
-            '</div>';
+          // caixas de assinatura (mesmo lugar e tamanho das da planilha), dentro de B118:L125
+          const cols = PLAN_MOD.orc.cols;
+          const larg = cols.slice(1, 12).reduce((s, c) => s + c[0], 0);
+          const gl = larg - 26 - 18;
+          [
+            [0, 24.05, 0, '_______________________________', 'KW BRASIL'],
+            [32.49, 24.89, 10, '_______________________________', 'Fiscalização - ArcelorMittal'],
+            [65.82, 34.18, 7, '_____________________________', 'Solicitante - ArcelorMittal']
+          ].forEach(([x, w, y, traco, nome]) =>
+            desenhos.push({ tipo: 'texto', cel: 'B' + (118 + d), nome: 'Assinatura ' + nome, x: Math.round(26 + (x / 100) * gl), y: 139 + y, w: Math.round((w / 100) * gl), h: 133, linhas: [traco, nome, 'Data:'] })
+          );
           L.push(...linhas_vazias('orc', 1, 127 + d, 30, 15));
           const m = PLAN_MESCLAS.orc.concat([`B${nt}:F${nt}`, `G${nt}:H${nt}`, `B${117 + d}:L${117 + d}`, `B${118 + d}:L${125 + d}`]);
-          folhas.orcamento = plan_folha('orc', L, m);
+          folhas.push({ aba: 'orcamento', nome: 'Orçamento', mod: 'orc', linhas: L, mescl: m, desenhos, area: [1, 11], ate: 126 + d });
         }
 
         // ---------- Memorial ----------
         {
-          const L = plan_cabecalho('mem', p);
+          const desenhos = [];
+          const L = plan_cabecalho('mem', p, '', desenhos);
           const m = PLAN_MESCLAS.mem.slice();
           blocos.forEach((b, i) => {
             const r0 = 11 + 21 * i;
@@ -8259,7 +8275,7 @@
             const v = (l, c, x) => (l.c[col_idx(c)].v = x);
             const [h1, h2, h3] = plan_rotulos(b.unidade);
             v(cab, 'B', i + 1);
-            v(cab, 'C', b.cod);
+            v(cab, 'C', { texto: b.cod });
             v(cab, 'D', b.descricao);
             v(cab, 'H', h1);
             v(cab, 'I', h2);
@@ -8283,62 +8299,82 @@
             });
           });
           const prox = 11 + 21 * Math.max(104, blocos.length);
+          const ult = L[L.length - 1].n;
           L.push(...linhas_vazias('mem', 2195, prox, 30, 15));
-          folhas.memorial = plan_folha('mem', L, m);
+          folhas.push({ aba: 'memorial', nome: 'Memorial', mod: 'mem', linhas: L, mescl: m, desenhos, area: [2, 11], ate: ult });
         }
 
         // ---------- Projeto e Fotos (mesmo cabeçalho; imagens na área B11:K80) ----------
         const AREA_W = PLAN_MOD.proj.cols.slice(1, 11).reduce((s, c) => s + c[0], 0); // colunas B a K
-        const folha_imagens = (titulo, html_area, alt_area) => {
-          const L = plan_cabecalho('proj', p, titulo);
+        const folha_imagens = (aba, nome, titulo, imgs, alt_area) => {
+          const desenhos = [];
+          const L = plan_cabecalho('proj', p, titulo, desenhos);
           const n = Math.max(70, Math.ceil((alt_area + 34 - pt_px(35.5)) / pt_px(30)) + 1);
           L.push(plan_linha('proj', 11, 11));
           for (let r = 12; r < 10 + n; r++) L.push(plan_linha('proj', 78, r));
           L.push(plan_linha('proj', 80, 10 + n));
-          L[10].c[col_idx('B')].html = `<div class="pl_area">${html_area}</div>`;
+          imgs.forEach(d => desenhos.push(Object.assign({ tipo: 'img', cel: 'B11' }, d)));
           L.push(...linhas_vazias('proj', 81, 11 + n, 30, 15));
-          return plan_folha('proj', L, PLAN_MESCLAS.proj.concat([`B11:K${10 + n}`]));
+          folhas.push({ aba, nome, mod: 'proj', linhas: L, mescl: PLAN_MESCLAS.proj.concat([`B11:K${10 + n}`]), desenhos, area: [1, 10], ate: 10 + n, imagens: imgs });
         };
-        const tem = { orcamento: 1, memorial: 1 };
         let pags = [];
         try {
           pags = await paginas_projeto(midias && midias.projeto);
         } catch (e) {
           console.warn('Projeto do orçamento:', e);
         }
-        if (vez !== desenhar_planilha_orc.vez || orc_visual_id !== o.id) return;
         if (pags.length) {
           const w = AREA_W - 40;
-          let y = 17,
-            html = '';
-          pags.forEach(pg => {
+          let y = 17;
+          const imgs = pags.map((pg, i) => {
             const src = typeof pg === 'string' ? pg : pg.src;
             const r = typeof pg === 'string' ? 1233 / 1320 : pg.r;
             const h = Math.round(w / r);
-            html += `<img class="pl_img" alt="" src="${src}" style="left:20px;top:${y}px;width:${w}px;height:${h}px">`;
+            const d = { src, x: 20, y, w, h, nome: 'Projeto ' + (i + 1) };
             y += h + 20;
+            return d;
           });
-          folhas.projeto = folha_imagens('PROJETO / IMAGENS', html, y);
-          tem.projeto = 1;
+          folha_imagens('projeto', 'Projeto', 'PROJETO / IMAGENS', imgs, y);
         }
         const fotos = ((midias && midias.fotos) || []).filter(f => f.base64);
         if (fotos.length) {
           const w = Math.floor((AREA_W - 60) / 2),
             h = Math.round(w * 0.75);
-          let html = '';
-          fotos.forEach((f, i) => {
-            const x = 20 + (i % 2) * (w + 20),
-              y = 17 + Math.floor(i / 2) * (h + 20);
-            html += `<img class="pl_img pl_foto" alt="" src="data:${f.mime || 'image/jpeg'};base64,${f.base64}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`;
-          });
-          folhas.fotos = folha_imagens('REGISTRO FOTOGRÁFICO', html, 17 + Math.ceil(fotos.length / 2) * (h + 20));
-          tem.fotos = 1;
+          const imgs = fotos.map((f, i) => ({
+            src: `data:${f.mime || 'image/jpeg'};base64,${f.base64}`,
+            foto: 1,
+            nome: 'Foto ' + (i + 1),
+            x: 20 + (i % 2) * (w + 20),
+            y: 17 + Math.floor(i / 2) * (h + 20),
+            w,
+            h
+          }));
+          folha_imagens('fotos', 'Fotos', 'REGISTRO FOTOGRÁFICO', imgs, 17 + Math.ceil(fotos.length / 2) * (h + 20));
         }
+        // Excel: Orçamento, Memorial, Projeto e depois Fotos
+        folhas.sort((a, b) => ['orcamento', 'memorial', 'projeto', 'fotos'].indexOf(a.aba) - ['orcamento', 'memorial', 'projeto', 'fotos'].indexOf(b.aba));
+        folhas.forEach(plan_mesclar);
+        return { id: o.id, p, folhas };
+      }
+
+      async function desenhar_planilha_orc(o, det, midias) {
+        plan_css();
+        const caixa = $('#orc_planilha');
+        if (!det.itens.length) {
+          plan_modelo = null;
+          caixa.innerHTML = '<div class="pdf_vazio">Este orçamento ainda não tem itens na Base de dados de orçamentos.</div>';
+          mostrar_abas_visual({ orcamento: 1 });
+          return;
+        }
+        const vez = (desenhar_planilha_orc.vez = (desenhar_planilha_orc.vez || 0) + 1);
+        const modelo = await montar_modelo_plan(o, det, midias);
+        if (vez !== desenhar_planilha_orc.vez || orc_visual_id !== o.id) return;
+        plan_modelo = modelo;
+        const tem = {};
+        modelo.folhas.forEach(f => (tem[f.aba] = 1));
         // guarda a rolagem de cada aba e redesenha
         guardar_rolagem_plan();
-        caixa.innerHTML = Object.entries(folhas)
-          .map(([aba, h]) => `<div class="pl_folha${aba === plan_aba ? '' : ' oculto'}" data-aba="${aba}">${h}</div>`)
-          .join('');
+        caixa.innerHTML = modelo.folhas.map(f => `<div class="pl_folha${f.aba === plan_aba ? '' : ' oculto'}" data-aba="${f.aba}">${plan_folha(f)}</div>`).join('');
         if (!tem[plan_aba]) plan_aba = 'orcamento';
         mostrar_abas_visual(tem);
         trocar_folha_plan(plan_aba);
@@ -8380,10 +8416,355 @@
         const i = PLAN_ZOOMS.findIndex(z => z >= plan_zoom - 0.001);
         zoom_plan(PLAN_ZOOMS[Math.max(0, Math.min(PLAN_ZOOMS.length - 1, (i < 0 ? PLAN_ZOOMS.length - 1 : i) + dir))]);
       };
-      // Desenha o que a janela está mostrando (o PDF fica pronto também na planilha, para imprimir e baixar)
+      // Desenha o que a janela está mostrando (o PDF fica pronto também na planilha)
       function desenhar_visual(o, det, midias) {
         const p = desenhar_pdf_orc(o, det, midias);
         return vis_modo === 'planilha' ? Promise.all([p, desenhar_planilha_orc(o, det, midias)]) : p;
+      }
+
+      /* ---- Imprimir a planilha: cada aba começa numa folha A4 em pé, ajustada à largura (como a impressão do Excel) ---- */
+      function html_impressao_plan(modelo, inc) {
+        const LARG_A4 = Math.round((194 / 25.4) * 96); // 210 mm menos as margens
+        const partes = [];
+        modelo.folhas.forEach(f => {
+          const quer = f.aba === 'orcamento' || f.aba === 'memorial' ? inc.orcamento : inc[f.aba];
+          if (!quer) return;
+          const cols = PLAN_MOD[f.mod].cols;
+          let larg = 0;
+          for (let i = f.area[0]; i <= f.area[1]; i++) if (!cols[i][1]) larg += cols[i][0];
+          const z = (LARG_A4 / larg).toFixed(4);
+          if (f.imagens) {
+            // Projeto e Fotos: o cabeçalho e depois as imagens, sem cortar nenhuma no meio
+            const cab = Object.assign({}, f, { linhas: f.linhas.filter(l => l.n <= 10), desenhos: f.desenhos.filter(d => !d.cel.endsWith('11')) });
+            const imgs = f.imagens
+              .map(d => `<img class="${d.foto ? 'imp_foto' : 'imp_proj'}" src="${d.src}" alt="">`)
+              .join('');
+            partes.push(`<section style="--z:${z}">${plan_folha(cab, { impressao: 1 })}<div class="${f.aba === 'fotos' ? 'imp_fotos' : 'imp_projs'}">${imgs}</div></section>`);
+          } else partes.push(`<section style="--z:${z}">${plan_folha(Object.assign({}, f, { linhas: f.linhas.filter(l => l.n <= f.ate) }), { impressao: 1 })}</section>`);
+        });
+        const regras = PLAN_ESTILOS.map((c, i) => `.pl_tab td.pl_s${i}{${c}}`).join('\n');
+        return (
+          '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' +
+          esc_pdf(modelo.id) +
+          '</title><style>@page{size:A4 portrait;margin:8mm}html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+          'section{break-after:page}section:last-child{break-after:auto}' +
+          '.pl_tab{zoom:var(--z);border-collapse:collapse;table-layout:fixed;width:max-content;color:#000}' +
+          '.pl_tab tr{break-inside:avoid}.pl_tab td{padding:0;overflow:hidden;white-space:nowrap;line-height:1.15;vertical-align:top;position:relative}' +
+          '.pl_in{position:relative;display:flex;flex-direction:column;justify-content:var(--pl_v,flex-end);padding:0 3px;overflow:hidden}.pl_dir .pl_in{text-align:right}' +
+          '.pl_rs{display:flex;justify-content:space-between;gap:6px;padding:0 4px}.pl_img{position:absolute;display:block;object-fit:contain}' +
+          '.pl_caixa{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;font:700 12pt Aptos,Calibri,Arial,sans-serif;white-space:pre}' +
+          '.imp_projs img{display:block;width:100%;height:auto;max-height:225mm;object-fit:contain;margin-top:4mm;break-inside:avoid}' +
+          '.imp_fotos{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm}.imp_fotos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f2f2f2;break-inside:avoid}' +
+          regras +
+          '</style></head><body>' +
+          partes.join('') +
+          '</body></html>'
+        );
+      }
+      async function imprimir_plan_orc(inc) {
+        if (!plan_modelo) return;
+        let fr = document.getElementById('pdf_imp_quadro');
+        if (fr) fr.remove();
+        fr = document.createElement('iframe');
+        fr.id = 'pdf_imp_quadro';
+        fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+        document.body.append(fr);
+        const d = fr.contentDocument;
+        d.open();
+        d.write(html_impressao_plan(plan_modelo, inc));
+        d.close();
+        await Promise.all([...d.images].map(i => (i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r)))));
+        fr.contentWindow.focus();
+        fr.contentWindow.print();
+      }
+
+      /* ---- Baixar a planilha (.xlsx): o mesmo modelo, gravado no formato do Excel ---- */
+      const xml_esc = s =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          // eslint-disable-next-line no-control-regex
+          .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+      const CRC_TAB = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      const crc32 = b => {
+        let c = 0xffffffff;
+        for (let i = 0; i < b.length; i++) c = CRC_TAB[(c ^ b[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      // ZIP sem compressão (o .xlsx é um ZIP de arquivos XML e imagens)
+      function zip_arquivos(arqs) {
+        const enc = new TextEncoder();
+        const partes = [],
+          central = [];
+        let pos = 0;
+        arqs.forEach(([nome, dados]) => {
+          const n = enc.encode(nome),
+            b = typeof dados === 'string' ? enc.encode(dados) : dados;
+          const crc = crc32(b);
+          const h = new DataView(new ArrayBuffer(30));
+          h.setUint32(0, 0x04034b50, true);
+          h.setUint16(4, 20, true);
+          h.setUint16(6, 0x0800, true);
+          h.setUint16(8, 0, true);
+          h.setUint32(14, crc, true);
+          h.setUint32(18, b.length, true);
+          h.setUint32(22, b.length, true);
+          h.setUint16(26, n.length, true);
+          partes.push(new Uint8Array(h.buffer), n, b);
+          const c = new DataView(new ArrayBuffer(46));
+          c.setUint32(0, 0x02014b50, true);
+          c.setUint16(4, 20, true);
+          c.setUint16(6, 20, true);
+          c.setUint16(8, 0x0800, true);
+          c.setUint32(16, crc, true);
+          c.setUint32(20, b.length, true);
+          c.setUint32(24, b.length, true);
+          c.setUint16(28, n.length, true);
+          c.setUint32(42, pos, true);
+          central.push(new Uint8Array(c.buffer), n);
+          pos += 30 + n.length + b.length;
+        });
+        const tam_c = central.reduce((s, x) => s + x.length, 0);
+        const fim = new DataView(new ArrayBuffer(22));
+        fim.setUint32(0, 0x06054b50, true);
+        fim.setUint16(8, arqs.length, true);
+        fim.setUint16(10, arqs.length, true);
+        fim.setUint32(12, tam_c, true);
+        fim.setUint32(16, pos, true);
+        return new Blob([...partes, ...central, new Uint8Array(fim.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+      const b64_bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      // imagem do desenho em PNG ou JPEG (o Excel não abre WebP)
+      async function bytes_imagem(src) {
+        const m = /^data:(image\/[a-z+]+);base64,(.*)$/i.exec(src);
+        if (m && /png|jpeg|jpg/i.test(m[1])) return { ext: /png/i.test(m[1]) ? 'png' : 'jpeg', b: b64_bytes(m[2]) };
+        const img = await new Promise((ok, erro) => {
+          const i = new Image();
+          i.onload = () => ok(i);
+          i.onerror = erro;
+          i.src = src;
+        });
+        const cv = document.createElement('canvas');
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, cv.width, cv.height);
+        g.drawImage(img, 0, 0);
+        return { ext: 'jpeg', b: b64_bytes(cv.toDataURL('image/jpeg', 0.9).split(',')[1]) };
+      }
+      // formato de número da planilha com as casas decimais escolhidas na engrenagem
+      const nf_casas = fmt => {
+        const f = PLAN_NF[fmt] || '';
+        const c = casas_pdf;
+        return f.replace(/0\.00/g, c ? '0.' + '0'.repeat(c) : '0');
+      };
+      async function gerar_xlsx_plan(modelo) {
+        const EMU = 9525;
+        // estilos: uma combinação (estilo da célula + formato de número) por xf
+        const fontes = [],
+          preench = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'],
+          bordas = ['<border><left/><right/><top/><bottom/><diagonal/></border>'],
+          fmts = [],
+          xfs = [];
+        const idx_de = (lista, x) => {
+          let i = lista.indexOf(x);
+          if (i < 0) (i = lista.length), lista.push(x);
+          return i;
+        };
+        const mapa_xf = {};
+        const xf = (s, f) => {
+          const k = s + '|' + (f || '');
+          if (mapa_xf[k] !== undefined) return mapa_xf[k];
+          const [fo, bg, bd, al] = PLAN_XS[s];
+          const fonte = `<font>${fo[2] ? '<b/>' : ''}${fo[3] ? '<i/>' : ''}<sz val="${fo[1]}"/><color rgb="FF${fo[4]}"/><name val="${xml_esc(fo[0])}"/></font>`;
+          const fi = idx_de(fontes, fonte);
+          const pi = bg ? idx_de(preench, `<fill><patternFill patternType="solid"><fgColor rgb="FF${bg}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+          const lado = k2 => (bd[k2] ? `<${{ l: 'left', r: 'right', t: 'top', b: 'bottom' }[k2]} style="${bd[k2][0]}"><color rgb="FF${bd[k2][1]}"/></${{ l: 'left', r: 'right', t: 'top', b: 'bottom' }[k2]}>` : `<${{ l: 'left', r: 'right', t: 'top', b: 'bottom' }[k2]}/>`);
+          const bi = Object.keys(bd).length ? idx_de(bordas, `<border>${lado('l')}${lado('r')}${lado('t')}${lado('b')}<diagonal/></border>`) : 0;
+          let ni = 0;
+          if (f && PLAN_NF[f]) {
+            const cod = nf_casas(f);
+            if (cod === '0') ni = 1;
+            else if (cod === '0.00') ni = 2;
+            else ni = 164 + idx_de(fmts, cod);
+          }
+          const alin = al[0] || al[1] || al[2] ? `<alignment${al[0] ? ` horizontal="${al[0]}"` : ''}${al[1] ? ` vertical="${al[1]}"` : ''}${al[2] ? ' wrapText="1"' : ''}/>` : '';
+          xfs.push(
+            `<xf numFmtId="${ni}" fontId="${fi}" fillId="${pi}" borderId="${bi}" xfId="0"${ni ? ' applyNumberFormat="1"' : ''} applyFont="1"${pi ? ' applyFill="1"' : ''}${bi ? ' applyBorder="1"' : ''}${alin ? ' applyAlignment="1">' + alin + '</xf>' : '/>'}`
+          );
+          return (mapa_xf[k] = xfs.length - 1);
+        };
+        xf(0, ''); // estilo padrão em 0
+        const arqs = [];
+        const midias = [];
+        const tipos_img = new Set();
+        const abas_xml = [];
+        for (let fi2 = 0; fi2 < modelo.folhas.length; fi2++) {
+          const f = modelo.folhas[fi2];
+          const cols = PLAN_MOD[f.mod].cols;
+          const linhas = f.linhas.filter(l => !l.vazia);
+          // colunas
+          let xml_cols = '<cols>';
+          cols.forEach((c, i) => (xml_cols += `<col min="${i + 1}" max="${i + 1}" width="${(c[0] / 7).toFixed(2)}" customWidth="1"${c[1] ? ' hidden="1"' : ''}/>`));
+          xml_cols += '</cols>';
+          // linhas (as que a planilha deixa ocultas entram ocultas, para a numeração ficar igual)
+          let dados = '<sheetData>';
+          let ant = 0;
+          linhas.forEach(l => {
+            for (let r = ant + 1; r < l.n; r++) dados += `<row r="${r}" hidden="1"/>`;
+            ant = l.n;
+            dados += `<row r="${l.n}" ht="${l.h}" customHeight="1">`;
+            l.c.forEach((c, i) => {
+              const ref = col_letra(i) + l.n;
+              const s = xf(c.s, c.f);
+              const v = c.v;
+              if (v === null || v === undefined || v === '') return void (dados += `<c r="${ref}" s="${s}"/>`);
+              const n = plan_num(v);
+              if (n !== null && typeof v !== 'object') dados += `<c r="${ref}" s="${s}"><v>${n}</v></c>`;
+              else dados += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml_esc(typeof v === 'object' ? v.texto : v)}</t></is></c>`;
+            });
+            dados += '</row>';
+          });
+          dados += '</sheetData>';
+          const mescl = f.mesclas.length ? `<mergeCells count="${f.mesclas.length}">${f.mesclas.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+          // desenhos: posição em pixels a partir da célula onde estão ancorados
+          const ns = linhas.map(l => l.n),
+            alt_n = {};
+          linhas.forEach(l => (alt_n[l.n] = pt_px(l.h)));
+          const ancora = (cel, x, y) => {
+            const [, cl, rn] = cel.match(/^([A-Z]+)(\d+)$/);
+            let c = col_idx(cl);
+            while (c < cols.length - 1 && x >= (cols[c][1] ? 0 : cols[c][0])) (x -= cols[c][1] ? 0 : cols[c][0]), c++;
+            let k = Math.max(0, ns.indexOf(+rn));
+            while (k < ns.length - 1 && y >= alt_n[ns[k]]) (y -= alt_n[ns[k]]), k++;
+            return `<xdr:from><xdr:col>${c}</xdr:col><xdr:colOff>${Math.round(x * EMU)}</xdr:colOff><xdr:row>${ns[k] - 1}</xdr:row><xdr:rowOff>${Math.round(y * EMU)}</xdr:rowOff></xdr:from>`;
+          };
+          let desenho = '',
+            rels_des = '',
+            id_d = 1;
+          for (const d of f.desenhos || []) {
+            const ext = `<xdr:ext cx="${Math.round(d.w * EMU)}" cy="${Math.round(d.h * EMU)}"/>`;
+            const de = ancora(d.cel, d.x, d.y);
+            if (d.tipo === 'img') {
+              const im = await bytes_imagem(d.src);
+              tipos_img.add(im.ext);
+              midias.push(im);
+              const rid = 'rId' + id_d;
+              rels_des += `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/imagem${midias.length}.${im.ext}"/>`;
+              desenho += `<xdr:oneCellAnchor>${de}${ext}<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id_d + 1}" name="${xml_esc(d.nome || 'Imagem')}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(d.w * EMU)}" cy="${Math.round(d.h * EMU)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+            } else {
+              const ps = d.linhas.map(t => `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="pt-BR" sz="1200" b="1"><a:latin typeface="Aptos"/></a:rPr><a:t>${xml_esc(t)}</a:t></a:r></a:p>`).join('');
+              desenho += `<xdr:oneCellAnchor>${de}${ext}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id_d + 1}" name="${xml_esc(d.nome || 'Texto')}"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(d.w * EMU)}" cy="${Math.round(d.h * EMU)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="square" rtlCol="0" anchor="ctr"/><a:lstStyle/>${ps}</xdr:txBody></xdr:sp><xdr:clientData/></xdr:oneCellAnchor>`;
+            }
+            id_d++;
+          }
+          const n_aba = fi2 + 1;
+          if (desenho) {
+            arqs.push([
+              `xl/drawings/drawing${n_aba}.xml`,
+              `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${desenho}</xdr:wsDr>`
+            ]);
+            arqs.push([`xl/drawings/_rels/drawing${n_aba}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels_des}</Relationships>`]);
+            arqs.push([
+              `xl/worksheets/_rels/sheet${n_aba}.xml.rels`,
+              `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${n_aba}.xml"/></Relationships>`
+            ]);
+          }
+          arqs.push([
+            `xl/worksheets/sheet${n_aba}.xml`,
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+              `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="70" zoomScaleNormal="70" workbookViewId="0"${fi2 === 0 ? ' tabSelected="1"' : ''}/></sheetViews>` +
+              `<sheetFormatPr defaultRowHeight="15"/>${xml_cols}${dados}${mescl}` +
+              `<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" fitToHeight="0" orientation="portrait"/>` +
+              `${desenho ? '<drawing r:id="rId1"/>' : ''}</worksheet>`
+          ]);
+          abas_xml.push({ nome: f.nome, area: `'${f.nome}'!$${col_letra(f.area[0])}$1:$${col_letra(f.area[1])}$${f.ate}` });
+        }
+        midias.forEach((m, i) => arqs.push([`xl/media/imagem${i + 1}.${m.ext}`, m.b]));
+        arqs.push([
+          'xl/styles.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+            (fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xml_esc(f)}"/>`).join('')}</numFmts>` : '') +
+            `<fonts count="${fontes.length}">${fontes.join('')}</fonts><fills count="${preench.length}">${preench.join('')}</fills><borders count="${bordas.length}">${bordas.join('')}</borders>` +
+            `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>` +
+            `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+        ]);
+        arqs.push([
+          'xl/workbook.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>` +
+            abas_xml.map((a, i) => `<sheet name="${xml_esc(a.nome)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') +
+            `</sheets><definedNames>${abas_xml.map((a, i) => `<definedName name="_xlnm.Print_Area" localSheetId="${i}">${xml_esc(a.area)}</definedName>`).join('')}</definedNames></workbook>`
+        ]);
+        arqs.push([
+          'xl/_rels/workbook.xml.rels',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+            abas_xml.map((a, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+            `<Relationship Id="rId${abas_xml.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`
+        ]);
+        arqs.push([
+          '_rels/.rels',
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+        ]);
+        const ct =
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+          [...tipos_img].map(e => `<Default Extension="${e}" ContentType="image/${e}"/>`).join('') +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          modelo.folhas.map((f, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') +
+          arqs
+            .filter(a => /^xl\/drawings\/drawing\d+\.xml$/.test(a[0]))
+            .map(a => `<Override PartName="/${a[0]}" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`)
+            .join('') +
+          '</Types>';
+        arqs.unshift(['[Content_Types].xml', ct]);
+        return zip_arquivos(arqs);
+      }
+      // entrega o arquivo: compartilhar no iPhone/iPad, baixar nos outros
+      async function entregar_arquivo(blob, nome) {
+        const arq = new File([blob], nome, { type: blob.type });
+        const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (ios && navigator.canShare && navigator.canShare({ files: [arq] })) {
+          try {
+            await navigator.share({ files: [arq], title: nome });
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob),
+          a = document.createElement('a');
+        a.href = url;
+        a.download = nome;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      async function baixar_plan_orc() {
+        const b = $('#btn_pdf_baixar');
+        if (!plan_modelo || b.classList.contains('gerando')) return;
+        b.classList.add('gerando');
+        try {
+          const p = plan_modelo.p;
+          const rev = String(p.rev === undefined || p.rev === null ? '' : p.rev).trim();
+          const base = String(p.id || plan_modelo.id).trim();
+          const nome = limpar_nome_arquivo(rev && rev !== '-' ? base + '_' + rev : base) + '.xlsx';
+          await entregar_arquivo(await gerar_xlsx_plan(plan_modelo), nome);
+        } catch (e) {
+          alert('Não foi possível gerar a planilha agora (' + e.message + ').');
+        } finally {
+          b.classList.remove('gerando');
+        }
       }
       /* ---- Baixar o PDF: cada folha (HTML) vira imagem e as imagens viram o PDF, como no relatório de visita ---- */
       let css_op = null;
@@ -8505,7 +8886,16 @@
         if (abrir) {
           $('#orc_visual').style.setProperty('--topo_vis', $('#orc_visual .orc_visual_topo').offsetHeight + 'px');
           const n = a => document.querySelectorAll(`#orc_folha .orc_pagina[data-aba="${a}"] .pdf_pag`).length;
-          const qt = { orcamento: n('orcamento') + n('memorial'), fotos: n('fotos'), projeto: n('projeto') };
+          const plan = vis_modo === 'planilha';
+          const tem_aba = a => (plan_modelo && plan_modelo.id === orc_visual_id && plan_modelo.folhas.some(f => f.aba === a) ? 1 : 0);
+          const qt = plan
+            ? { orcamento: tem_aba('orcamento'), fotos: tem_aba('fotos'), projeto: tem_aba('projeto') }
+            : { orcamento: n('orcamento') + n('memorial'), fotos: n('fotos'), projeto: n('projeto') };
+          // o que cada opção imprime muda com o que a janela mostra
+          const sub = plan
+            ? { orcamento: 'Abas Orçamento e Memorial', fotos: 'Aba Fotos', projeto: 'Aba Projeto' }
+            : { orcamento: 'Planilha de quantitativos e memorial descritivo', fotos: 'Registro fotográfico', projeto: 'Páginas do projeto' };
+          pn.querySelectorAll('.pdf_imp_op input:not([value="visita"])').forEach(i => (i.closest('.pdf_imp_op').querySelector('small').textContent = sub[i.value]));
           pn.querySelectorAll('.pdf_imp_op input:not([value="visita"])').forEach(i => {
             const tem = qt[i.value] > 0;
             i.disabled = !tem;
@@ -8513,7 +8903,7 @@
           });
           pn.querySelectorAll('.pdf_imp_n[data-n]').forEach(e => {
             const k = qt[e.dataset.n];
-            e.textContent = k ? k + (k === 1 ? ' página' : ' páginas') : 'Não tem';
+            e.textContent = !k ? 'Não tem' : plan ? '' : k + (k === 1 ? ' página' : ' páginas');
           });
           atualizar_botao_imp();
         }
@@ -8531,6 +8921,18 @@
         if (!det) return;
         b.disabled = true;
         b.textContent = 'Preparando…';
+        if (vis_modo === 'planilha') {
+          try {
+            await imprimir_plan_orc(inc);
+            abrir_imp_pdf(false);
+          } catch (e) {
+            alert('Não foi possível preparar a impressão agora (' + e.message + ').');
+          } finally {
+            b.textContent = 'Imprimir';
+            atualizar_botao_imp();
+          }
+          return;
+        }
         try {
           // monta só o que foi marcado (assim a numeração "1/N" do rodapé fica certa na impressão)
           const { folhas } = await montar_pdf_orc(o, det, orc_midias_mem[o.id], inc);
@@ -8661,6 +9063,10 @@
         if (orc_visual_id === o.id && vis_modo === modo) return fechar_visual_orc();
         vis_modo = modo;
         $('#orc_visual').dataset.modo = modo;
+        const bx = $('#btn_pdf_baixar'),
+          t_bx = modo === 'planilha' ? 'Baixar a planilha (.xlsx)' : 'Baixar o PDF';
+        bx.title = t_bx;
+        bx.setAttribute('aria-label', t_bx);
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => (b.textContent = ROT_ABAS[modo][b.dataset.aba]));
         if (orc_visual_id !== o.id) {
           plan_aba = 'orcamento';
@@ -8702,6 +9108,7 @@
       function fechar_visual_orc() {
         if (!orc_visual_id) return;
         orc_visual_id = '';
+        plan_modelo = null;
         abrir_imp_pdf(false);
         $('#orc_visual').classList.add('oculto');
         $('#orc_visual_fundo').classList.add('oculto');
@@ -10276,7 +10683,7 @@
           f.addEventListener('pointerup', soltar);
           f.addEventListener('pointercancel', soltar);
         });
-        $('#btn_pdf_baixar').addEventListener('click', baixar_pdf_orc);
+        $('#btn_pdf_baixar').addEventListener('click', () => (vis_modo === 'planilha' ? baixar_plan_orc() : baixar_pdf_orc()));
         $('#btn_pdf_imprimir').addEventListener('click', () => abrir_imp_pdf());
         $('#btn_pdf_imp_cancelar').addEventListener('click', () => abrir_imp_pdf(false));
         $('#btn_pdf_imp_ok').addEventListener('click', imprimir_pdf_orc);
