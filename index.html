@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.1.7</title>
+    <title>Gerência de campo | PHCode - 5.1.8</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2721,7 +2721,21 @@
         font-size: 14px;
         color: var(--titulo);
       }
+      .orc_visual_nome {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .orc_visual_nome .orc_st {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       #orc_visual_titulo {
+        flex: 0 0 auto;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2910,7 +2924,8 @@
         border-left-color: #e5534b;
       }
       .orc_item .orc_mais {
-        margin: 0 12px 10px;
+        margin: 0 12px;
+        padding-bottom: 16px;
       }
       /* Celular: cada orçamento continua numa linha só da lista, em 3 linhas de texto */
       @media (max-width: 759px) {
@@ -3089,8 +3104,8 @@
       .orc_mais div b {
         display: block;
         font-size: 11px;
-        color: var(--sub);
-        font-weight: 600;
+        color: var(--titulo);
+        font-weight: 700;
       }
       .orc_mais div span {
         font-size: 13px;
@@ -4826,7 +4841,7 @@
           <div class="orc_lista" id="orc_lista"></div>
           <aside class="orc_visual oculto" id="orc_visual" aria-label="Visualização do orçamento">
             <div class="orc_visual_topo">
-              <span id="orc_visual_titulo"></span>
+              <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
               <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
             </div>
             <div class="orc_folha" id="orc_folha">
@@ -4995,7 +5010,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.7</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.8</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6707,6 +6722,9 @@
         if (orc_visual_id === o.id) return fechar_visual_orc();
         orc_visual_id = o.id;
         $('#orc_visual_titulo').textContent = o.id;
+        const st = $('#orc_visual_status');
+        st.className = 'orc_st ' + classe_status(o.status);
+        st.textContent = o.status && o.status !== '-' ? o.status : 'Sem status';
         document.querySelectorAll('#orc_folha .orc_pagina').forEach(pg => (pg.innerHTML = '')); // o modelo do PDF entra aqui depois
         $('#orc_visual').classList.remove('oculto');
         ajustar_largura_visual();
@@ -7031,7 +7049,6 @@
           mais.removeAttribute('title');
           [
             ['Descrição', o.descricao, true],
-            ['Item / Ordem', [o.item, o.ordem].filter(Boolean).join(' / ')],
             ['Área', o.setor],
             ['Centro de custo', o.centro_custo],
             ['Supervisor', o.supervisor],
@@ -7042,9 +7059,7 @@
             ['Data de elaboração', o.data_elaboracao],
             ['Data de envio', o.data_envio],
             ['Data de aprovação', o.data_aprovacao],
-            ['Status do cronograma', o.status_cronograma],
             ['Limite do cronograma', o.limite_cronograma],
-            ['Status da documentação', o.status_documentacao],
             ['Limite da documentação', o.limite_documentacao],
             ['Última atualização', o.atualizacao]
           ].forEach(([rot, val, largo]) => {
@@ -7055,6 +7070,7 @@
             b.textContent = rot;
             const sp = document.createElement('span');
             sp.textContent = val;
+            if (rot === 'Variação de valor' && o._var) sp.className = 'orc_var ' + (o._var > 0 ? 'var_sobe' : 'var_desce');
             d.append(b, sp);
             mais.append(d);
           });
