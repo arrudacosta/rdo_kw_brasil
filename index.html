@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.5.0</title>
+    <title>Gerência de campo | PHCode - 5.5.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2618,6 +2618,25 @@
         color: var(--titulo);
         font-weight: 600;
         box-shadow: inset 0 0 0 1px var(--cor);
+      }
+      .orc_menu_ctx.st_balao {
+        z-index: 70;
+        min-width: 0;
+        max-width: 280px;
+        padding: 10px 12px;
+        gap: 6px;
+        pointer-events: none;
+      }
+      .st_balao.oculto {
+        display: none;
+      }
+      .st_balao_tit .orc_st {
+        display: inline-block;
+      }
+      .st_balao_txt {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--texto);
       }
       .orc_msel_pop {
         overflow-y: auto;
@@ -5547,7 +5566,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7180,6 +7199,62 @@
         if (/pendente|aguardando/.test(t)) return 'st_pend';
         return '';
       }
+      /* ---- Balão do status: aparece depois de 2 s com o mouse parado sobre a etiqueta ---- */
+      (() => {
+        let tempo = 0,
+          alvo = null;
+        const balao = document.createElement('div');
+        balao.className = 'orc_menu_ctx st_balao oculto';
+        balao.setAttribute('role', 'tooltip');
+        const sumir = () => {
+          clearTimeout(tempo);
+          alvo = null;
+          balao.classList.add('oculto');
+        };
+        const desc_do = txt => {
+          const d = (orc_guardados() || {}).desc || {};
+          const k = sem_acento(txt).trim();
+          const ch = Object.keys(d).find(x => sem_acento(x).trim() === k);
+          return ch ? d[ch] : '';
+        };
+        const mostrar = el => {
+          const txt = el.textContent.trim();
+          const d = desc_do(txt);
+          if (!d) return;
+          if (!balao.isConnected) document.body.append(balao);
+          balao.innerHTML = '';
+          const t = document.createElement('div');
+          t.className = 'st_balao_tit';
+          t.append(Object.assign(document.createElement('span'), { className: el.className, textContent: txt }));
+          const p = document.createElement('div');
+          p.className = 'st_balao_txt';
+          p.textContent = d;
+          balao.append(t, p);
+          balao.classList.remove('oculto');
+          const r = el.getBoundingClientRect(),
+            w = balao.offsetWidth,
+            h = balao.offsetHeight;
+          let x = r.left + r.width / 2 - w / 2;
+          x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+          let y = r.bottom + 6;
+          if (y + h > window.innerHeight - 8) y = r.top - h - 6;
+          balao.style.left = x + 'px';
+          balao.style.top = y + 'px';
+        };
+        document.addEventListener('mouseover', ev => {
+          const el = ev.target.closest && ev.target.closest('.orc_st');
+          if (el === alvo) return;
+          sumir();
+          if (!el || el.closest('.st_balao')) return;
+          alvo = el;
+          tempo = setTimeout(() => alvo === el && el.isConnected && mostrar(el), 2000);
+        });
+        document.addEventListener('mouseout', ev => {
+          if (alvo && !alvo.contains(ev.relatedTarget)) sumir();
+        });
+        window.addEventListener('scroll', sumir, true);
+        document.addEventListener('pointerdown', sumir, true);
+      })();
       function orc_guardados() {
         try {
           return JSON.parse(armazenar.get(CHAVE_ORC) || 'null');
@@ -7199,7 +7274,7 @@
             SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=orcamentos&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
           const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok) throw new Error(d.erro || 'erro');
-          armazenar.set(CHAVE_ORC, JSON.stringify({ lista: d.orcamentos || [], em: Date.now() }));
+          armazenar.set(CHAVE_ORC, JSON.stringify({ lista: d.orcamentos || [], desc: d.status_desc || {}, em: Date.now() }));
         } catch (e) {
           if (!silencioso) alert('Não foi possível buscar os orçamentos agora: ' + e.message);
         } finally {
