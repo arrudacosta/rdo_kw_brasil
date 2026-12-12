@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.2.1</title>
+    <title>Gerência de campo | PHCode - 5.2.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2804,154 +2804,81 @@
       .orc_folha.gira_270 .pdf_giro > .pdf_pag {
         transform: rotate(270deg) translateX(-100%);
       }
-      .pdf_medidor {
-        position: absolute;
-        left: -10000px;
-        top: 0;
-        visibility: hidden;
-      }
       .pdf_pag {
         width: 794px;
         height: 1123px;
         background: #fff;
         color: #000;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 10px;
-        padding: 30px 28px 22px;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
         position: relative;
-      }
-      .pdf_conteudo {
-        flex: 1 1 auto;
-        min-height: 0;
         overflow: hidden;
-        border: 1px solid #888;
-        border-bottom-width: 1px;
       }
-      .pdf_rodape {
-        flex: none;
-        text-align: right;
-        font-size: 8px;
-        padding-top: 6px;
-        color: #444;
+      /* Folha no tamanho real do Excel (px a 100%), reduzida pela escala de impressão */
+      .xl_folha {
+        position: absolute;
+        transform-origin: 0 0;
       }
-      .pdf_cab,
-      .pdf_tab {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
+      .xl_cel {
+        position: absolute;
+        display: flex;
+        box-sizing: border-box;
+        padding: 1px 3px;
+        overflow: hidden;
+        line-height: 1.18;
       }
-      .pdf_cab td,
-      .pdf_cab th {
-        border: 1px solid #888;
-        padding: 3px 6px;
-        text-align: center;
-        vertical-align: middle;
-        font-size: 10.5px;
-      }
-      .pdf_cab th {
-        font-weight: 700;
-      }
-      .pdf_cab_topo td {
-        height: 62px;
-      }
-      .pdf_logo img {
-        max-height: 50px;
+      .xl_cel > span {
         max-width: 100%;
-      }
-      .pdf_titulo {
-        font-size: 15px;
-        font-weight: 700;
-      }
-      .pdf_val {
-        color: #3d8b22;
-      }
-      .pdf_aviso {
-        color: #e00;
-        font-weight: 700;
-        font-size: 8.5px !important;
-        padding: 6px !important;
-      }
-      .pdf_faixa {
-        height: 4px;
-        background: #4ea72e;
-      }
-      .pdf_tab td,
-      .pdf_tab th {
-        border: 1px solid #aaa;
-        padding: 3px 4px;
-        font-size: 8.5px;
-        vertical-align: middle;
         overflow-wrap: anywhere;
       }
-      .pdf_tab .c {
-        text-align: center;
+      .xl_contab > span {
+        width: 100%;
       }
-      .pdf_tab .d {
-        text-align: right;
-      }
-      .pdf_th th,
-      .pdf_qqp td {
-        background: #dceed5;
-        font-weight: 700;
-        font-size: 9px;
-        text-align: center;
-        height: 22px;
-      }
-      .pdf_qqp td:nth-child(2) {
-        font-size: 10px;
-      }
-      .pdf_bloco td {
-        background: #f2f2f2;
-        font-weight: 700;
-        font-size: 10px;
-        padding: 5px 6px;
-      }
-      .pdf_tab tbody tr:not(.pdf_qqp):not(.pdf_bloco) td {
-        height: 19px;
-      }
-      .rs {
+      /* Formato contábil: "R$" encostado à esquerda e o valor à direita */
+      .xl_cont {
         display: flex;
         justify-content: space-between;
-        gap: 4px;
+        padding: 0 0.35em;
+        white-space: nowrap;
       }
-      .pdf_total td {
-        border: 0;
-        font-size: 9px;
-        height: 28px;
+      .xl_q {
+        display: inline-block;
+        width: 1.1em;
       }
-      .pdf_total td b {
-        font-size: 11px;
+      .xl_lin {
+        position: absolute;
+        height: 0;
+        width: 0;
+        box-sizing: content-box;
+        pointer-events: none;
       }
-      .pdf_total_valor {
-        font-size: 12px !important;
-        font-weight: 700;
+      .xl_img {
+        position: absolute;
+        object-fit: fill;
+        -webkit-user-drag: none;
       }
-      .pdf_assin {
-        display: flex;
-        justify-content: space-around;
-        gap: 20px;
-        padding: 46px 20px 20px;
-        text-align: center;
-        font-size: 9px;
-      }
-      .pdf_assin div {
-        flex: 1;
+      .xl_caixa {
+        position: absolute;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        justify-content: center;
+        background: #fff;
+        font-family: 'Aptos Narrow', 'Arial Narrow', Arial, sans-serif;
+        line-height: 1.2;
+        overflow: hidden;
       }
-      .pdf_assin span {
-        border-top: 1px solid #000;
-        margin-bottom: 3px;
+      .xl_sem_img {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #8a8a8a;
+        font-family: Arial, sans-serif;
+        font-size: 28px;
       }
-      .pdf_sem_img {
-        padding: 120px 20px;
-        text-align: center;
-        color: #888;
-        font-size: 12px;
+      .xl_rodape {
+        position: absolute;
+        font-family: 'Aptos Narrow', 'Arial Narrow', Arial, sans-serif;
+        color: #000;
+        white-space: nowrap;
       }
       .pdf_vazio {
         margin: 40px 20px;
@@ -5247,7 +5174,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.2.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.2.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6959,7 +6886,6 @@
        * Os dados vêm da aba "Base de dados de orçamentos" (uma linha por item do Memorial) e a tabela de
        * preços da aba "QQP". As páginas são montadas no tamanho A4 (794 x 1123) e reduzidas para caber na janela.
        */
-      const ORC_AVISO = 'ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS.';
       const PDF_LARG = 794,
         PDF_ALT = 1123;
       const CHAVE_ORC_DET = 'kw_orc_det_v1';
@@ -6974,7 +6900,6 @@
         return isNaN(n) ? null : n;
       };
       const f2 = v => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-      const rs_pdf = v => '<span class="rs"><span>R$</span><span>' + (v ? f2(v) : '-') + '</span></span>';
       function guardar_det_orc(id, d) {
         orc_det_mem[id] = d;
         try {
@@ -7042,79 +6967,168 @@
         });
         return blocos;
       }
-      function cabecalho_pdf(titulo, c) {
-        const val = t => esc_pdf(t === '' || t === null || t === undefined ? '-' : t);
-        const kw = window.LOGO_KW_SRC ? '<img src="' + window.LOGO_KW_SRC + '" alt="KW Brasil">' : '<b>KW BRASIL</b>';
-        const am = window.LOGO_AM_SRC ? '<img src="' + window.LOGO_AM_SRC + '" alt="ArcelorMittal">' : '<b>ArcelorMittal</b>';
-        return (
-          '<table class="pdf_cab"><colgroup><col style="width:17%"><col><col style="width:19%"><col style="width:19%"></colgroup>' +
-          '<tr class="pdf_cab_topo"><td class="pdf_logo">' + kw + '</td><td colspan="2" class="pdf_titulo">' + esc_pdf(titulo) + '</td><td class="pdf_logo pdf_logo_dir">' + am + '</td></tr>' +
-          '<tr><th rowspan="2">Local:</th><td rowspan="2" class="pdf_val">' + val(c.local) + '</td><th>Nº do orçamento:</th><th>Revisão:</th></tr>' +
-          '<tr><td class="pdf_val">' + val(c.id) + '</td><td class="pdf_val">' + val(c.rev) + '</td></tr>' +
-          '<tr><th rowspan="2">Serviço:</th><td rowspan="2" class="pdf_val">' + val(c.servico) + '</td><th>Área/Local:</th><th>Solicitante:</th></tr>' +
-          '<tr><td class="pdf_val">' + val(c.area) + '</td><td class="pdf_val">' + val(c.solicitante) + '</td></tr>' +
-          '<tr><th rowspan="2">Obs:</th><td rowspan="2" class="pdf_val">' + val(c.obs) + '</td><th>Data da visita:</th><th>Data de envio:</th></tr>' +
-          '<tr><td class="pdf_val">' + val(c.visita) + '</td><td class="pdf_val">' + val(c.envio) + '</td></tr>' +
-          '<tr><td colspan="4" class="pdf_aviso">' + esc_pdf(ORC_AVISO) + '</td></tr>' +
-          '</table><div class="pdf_faixa"></div>'
-        );
+      /*
+       * Páginas fiéis à planilha do orçamento (.xlsm): larguras de coluna, alturas de linha, bordas, cores, fontes,
+       * mesclagens, logos e assinaturas vêm do modelo extraído do Excel (MODELO_PDF). A página é A4 retrato com as
+       * margens da planilha, reduzida para caber na largura (como o "Ajustar a 1 página de largura" do Excel),
+       * e as linhas de título se repetem no topo de cada página.
+       */
+      const MODELO_PDF = {"orcamento":{"cols":[65,102,621,127,127,127,185,185,185,185,185],"margem":[0.3937007874015748,0.3937007874015748,0.3937007874015748,0.3937007874015748,0.31496062992125984],"cab":[{"h":20.15,"c":[],"b":[]},{"h":80.15,"c":[[0,11,1,4,"PLANILHA DE QUANTITATIVOS"]],"b":[[0,1,0,1,1],[1,0,0,1,1],[2,0,0,1,1],[3,0,0,1,1],[4,0,0,1,1],[5,0,0,1,1],[6,0,0,1,1],[7,0,0,1,1],[8,0,0,1,1],[9,0,0,1,1],[10,0,1,1,1]]},{"h":26.15,"c":[[0,2,2,5,"Local:"],[2,5,2,6,null,"local"],[7,2,1,7,"Nº do orçamento:"],[9,2,1,7,"Revisão:"]],"b":[[0,1,0,1,0],[1,0,1,1,0],[2,1,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,0,1,0],[6,0,1,1,0],[7,1,0,1,0],[8,0,1,1,0],[9,1,0,1,0],[10,0,1,1,0]]},{"h":30.0,"c":[[7,2,1,8,null,"id"],[9,2,1,6,null,"rev"]],"b":[[0,1,0,0,1],[1,0,1,0,1],[2,1,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,0,0,1],[6,0,1,0,1],[7,1,0,0,1],[8,0,1,0,1],[9,1,0,0,1],[10,0,1,0,1]]},{"h":26.15,"c":[[0,2,2,5,"Serviço:"],[2,5,2,6,null,"servico"],[7,2,1,9,"Área/Local: "],[9,2,1,10,"Solicitante:"]],"b":[[0,1,0,1,0],[1,0,1,1,0],[2,1,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,0,1,0],[6,0,1,1,0],[7,1,0,1,0],[8,0,1,1,0],[9,1,0,1,0],[10,0,1,1,0]]},{"h":30.0,"c":[[7,2,1,8,null,"area"],[9,2,1,6,null,"solicitante"]],"b":[[0,1,0,0,1],[1,0,1,0,1],[2,1,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,0,0,1],[6,0,1,0,1],[7,1,0,0,1],[8,0,1,0,1],[9,1,0,0,1],[10,0,1,0,1]]},{"h":26.15,"c":[[0,2,2,5,"Obs:"],[2,5,2,6,null,"obs"],[7,2,1,9,"Data da visita:"],[9,2,1,10,"Data de envio:"]],"b":[[0,1,0,1,0],[1,0,1,1,0],[2,1,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,0,1,0],[6,0,1,1,0],[7,1,0,1,0],[8,0,1,1,0],[9,1,0,1,0],[10,0,1,1,0]]},{"h":30.0,"c":[[7,2,1,11,null,"visita"],[9,2,1,11,null,"envio"]],"b":[[0,1,0,0,1],[1,0,1,0,1],[2,1,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,0,0,1],[6,0,1,0,1],[7,1,0,0,1],[8,0,1,0,1],[9,1,0,0,1],[10,0,1,0,1]]},{"h":40.0,"c":[[0,11,1,12,"ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS."]],"b":[[0,1,0,1,0],[1,0,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,0,1,0],[6,0,0,1,0],[7,0,0,1,0],[8,0,0,1,0],[9,0,0,1,0],[10,0,1,1,0]]},{"h":5.15,"c":[[0,11,1,13]],"b":[[0,2,0,2,2],[1,0,0,2,2],[2,0,0,2,2],[3,0,0,2,2],[4,0,0,2,2],[5,0,0,2,2],[6,0,0,2,2],[7,0,0,2,2],[8,0,0,2,2],[9,0,0,2,2],[10,0,1,2,2]]},{"h":35.5,"c":[[0,1,1,14,"Item"],[1,1,1,14,"QQP"],[2,1,1,15,"Descrição"],[3,1,1,14,"Qtd."],[4,1,1,14,"Unid."],[5,1,1,15,"R$ Unid."],[6,1,1,15,"R$ Total"],[7,1,1,15,"R$ acumulado"],[8,1,1,15,"R$ medido no mês"],[9,1,1,15,"Qtd. medido no mês"],[10,1,1,15,"% medido no mês"]],"b":[[0,1,1,0,1],[1,1,1,0,1],[2,1,1,0,1],[3,1,1,0,1],[4,1,1,0,1],[5,1,1,0,1],[6,1,0,0,1],[7,3,1,2,1],[8,1,1,0,1],[9,1,1,0,1],[10,1,1,0,1]]}],"item":[{"h":30.0,"c":[[0,1,1,16,null,"n"],[1,1,1,17,null,"cod"],[2,1,1,18,null,"descricao"],[3,1,1,19,null,"qtd"],[4,1,1,19,null,"unidade"],[5,1,1,20,null,"preco"],[6,1,1,21,null,"valor"],[7,1,1,20,null,"zero"],[8,1,1,20,null,"zero"],[9,1,1,19,null,"zero"],[10,1,1,22,null,"zero"]],"b":[[0,1,1,1,1],[1,1,1,1,1],[2,1,1,1,1],[3,1,1,1,1],[4,1,1,1,1],[5,1,1,1,1],[6,1,0,1,1],[7,3,1,1,1],[8,1,1,1,1],[9,1,1,1,1],[10,1,1,1,1]]}],"total":[{"h":40.0,"c":[[0,5,1,23,"TOTAL"],[5,2,1,24,null,"total"],[7,1,1,25,null,"zero"],[8,1,1,25,null,"zero"],[9,1,1,26,null,"zero"],[10,1,1,27,null,"zero"]],"b":[[0,1,0,1,0],[1,0,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,1,1,0],[5,1,0,1,0],[6,0,1,1,0],[7,3,1,1,2],[8,1,1,1,0],[9,1,1,1,0],[10,1,1,1,0]]},{"h":5.15,"c":[[0,11,1,13]],"b":[[0,2,0,2,2],[1,0,0,2,2],[2,0,0,2,2],[3,0,0,2,2],[4,0,0,2,2],[5,0,0,2,2],[6,0,0,2,2],[7,0,0,2,2],[8,0,0,2,2],[9,0,0,2,2],[10,0,1,2,2]]}],"assin":[{"h":30.0,"c":[[0,11,8,5]],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,0],[10,0,1,0,0]]},{"h":30.0,"c":[],"b":[[0,1,0,0,1],[1,0,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,0,0,1],[6,0,0,0,1],[7,0,0,0,1],[8,0,0,0,1],[9,0,0,0,1],[10,0,1,0,1]]}],"desenhos":[{"r":118,"x":25.71,"y":139.0,"w":493.16,"h":153.24,"txt":[{"t":"_______________________________","s":12.0,"b":1,"a":"ctr"},{"t":"KW BRASIL ","s":12.0,"b":1,"a":"ctr"},{"t":"Data:","s":12.0,"b":1,"a":"ctr"}]},{"r":118,"x":691.72,"y":149.21,"w":510.24,"h":133.16,"txt":[{"t":"_______________________________","s":12.0,"b":1,"a":"ctr"},{"t":"Fiscalização - ArcelorMittal","s":12.0,"b":1,"a":"ctr"},{"t":"Data:","s":12.0,"b":1,"a":"ctr"}]},{"r":118,"x":1375.14,"y":146.04,"w":700.77,"h":137.84,"txt":[{"t":"_____________________________","s":12.0,"b":1,"a":"ctr"},{"t":"Solicitante - ArcelorMittal","s":12.0,"b":1,"a":"ctr"},{"t":"Data:","s":12.0,"b":1,"a":"ctr"}]},{"r":1,"x":23.95,"y":43.11,"w":139.29,"h":76.71,"img":"image1.png"},{"r":1,"x":1946.92,"y":41.06,"w":134.92,"h":80.81,"img":"image2.png"}]},"memorial":{"cols":[167,621,127,127,127,185,185,185,185,185],"cab":[{"h":80.15,"c":[[0,10,1,4,"MEMORIAL DESCRITIVO"]],"b":[[0,1,0,1,1],[1,0,0,1,1],[2,0,0,1,1],[3,0,0,1,1],[4,0,0,1,1],[5,0,0,1,1],[6,0,0,1,1],[7,0,0,1,1],[8,0,0,1,1],[9,0,1,1,1]]},{"h":26.15,"c":[[0,1,2,5,"Local:"],[1,5,2,6,null,"local"],[6,2,1,7,"Nº do orçamento:"],[8,2,1,7,"Revisão:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,8,null,"id"],[8,2,1,8,null,"rev"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":26.15,"c":[[0,1,2,5,"Serviço:"],[1,5,2,6,null,"servico"],[6,2,1,9,"Área/Local: "],[8,2,1,10,"Solicitante:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,8,null,"area"],[8,2,1,6,null,"solicitante"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":26.15,"c":[[0,1,2,5,"Obs:"],[1,5,2,6,null,"obs"],[6,2,1,9,"Data da visita:"],[8,2,1,10,"Data de envio:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,11,null,"visita"],[8,2,1,11,null,"envio"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":40.0,"c":[[0,10,1,12,"ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS."]],"b":[[0,1,0,1,2],[1,0,0,1,2],[2,0,0,1,2],[3,0,0,1,2],[4,0,0,1,2],[5,0,0,1,2],[6,0,0,1,2],[7,0,0,1,2],[8,0,0,1,2],[9,0,1,1,2]]},{"h":5.15,"c":[[0,10,1,13]],"b":[[0,2,0,2,2],[1,0,0,2,2],[2,0,0,2,2],[3,0,0,2,2],[4,0,0,2,2],[5,0,0,2,2],[6,0,0,2,2],[7,0,0,2,2],[8,0,0,2,2],[9,0,1,2,2]]}],"bloco":[{"h":35.5,"c":[[0,1,1,14,null,"cod"],[1,4,1,15,null,"descricao"],[5,1,1,14,null,"r1"],[6,1,1,14,null,"r2"],[7,1,1,14,null,"r3"],[8,1,1,15,null,"r4"],[9,1,1,15,null,"r5"]],"b":[[0,1,1,0,1],[1,1,0,2,1],[2,0,0,2,1],[3,0,0,2,1],[4,0,1,2,1],[5,1,1,0,1],[6,1,1,0,1],[7,1,1,0,1],[8,1,1,0,1],[9,1,1,0,1]]}],"item":[{"h":30.0,"c":[[0,1,1,16,null,"n"],[1,4,1,18,null,"item"],[5,1,1,19,null,"qtd"],[6,1,1,19,null,"v2"],[7,1,1,19,null,"v3"],[8,1,1,19,null,"total"],[9,1,1,17,null,"unid"]],"b":[[0,1,1,1,1],[1,1,0,1,1],[2,0,0,1,1],[3,0,0,1,1],[4,0,1,1,1],[5,1,1,1,1],[6,1,1,1,1],[7,1,1,1,1],[8,1,1,1,1],[9,1,1,1,1]]}],"desenhos":[{"r":2,"x":23.95,"y":16.23,"w":139.31,"h":76.4,"img":"image1.png"},{"r":2,"x":1947.23,"y":14.19,"w":134.94,"h":80.48,"img":"image2.png"}]},"projeto":{"cols":[167,621,127,127,127,185,185,185,185,185],"cab":[{"h":80.15,"c":[[0,10,1,4,"PROJETO / IMAGENS"]],"b":[[0,1,0,1,1],[1,0,0,1,1],[2,0,0,1,1],[3,0,0,1,1],[4,0,0,1,1],[5,0,0,1,1],[6,0,0,1,1],[7,0,0,1,1],[8,0,0,1,1],[9,0,1,1,1]]},{"h":26.15,"c":[[0,1,2,5,"Local:"],[1,5,2,6,null,"local"],[6,2,1,7,"Nº do orçamento:"],[8,2,1,7,"Revisão:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,8,null,"id"],[8,2,1,8,null,"rev"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":26.15,"c":[[0,1,2,5,"Serviço:"],[1,5,2,6,null,"servico"],[6,2,1,9,"Área/Local: "],[8,2,1,10,"Solicitante:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,8,null,"area"],[8,2,1,6,null,"solicitante"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":26.15,"c":[[0,1,2,5,"Obs:"],[1,5,2,6,null,"obs"],[6,2,1,9,"Data da visita:"],[8,2,1,10,"Data de envio:"]],"b":[[0,1,1,1,0],[1,1,0,1,0],[2,0,0,1,0],[3,0,0,1,0],[4,0,0,1,0],[5,0,1,1,0],[6,1,0,1,0],[7,0,1,1,0],[8,1,0,1,0],[9,0,1,1,0]]},{"h":30.0,"c":[[6,2,1,11,null,"visita"],[8,2,1,11,null,"envio"]],"b":[[0,1,1,0,1],[1,1,0,0,1],[2,0,0,0,1],[3,0,0,0,1],[4,0,0,0,1],[5,0,1,0,1],[6,1,0,0,1],[7,0,1,0,1],[8,1,0,0,1],[9,0,1,0,1]]},{"h":40.0,"c":[[0,10,1,12,"ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS."]],"b":[[0,1,0,1,2],[1,0,0,1,2],[2,0,0,1,2],[3,0,0,1,2],[4,0,0,1,2],[5,0,0,1,2],[6,0,0,1,2],[7,0,0,1,2],[8,0,0,1,2],[9,0,1,1,2]]},{"h":5.15,"c":[[0,10,1,13]],"b":[[0,2,0,2,0],[1,0,0,2,0],[2,0,0,2,0],[3,0,0,2,0],[4,0,0,2,0],[5,0,0,2,0],[6,0,0,2,0],[7,0,0,2,0],[8,0,0,2,0],[9,0,1,2,0]]}],"corpo":[{"h":35.5,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":35.5,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,0],[9,0,4,0,0]]},{"h":30.0,"c":[],"b":[[0,4,0,0,4],[1,0,0,0,4],[2,0,0,0,4],[3,0,0,0,4],[4,0,0,0,4],[5,0,0,0,4],[6,0,0,0,4],[7,0,0,0,4],[8,0,0,0,4],[9,0,4,0,4]]}],"desenhos":[{"r":2,"x":23.95,"y":16.23,"w":139.31,"h":76.4,"img":"image1.png"},{"r":2,"x":1947.23,"y":14.19,"w":134.94,"h":80.48,"img":"image2.png"},{"r":11,"x":20.0,"y":17.14,"w":2053.76,"h":2297.56,"img":"projeto"}]},"estilos":[{"f":"Arial","s":14.0,"c":"000000","b":1,"v":"center","w":1},{"f":"Arial","s":14.0,"c":"000000","v":"bottom","w":1},{"f":"Arial","s":14.0,"c":"000000","v":"bottom"},{"f":"Arial","s":14.0,"c":"000000","v":"bottom","n":"n2"},{"f":"Arial","s":20.0,"c":"000000","b":1,"h":"center","v":"center"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","w":1},{"f":"Arial","s":14.0,"c":"3B7D23","h":"center","v":"center","w":1},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center"},{"f":"Arial","s":14.0,"c":"3B7D23","h":"center","v":"center"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","w":1,"n":"n2"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","n":"n2"},{"f":"Arial","s":14.0,"c":"3B7D23","h":"center","v":"center","n":"d"},{"f":"Arial","s":12.0,"c":"FF0000","b":1,"h":"center","v":"center","w":1},{"f":"Arial","s":14.0,"c":"FF0000","b":1,"bg":"4EA72E","h":"center","v":"center","w":1},{"f":"Arial","s":14.0,"c":"000000","b":1,"bg":"D9F2D0","h":"center","v":"center"},{"f":"Arial","s":14.0,"c":"000000","b":1,"bg":"D9F2D0","h":"center","v":"center","w":1},{"f":"Arial","s":11.0,"c":"000000","h":"center","v":"center","n":"0"},{"f":"Arial","s":11.0,"c":"000000","h":"center","v":"center"},{"f":"Arial","s":11.0,"c":"000000","h":"left","v":"center","w":1},{"f":"Arial","s":11.0,"c":"000000","h":"center","v":"center","n":"2"},{"f":"Arial","s":11.0,"c":"000000","h":"center","v":"center","n":"rs"},{"f":"Arial","s":11.0,"c":"000000","v":"center","n":"rs"},{"f":"Arial","s":11.0,"c":"000000","h":"center","v":"center","n":"p"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"right","v":"center","n":"0"},{"f":"Arial","s":18.0,"c":"000000","b":1,"h":"center","v":"center","n":"rs"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","n":"rs"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","n":"2"},{"f":"Arial","s":14.0,"c":"000000","b":1,"h":"center","v":"center","n":"p"},{"f":"Arial","s":11.0,"c":"000000","v":"center","n":"0"}],"bordas":["","1|solid|#A6A6A6","1|solid|#4EA72E","3|solid|#A6A6A6","1|solid|#BFBFBF"]};
+      const PDF_MARG = 0.3937 * 96,
+        PDF_MARG_RODAPE = 0.315 * 96;
+      const pt_px = p => (p * 4) / 3;
+      const VERT_PDF = { top: 'flex-start', center: 'center', bottom: 'flex-end', justify: 'center', distributed: 'center' };
+      const ESTILO_PDF = MODELO_PDF.estilos.map(e => {
+        const fam = /aptos/i.test(e.f) ? "'Aptos Narrow','Arial Narrow',Arial,sans-serif" : "'" + e.f + "',Arial,sans-serif";
+        let s = 'font-family:' + fam + ';font-size:' + pt_px(e.s).toFixed(3) + 'px;color:#' + e.c + ';align-items:' + (VERT_PDF[e.v] || 'flex-end') + ';';
+        if (e.b) s += 'font-weight:700;';
+        if (e.i) s += 'font-style:italic;';
+        if (e.u) s += 'text-decoration:underline;';
+        if (e.bg) s += 'background:#' + e.bg + ';';
+        s += e.w ? 'white-space:normal;' : 'white-space:nowrap;';
+        return s;
+      });
+      const BORDA_PDF = MODELO_PDF.bordas.map(b => {
+        if (!b) return null;
+        const [w, t, c] = b.split('|');
+        return { w: +w, t, c: c.replace('#', '') };
+      });
+      const IMG_PDF = { 'image1.png': () => window.LOGO_KW_SRC, 'image2.png': () => window.LOGO_AM_SRC };
+      // Números no padrão brasileiro, como o Excel mostra com os formatos da planilha
+      function valor_pdf(v, e) {
+        if (v === null || v === undefined || v === '') return { html: '', num: false };
+        if (typeof v !== 'number') return { html: esc_pdf(v), num: false };
+        const n = e.n;
+        if (n === 'rs')
+          return {
+            html: '<span class="xl_cont"><span>R$</span><span>' + (v ? f2(v) : '-<i class="xl_q"></i>') + '</span></span>',
+            num: true,
+            cont: true
+          };
+        if (n === '2' || n === 'n2') return { html: f2(v), num: true };
+        if (n === '0') return { html: Math.round(v).toLocaleString('pt-BR'), num: true };
+        if (n === 'p') return { html: (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%', num: true };
+        return { html: v.toLocaleString('pt-BR', { maximumFractionDigits: 10 }), num: true };
       }
-      // Distribui as linhas em páginas A4: cabeçalho só na 1ª página; "cab_tabela" repete em cada página
-      function paginar_pdf(destino, cabecalho, colgroup, cab_tabela, linhas, fim) {
-        const medidor = document.createElement('div');
-        medidor.className = 'pdf_medidor';
-        document.body.append(medidor);
-        const paginas = [];
-        const nova = primeira => {
-          const pg = document.createElement('div');
-          pg.className = 'pdf_pag';
-          pg.innerHTML =
-            '<div class="pdf_conteudo">' + (primeira ? cabecalho : '') + '<table class="pdf_tab">' + colgroup + (cab_tabela ? '<thead>' + cab_tabela + '</thead>' : '') + '<tbody></tbody></table></div><div class="pdf_rodape"></div>';
-          medidor.append(pg);
-          paginas.push(pg);
-          return pg;
-        };
-        let pg = nova(true);
-        const cabe = () => {
-          const c = pg.querySelector('.pdf_conteudo');
-          return c.scrollHeight <= c.clientHeight + 1;
-        };
-        const por = html => {
-          const tb = pg.querySelector('table.pdf_tab > tbody');
-          tb.insertAdjacentHTML('beforeend', html);
-          const novas = [...tb.children].slice(-1);
-          return novas[0];
-        };
-        linhas.forEach(l => {
-          let tr = por(l.html);
-          if (cabe()) return;
-          tr.remove();
-          // não deixa o cabeçalho de um bloco sozinho no fim da página
-          const tb = pg.querySelector('table.pdf_tab > tbody');
-          const levar = [];
-          while (tb.lastElementChild && tb.lastElementChild.classList.contains('pdf_prende')) levar.unshift(tb.lastElementChild.outerHTML), tb.lastElementChild.remove();
-          pg = nova(false);
-          levar.forEach(h => por(h));
-          tr = por(l.html);
+      // Linhas de uma região do modelo com os valores preenchidos (uma "unidade" não se divide entre páginas)
+      function linhas_pdf(regiao, valores, desenhos) {
+        return regiao.map((r, i) => ({ h: pt_px(r.h), r, valores: valores || {}, desenhos: i === 0 ? desenhos || [] : [] }));
+      }
+      function desenhar_pagina_pdf(md, linhas, n_pag, tot_pag) {
+        const cols = md.cols,
+          x_col = [0];
+        cols.forEach((w, i) => x_col.push(x_col[i] + w));
+        const larg = x_col[cols.length];
+        const escala = md.escala;
+        const espessura = w => (w === 1 ? 0.75 : w === 2 ? 1.5 : 2.25) / escala;
+        const pg = document.createElement('div');
+        pg.className = 'pdf_pag';
+        const fl = document.createElement('div');
+        fl.className = 'xl_folha';
+        fl.style.cssText = 'left:' + (PDF_MARG + (PDF_LARG - 2 * PDF_MARG - larg * escala) / 2).toFixed(2) + 'px;top:' + PDF_MARG.toFixed(2) + 'px;width:' + larg + 'px;transform:scale(' + escala + ')';
+        const ys = [];
+        let y = 0;
+        linhas.forEach(l => (ys.push(y), (y += l.h)));
+        fl.style.height = y + 'px';
+        const html = [],
+          linhas_b = [];
+        linhas.forEach((l, i) => {
+          const y0 = ys[i];
+          l.r.c.forEach(c => {
+            const [ci, cs, rs, st, fixo, campo] = c;
+            const e = MODELO_PDF.estilos[st];
+            let h = 0;
+            for (let k = 0; k < rs && i + k < linhas.length; k++) h += linhas[i + k].h;
+            const v = valor_pdf(campo ? l.valores[campo] : fixo, e);
+            const al = e.h === 'center' || e.h === 'centerContinuous' ? 'center' : e.h === 'right' ? 'right' : e.h === 'left' || e.h === 'justify' ? 'left' : v.num ? 'right' : 'left';
+            html.push(
+              '<div class="xl_cel' + (v.cont ? ' xl_contab' : '') + '" style="left:' + x_col[ci] + 'px;top:' + y0.toFixed(2) + 'px;width:' + (x_col[ci + cs] - x_col[ci]) + 'px;height:' + h.toFixed(2) + 'px;' +
+                ESTILO_PDF[st] + 'justify-content:' + (al === 'center' ? 'center' : al === 'right' ? 'flex-end' : 'flex-start') + ';text-align:' + al + '">' +
+                (v.html ? '<span>' + v.html + '</span>' : '') + '</div>'
+            );
+          });
+          // bordas: cada lado de cada célula, como o Excel desenha
+          l.r.b.forEach(([ci, L, R, T, B]) => {
+            const x0 = x_col[ci],
+              x1 = x_col[ci + 1],
+              y1 = y0 + l.h;
+            const lin = (id, hor, a, b0, b1) => {
+              const bd = BORDA_PDF[id];
+              if (!bd) return;
+              const t = espessura(bd.w);
+              linhas_b.push(
+                '<div class="xl_lin" style="' +
+                  (hor
+                    ? 'left:' + (b0 - t / 2).toFixed(2) + 'px;top:' + (a - t / 2).toFixed(2) + 'px;width:' + (b1 - b0 + t).toFixed(2) + 'px;border-top:' + t.toFixed(3) + 'px ' + bd.t + ' #' + bd.c
+                    : 'left:' + (a - t / 2).toFixed(2) + 'px;top:' + (b0 - t / 2).toFixed(2) + 'px;height:' + (b1 - b0 + t).toFixed(2) + 'px;border-left:' + t.toFixed(3) + 'px ' + bd.t + ' #' + bd.c) +
+                  '"></div>'
+              );
+            };
+            lin(T, true, y0, x0, x1);
+            lin(B, true, y1, x0, x1);
+            lin(L, false, x0, y0, y1);
+            lin(R, false, x1, y0, y1);
+          });
+          l.desenhos.forEach(d => {
+            const pos = 'left:' + d.x + 'px;top:' + (y0 + d.y).toFixed(2) + 'px;width:' + d.w + 'px;height:' + d.h + 'px';
+            if (d.img === 'projeto') html.push('<div class="xl_sem_img" style="' + pos + '">Nenhuma imagem de projeto cadastrada para este orçamento.</div>');
+            else if (d.img) {
+              const src = IMG_PDF[d.img] && IMG_PDF[d.img]();
+              if (src) html.push('<img class="xl_img" alt="" src="' + src + '" style="' + pos + '">');
+            } else if (d.txt)
+              html.push(
+                '<div class="xl_caixa" style="' + pos + '">' +
+                  d.txt.map(p => '<div style="font-size:' + pt_px(p.s).toFixed(2) + 'px;' + (p.b ? 'font-weight:700;' : '') + 'text-align:' + (p.a === 'ctr' ? 'center' : p.a === 'r' ? 'right' : 'left') + '">' + (esc_pdf(p.t) || '&nbsp;') + '</div>').join('') +
+                  '</div>'
+              );
+          });
         });
-        if (fim) {
-          pg.querySelector('.pdf_conteudo').insertAdjacentHTML('beforeend', fim);
-          if (!cabe()) {
-            pg.querySelector('.pdf_conteudo').lastElementChild.remove();
-            pg = nova(false);
-            pg.querySelector('table.pdf_tab').remove();
-            pg.querySelector('.pdf_conteudo').insertAdjacentHTML('beforeend', fim);
+        fl.innerHTML = html.join('') + linhas_b.join('');
+        pg.append(fl);
+        const rod = document.createElement('div');
+        rod.className = 'xl_rodape';
+        rod.style.cssText = 'right:' + PDF_MARG.toFixed(2) + 'px;bottom:' + PDF_MARG_RODAPE.toFixed(2) + 'px;font-size:' + (pt_px(11) * escala).toFixed(2) + 'px';
+        rod.textContent = 'Página ' + n_pag + ' de ' + tot_pag;
+        pg.append(rod);
+        return pg;
+      }
+      // Quebra de página como o Excel: linha a linha, repetindo as linhas de título no topo
+      function paginar_xl(destino, md, titulos, unidades) {
+        md.escala = Math.floor(((PDF_LARG - 2 * PDF_MARG) / md.cols.reduce((s, w) => s + w, 0)) * 100) / 100;
+        const util = (PDF_ALT - 2 * PDF_MARG) / md.escala;
+        const alt = ls => ls.reduce((s, l) => s + l.h, 0);
+        const paginas = [];
+        let atual = [...titulos],
+          usado = alt(titulos),
+          tem = false;
+        unidades.forEach(u => {
+          const h = alt(u);
+          if (tem && usado + h > util + 0.5) {
+            paginas.push(atual);
+            atual = [...titulos];
+            usado = alt(titulos);
+            tem = false;
           }
-        }
-        paginas.forEach((p, i) => {
-          p.querySelector('.pdf_rodape').textContent = 'Página ' + (i + 1) + ' de ' + paginas.length;
+          atual.push(...u);
+          usado += h;
+          tem = true;
+        });
+        paginas.push(atual);
+        paginas.forEach((ls, i) => {
           const giro = document.createElement('div');
           giro.className = 'pdf_giro';
-          giro.append(p);
+          giro.append(desenhar_pagina_pdf(md, ls, i + 1, paginas.length));
           destino.append(giro);
         });
-        medidor.remove();
       }
+      const rotulos_memorial = u => {
+        const U = String(u || '').toUpperCase();
+        if (U === 'HH' || U === 'HE') return ['Qtd. colaboradores', 'Qtd. dias', 'Horas/dia'];
+        if (U === 'KG') return ['Qtd.', 'Kg por unid.', '-'];
+        if (U === 'M') return ['Qtd.', 'Mts por unid.', '-'];
+        if (U === 'M²' || U === 'M2') return ['Qtd.', 'M² por unid.', '-'];
+        return ['Qtd.', '-', '-'];
+      };
       function desenhar_pdf_orc(o, det) {
         const pag = aba => $('#orc_folha .orc_pagina[data-aba="' + aba + '"]');
         ['orcamento', 'memorial', 'projeto'].forEach(a => (pag(a).innerHTML = ''));
@@ -7125,68 +7139,79 @@
           return;
         }
         const p = det.itens[0];
-        const c = { id: p.id, rev: p.rev, local: p.local, servico: p.servico, obs: p.obs, area: p.area, solicitante: p.solicitante, visita: p.visita, envio: p.envio };
-        const blocos = montar_blocos_orc(det.itens, det.qqp || {});
-        // ---- Orçamento (planilha de quantitativos)
-        const col_o =
-          '<colgroup><col style="width:30px"><col style="width:38px"><col><col style="width:58px"><col style="width:40px"><col style="width:74px"><col style="width:84px"><col style="width:58px"><col style="width:58px"><col style="width:48px"><col style="width:48px"></colgroup>';
-        const cab_o =
-          '<tr class="pdf_th"><th>Item</th><th>QQP</th><th>Descrição</th><th>Qtd.</th><th>Unid.</th><th>R$ Unid.</th><th>R$ Total</th><th>R$ acumulado</th><th>R$ medido no mês</th><th>Qtd. medido no mês</th><th>% medido no mês</th></tr>';
-        const total = blocos.reduce((s, b) => s + b.valor, 0);
-        paginar_pdf(
-          pag('orcamento'),
-          cabecalho_pdf('PLANILHA DE QUANTITATIVOS', c),
-          col_o,
-          cab_o,
-          blocos.map(b => ({
-            html:
-              '<tr><td class="c">' + b.n + '</td><td class="c">' + esc_pdf(b.cod) + '</td><td>' + esc_pdf(b.descricao) + '</td><td class="c">' + f2(b.qtd) + '</td><td class="c">' +
-              esc_pdf(b.unidade) + '</td><td>' + rs_pdf(b.preco) + '</td><td>' + rs_pdf(b.valor) + '</td><td>' + rs_pdf(0) + '</td><td>' + rs_pdf(0) +
-              '</td><td class="c">0,00</td><td class="c">0,00%</td></tr>'
-          })),
-          '<table class="pdf_tab pdf_total">' + col_o + '<tr><td colspan="5" class="d"><b>TOTAL</b></td><td colspan="2" class="pdf_total_valor">' + rs_pdf(total) + '</td><td>' + rs_pdf(0) + '</td><td>' + rs_pdf(0) +
-            '</td><td class="c">0,00</td><td class="c">0,00%</td></tr></table>' +
-            '<div class="pdf_assin">' +
-            ['KW BRASIL', 'Fiscalização - ArcelorMittal', 'Solicitante - ArcelorMittal'].map(n => '<div><span></span><b>' + n + '</b><small>Data:</small></div>').join('') +
-            '</div>'
-        );
-        // ---- Memorial descritivo
-        const col_m = '<colgroup><col style="width:44px"><col><col style="width:78px"><col style="width:68px"><col style="width:58px"><col style="width:64px"><col style="width:48px"></colgroup>';
-        const rot = u => {
-          const U = String(u || '').toUpperCase();
-          if (U === 'HH' || U === 'HE') return ['Qtd. colaboradores', 'Qtd. dias', 'Horas/dia'];
-          if (U === 'KG') return ['Qtd.', 'Kg por unid.', '-'];
-          if (U === 'M') return ['Qtd.', 'Mts por unid.', '-'];
-          if (U === 'M²' || U === 'M2') return ['Qtd.', 'M² por unid.', '-'];
-          return ['Qtd.', '-', '-'];
+        const traco = t => (t === '' || t === null || t === undefined ? '-' : t);
+        const cab = {
+          id: traco(p.id),
+          rev: traco(p.rev),
+          local: traco(p.local),
+          servico: traco(p.servico),
+          obs: traco(p.obs),
+          area: traco(p.area),
+          solicitante: traco(p.solicitante),
+          visita: traco(p.visita),
+          envio: traco(p.envio)
         };
-        const linhas_m = [];
+        const blocos = montar_blocos_orc(det.itens, det.qqp || {});
+        const fotos = (md, r) => md.desenhos.filter(d => d.r === r);
+        // ---- Orçamento (planilha de quantitativos)
+        const MO = MODELO_PDF.orcamento;
+        const total = blocos.reduce((s, b) => s + b.valor, 0);
+        const unid_o = blocos.map(b =>
+          linhas_pdf(MO.item, {
+            n: b.n,
+            cod: num_pdf(b.cod) === null ? b.cod : num_pdf(b.cod),
+            descricao: b.descricao,
+            qtd: b.qtd,
+            unidade: b.unidade,
+            preco: b.preco,
+            valor: b.valor,
+            zero: 0
+          })
+        );
+        linhas_pdf(MO.total, { total, zero: 0 }).forEach(l => unid_o.push([l]));
+        unid_o.push(linhas_pdf(MO.assin, {}, fotos(MO, 118)));
+        paginar_xl(pag('orcamento'), MO, linhas_pdf(MO.cab, cab, fotos(MO, 1)), unid_o);
+        // ---- Memorial descritivo
+        const MM = MODELO_PDF.memorial;
+        const unid_m = [];
         let titulo_ant = null;
         blocos.forEach(b => {
           const t = b.titulo && b.titulo !== '-' ? b.titulo : '';
-          if (t && t !== titulo_ant) linhas_m.push({ html: '<tr class="pdf_bloco pdf_prende"><td colspan="7">' + esc_pdf(t) + '</td></tr>' });
+          if (t && t !== titulo_ant) {
+            // título do bloco: uma linha mesclada com o mesmo visual do cabeçalho do bloco
+            const base = MM.bloco[0];
+            const est = base.c.find(c => c[0] === 1)[3];
+            const ult = MM.cols.length - 1;
+            unid_m.push(
+              linhas_pdf([{ h: base.h, c: [[0, MM.cols.length, 1, est, t]], b: MM.cols.map((_, i) => [i, i === 0 ? 1 : 0, i === ult ? 1 : 0, 1, 1]) }], {})
+            );
+          }
           titulo_ant = t || titulo_ant;
-          const [h, i, j] = rot(b.unidade || (b.itens[0] && b.itens[0].unid));
-          linhas_m.push({
-            html:
-              '<tr class="pdf_qqp pdf_prende"><td class="c">' + esc_pdf(b.cod) + '</td><td class="c">' + esc_pdf(b.descricao) + '</td><td class="c">' + h + '</td><td class="c">' + i + '</td><td class="c">' + j +
-              '</td><td class="c">Total</td><td class="c">Unid.</td></tr>'
-          });
+          const un = b.unidade || (b.itens[0] && b.itens[0].unid);
+          const [r1, r2, r3] = rotulos_memorial(un);
+          unid_m.push(linhas_pdf(MM.bloco, { cod: num_pdf(b.cod) === null ? b.cod : num_pdf(b.cod), descricao: b.descricao, r1, r2, r3, r4: 'Total', r5: 'Unid.' }));
           b.itens.forEach((it, k) => {
             const U = String(it.unid || b.unidade || '').toUpperCase();
             const hh = U === 'HH' || U === 'HE';
             const qpu = num_pdf(it.qpu),
               dias = num_pdf(it.dias);
-            linhas_m.push({
-              html:
-                '<tr><td class="c">' + b.n + '.' + (k + 1) + '</td><td>' + esc_pdf(it.item) + '</td><td class="c">' + f2(num_pdf(it.qtd)) + '</td><td class="c">' +
-                (hh ? f2(dias) : qpu === null ? '' : f2(qpu)) + '</td><td class="c">' + (hh ? f2(qpu) : '') + '</td><td class="c">' + f2(num_pdf(it.total)) + '</td><td class="c">' + esc_pdf(it.unid || b.unidade) + '</td></tr>'
-            });
+            unid_m.push(
+              linhas_pdf(MM.item, {
+                n: b.n + '.' + (k + 1),
+                item: it.item,
+                qtd: num_pdf(it.qtd),
+                v2: hh ? dias : qpu,
+                v3: hh ? qpu : null,
+                total: num_pdf(it.total),
+                unid: it.unid || b.unidade
+              })
+            );
           });
         });
-        paginar_pdf(pag('memorial'), cabecalho_pdf('MEMORIAL DESCRITIVO', c), col_m, '', linhas_m, '');
+        paginar_xl(pag('memorial'), MM, linhas_pdf(MM.cab, cab, fotos(MM, 2)), unid_m);
         // ---- Projeto / imagens
-        paginar_pdf(pag('projeto'), cabecalho_pdf('PROJETO / IMAGENS', c), '<colgroup><col></colgroup>', '', [], '<div class="pdf_sem_img">Nenhuma imagem de projeto cadastrada para este orçamento.</div>');
+        const MP = MODELO_PDF.projeto;
+        paginar_xl(pag('projeto'), MP, linhas_pdf(MP.cab, cab, fotos(MP, 2)), [linhas_pdf(MP.corpo, {}, fotos(MP, 11))]);
         ajustar_escala_pdf();
       }
       // Reduz as páginas A4 para a largura da janela
