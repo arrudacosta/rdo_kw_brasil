@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.4</title>
+    <title>Gerência de campo | PHCode - 5.4.5</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3017,7 +3017,7 @@
         text-align: left;
       }
       .op_cab .op_c {
-        color: #fff;
+        color: #696666;
         font-weight: 700;
         font-size: 2.858mm;
         padding: 0.8mm 0.5mm;
@@ -5409,7 +5409,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.5</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7246,7 +7246,8 @@
         verde_txt: '#38761d',
         cinza_txt: '#686a6f',
         caixa: '#f3f3f3',
-        escuro: '#434343'
+        escuro: '#434343',
+        cab: '#daf2d0'
       };
       const OP_W = OP.x1 - OP.x0,
         OP_AREA = OP.limite - OP.topo;
@@ -7465,7 +7466,7 @@
           const c = document.createElement('div');
           c.className = 'op_lin op_cab';
           c.style.gridTemplateColumns = grade(cols);
-          c.style.background = cor_cab || OP.escuro;
+          c.style.background = OP.cab; // todos os cabeçalhos de tabela na mesma cor (verde-claro)
           c.innerHTML = cab_html;
           t.append(c);
           (onde || corpo).append(t);
