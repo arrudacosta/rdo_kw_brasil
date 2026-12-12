@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.5.1</title>
+    <title>Gerência de campo | PHCode - 5.5.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5566,7 +5566,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.5.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7246,6 +7246,7 @@
           if (el === alvo) return;
           sumir();
           if (!el || el.closest('.st_balao')) return;
+          el.removeAttribute('title');
           alvo = el;
           tempo = setTimeout(() => alvo === el && el.isConnected && mostrar(el), 2000);
         });
@@ -8427,7 +8428,7 @@
           const e = document.createElement(tag);
           if (classe) e.className = classe;
           e.textContent = txt;
-          if (txt) e.title = txt;
+          if (txt && !/\borc_st\b/.test(classe || '')) e.title = txt; // status usa o balão próprio
           return e;
         };
         const c = el('div', 'orc_item ' + cls, '');
