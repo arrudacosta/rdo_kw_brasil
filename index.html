@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.4.2</title>
+    <title>Gerência de campo | PHCode - 5.4.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5409,7 +5409,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.4.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7192,18 +7192,12 @@
           const cod = String(it.qqp === null || it.qqp === undefined ? '' : it.qqp).trim();
           const desc = String(it.item || '').trim();
           const bloco = String(it.bloco === null || it.bloco === undefined ? '' : it.bloco).trim();
-          const n_bloco = Number(String(bloco).replace(',', '.')) || 0;
-          // sem bloco (0 ou vazio): uma única linha por QQP; com bloco: uma linha por QQP dentro de cada bloco
-          let novo = !atual || atual.cod !== cod || atual.bloco !== bloco || atual.vistos.has(desc);
-          if (!n_bloco) {
-            const ja = blocos.find(b => !b.n_bloco && b.cod === cod);
-            if (ja) {
-              atual = ja;
-              novo = false;
-            } else novo = true;
-          }
+          // cada vez que a linha de QQP é lançada de novo (ex.: 1ª e 2ª demão do mesmo epóxi) vira outro bloco de dados:
+          // muda a QQP, muda o bloco, ou um item já visto se repete
+          const novo = !atual || atual.cod !== cod || atual.bloco !== bloco || atual.vistos.has(desc);
           if (novo) {
-            const q = qqp[cod] || {};
+            // a planilha mostra o código com separador de milhar ("1.020"); a tabela QQP guarda "1020"
+            const q = qqp[cod] || qqp[cod.replace(/[.\s]/g, '')] || {};
             atual = {
               cod,
               bloco,
@@ -7222,7 +7216,7 @@
         });
         // ordem: bloco 0 primeiro, depois 1, 2, 3…; dentro de cada bloco, pelo número da QQP (menor para o maior)
         const num_qqp = c => {
-          const n = Number(String(c).replace(',', '.'));
+          const n = Number(String(c).replace(/[.\s]/g, '').replace(',', '.'));
           return isNaN(n) ? Infinity : n;
         };
         blocos.forEach((b, i) => (b.ordem = i));
