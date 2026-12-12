@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.1.4</title>
+    <title>Gerência de campo | PHCode - 5.1.5</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2695,6 +2695,70 @@
         background: var(--cor_suave);
         box-shadow: inset 0 0 0 2px var(--cor);
       }
+      .orc_visual {
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .orc_visual.oculto {
+        display: none;
+      }
+      .orc_visual_topo {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px 8px 14px;
+        border-bottom: 1px solid var(--borda);
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--titulo);
+      }
+      #orc_visual_titulo {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      html .orc_visual_topo .btn.orc_btn_cinza {
+        flex: 0 0 auto;
+        width: auto;
+        height: 32px;
+        min-height: 0;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--sub);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      /* A folha fica sempre branca (é o papel do PDF), mesmo no tema escuro */
+      .orc_folha {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        background: #fff;
+        color: #222;
+      }
+      .orc_item.visualizando,
+      .orc_item.visualizando:hover {
+        background: var(--cor_suave);
+        box-shadow: inset 4px 0 0 var(--cor);
+      }
+      @media (max-width: 759px) {
+        .orc_visual:not(.oculto) {
+          position: fixed;
+          inset: 0;
+          z-index: 40;
+          border-radius: 0;
+          border: 0;
+        }
+      }
       .orc_destaque {
         color: var(--laranja_esc);
       }
@@ -3020,11 +3084,27 @@
         #tela_orc_feitos > .orc_filtros {
           flex: 0 0 auto;
         }
-        #tela_orc_feitos > .orc_lista {
+        #tela_orc_feitos > .orc_corpo {
           flex: 1 1 auto;
           min-height: 0;
+          display: flex;
+          gap: 12px;
+        }
+        .orc_corpo > .orc_lista {
+          flex: 1 1 auto;
+          min-width: 0;
+          min-height: 0;
           overflow-y: auto;
+          overflow-x: hidden;
           overscroll-behavior: contain;
+        }
+        /* Visualização do orçamento: folha A4 à direita, com a altura da lista */
+        .orc_corpo > .orc_visual:not(.oculto) {
+          flex: 0 0 auto;
+          height: 100%;
+          width: var(--larg_visual, auto);
+          aspect-ratio: 210 / 297;
+          max-width: 60%;
         }
         body.tela_larga_ativa .wrap {
           padding-bottom: 12px;
@@ -4709,7 +4789,16 @@
             <div class="orc_colunas_grade" id="orc_colunas_grade"></div>
           </div>
         </div>
-        <div class="orc_lista" id="orc_lista"></div>
+        <div class="orc_corpo" id="orc_corpo">
+          <div class="orc_lista" id="orc_lista"></div>
+          <aside class="orc_visual oculto" id="orc_visual" aria-label="Visualização do orçamento">
+            <div class="orc_visual_topo">
+              <span id="orc_visual_titulo"></span>
+              <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
+            </div>
+            <div class="orc_folha" id="orc_folha"></div>
+          </aside>
+        </div>
       </div>
 
       <div class="tela oculto" id="tela_orc_pendentes">
@@ -4864,7 +4953,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.5</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6399,7 +6488,7 @@
       // Todas as colunas do banco de dados (do ID até a última atualização): [rótulo, campo, largura na linha]
       const ORC_TODAS = [
         ['Item', 'item', '60px'],
-        ['ID', 'id', 'minmax(0, 1.3fr)'],
+        ['ID', 'id', 'minmax(168px, 1.3fr)'],
         ['Versão', 'versao', '54px'],
         ['Descrição', 'descricao', 'minmax(0, 3fr)'],
         ['Área', 'setor', 'minmax(0, 1.1fr)'],
@@ -6545,10 +6634,14 @@
         // desconta o que ainda sobra abaixo (rodapé, margens) para a página não rolar
         const sobra = document.scrollingElement.scrollHeight - window.innerHeight;
         if (sobra > 0) t.style.setProperty('--alt_orc', Math.max(320, alt - sobra) + 'px');
+        if (typeof ajustar_largura_visual === 'function') ajustar_largura_visual();
       }
       let orc_era_celular = window.innerWidth < 760;
       window.addEventListener('resize', () => {
-        requestAnimationFrame(ajustar_altura_orc);
+        requestAnimationFrame(() => {
+          ajustar_altura_orc();
+          ajustar_largura_visual();
+        });
         const cel = window.innerWidth < 760;
         if (cel !== orc_era_celular && tela_atual === 'orcFeitos') desenhar_orc();
         orc_era_celular = cel;
@@ -6557,11 +6650,37 @@
       // Opções do orçamento: [nome na coluna, nome no menu do botão direito, ícone, já funciona?]
       const ORC_ACOES = [
         ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'],
-        ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+        ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'visualizar'],
         ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5'],
         ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
-        ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', true]
+        ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'isolar']
       ];
+      function executar_acao_orc(acao, o) {
+        if (acao === 'isolar') isolar_orc(base_orc(o.id));
+        else if (acao === 'visualizar') abrir_visual_orc(o);
+      }
+      // Painel de visualização (folha A4 à direita da lista)
+      let orc_visual_id = '';
+      function abrir_visual_orc(o) {
+        if (orc_visual_id === o.id) return fechar_visual_orc();
+        orc_visual_id = o.id;
+        $('#orc_visual_titulo').textContent = o.id + (o.versao ? ' · V.' + o.versao : '');
+        $('#orc_folha').innerHTML = ''; // o modelo do PDF entra aqui depois
+        $('#orc_visual').classList.remove('oculto');
+        ajustar_largura_visual();
+        desenhar_orc();
+      }
+      function fechar_visual_orc() {
+        orc_visual_id = '';
+        $('#orc_visual').classList.add('oculto');
+        desenhar_orc();
+      }
+      function ajustar_largura_visual() {
+        const v = $('#orc_visual'),
+          corpo = $('#orc_corpo');
+        if (!v || v.classList.contains('oculto') || window.innerWidth < 760) return;
+        v.style.setProperty('--larg_visual', Math.round((corpo.clientHeight * 210) / 297) + 'px');
+      }
       // Menu do botão direito sobre um orçamento (mesmas opções da coluna Opções)
       function fechar_menu_orc() {
         const m = $('#orc_menu_ctx');
@@ -6580,15 +6699,16 @@
           b.setAttribute('role', 'menuitem');
           b.disabled = !ativo;
           if (!ativo) b.title = 'Em breve';
-          const isolar = ativo && orc_isolado;
+          const isolar = ativo === 'isolar' && orc_isolado;
           b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"></path></svg>';
           const sp = document.createElement('span');
           sp.textContent = isolar ? 'Mostrar todos' : nome;
           b.append(sp);
+          if (ativo === 'visualizar' && orc_visual_id === o.id) sp.textContent = 'Fechar visualização';
           if (ativo)
             b.addEventListener('click', () => {
               fechar_menu_orc();
-              isolar_orc(base_orc(o.id));
+              executar_acao_orc(ativo, o);
             });
           m.append(b);
         });
@@ -6823,12 +6943,19 @@
           b.type = 'button';
           b.className = 'orc_acao';
           b.disabled = !ativo;
-          b.title = ativo ? (orc_isolado ? 'Mostrar todos os orçamentos' : rot) : rot + ' (em breve)';
+          const ligado = (ativo === 'isolar' && orc_isolado) || (ativo === 'visualizar' && orc_visual_id === o.id);
+          b.title = !ativo
+            ? rot + ' (em breve)'
+            : ativo === 'isolar' && orc_isolado
+              ? 'Mostrar todos os orçamentos'
+              : ativo === 'visualizar' && ligado
+                ? 'Fechar visualização'
+                : rot;
           if (ativo) {
-            if (orc_isolado) b.classList.add('ativa');
+            if (ligado) b.classList.add('ativa');
             b.addEventListener('click', ev => {
               ev.stopPropagation();
-              isolar_orc(base_orc(o.id));
+              executar_acao_orc(ativo, o);
             });
           }
           b.setAttribute('aria-label', rot);
@@ -6838,6 +6965,7 @@
         acoes.addEventListener('click', ev => ev.stopPropagation());
         linha.append(acoes);
         c.append(linha);
+        if (orc_visual_id && o.id === orc_visual_id) c.classList.add('visualizando');
         c.addEventListener('contextmenu', ev => {
           ev.preventDefault();
           abrir_menu_orc(o, ev.clientX, ev.clientY);
@@ -8038,6 +8166,7 @@
           desenhar_orc();
         });
         $('#btn_orc_atualizar').addEventListener('click', () => buscar_orcamentos(false));
+        $('#btn_orc_visual_fechar').addEventListener('click', fechar_visual_orc);
         $('#btn_orc_colunas').addEventListener('click', () => {
           const p = $('#orc_colunas'),
             abrir = p.classList.contains('oculto');
