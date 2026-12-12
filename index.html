@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.3.0</title>
+    <title>Gerência de campo | PHCode - 5.3.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2977,6 +2977,39 @@
         padding: 0 1.3mm 0 1.9mm;
         white-space: nowrap;
       }
+      .op_bola {
+        flex: none;
+        width: 1.9mm;
+        height: 1.9mm;
+        border-radius: 50%;
+        margin-right: 2.6mm;
+        box-shadow: inset 0 0 0 0.15mm rgba(0, 0, 0, 0.18);
+      }
+      .op_tab:has(+ .op_total) > .op_lin:last-child {
+        border-bottom: 0.5mm solid #434343;
+      }
+      .op_lin.op_total {
+        min-height: 9.4mm;
+        background: none;
+      }
+      .op_lin.op_total .op_c {
+        border: 0;
+      }
+      .op_total .op_total_rot {
+        justify-content: flex-end;
+        padding-right: 2.2mm;
+        font-size: 3.387mm;
+        font-weight: 700;
+        color: #686a6f;
+      }
+      .op_total .op_c.op_total_val {
+        border-left: 0.25mm solid #dedede;
+        font-size: 3.387mm;
+        font-weight: 700;
+        color: #38761d;
+        gap: 1.2mm;
+        padding-left: 1.4mm;
+      }
       .op_mold {
         border-radius: 2mm;
         padding: 0 1.7mm 1.8mm;
@@ -5305,7 +5338,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.3.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.3.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7074,7 +7107,16 @@
           const cod = String(it.qqp === null || it.qqp === undefined ? '' : it.qqp).trim();
           const desc = String(it.item || '').trim();
           const bloco = String(it.bloco === null || it.bloco === undefined ? '' : it.bloco).trim();
-          const novo = !atual || atual.cod !== cod || atual.bloco !== bloco || atual.vistos.has(desc);
+          const n_bloco = Number(String(bloco).replace(',', '.')) || 0;
+          // sem bloco (0 ou vazio): uma única linha por QQP; com bloco: uma linha por QQP dentro de cada bloco
+          let novo = !atual || atual.cod !== cod || atual.bloco !== bloco || atual.vistos.has(desc);
+          if (!n_bloco) {
+            const ja = blocos.find(b => !b.n_bloco && b.cod === cod);
+            if (ja) {
+              atual = ja;
+              novo = false;
+            } else novo = true;
+          }
           if (novo) {
             const q = qqp[cod] || {};
             atual = {
@@ -7312,7 +7354,7 @@
           const campo = (rot, val, extra = '') =>
             `<div class="op_campo"><div class="op_rot">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val)}${extra}</div></div>`;
           const rev = p.rev === undefined || p.rev === null ? '' : String(p.rev);
-          const chip = rev !== '' ? `<span class="op_chip">${esc_pdf(rev)}</span>` : '';
+          const chip = /\d/.test(rev) ? `<span class="op_chip">${esc_pdf(rev)}</span>` : ''; // só quando há revisão (REV_01, REV_02…)
           d.innerHTML =
             `<div class="op_col op_col1">${campo('Local:', p.local)}${campo('Serviço:', p.servico)}<div class="op_obs">${campo('Observações:', p.obs)}</div></div>` +
             `<div class="op_col op_col2">${campo('Nº do orçamento:', p.id, chip)}${campo('Área/Local:', p.area)}${campo('Solicitante:', p.solicitante)}${campo(
@@ -7367,7 +7409,15 @@
         blocos.forEach((b, i) => {
           const l = linha(
             COLS_PLANILHA,
-            cel(b.n) + cel(b.cod) + cel(b.descricao, 'op_esq') + cel(f2(b.qtd)) + cel(b.unidade) + rs(b.preco) + rs(b.valor),
+            cel(b.n) +
+              cel(b.cod) +
+              (b.n_bloco
+                ? `<div class="op_c op_esq"><span class="op_bola" style="background:${cor_bloco(b.n_bloco).fundo}"></span>${sem_quebra(b.descricao)}</div>`
+                : cel(b.descricao, 'op_esq')) +
+              cel(f2(b.qtd)) +
+              cel(b.unidade) +
+              rs(b.preco) +
+              rs(b.valor),
             i % 2 === 1
           );
           tab.append(l);
@@ -7379,6 +7429,25 @@
             tab.append(l);
           }
         });
+        // linha do Total: soma do R$ Total de todas as linhas
+        const soma = blocos.reduce((s, b) => s + (b.valor || 0), 0);
+        const lin_total = document.createElement('div');
+        lin_total.className = 'op_lin op_total';
+        lin_total.style.gridTemplateColumns = grade(COLS_PLANILHA);
+        lin_total.innerHTML =
+          '<div class="op_c op_total_rot" style="grid-column:1 / span 6">Total</div>' +
+          `<div class="op_c op_rs op_total_val"><span>R$</span><span>${f2(soma)}</span></div>`;
+        tab.after(lin_total);
+        if (!cabe()) {
+          lin_total.remove();
+          const ultima = tab.lastElementChild;
+          if (ultima && !ultima.classList.contains('op_cab')) ultima.remove();
+          if (tab.children.length === 1) tab.remove();
+          nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
+          tab = nova_tabela(COLS_PLANILHA, CAB_P);
+          if (ultima && !ultima.classList.contains('op_cab')) tab.append(ultima);
+          tab.after(lin_total);
+        }
         // assinaturas: sempre no fim da última folha da planilha (o mais baixo possível)
         if (!cabe(OP_ASSIN + 2)) nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
         pg.el.insertAdjacentHTML(
