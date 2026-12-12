@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.1.5</title>
+    <title>Gerência de campo | PHCode - 5.1.6</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2745,6 +2745,42 @@
         background: #fff;
         color: #222;
       }
+      .orc_pagina.oculto {
+        display: none;
+      }
+      /* Abas embaixo da folha, no estilo das abas de planilha */
+      .orc_abas {
+        flex: 0 0 auto;
+        display: flex;
+        gap: 2px;
+        padding: 0 10px;
+        border-top: 1px solid var(--borda);
+        background: var(--sup);
+      }
+      .orc_abas .orc_aba {
+        width: auto;
+        min-height: 0;
+        margin-top: -1px;
+        padding: 7px 16px;
+        border: 1px solid transparent;
+        border-top: 0;
+        border-radius: 0 0 8px 8px;
+        background: none;
+        color: var(--sub);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .orc_abas .orc_aba:hover {
+        color: var(--titulo);
+      }
+      .orc_abas .orc_aba.ativa {
+        background: #fff;
+        color: var(--cor);
+        border-color: var(--borda);
+        box-shadow: inset 0 -3px 0 var(--cor);
+      }
       .orc_item.visualizando,
       .orc_item.visualizando:hover {
         background: var(--cor_suave);
@@ -4796,7 +4832,16 @@
               <span id="orc_visual_titulo"></span>
               <button type="button" class="btn orc_btn_cinza" id="btn_orc_visual_fechar">Fechar</button>
             </div>
-            <div class="orc_folha" id="orc_folha"></div>
+            <div class="orc_folha" id="orc_folha">
+              <div class="orc_pagina" data-aba="orcamento"></div>
+              <div class="orc_pagina oculto" data-aba="memorial"></div>
+              <div class="orc_pagina oculto" data-aba="projeto"></div>
+            </div>
+            <div class="orc_abas" role="tablist">
+              <button type="button" class="orc_aba ativa" role="tab" aria-selected="true" data-aba="orcamento">Orçamento</button>
+              <button type="button" class="orc_aba" role="tab" aria-selected="false" data-aba="memorial">Memorial</button>
+              <button type="button" class="orc_aba" role="tab" aria-selected="false" data-aba="projeto">Projeto</button>
+            </div>
           </aside>
         </div>
       </div>
@@ -4953,7 +4998,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.1.6</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -6664,11 +6709,20 @@
       function abrir_visual_orc(o) {
         if (orc_visual_id === o.id) return fechar_visual_orc();
         orc_visual_id = o.id;
-        $('#orc_visual_titulo').textContent = o.id + (o.versao ? ' · V.' + o.versao : '');
-        $('#orc_folha').innerHTML = ''; // o modelo do PDF entra aqui depois
+        $('#orc_visual_titulo').textContent = o.id;
+        document.querySelectorAll('#orc_folha .orc_pagina').forEach(pg => (pg.innerHTML = '')); // o modelo do PDF entra aqui depois
         $('#orc_visual').classList.remove('oculto');
         ajustar_largura_visual();
         desenhar_orc();
+      }
+      function trocar_aba_visual(aba) {
+        document.querySelectorAll('#orc_visual .orc_aba').forEach(b => {
+          const sim = b.dataset.aba === aba;
+          b.classList.toggle('ativa', sim);
+          b.setAttribute('aria-selected', sim);
+        });
+        document.querySelectorAll('#orc_folha .orc_pagina').forEach(pg => pg.classList.toggle('oculto', pg.dataset.aba !== aba));
+        $('#orc_folha').scrollTop = 0;
       }
       function fechar_visual_orc() {
         orc_visual_id = '';
@@ -8167,6 +8221,7 @@
         });
         $('#btn_orc_atualizar').addEventListener('click', () => buscar_orcamentos(false));
         $('#btn_orc_visual_fechar').addEventListener('click', fechar_visual_orc);
+        document.querySelectorAll('#orc_visual .orc_aba').forEach(b => b.addEventListener('click', () => trocar_aba_visual(b.dataset.aba)));
         $('#btn_orc_colunas').addEventListener('click', () => {
           const p = $('#orc_colunas'),
             abrir = p.classList.contains('oculto');
