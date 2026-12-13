@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.8.0</title>
+    <title>Gerência de campo | PHCode - 5.8.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6271,6 +6271,11 @@
             <span><strong>Calculadora de QQP</strong><small>Calcular o QQP do orçamento</small></span>
             <span class="seta">›</span>
           </button>
+          <button type="button" class="menu_item" data-ir="orcMaterial">
+            <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 17.5 17.5 3 21 6.5 6.5 21zM7 13.5l2 2M10 10.5l2 2M13 7.5l2 2"></path></svg></span>
+            <span><strong>Calculadora de material</strong><small>Peso, área de peça e área de pintura</small></span>
+            <span class="seta">›</span>
+          </button>
         </div>
       </div>
 
@@ -6465,6 +6470,13 @@
         </div>
       </div>
 
+      <div class="tela oculto" id="tela_orc_material">
+        <div class="secao_head">Calculadora de material<small>Em breve.</small></div>
+        <div class="card">
+          <p style="margin: 0"><b>Esta área está em desenvolvimento.</b></p>
+        </div>
+      </div>
+
       <div class="tela oculto" id="tela_lote">
         <div class="lote_grade">
           <div class="lote_col lote_esq">
@@ -6603,7 +6615,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.8.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.8.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12151,6 +12163,7 @@
         orcFeitos: '#tela_orc_feitos',
         orcPendentes: '#tela_orc_pendentes',
         orcQqp: '#tela_orc_qqp',
+        orcMaterial: '#tela_orc_material',
         lote: '#tela_lote'
       };
       const TITULOS = {
@@ -12172,6 +12185,7 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
+        orcMaterial: 'Calculadora de material',
         lote: 'Visualizar RDOs'
       };
       let tela_atual = 'inicio';
@@ -12192,6 +12206,7 @@
         orcFeitos: 'orcamentos',
         orcPendentes: 'orcamentos',
         orcQqp: 'orcamentos',
+        orcMaterial: 'orcamentos',
         lote: 'inicio',
         detalhe: 'enviados',
         visNova: 'visitas',
