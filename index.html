@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.6.2</title>
+    <title>Gerência de campo | PHCode - 5.7.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2792,6 +2792,478 @@
         -webkit-user-select: none;
         user-select: none;
       }
+      /* ===== Novo orçamento ===== */
+      @media (min-width: 900px) {
+        body.tela_on_ativa.tela_larga_ativa .wrap {
+          max-width: 1180px;
+        }
+      }
+      .on_card {
+        padding: 16px;
+      }
+      .on_tit {
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cor);
+      }
+      .on_grade {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px 14px;
+        margin-top: 12px;
+      }
+      @media (min-width: 640px) {
+        .on_grade {
+          grid-template-columns: 1fr 1fr;
+        }
+        .on_grade .on_largo {
+          grid-column: 1 / -1;
+        }
+      }
+      .on_campo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .on_campo > span {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--sub);
+      }
+      .on_campo textarea {
+        min-height: 64px;
+      }
+      .on_campo input[type='date'] {
+        max-width: none;
+      }
+      .on_desc_topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .on_acoes_topo {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .on_btn {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--campo);
+        background: var(--card);
+        color: var(--laranja_esc);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .on_btn:hover {
+        border-color: var(--laranja_esc);
+      }
+      .on_btn.verde {
+        color: var(--cor);
+      }
+      .on_btn.verde:hover {
+        border-color: var(--cor);
+      }
+      .on_btn.leve {
+        border-color: transparent;
+        color: var(--sub);
+        padding: 6px 8px;
+      }
+      .on_btn.leve:hover {
+        color: var(--erro);
+        border-color: transparent;
+      }
+      .on_ajuda {
+        font-size: 13px;
+        color: var(--sub);
+        margin: 8px 0 12px;
+      }
+      /* barrinhas para arrastar */
+      .on_alca {
+        flex: none;
+        width: 22px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        color: var(--sub);
+        cursor: grab;
+        touch-action: none;
+        border-radius: 6px;
+        opacity: 0.75;
+      }
+      .on_alca:hover {
+        background: var(--cor_suave);
+        opacity: 1;
+      }
+      .on_alca svg {
+        width: 14px;
+        height: 14px;
+      }
+      /* blocos */
+      .on_bloco {
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .on_bloco.geral {
+        border-style: dashed;
+      }
+      .on_bloco_cab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        background: var(--on_cor, var(--cor_suave));
+        flex-wrap: wrap;
+        cursor: pointer;
+      }
+      .on_bloco.geral .on_bloco_cab {
+        background: transparent;
+      }
+      .on_bloco_n {
+        flex: none;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.08);
+        color: var(--on_cor_txt, var(--titulo));
+      }
+      .on_bloco_titulo {
+        flex: 1 1 200px;
+        min-width: 0;
+        font: inherit;
+        font-weight: 700;
+        color: var(--on_cor_txt, var(--titulo));
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 6px 8px;
+        min-height: 0 !important;
+      }
+      .on_bloco_titulo:hover,
+      .on_bloco_titulo:focus {
+        background: rgba(255, 255, 255, 0.7);
+        border-color: var(--campo);
+        color: #333;
+      }
+      .on_bloco_tit_geral {
+        flex: 1 1 auto;
+        font-weight: 700;
+        color: var(--titulo);
+        padding: 6px 2px;
+      }
+      .on_sub {
+        font-size: 13px;
+        color: var(--on_cor_txt, var(--sub));
+        white-space: nowrap;
+      }
+      .on_sub b {
+        color: var(--on_cor_txt, var(--titulo));
+      }
+      .on_seta {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: none;
+        color: var(--on_cor_txt, var(--sub));
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.15s;
+      }
+      .fechado > .on_bloco_cab .on_seta,
+      .fechado > .on_linha_cab .on_seta {
+        transform: rotate(-90deg);
+      }
+      .on_bloco.fechado > .on_linhas,
+      .on_linha.fechado > .on_itens,
+      .on_bloco.fechado > .on_bloco_pe,
+      .on_linha.fechado > .on_linha_pe {
+        display: none;
+      }
+      .on_linhas {
+        padding: 8px;
+        min-height: 44px;
+      }
+      .on_bloco_pe,
+      .on_linha_pe {
+        padding: 0 10px 10px;
+      }
+      .on_vazio {
+        font-size: 13px;
+        color: var(--sub);
+        padding: 8px 6px;
+      }
+      /* linhas da QQP */
+      .on_linha {
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        background: var(--card);
+        margin-bottom: 8px;
+      }
+      .on_linha_cab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        flex-wrap: wrap;
+        cursor: pointer;
+      }
+      .on_n {
+        flex: none;
+        min-width: 30px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--cor);
+        text-align: center;
+      }
+      .on_qqp {
+        flex: 1 1 260px;
+        min-width: 0;
+        position: relative;
+      }
+      .on_qqp_chip {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        width: 100%;
+        font: inherit;
+        text-align: left;
+        border: 1px solid transparent;
+        background: none;
+        border-radius: 8px;
+        padding: 4px 8px;
+        cursor: pointer;
+        color: var(--titulo);
+      }
+      .on_qqp_chip:hover {
+        border-color: var(--campo);
+      }
+      .on_qqp_chip b {
+        font-size: 14px;
+      }
+      .on_qqp_chip small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      input.on_qqp_busca {
+        min-height: 38px;
+        padding: 7px 10px;
+      }
+      .on_linha_tot {
+        flex: none;
+        text-align: right;
+        font-size: 13px;
+        color: var(--sub);
+        line-height: 1.3;
+      }
+      .on_linha_tot b {
+        display: block;
+        font-size: 15px;
+        color: var(--titulo);
+      }
+      .on_linha_acoes {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .on_itens {
+        border-top: 1px solid var(--borda);
+        padding: 6px 8px 4px;
+        min-height: 40px;
+      }
+      /* itens */
+      .on_item {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--borda);
+        flex-wrap: wrap;
+      }
+      .on_item:last-child {
+        border-bottom: 0;
+      }
+      .on_item .on_alca,
+      .on_item .on_n {
+        align-self: center;
+      }
+      .on_item .on_n {
+        font-weight: 700;
+        color: var(--sub);
+      }
+      .on_item_campo {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .on_item_campo small {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      .on_item_campo input {
+        min-height: 38px !important;
+        padding: 7px 9px !important;
+      }
+      .on_item_campo.desc {
+        flex: 1 1 240px;
+      }
+      .on_item_campo.num {
+        flex: 0 0 104px;
+      }
+      .on_item_campo.num input {
+        text-align: right;
+      }
+      .on_item_tot {
+        flex: 0 0 110px;
+        text-align: right;
+        font-size: 12px;
+        color: var(--sub);
+        align-self: center;
+      }
+      .on_item_tot b {
+        display: block;
+        font-size: 15px;
+        color: var(--titulo);
+      }
+      .on_item_acoes {
+        display: flex;
+        gap: 2px;
+        align-self: center;
+      }
+      @media (max-width: 640px) {
+        .on_item_campo.num {
+          flex: 1 1 80px;
+        }
+        .on_item_campo.desc {
+          flex-basis: calc(100% - 70px);
+        }
+      }
+      /* busca da QQP */
+      .on_sug {
+        position: fixed;
+        z-index: 80;
+        max-height: 320px;
+        overflow-y: auto;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        padding: 6px;
+      }
+      .on_sug.oculto {
+        display: none;
+      }
+      .on_sug button {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        font: inherit;
+        text-align: left;
+        border: 0;
+        background: none;
+        border-radius: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+        color: var(--titulo);
+      }
+      .on_sug button.ativo,
+      .on_sug button:hover {
+        background: var(--cor_suave);
+      }
+      .on_sug_cod {
+        flex: none;
+        min-width: 46px;
+        font-weight: 800;
+        color: var(--cor);
+      }
+      .on_sug_txt {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .on_sug_txt small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .on_sug_msg {
+        padding: 10px;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      /* arrastar */
+      .on_lugar {
+        border: 2px dashed var(--cor);
+        border-radius: 10px;
+        background: var(--cor_suave);
+        margin-bottom: 8px;
+      }
+      .on_fantasma {
+        position: fixed !important;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0.92;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25);
+        background: var(--card);
+        border-radius: 10px;
+      }
+      .on_fantasma::after {
+        content: 'Cópia';
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--laranja_esc);
+        border-radius: 999px;
+        padding: 2px 10px;
+        display: none;
+      }
+      .on_fantasma.copia::after {
+        display: block;
+      }
+      body.on_arrastando,
+      body.on_arrastando * {
+        cursor: grabbing !important;
+        -webkit-user-select: none !important;
+        user-select: none !important;
+      }
+      .on_total_barra {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        border-radius: var(--raio);
+        background: var(--cor);
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.12);
+      }
+      .on_total_barra strong {
+        font-size: 20px;
+      }
       /* ---- Visualizar planilha (layout do Excel) ---- */
       .orc_planilha {
         display: none;
@@ -5420,9 +5892,42 @@
       </div>
 
       <div class="tela oculto" id="tela_orc_novo">
-        <div class="secao_head">Novo orçamento<small>Em breve.</small></div>
-        <div class="card">
-          <p style="margin: 0"><b>Esta área está em desenvolvimento.</b></p>
+        <div class="aviso oculto" id="aviso_on_rasc">
+          <span>Recuperamos o orçamento que você estava montando neste aparelho.</span>
+          <button type="button" id="btn_on_descartar">Começar outro</button>
+        </div>
+        <div class="card on_card">
+          <div class="on_tit">Dados do orçamento</div>
+          <div class="on_grade">
+            <label class="on_campo on_largo"><span>Local</span><input type="text" id="on_local" data-dado="local" placeholder="Título do orçamento" /></label>
+            <label class="on_campo on_largo"><span>Serviço</span><input type="text" id="on_servico" data-dado="servico" /></label>
+            <label class="on_campo on_largo"><span>Observações</span><textarea id="on_obs" data-dado="obs" rows="2"></textarea></label>
+            <label class="on_campo"><span>Área/Local</span><input type="text" id="on_area" data-dado="area" list="on_lista_areas" /></label>
+            <label class="on_campo"><span>Solicitante</span><input type="text" id="on_solicitante" data-dado="solicitante" list="on_lista_solic" /></label>
+            <label class="on_campo"><span>Data da visita</span><input type="date" id="on_visita" data-dado="visita" /></label>
+            <label class="on_campo"><span>Data de envio</span><input type="date" id="on_envio" data-dado="envio" /></label>
+          </div>
+          <datalist id="on_lista_areas"></datalist>
+          <datalist id="on_lista_solic"></datalist>
+        </div>
+        <div class="card on_card">
+          <div class="on_desc_topo">
+            <div class="on_tit">Descrição detalhada</div>
+            <div class="on_acoes_topo">
+              <button type="button" class="on_btn" id="btn_on_bloco">+ Bloco</button>
+              <button type="button" class="on_btn" id="btn_on_abrir">Abrir tudo</button>
+              <button type="button" class="on_btn" id="btn_on_fechar">Fechar tudo</button>
+            </div>
+          </div>
+          <p class="on_ajuda">
+            Em cada linha, digite o número da linha da QQP ou parte da descrição (ex.: JAT) e escolha na lista. Arraste pelas
+            duas barrinhas para mudar a ordem; segurando Ctrl ao arrastar, você solta uma cópia.
+          </p>
+          <div id="on_blocos" data-lista="blocos"></div>
+        </div>
+        <div class="on_total_barra">
+          <span>Total do orçamento</span>
+          <strong id="on_total">R$ 0,00</strong>
         </div>
       </div>
 
@@ -5689,7 +6194,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.6.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10251,6 +10756,616 @@
       }
 
       /* ---------- Telas ---------- */
+      /* ===================== NOVO ORÇAMENTO =====================
+       * Dados do orçamento + descrição detalhada em blocos → linhas da QQP → itens.
+       * O que está sendo montado fica guardado neste aparelho (rascunho) até ser enviado.
+       */
+      const CHAVE_ON = 'kw_orc_novo_v1',
+        CHAVE_QQP = 'kw_qqp_v1';
+      let on = null; // orçamento sendo montado
+      let on_qqp = { lista: [], mapa: {}, areas: [], solicitantes: [], carregada: false, erro: '' };
+      const on_id = () => Math.random().toString(36).slice(2, 10);
+      const on_vazio = () => ({
+        dados: { local: '', servico: '', obs: '', area: '', solicitante: '', visita: '', envio: '' },
+        blocos: [{ id: on_id(), geral: 1, titulo: '', aberto: 1, linhas: [] }]
+      });
+      const on_item_novo = () => ({ id: on_id(), desc: '', qtd: '', qpu: '', dias: '' });
+      const on_linha_nova = () => ({ id: on_id(), cod: '', aberto: 1, itens: [] });
+      const ALCA_SVG =
+        '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+      // número digitado: aceita 1.234,5 e 1234.5
+      const on_num = t => {
+        t = String(t === null || t === undefined ? '' : t).trim();
+        if (!t) return 0;
+        const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
+        return isFinite(n) ? n : 0;
+      };
+      const on_fmt = (n, c = 2) => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+      const on_rs = n => 'R$ ' + on_fmt(n);
+      const on_cod_chave = c => String(c || '').replace(/\./g, '').trim();
+      const on_qqp_de = cod => on_qqp.mapa[on_cod_chave(cod)] || null;
+      // campos de cada item conforme a unidade da linha da QQP
+      function on_campos(unid) {
+        const u = String(unid || '').trim();
+        if (u === 'HH' || u === 'HE')
+          return [
+            ['qtd', 'Qtd. colabs.'],
+            ['dias', 'Qtd. dias'],
+            ['qpu', 'Horas/dia']
+          ];
+        const por = { KG: 'Kg por unid.', M: 'Mts por unid.', 'M²': 'M² por unid.' }[u];
+        if (por)
+          return [
+            ['qtd', 'Qtd.'],
+            ['qpu', por]
+          ];
+        return [['qtd', 'Qtd.']];
+      }
+      function on_total_item(it, unid) {
+        const c = on_campos(unid).map(x => x[0]);
+        return c.reduce((p, k) => p * on_num(it[k]), 1);
+      }
+      function on_total_linha(l) {
+        const q = on_qqp_de(l.cod);
+        const qtd = l.itens.reduce((s, it) => s + on_total_item(it, q && q.unidade), 0);
+        return { qtd, valor: q ? qtd * q.preco : 0, unid: q ? q.unidade : '' };
+      }
+      const on_total_bloco = b => b.linhas.reduce((s, l) => s + on_total_linha(l).valor, 0);
+      const on_total_geral = () => on.blocos.reduce((s, b) => s + on_total_bloco(b), 0);
+
+      // ---------- guardar / carregar ----------
+      let on_tempo_salvar = 0;
+      const on_gravar = () => {
+        clearTimeout(on_tempo_salvar);
+        on_tempo_salvar = 0;
+        if (on) armazenar.set(CHAVE_ON, JSON.stringify(on));
+      };
+      // digitação grava logo depois de uma pausa; mudanças de estrutura gravam na hora
+      function on_salvar(ja) {
+        clearTimeout(on_tempo_salvar);
+        if (ja) return on_gravar();
+        on_tempo_salvar = setTimeout(on_gravar, 300);
+      }
+      window.addEventListener('pagehide', () => on_tempo_salvar && on_gravar());
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && on_tempo_salvar && on_gravar());
+      function on_tem_conteudo(o) {
+        return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || (!b.geral && b.titulo)));
+      }
+      function abrir_orc_novo() {
+        if (!on) {
+          let r = null;
+          try {
+            r = JSON.parse(armazenar.get(CHAVE_ON) || 'null');
+          } catch (e) {}
+          on = r && r.blocos && r.dados ? r : on_vazio();
+          $('#aviso_on_rasc').classList.toggle('oculto', !on_tem_conteudo(r));
+        }
+        on_preencher_dados();
+        on_render();
+        on_carregar_qqp();
+      }
+      function on_preencher_dados() {
+        document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
+      }
+      async function on_carregar_qqp() {
+        if (!on_qqp.carregada) {
+          try {
+            const g = JSON.parse(armazenar.get(CHAVE_QQP) || 'null');
+            if (g && g.qqp) on_usar_qqp(g);
+          } catch (e) {}
+        }
+        try {
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=qqp&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok || !Array.isArray(d.qqp)) throw new Error(d.erro || 'resposta sem a QQP');
+          armazenar.set(CHAVE_QQP, JSON.stringify({ qqp: d.qqp, areas: d.areas || [], solicitantes: d.solicitantes || [], em: Date.now() }));
+          on_usar_qqp(d);
+          on_qqp.erro = '';
+        } catch (e) {
+          if (!on_qqp.carregada) on_qqp.erro = 'Não foi possível carregar as linhas da QQP agora. Confira a conexão e tente de novo.';
+        }
+      }
+      function on_usar_qqp(d) {
+        on_qqp.lista = d.qqp.map(q => Object.assign({}, q, { busca: sem_acento(q.cod + ' ' + q.descricao + ' ' + q.unidade + ' ' + q.area).toLowerCase() }));
+        on_qqp.mapa = {};
+        on_qqp.lista.forEach(q => (on_qqp.mapa[on_cod_chave(q.cod)] = q));
+        on_qqp.areas = d.areas || [];
+        on_qqp.solicitantes = d.solicitantes || [];
+        on_qqp.carregada = true;
+        $('#on_lista_areas').innerHTML = on_qqp.areas.map(a => `<option value="${esc_pdf(a)}"></option>`).join('');
+        $('#on_lista_solic').innerHTML = on_qqp.solicitantes.map(a => `<option value="${esc_pdf(a)}"></option>`).join('');
+        if (tela_atual === 'orcNovo' && !document.querySelector('#on_blocos input:focus')) on_render();
+        else on_atualizar_totais();
+      }
+
+      // ---------- desenhar ----------
+      function on_html_item(it, n, k, unid) {
+        const campos = on_campos(unid);
+        const tot = on_total_item(it, unid);
+        return (
+          `<div class="on_item" data-id="${it.id}">` +
+          `<span class="on_alca" data-arrasta="item" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span>` +
+          `<span class="on_n">${n}.${k}</span>` +
+          `<label class="on_item_campo desc"><small>Descrição do item</small><input type="text" data-campo="desc" value="${esc_pdf(it.desc)}" placeholder="Ex.: Chapa circular de topo" /></label>` +
+          campos
+            .map(([c, r]) => `<label class="on_item_campo num"><small>${r}</small><input type="text" inputmode="decimal" data-campo="${c}" value="${esc_pdf(it[c])}" /></label>`)
+            .join('') +
+          `<div class="on_item_tot"><small>Total</small><b data-tot-item>${on_fmt(tot)}</b>${unid ? esc_pdf(unid) : ''}</div>` +
+          `<div class="on_item_acoes"><button type="button" class="on_btn leve" data-ac="dup_item">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_item">Remover</button></div>` +
+          `</div>`
+        );
+      }
+      function on_html_linha(l, n) {
+        const q = on_qqp_de(l.cod);
+        const t = on_total_linha(l);
+        const qqp = l.cod && !l.buscando
+          ? `<button type="button" class="on_qqp_chip" data-ac="trocar_qqp" title="Trocar a linha da QQP"><b>${esc_pdf(l.cod)} · ${esc_pdf(q ? q.descricao : 'Linha não encontrada na QQP')}</b>${
+              q ? `<small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)} por ${esc_pdf(q.unidade)}${q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''}</small>` : ''
+            }</button>`
+          : `<input type="text" class="on_qqp_busca" data-busca="${l.id}" placeholder="Nº da linha da QQP ou parte da descrição (ex.: JAT)" autocomplete="off" />`;
+        return (
+          `<div class="on_linha${l.aberto ? '' : ' fechado'}" data-id="${l.id}">` +
+          `<div class="on_linha_cab" data-ac="abrir">` +
+          `<span class="on_alca" data-arrasta="linha" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span>` +
+          `<span class="on_n">${n}</span>` +
+          `<div class="on_qqp">${qqp}</div>` +
+          `<div class="on_linha_tot" data-tot-linha>${on_html_tot_linha(t, l)}</div>` +
+          `<div class="on_linha_acoes"><button type="button" class="on_btn verde" data-ac="add_item">+ Item</button><button type="button" class="on_btn leve" data-ac="dup_linha">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_linha">Remover</button></div>` +
+          `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
+          `</div>` +
+          `<div class="on_itens" data-lista="itens" data-pai="${l.id}">` +
+          (l.itens.length
+            ? l.itens.map((it, k) => on_html_item(it, n, k + 1, t.unid)).join('')
+            : `<div class="on_vazio">${l.cod ? 'Nenhum item. Use “+ Item”.' : 'Escolha a linha da QQP para lançar os itens.'}</div>`) +
+          `</div></div>`
+        );
+      }
+      const on_html_tot_linha = (t, l) =>
+        `<span>${on_fmt(t.qtd)} ${esc_pdf(t.unid)} · ${l.itens.length} ${l.itens.length === 1 ? 'item' : 'itens'}</span><b>${on_rs(t.valor)}</b>`;
+      function on_render() {
+        if (!on) return;
+        // guarda o campo em foco para devolver depois de redesenhar
+        const a = document.activeElement;
+        const foco = a && a.closest && a.closest('#on_blocos') ? { id: (a.closest('[data-id]') || {}).dataset?.id, campo: a.dataset.campo || (a.dataset.busca ? 'busca' : a.classList.contains('on_bloco_titulo') ? 'titulo' : ''), s: a.selectionStart, e: a.selectionEnd } : null;
+        let n = 0,
+          nb = 0;
+        const h = on.blocos
+          .map(b => {
+            const cor = b.geral ? null : cor_bloco(++nb);
+            const estilo = cor ? ` style="--on_cor:${cor.fundo};--on_cor_txt:${cor.titulo === '#ffffff' ? '#ffffff' : '#34393d'}"` : '';
+            const linhas = b.linhas.map(l => on_html_linha(l, ++n)).join('');
+            return (
+              `<div class="on_bloco${b.geral ? ' geral' : ''}${b.aberto ? '' : ' fechado'}" data-id="${b.id}"${estilo}>` +
+              `<div class="on_bloco_cab" data-ac="abrir">` +
+              (b.geral
+                ? `<span class="on_bloco_tit_geral">Itens sem bloco</span>`
+                : `<span class="on_alca" data-arrasta="bloco" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span><span class="on_bloco_n">Bloco ${nb}</span><input type="text" class="on_bloco_titulo" value="${esc_pdf(b.titulo)}" placeholder="Título do bloco" />`) +
+              `<span class="on_sub" data-tot-bloco>${b.linhas.length} ${b.linhas.length === 1 ? 'linha' : 'linhas'} · <b>${on_rs(on_total_bloco(b))}</b></span>` +
+              `<button type="button" class="on_btn verde" data-ac="add_linha">+ Linha da QQP</button>` +
+              (b.geral ? '' : `<button type="button" class="on_btn leve" data-ac="editar_titulo">Editar título</button><button type="button" class="on_btn leve" data-ac="dup_bloco">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_bloco">Remover</button>`) +
+              `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
+              `</div>` +
+              `<div class="on_linhas" data-lista="linhas" data-pai="${b.id}">${linhas || `<div class="on_vazio">${b.geral ? 'Linhas que não pertencem a nenhum bloco.' : 'Nenhuma linha neste bloco.'} Use “+ Linha da QQP” ou arraste uma linha para cá.</div>`}</div>` +
+              `</div>`
+            );
+          })
+          .join('');
+        $('#on_blocos').innerHTML = h;
+        $('#on_total').textContent = on_rs(on_total_geral());
+        if (foco && foco.id) {
+          const el = document.querySelector(`#on_blocos [data-id="${foco.id}"]`);
+          const alvo =
+            el &&
+            (foco.campo === 'busca'
+              ? el.querySelector('.on_qqp_busca')
+              : foco.campo === 'titulo'
+                ? el.querySelector('.on_bloco_titulo')
+                : el.querySelector(`:scope > label [data-campo="${foco.campo}"], [data-campo="${foco.campo}"]`));
+          if (alvo) {
+            alvo.focus();
+            try {
+              alvo.setSelectionRange(foco.s, foco.e);
+            } catch (e) {}
+          }
+        }
+      }
+      // atualiza só os números (sem redesenhar, para não perder o que está sendo digitado)
+      function on_atualizar_totais() {
+        if (!on) return;
+        on.blocos.forEach(b => {
+          const eb = document.querySelector(`#on_blocos .on_bloco[data-id="${b.id}"]`);
+          if (!eb) return;
+          const sb = eb.querySelector('[data-tot-bloco]');
+          if (sb) sb.innerHTML = `${b.linhas.length} ${b.linhas.length === 1 ? 'linha' : 'linhas'} · <b>${on_rs(on_total_bloco(b))}</b>`;
+          b.linhas.forEach(l => {
+            const el = eb.querySelector(`.on_linha[data-id="${l.id}"]`);
+            if (!el) return;
+            const t = on_total_linha(l);
+            el.querySelector('[data-tot-linha]').innerHTML = on_html_tot_linha(t, l);
+            l.itens.forEach(it => {
+              const ei = el.querySelector(`.on_item[data-id="${it.id}"] [data-tot-item]`);
+              if (ei) ei.textContent = on_fmt(on_total_item(it, t.unid));
+            });
+          });
+        });
+        $('#on_total').textContent = on_rs(on_total_geral());
+      }
+
+      // ---------- achar no modelo ----------
+      function on_achar(id) {
+        for (const b of on.blocos) {
+          if (b.id === id) return { tipo: 'bloco', obj: b, lista: on.blocos };
+          for (const l of b.linhas) {
+            if (l.id === id) return { tipo: 'linha', obj: l, lista: b.linhas, pai: b };
+            for (const it of l.itens) if (it.id === id) return { tipo: 'item', obj: it, lista: l.itens, pai: l };
+          }
+        }
+        return null;
+      }
+      // cópia com ids novos
+      const on_copiar = o => {
+        const c = JSON.parse(JSON.stringify(o));
+        const novo = x => {
+          x.id = on_id();
+          (x.linhas || []).forEach(novo);
+          (x.itens || []).forEach(novo);
+        };
+        novo(c);
+        delete c.geral;
+        return c;
+      };
+
+      // ---------- ações ----------
+      function on_acao(ac, el) {
+        const alvo = el.closest('[data-id]');
+        const ach = alvo ? on_achar(alvo.dataset.id) : null;
+        if (!ach) return;
+        const o = ach.obj,
+          i = ach.lista.indexOf(o);
+        let focar = null;
+        if (ac === 'abrir') o.aberto = o.aberto ? 0 : 1;
+        else if (ac === 'add_linha') {
+          const l = on_linha_nova();
+          o.linhas.push(l);
+          o.aberto = 1;
+          focar = () => document.querySelector(`#on_blocos [data-busca="${l.id}"]`);
+        } else if (ac === 'add_item') {
+          const it = on_item_novo();
+          o.itens.push(it);
+          o.aberto = 1;
+          focar = () => document.querySelector(`#on_blocos .on_item[data-id="${it.id}"] [data-campo="desc"]`);
+        } else if (ac === 'trocar_qqp') {
+          o.buscando = 1;
+          focar = () => document.querySelector(`#on_blocos [data-busca="${o.id}"]`);
+        } else if (ac === 'editar_titulo') {
+          const t = alvo.querySelector('.on_bloco_titulo');
+          if (t) {
+            t.focus();
+            t.select();
+          }
+          return;
+        } else if (ac === 'dup_item' || ac === 'dup_linha' || ac === 'dup_bloco') ach.lista.splice(i + 1, 0, on_copiar(o));
+        else if (ac === 'rem_item') ach.lista.splice(i, 1);
+        else if (ac === 'rem_linha') {
+          if (o.itens.length && !confirm('Remover esta linha da QQP e os itens dela?')) return;
+          ach.lista.splice(i, 1);
+        } else if (ac === 'rem_bloco') {
+          if (o.linhas.length && !confirm('Remover este bloco? As linhas dele vão para “Itens sem bloco”.')) return;
+          on.blocos[0].linhas.push(...o.linhas);
+          ach.lista.splice(i, 1);
+        }
+        on_render();
+        on_salvar(1);
+        if (focar) {
+          const f = focar();
+          if (f) f.focus();
+        }
+      }
+      function on_escolher_qqp(linha_id, q) {
+        const ach = on_achar(linha_id);
+        if (!ach) return;
+        const l = ach.obj;
+        l.cod = q.cod;
+        delete l.buscando;
+        l.aberto = 1;
+        if (!l.itens.length) l.itens.push(on_item_novo());
+        on_fechar_sug();
+        on_render();
+        on_salvar(1);
+        const f = document.querySelector(`#on_blocos .on_linha[data-id="${l.id}"] .on_item [data-campo="desc"]`);
+        if (f) f.focus();
+      }
+
+      // ---------- busca da QQP ----------
+      let on_sug_el = null,
+        on_sug_ativo = 0,
+        on_sug_res = [],
+        on_sug_input = null;
+      function on_buscar_qqp(t) {
+        const q = sem_acento(t).toLowerCase().trim();
+        if (!q) return on_qqp.lista.slice(0, 50);
+        const cod = q.replace(/\./g, '');
+        const pal = q.split(/\s+/).filter(Boolean);
+        const res = [];
+        on_qqp.lista.forEach(x => {
+          const c = on_cod_chave(x.cod);
+          const d = sem_acento(x.descricao).toLowerCase();
+          let p = -1;
+          if (/^\d+$/.test(cod) && c === cod) p = 0;
+          else if (/^\d+$/.test(cod) && c.startsWith(cod)) p = 1;
+          else if (pal.every(w => x.busca.includes(w))) p = d.startsWith(pal[0]) ? 2 : 3;
+          if (p >= 0) res.push([p, x]);
+        });
+        res.sort((a, b) => a[0] - b[0] || Number(on_cod_chave(a[1].cod)) - Number(on_cod_chave(b[1].cod)));
+        return res.slice(0, 50).map(r => r[1]);
+      }
+      function on_mostrar_sug(input) {
+        if (!on_sug_el) {
+          on_sug_el = document.createElement('div');
+          on_sug_el.className = 'on_sug oculto';
+          document.body.append(on_sug_el);
+          on_sug_el.addEventListener('pointerdown', ev => ev.preventDefault()); // não tira o foco do campo
+          on_sug_el.addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-i]');
+            if (b && on_sug_input) on_escolher_qqp(on_sug_input.dataset.busca, on_sug_res[+b.dataset.i]);
+          });
+        }
+        on_sug_input = input;
+        on_sug_res = on_buscar_qqp(input.value);
+        on_sug_ativo = 0;
+        if (!on_qqp.carregada)
+          on_sug_el.innerHTML = `<div class="on_sug_msg">${on_qqp.erro || 'Carregando as linhas da QQP…'}</div>`;
+        else if (!on_sug_res.length) on_sug_el.innerHTML = '<div class="on_sug_msg">Nenhuma linha da QQP encontrada.</div>';
+        else
+          on_sug_el.innerHTML = on_sug_res
+            .map(
+              (q, i) =>
+                `<button type="button" data-i="${i}"${i === 0 ? ' class="ativo"' : ''}><span class="on_sug_cod">${esc_pdf(q.cod)}</span><span class="on_sug_txt"><span>${esc_pdf(q.descricao)}</span><small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)}${
+                  q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''
+                }</small></span></button>`
+            )
+            .join('');
+        const r = input.getBoundingClientRect();
+        const w = Math.max(r.width, Math.min(520, window.innerWidth - 16));
+        on_sug_el.style.width = w + 'px';
+        on_sug_el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+        const baixo = window.innerHeight - r.bottom;
+        on_sug_el.classList.remove('oculto');
+        if (baixo < 220 && r.top > baixo) {
+          on_sug_el.style.top = '';
+          on_sug_el.style.bottom = window.innerHeight - r.top + 4 + 'px';
+          on_sug_el.style.maxHeight = Math.min(320, r.top - 12) + 'px';
+        } else {
+          on_sug_el.style.bottom = '';
+          on_sug_el.style.top = r.bottom + 4 + 'px';
+          on_sug_el.style.maxHeight = Math.min(320, baixo - 12) + 'px';
+        }
+      }
+      function on_fechar_sug() {
+        if (on_sug_el) on_sug_el.classList.add('oculto');
+        on_sug_input = null;
+      }
+      function on_marcar_sug(d) {
+        if (!on_sug_el || !on_sug_res.length) return;
+        on_sug_ativo = (on_sug_ativo + d + on_sug_res.length) % on_sug_res.length;
+        on_sug_el.querySelectorAll('button').forEach((b, i) => b.classList.toggle('ativo', i === on_sug_ativo));
+        const b = on_sug_el.querySelectorAll('button')[on_sug_ativo];
+        if (b) b.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- arrastar para reordenar (Ctrl solta uma cópia) ----------
+      function on_arrastar(ev, alca) {
+        if (ev.button !== 0) return;
+        const tipo = alca.dataset.arrasta;
+        const el = alca.closest(tipo === 'item' ? '.on_item' : tipo === 'linha' ? '.on_linha' : '.on_bloco');
+        const listas = [...document.querySelectorAll(`#tela_orc_novo [data-lista="${{ item: 'itens', linha: 'linhas', bloco: 'blocos' }[tipo]}"]`)];
+        if (!el || !listas.length) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        on_fechar_sug();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        const r = el.getBoundingClientRect();
+        let copia = ev.ctrlKey || ev.metaKey;
+        const fant = el.cloneNode(true);
+        fant.classList.add('on_fantasma');
+        fant.classList.toggle('copia', copia);
+        Object.assign(fant.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: Math.min(r.height, 220) + 'px', overflow: 'hidden', margin: 0 });
+        document.body.append(fant);
+        const lugar = document.createElement('div');
+        lugar.className = 'on_lugar';
+        lugar.style.height = Math.min(r.height, 120) + 'px';
+        el.after(lugar);
+        el.style.display = 'none';
+        document.body.classList.add('on_arrastando');
+        const y0 = ev.clientY,
+          x0 = ev.clientX;
+        let rolar = 0,
+          ult = ev;
+        const filhos = lista => [...lista.children].filter(c => c !== el && c !== lugar && c.dataset.id && !c.classList.contains('geral'));
+        const posicionar = e => {
+          fant.style.top = r.top + (e.clientY - y0) + 'px';
+          fant.style.left = r.left + (e.clientX - x0) * 0.25 + 'px';
+          // lista mais próxima do ponteiro (só as que estão abertas na tela)
+          let melhor = null,
+            dist = Infinity;
+          listas.forEach(l => {
+            const q = l.getBoundingClientRect();
+            if (!q.height) return;
+            const d = e.clientY < q.top ? q.top - e.clientY : e.clientY > q.bottom ? e.clientY - q.bottom : 0;
+            if (d < dist) (dist = d), (melhor = l);
+          });
+          if (!melhor) return;
+          const fs = filhos(melhor);
+          const antes = fs.find(c => {
+            const q = c.getBoundingClientRect();
+            return e.clientY < q.top + q.height / 2;
+          });
+          if (antes) melhor.insertBefore(lugar, antes);
+          else melhor.append(lugar);
+          // o bloco "Itens sem bloco" fica sempre em primeiro
+          if (tipo === 'bloco') {
+            const g = melhor.querySelector(':scope > .on_bloco.geral');
+            if (g && lugar.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) g.after(lugar);
+          }
+          const vazio = melhor.querySelector(':scope > .on_vazio');
+          if (vazio) vazio.style.display = 'none';
+        };
+        const passo_rolar = () => {
+          const m = 70;
+          const v = ult.clientY < m ? -(m - ult.clientY) / 3 : ult.clientY > window.innerHeight - m ? (ult.clientY - (window.innerHeight - m)) / 3 : 0;
+          if (v) {
+            window.scrollBy(0, v);
+            posicionar(ult);
+          }
+          rolar = requestAnimationFrame(passo_rolar);
+        };
+        rolar = requestAnimationFrame(passo_rolar);
+        const tecla = e => {
+          if (e.key === 'Control' || e.key === 'Meta') {
+            copia = e.type === 'keydown';
+            fant.classList.toggle('copia', copia);
+          }
+          if (e.key === 'Escape') fim(null, true);
+        };
+        const mover = e => {
+          ult = e;
+          if (e.ctrlKey !== undefined) {
+            copia = e.ctrlKey || e.metaKey;
+            fant.classList.toggle('copia', copia);
+          }
+          posicionar(e);
+        };
+        const fim = (e, cancelar) => {
+          cancelAnimationFrame(rolar);
+          window.removeEventListener('pointermove', mover);
+          window.removeEventListener('pointerup', soltar);
+          window.removeEventListener('pointercancel', cancelar_ev);
+          window.removeEventListener('keydown', tecla);
+          window.removeEventListener('keyup', tecla);
+          document.body.classList.remove('on_arrastando');
+          fant.remove();
+          const lista = lugar.parentElement;
+          const idx = lista ? filhos(lista).filter(c => c.compareDocumentPosition(lugar) & Node.DOCUMENT_POSITION_FOLLOWING).length : -1;
+          lugar.remove();
+          el.style.display = '';
+          if (cancelar || !lista) return on_render();
+          const ach = on_achar(el.dataset.id);
+          if (!ach) return on_render();
+          const destino = tipo === 'bloco' ? on.blocos : on_achar(lista.dataset.pai).obj[tipo === 'item' ? 'itens' : 'linhas'];
+          let pos = idx + (tipo === 'bloco' ? 1 : 0); // o bloco geral não aparece na contagem
+          if (copia) destino.splice(pos, 0, on_copiar(ach.obj));
+          else {
+            ach.lista.splice(ach.lista.indexOf(ach.obj), 1);
+            pos = Math.min(pos, destino.length);
+            destino.splice(pos, 0, ach.obj);
+          }
+          if (tipo !== 'bloco') on_achar(lista.dataset.pai).obj.aberto = 1;
+          on_render();
+          on_salvar(1);
+        };
+        const soltar = e => fim(e, false);
+        const cancelar_ev = e => fim(e, true);
+        window.addEventListener('pointermove', mover);
+        window.addEventListener('pointerup', soltar);
+        window.addEventListener('pointercancel', cancelar_ev);
+        window.addEventListener('keydown', tecla);
+        window.addEventListener('keyup', tecla);
+      }
+
+      // ---------- eventos ----------
+      (() => {
+        const tela = $('#tela_orc_novo');
+        tela.addEventListener('input', ev => {
+          const e = ev.target;
+          if (!on) return;
+          if (e.dataset.dado) {
+            on.dados[e.dataset.dado] = e.value;
+            return on_salvar();
+          }
+          if (e.dataset.busca) return on_mostrar_sug(e);
+          const ach = e.closest('[data-id]') ? on_achar(e.closest('[data-id]').dataset.id) : null;
+          if (!ach) return;
+          if (e.classList.contains('on_bloco_titulo')) ach.obj.titulo = e.value;
+          else if (e.dataset.campo) ach.obj[e.dataset.campo] = e.value;
+          on_atualizar_totais();
+          on_salvar();
+        });
+        tela.addEventListener('focusin', ev => {
+          if (ev.target.dataset && ev.target.dataset.busca) on_mostrar_sug(ev.target);
+        });
+        tela.addEventListener('focusout', ev => {
+          const e = ev.target;
+          if (e.dataset && e.dataset.busca) {
+            setTimeout(() => {
+              if (on_sug_input === e && document.activeElement !== e) on_fechar_sug();
+              // saiu da busca sem escolher: volta a mostrar a linha que já estava escolhida
+              const ach = on_achar(e.dataset.busca);
+              if (ach && ach.obj.buscando && document.activeElement !== e) {
+                delete ach.obj.buscando;
+                on_render();
+              }
+            }, 150);
+          }
+        });
+        tela.addEventListener('keydown', ev => {
+          const e = ev.target;
+          if (e.dataset && e.dataset.busca) {
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              on_marcar_sug(ev.key === 'ArrowDown' ? 1 : -1);
+            } else if (ev.key === 'Enter') {
+              ev.preventDefault();
+              if (on_sug_res[on_sug_ativo]) on_escolher_qqp(e.dataset.busca, on_sug_res[on_sug_ativo]);
+            } else if (ev.key === 'Escape') {
+              on_fechar_sug();
+              e.blur();
+            }
+          } else if (ev.key === 'Enter' && e.matches('#on_blocos input')) {
+            ev.preventDefault();
+            e.blur();
+          }
+        });
+        tela.addEventListener('pointerdown', ev => {
+          const alca = ev.target.closest('.on_alca');
+          if (alca) on_arrastar(ev, alca);
+        });
+        tela.addEventListener('click', ev => {
+          if (ev.target.closest('.on_alca, input, textarea, label')) return;
+          const b = ev.target.closest('[data-ac]');
+          if (b && b.closest('#on_blocos')) on_acao(b.dataset.ac, b);
+        });
+        $('#btn_on_bloco').addEventListener('click', () => {
+          const b = { id: on_id(), titulo: '', aberto: 1, linhas: [] };
+          on.blocos.push(b);
+          on_render();
+          on_salvar();
+          const t = document.querySelector(`#on_blocos .on_bloco[data-id="${b.id}"] .on_bloco_titulo`);
+          if (t) {
+            t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            t.focus();
+          }
+        });
+        const todos = v => {
+          on.blocos.forEach(b => {
+            b.aberto = v;
+            b.linhas.forEach(l => (l.aberto = v));
+          });
+          on_render();
+          on_salvar();
+        };
+        $('#btn_on_abrir').addEventListener('click', () => todos(1));
+        $('#btn_on_fechar').addEventListener('click', () => todos(0));
+        $('#btn_on_descartar').addEventListener('click', () => {
+          if (!confirm('Começar outro orçamento? O que estava montado neste aparelho será apagado.')) return;
+          on = on_vazio();
+          armazenar.del(CHAVE_ON);
+          $('#aviso_on_rasc').classList.add('oculto');
+          on_preencher_dados();
+          on_render();
+        });
+        window.addEventListener('scroll', () => on_sug_input && on_mostrar_sug(on_sug_input), { passive: true });
+        window.addEventListener('resize', () => on_sug_input && on_mostrar_sug(on_sug_input));
+      })();
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
@@ -10429,7 +11544,9 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo');
+        document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo');
+        if (tela !== 'orcNovo') on_fechar_sug();
         if (tela === 'orcFeitos') requestAnimationFrame(ajustar_altura_orc);
         Object.entries(TELAS).forEach(([k, sel]) => $(sel).classList.toggle('oculto', k !== tela));
         $('#barra').classList.toggle('oculto', tela === 'inicio');
@@ -10461,6 +11578,7 @@
         if (tela === 'visDet') render_vis_det();
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
+        if (tela === 'orcNovo') abrir_orc_novo();
         if (tela === 'visRel') {
           render_vis_rel();
           atualizar_vis_rel(false);
