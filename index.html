@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.10.1</title>
+    <title>Gerência de campo | PHCode - 5.11.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3661,6 +3661,10 @@
         flex-direction: column;
         gap: 14px;
       }
+      .cm_layout:not([data-modo='prop']) .cm_prop,
+      .cm_layout[data-modo='prop'] .cm_esq,
+      .cm_layout[data-modo='prop'] #cm_resultado,
+      .cm_layout[data-modo='prop'] .cm_lista,
       .cm_layout[data-modo='cad'] .cm_lista,
       .cm_layout[data-modo='cad'] #cm_qtd_campo,
       .cm_layout[data-modo='calc'] .cm_lista,
@@ -3758,7 +3762,8 @@
           min-height: 0;
           overflow-y: auto;
         }
-        .cm_layout[data-modo='lista'] .cm_lista {
+        .cm_layout[data-modo='lista'] .cm_lista,
+        .cm_layout[data-modo='prop'] .cm_prop {
           grid-column: 2 / 4;
         }
         .cm_esq {
@@ -4003,6 +4008,46 @@
       }
       .cm_editando b {
         word-break: break-word;
+      }
+      .cm_prop {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .cm_prop_st_cab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--titulo);
+        margin-bottom: 6px;
+      }
+      .cm_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .cm_chips button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--titulo);
+        cursor: pointer;
+      }
+      .cm_chips button.atual {
+        background: var(--cor);
+        border-color: var(--cor);
+        color: #fff;
+      }
+      .cm_tabela tfoot td {
+        font-weight: 800;
+        color: var(--titulo);
+        border-top: 2px solid var(--borda);
+        border-bottom: 0;
       }
       .cm_lista_topo {
         display: flex;
@@ -7063,6 +7108,10 @@
                 ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg
                 ><span><strong>Itens cadastrados</strong><small>Visualize e edite materiais já cadastrados</small></span></button
               >
+              <button type="button" data-cm_modo="prop"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7"/></svg
+                ><span><strong>Materiais por propostas</strong><small>Quantidade de uma linha da QQP em cada orçamento</small></span></button
+              >
             </div>
           </nav>
           <div class="card cm_esq">
@@ -7100,6 +7149,22 @@
               <label class="on_campo"><span>Buscar pelo nome</span><input type="text" id="cm_f_busca" /></label>
             </div>
             <div class="cm_tabela_wrap" id="cm_tabela"></div>
+          </div>
+          <div class="cm_dir cm_prop" id="cm_prop">
+            <div class="cm_lista_topo">
+              <div class="cm_lista_tit"><h2>Materiais por propostas</h2><small id="cm_prop_info"></small></div>
+              <div class="cm_lista_ics">
+                <button type="button" class="on_ic" id="btn_cm_prop_atualizar" title="Atualizar orçamentos" aria-label="Atualizar orçamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+              </div>
+            </div>
+            <div class="cm_filtros cm_prop_filtros">
+              <label class="on_campo"><span>Linha da QQP</span><select id="cm_prop_qqp"></select></label>
+            </div>
+            <div class="cm_prop_st">
+              <div class="cm_prop_st_cab"><span>Status considerados</span><button type="button" class="on_limpar" id="btn_cm_prop_todos">Todos</button></div>
+              <div class="cm_chips" id="cm_prop_status"></div>
+            </div>
+            <div class="cm_tabela_wrap" id="cm_prop_tabela"></div>
           </div>
         </div>
       </div>
@@ -7242,7 +7307,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.10.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.11.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13688,6 +13753,7 @@
         document.querySelectorAll('[data-cm_modo]').forEach(b =>
           b.addEventListener('click', () => {
             if (cm.modo === 'cad' && cm_edit) return; // editando: sai só por Cancelar ou Salvar
+            if (b.dataset.cm_modo === 'prop') return cm_mostrar_prop();
             cm_mostrar_lista(b.dataset.cm_modo === 'lista');
           })
         );
@@ -13707,6 +13773,118 @@
           const b = e.target.closest('[data-cm_editar]');
           if (b) cm_editar(b.dataset.cm_editar);
         });
+      })();
+
+      /* ---------- Materiais por propostas: quantidade de uma linha da QQP em cada orçamento ---------- */
+      const CHAVE_CM_PROP = 'kw_cm_prop_v1';
+      let cm_prop = { cod: '', status: null };
+      try {
+        Object.assign(cm_prop, JSON.parse(armazenar.get(CHAVE_CM_PROP) || '{}'));
+      } catch (e) {}
+      const cm_prop_salvar = () => armazenar.set(CHAVE_CM_PROP, JSON.stringify(cm_prop));
+      let cm_prop_buscando = false;
+      function cm_mostrar_prop() {
+        cm_sair_cad();
+        cm.modo = 'prop';
+        cm_salvar();
+        $('#cm_layout').dataset.modo = 'prop';
+        document.querySelectorAll('[data-cm_modo]').forEach(b => b.classList.toggle('atual', b.dataset.cm_modo === 'prop'));
+        cm_render_prop();
+        on_carregar_qqp().then(() => tela_atual === 'matLista' && cm.modo === 'prop' && cm_render_prop());
+        const g = orc_guardados();
+        if (!g || !g.lista.some(o => o.qqp) || Date.now() - (g.em || 0) > 300000) cm_prop_atualizar();
+      }
+      async function cm_prop_atualizar() {
+        if (cm_prop_buscando) return;
+        cm_prop_buscando = true;
+        cm_render_prop();
+        try {
+          await buscar_orcamentos(true);
+        } finally {
+          cm_prop_buscando = false;
+          if (tela_atual === 'matLista' && cm.modo === 'prop') cm_render_prop();
+        }
+      }
+      function cm_render_prop() {
+        const g = orc_guardados();
+        const L = (g && g.lista) || [];
+        const desc = (g && g.desc) || {};
+        const info = $('#cm_prop_info');
+        // linhas da QQP que aparecem em algum orçamento
+        const cods = new Set();
+        L.forEach(o => o.qqp && Object.keys(o.qqp).forEach(c => cods.add(c)));
+        const lista_cod = [...cods].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
+        const q_de = c => on_qqp.mapa[on_cod_chave(c)] || null;
+        $('#cm_prop_qqp').innerHTML =
+          `<option value="">Escolha a linha da QQP</option>` +
+          lista_cod
+            .map(c => {
+              const q = q_de(c);
+              return `<option value="${esc_pdf(c)}"${c === cm_prop.cod ? ' selected' : ''}>${esc_pdf(c)}${q ? ' · ' + esc_pdf(q.descricao) + ' (' + esc_pdf(q.unidade) + ')' : ''}</option>`;
+            })
+            .join('');
+        // status: na ordem da aba Dados; por padrão todos menos Obsoleto
+        const st_lista = [...new Set([...Object.keys(desc), ...L.map(o => o.status).filter(Boolean)])];
+        if (!Array.isArray(cm_prop.status) && st_lista.length) cm_prop.status = st_lista.filter(x => normalizar_txt(x) !== 'obsoleto');
+        const st_sel = cm_prop.status || [];
+        $('#cm_prop_status').innerHTML = st_lista
+          .map(x => `<button type="button" data-st="${esc_pdf(x)}" class="${st_sel.includes(x) ? 'atual' : ''}" title="${esc_pdf(desc[x] || '')}">${esc_pdf(x)}</button>`)
+          .join('');
+        const tab = $('#cm_prop_tabela');
+        if (!L.length) {
+          info.textContent = cm_prop_buscando ? 'Buscando os orçamentos…' : '';
+          tab.innerHTML = `<div class="cm_vazio">${cm_prop_buscando ? 'Buscando os orçamentos…' : 'Nenhum orçamento encontrado. Toque em atualizar com internet.'}</div>`;
+          return;
+        }
+        if (!lista_cod.length) {
+          info.textContent = cm_prop_buscando ? 'Atualizando…' : '';
+          tab.innerHTML = `<div class="cm_vazio">${cm_prop_buscando ? 'Atualizando os orçamentos…' : 'As quantidades por linha da QQP ainda não vieram do banco de dados. Toque em atualizar.'}</div>`;
+          return;
+        }
+        if (!cm_prop.cod) {
+          info.textContent = `${L.length} orçamentos${cm_prop_buscando ? ' · atualizando…' : ''}`;
+          tab.innerHTML = `<div class="cm_vazio">Escolha a linha da QQP para ver os orçamentos que a usam.</div>`;
+          return;
+        }
+        const q = q_de(cm_prop.cod);
+        const un = q ? q.unidade : '';
+        const rows = L.filter(o => st_sel.includes(o.status) && o.qqp && Number(o.qqp[cm_prop.cod]) > 0);
+        const n2 = x => (Number(x) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        info.textContent = `${rows.length} ${rows.length === 1 ? 'orçamento' : 'orçamentos'} com a linha ${cm_prop.cod}${cm_prop_buscando ? ' · atualizando…' : ''}`;
+        if (!rows.length) {
+          tab.innerHTML = `<div class="cm_vazio">Nenhum orçamento com a linha ${esc_pdf(cm_prop.cod)} nos status escolhidos.</div>`;
+          return;
+        }
+        const total = rows.reduce((s, o) => s + Number(o.qqp[cm_prop.cod]), 0);
+        tab.innerHTML =
+          `<table class="cm_tabela"><thead><tr><th>Id do orçamento</th><th>Título da atividade</th><th>Status</th><th class="cen">Quantidade${un ? ' (' + esc_pdf(un) + ')' : ''}</th></tr></thead><tbody>` +
+          rows
+            .map(o => `<tr><td class="nome">${esc_pdf(o.id)}</td><td>${esc_pdf(o.descricao)}</td><td>${esc_pdf(o.status)}</td><td class="cen">${n2(o.qqp[cm_prop.cod])}</td></tr>`)
+            .join('') +
+          `</tbody><tfoot><tr><td colspan="3">Total</td><td class="cen">${n2(total)}</td></tr></tfoot></table>`;
+      }
+      (() => {
+        $('#cm_prop_qqp').addEventListener('change', e => {
+          cm_prop.cod = e.target.value;
+          cm_prop_salvar();
+          cm_render_prop();
+        });
+        $('#cm_prop_status').addEventListener('click', e => {
+          const b = e.target.closest('[data-st]');
+          if (!b) return;
+          const x = b.dataset.st;
+          const at = cm_prop.status || [];
+          cm_prop.status = at.includes(x) ? at.filter(y => y !== x) : at.concat(x);
+          cm_prop_salvar();
+          cm_render_prop();
+        });
+        $('#btn_cm_prop_todos').addEventListener('click', () => {
+          const g = orc_guardados();
+          cm_prop.status = [...new Set([...Object.keys((g && g.desc) || {}), ...((g && g.lista) || []).map(o => o.status).filter(Boolean)])];
+          cm_prop_salvar();
+          cm_render_prop();
+        });
+        $('#btn_cm_prop_atualizar').addEventListener('click', cm_prop_atualizar);
       })();
       const TELAS = {
         inicio: '#tela_inicio',
@@ -13750,7 +13928,7 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
-        matLista: 'Lista de materiais',
+        matLista: 'Materiais',
         lote: 'Visualizar RDOs'
       };
       let tela_atual = 'inicio';
@@ -13926,7 +14104,7 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
-        if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
+        if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm.modo === 'prop' ? cm_mostrar_prop() : cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
           render_vis_rel();
           atualizar_vis_rel(false);
