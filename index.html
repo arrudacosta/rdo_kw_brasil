@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.7.6</title>
+    <title>Gerência de campo | PHCode - 5.7.7</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2871,6 +2871,33 @@
       .on_res_topo {
         flex: none;
       }
+      .on_linha.on_inadequada {
+        border-color: var(--erro);
+        box-shadow: inset 4px 0 0 var(--erro);
+      }
+      .on_tag_area {
+        margin-left: 8px;
+        color: var(--erro);
+        font-weight: 700;
+      }
+      .on_res_linha.ruim .d,
+      .on_res_linha.ruim .n {
+        color: var(--erro);
+      }
+      .on_aviso_area {
+        flex: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--erro);
+        border-radius: 10px;
+        background: rgba(214, 107, 107, 0.1);
+        color: var(--erro);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .on_sug button.fora {
+        opacity: 0.55;
+      }
       .on_tit_linha {
         display: flex;
         align-items: center;
@@ -2893,12 +2920,6 @@
       }
       .on_acoes_topo .on_ic {
         color: var(--sub);
-      }
-      .on_ic.add {
-        color: var(--on_cor_txt, var(--cor));
-      }
-      .on_linha_cab .on_ic.add {
-        color: var(--cor);
       }
       .on_botoes {
         flex: none;
@@ -3295,9 +3316,20 @@
         border: 0;
         background: none;
         color: var(--on_cor_txt, var(--sub));
-        font-size: 16px;
         cursor: pointer;
+        padding: 0;
+        border-radius: 8px;
         transition: transform 0.15s;
+      }
+      .on_seta svg {
+        width: 18px;
+        height: 18px;
+      }
+      .on_linha_cab .on_seta {
+        color: var(--sub);
+      }
+      .on_seta:hover {
+        background: rgba(0, 0, 0, 0.06);
       }
       .fechado > .on_bloco_cab .on_seta,
       .fechado > .on_linha_cab .on_seta {
@@ -6247,7 +6279,7 @@
           <div class="on_desc_topo">
             <div class="on_tit">Descrição detalhada</div>
             <div class="on_acoes_topo">
-              <button type="button" class="on_ic" id="btn_on_bloco" title="Adicionar bloco" aria-label="Adicionar bloco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="on_ic" id="btn_on_bloco" title="Adicionar bloco" aria-label="Adicionar bloco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
               <button type="button" class="on_ic" id="btn_on_abrir" title="Abrir tudo" aria-label="Abrir tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></button>
               <button type="button" class="on_ic" id="btn_on_fechar" title="Fechar tudo" aria-label="Fechar tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg></button>
             </div>
@@ -6262,6 +6294,7 @@
             <div id="on_resumo_dados"></div>
           </div>
           <div class="on_res_rolar" id="on_resumo_corpo"></div>
+          <div class="on_aviso_area oculto" id="on_aviso_area"></div>
           <div class="on_total_barra">
             <span>Total do orçamento</span>
             <strong id="on_total">R$ 0,00</strong>
@@ -6533,7 +6566,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.6</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.7</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -11119,7 +11152,8 @@
         if (!o.blocos.length) o.blocos.push({ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] });
         return o;
       }
-      const ICO_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      const ICO_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      const ICO_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
       const ICO_DUP =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
       const ICO_REM =
@@ -11224,6 +11258,20 @@
         const qtd = l.itens.reduce((s, it) => s + on_total_item(it, q && q.unidade), 0);
         return { qtd, valor: q ? qtd * q.preco : 0, unid: q ? q.unidade : '' };
       }
+      // Área/Local "Administração"/"ADM" usa linhas ADMINISTRATIVO da QQP; qualquer outra área usa INDUSTRIAL
+      function on_area_exigida() {
+        const a = sem_acento((on && on.dados.area) || '')
+          .toLowerCase()
+          .trim();
+        if (!a) return '';
+        return /^adm\b|^adm$|administ/.test(a) ? 'ADMINISTRATIVO' : 'INDUSTRIAL';
+      }
+      const on_area_nome = a => (a === 'ADMINISTRATIVO' ? 'Administrativa' : 'Industrial');
+      function on_inadequada(l) {
+        const req = on_area_exigida(),
+          q = on_qqp_de(l.cod);
+        return !!(req && q && q.area && sem_acento(q.area).toUpperCase().trim() !== req);
+      }
       const on_total_bloco = b => b.linhas.reduce((s, l) => s + on_total_linha(l).valor, 0);
       const on_total_geral = () => on.blocos.reduce((s, b) => s + on_total_bloco(b), 0);
 
@@ -11315,18 +11363,19 @@
         const t = on_total_linha(l);
         const qqp = l.cod && !l.buscando
           ? `<button type="button" class="on_qqp_chip" data-ac="trocar_qqp" title="Trocar a linha da QQP"><b>${esc_pdf(l.cod)} · ${esc_pdf(q ? q.descricao : 'Linha não encontrada na QQP')}</b>${
-              q ? `<small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)} por ${esc_pdf(q.unidade)}${q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''}</small>` : ''
+              q ? `<small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)} por ${esc_pdf(q.unidade)}${q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''}${on_inadequada(l) ? `<span class="on_tag_area">Não é da área ${on_area_nome(on_area_exigida())}</span>` : ''}</small>` : ''
             }</button>`
           : `<input type="text" class="on_qqp_busca" data-busca="${l.id}" placeholder="Nº da linha da QQP ou parte da descrição (ex.: JAT)" autocomplete="off" />`;
+        const ruim = on_inadequada(l);
         return (
-          `<div class="on_linha${l.aberto ? '' : ' fechado'}" data-id="${l.id}">` +
+          `<div class="on_linha${l.aberto ? '' : ' fechado'}${ruim ? ' on_inadequada' : ''}" data-id="${l.id}"${ruim ? ` title="Linha ${on_area_nome(sem_acento(q.area).toUpperCase().trim())}: não é da área ${on_area_nome(on_area_exigida())} deste orçamento"` : ''}>` +
           `<div class="on_linha_cab" data-ac="abrir">` +
           `<span class="on_alca" data-arrasta="linha" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span>` +
           `<span class="on_n">${n}</span>` +
           `<div class="on_qqp">${qqp}</div>` +
           `<div class="on_linha_tot" data-tot-linha>${on_html_tot_linha(t, l)}</div>` +
           `<div class="on_linha_acoes"><button type="button" class="on_ic add" data-ac="add_item" title="Adicionar item" aria-label="Adicionar item">${ICO_ADD}</button>${on_bt_dup('dup_linha', 'linha')}${on_bt_rem('rem_linha', 'linha')}</div>` +
-          `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
+          `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">${ICO_SETA}</button>` +
           `</div>` +
           `<div class="on_itens" data-lista="itens" data-pai="${l.id}">` +
           (l.itens.length
@@ -11359,7 +11408,7 @@
                   `<button type="button" class="on_ic add" data-ac="add_linha" title="Adicionar linha da QQP" aria-label="Adicionar linha da QQP">${ICO_ADD}</button>` +
                   on_bt_dup('dup_bloco', 'bloco') +
                   on_bt_rem('rem_bloco', 'bloco') +
-                  `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
+                  `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">${ICO_SETA}</button>` +
                   `</div>` +
                   `<div class="on_linhas" data-lista="linhas" data-pai="${b.id}">${linhas || `<div class="on_vazio">Nenhuma linha neste bloco. Use o + do bloco ou arraste uma linha para cá.</div>`}</div>` +
                   `</div>`
@@ -11501,7 +11550,7 @@
               n_it += l.itens.length;
               const q = on_qqp_de(l.cod);
               const t = on_total_linha(l);
-              return `<div class="on_res_linha"><span class="n">${n}</span><span class="d">${esc_pdf(l.cod ? l.cod + ' · ' + (q ? q.descricao : '') : 'Linha sem QQP')}</span><span class="v">${on_rs(t.valor)}</span><span class="q">${on_fmt(t.qtd)} ${esc_pdf(t.unid)} · ${l.itens.length} ${l.itens.length === 1 ? 'item' : 'itens'}</span></div>`;
+              return `<div class="on_res_linha${on_inadequada(l) ? ' ruim' : ''}"><span class="n">${n}</span><span class="d">${esc_pdf(l.cod ? l.cod + ' · ' + (q ? q.descricao : '') : 'Linha sem QQP')}</span><span class="v">${on_rs(t.valor)}</span><span class="q">${on_fmt(t.qtd)} ${esc_pdf(t.unid)} · ${l.itens.length} ${l.itens.length === 1 ? 'item' : 'itens'}</span></div>`;
             })
             .join('');
           comp +=
@@ -11512,6 +11561,14 @@
         h += `<div class="on_res_sec">${comp ? `<div class="on_res_cont">${n_lin} ${n_lin === 1 ? 'linha' : 'linhas'} da QQP · ${n_it} ${n_it === 1 ? 'item' : 'itens'}</div>` + comp : '<div class="on_res_cont">Nenhuma linha da QQP ainda.</div>'}</div>`;
         $('#on_resumo_corpo').innerHTML = h;
         $('#on_total').textContent = on_rs(on_total_geral());
+        // aviso acima do Total: linhas da QQP de outra área
+        const ruins = on.blocos.reduce((k, b) => k + b.linhas.filter(on_inadequada).length, 0);
+        const av = $('#on_aviso_area');
+        av.classList.toggle('oculto', !ruins);
+        if (ruins) {
+          const req = on_area_exigida();
+          av.textContent = `O orçamento tem ${ruins} ${ruins === 1 ? 'linha' : 'linhas'} da QQP que não ${ruins === 1 ? 'é' : 'são'} da área ${on_area_nome(req)} (Área/Local: ${on.dados.area.trim()}). ${ruins === 1 ? 'Ela está destacada' : 'Elas estão destacadas'} em vermelho.`;
+        }
       }
 
       // ---------- achar no modelo ----------
@@ -11618,7 +11675,9 @@
           else if (pal.every(w => x.busca.includes(w))) p = d.startsWith(pal[0]) ? 2 : 3;
           if (p >= 0) res.push([p, x]);
         });
-        res.sort((a, b) => a[0] - b[0] || Number(on_cod_chave(a[1].cod)) - Number(on_cod_chave(b[1].cod)));
+        const req = on_area_exigida();
+        const fora = x => (req && x.area && sem_acento(x.area).toUpperCase().trim() !== req ? 1 : 0);
+        res.sort((a, b) => fora(a[1]) - fora(b[1]) || a[0] - b[0] || Number(on_cod_chave(a[1].cod)) - Number(on_cod_chave(b[1].cod)));
         return res.slice(0, 50).map(r => r[1]);
       }
       function on_mostrar_sug(input) {
@@ -11642,7 +11701,7 @@
           on_sug_el.innerHTML = on_sug_res
             .map(
               (q, i) =>
-                `<button type="button" data-i="${i}"${i === 0 ? ' class="ativo"' : ''}><span class="on_sug_cod">${esc_pdf(q.cod)}</span><span class="on_sug_txt"><span>${esc_pdf(q.descricao)}</span><small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)}${
+                `<button type="button" data-i="${i}" class="${i === 0 ? 'ativo' : ''}${on_area_exigida() && q.area && sem_acento(q.area).toUpperCase().trim() !== on_area_exigida() ? ' fora' : ''}"><span class="on_sug_cod">${esc_pdf(q.cod)}</span><span class="on_sug_txt"><span>${esc_pdf(q.descricao)}</span><small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)}${
                   q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''
                 }</small></span></button>`
             )
@@ -11811,6 +11870,7 @@
           b.addEventListener('click', () => {
             input.value = t;
             on.dados[input.dataset.dado] = t;
+            if (input.dataset.dado === 'area') on_render();
             on_salvar(1);
             caixa.classList.add('oculto');
           });
@@ -11832,6 +11892,7 @@
           if (!on) return;
           if (e.dataset.dado) {
             on.dados[e.dataset.dado] = e.value;
+            if (e.dataset.dado === 'area') on_render();
             on_render_resumo();
             return on_salvar();
           }
@@ -11952,7 +12013,11 @@
             c.inputMode = 'email';
           }
           if (/^(checkbox|radio|file|range|color|hidden|button|submit)$/.test(c.type)) return;
-          if (c.getAttribute('autocomplete') !== 'kw-sem-sugestao') c.setAttribute('autocomplete', 'kw-sem-sugestao');
+          // "off" desliga o histórico de textos digitados; nos campos de e-mail o Chrome ignora o "off" e mostra
+          // os endereços salvos, então ali vai um valor que ele trata como código (sem nenhuma sugestão)
+          const v = c.inputMode === 'email' ? 'one-time-code' : 'off';
+          if (c.getAttribute('autocomplete') !== v) c.setAttribute('autocomplete', v);
+          if (!c.getAttribute('name')) c.setAttribute('name', 'kw_' + Math.random().toString(36).slice(2, 9));
         });
       }
       sem_autopreencher(document);
