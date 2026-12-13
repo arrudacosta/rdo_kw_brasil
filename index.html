@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.15.0</title>
+    <title>Gerência de campo | PHCode - 5.15.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7711,7 +7711,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13336,7 +13336,8 @@
       // envia os arquivos ainda não enviados para a pasta do orçamento (só chamado pelo Gerar orçamento, com o código garantido)
       async function on_enviar_arquivos(codigo, progresso) {
         const todos = [];
-        ['fotos', 'projetos'].forEach(t => on_lista_arq(t).forEach(it => it.status !== 'ok' && todos.push([t, it])));
+        const falta = it => it.status !== 'ok' || it.codigo !== codigo;
+        ['fotos', 'projetos'].forEach(t => on_lista_arq(t).forEach(it => falta(it) && todos.push([t, it])));
         on_arq_enviando = true;
         let feitos = 0;
         try {
@@ -13355,6 +13356,9 @@
               });
               const j = await r.json();
               if (!j.ok) throw new Error(j.erro || 'erro');
+              // cópia antiga em pasta de outro código (enviada antes do Gerar): tira de lá
+              if (it.fid && it.codigo && it.codigo !== codigo)
+                fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ chave: CHAVE, acao: 'excluirArquivoOrcamento', codigo: it.codigo, fid: it.fid }) }).catch(() => {});
               Object.assign(it, { status: 'ok', fid: j.fid, url: j.url, codigo, erro: '' });
             } catch (e) {
               it.status = 'erro';
@@ -13620,7 +13624,7 @@
             }
           }
           const codigo = on.gerado.codigo;
-          const faltam = on_lista_arq('fotos').concat(on_lista_arq('projetos')).filter(x => x.status !== 'ok').length;
+          const faltam = on_lista_arq('fotos').concat(on_lista_arq('projetos')).filter(x => x.status !== 'ok' || x.codigo !== codigo).length;
           if (faltam) {
             await on_enviar_arquivos(codigo, (k, n) => mostrar(`Enviando arquivos ${k} de ${n}…`));
           }
