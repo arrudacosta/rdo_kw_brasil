@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.7.4</title>
+    <title>Gerência de campo | PHCode - 5.7.6</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2871,15 +2871,46 @@
       .on_res_topo {
         flex: none;
       }
+      .on_tit_linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .on_limpar {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        border: 0;
+        background: none;
+        color: var(--laranja_esc);
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 6px;
+      }
+      .on_limpar:hover {
+        background: rgba(0, 0, 0, 0.05);
+      }
+      .on_acoes_topo .on_ic {
+        color: var(--sub);
+      }
+      .on_ic.add {
+        color: var(--on_cor_txt, var(--cor));
+      }
+      .on_linha_cab .on_ic.add {
+        color: var(--cor);
+      }
       .on_botoes {
         flex: none;
         display: flex;
-        flex-direction: column;
         gap: 8px;
         margin-top: 12px;
       }
       .on_botoes .btn {
-        flex: none;
+        flex: 1 1 0;
+        min-width: 0;
+        padding-left: 8px;
+        padding-right: 8px;
       }
       @media (max-width: 1099px) {
         .on_botoes {
@@ -6176,14 +6207,13 @@
       </div>
 
       <div class="tela oculto" id="tela_orc_novo">
-        <div class="aviso oculto" id="aviso_on_rasc">
-          <span>Recuperamos o orçamento que você estava montando neste aparelho.</span>
-          <button type="button" id="btn_on_descartar">Começar outro</button>
-        </div>
         <div class="on_layout">
         <div class="on_col_esq">
         <div class="card on_card on_col_dados">
-          <div class="on_tit">Dados do orçamento</div>
+          <div class="on_tit_linha">
+            <div class="on_tit">Dados do orçamento</div>
+            <button type="button" class="on_limpar" id="btn_on_limpar">Limpar</button>
+          </div>
           <div class="on_grade">
             <label class="on_campo on_largo"><span>Local</span><input type="text" id="on_local" data-dado="local" placeholder="Título do orçamento" /></label>
             <label class="on_campo on_largo"><span>Serviço</span><input type="text" id="on_servico" data-dado="servico" /></label>
@@ -6209,17 +6239,17 @@
           </div>
         </div>
         <div class="on_botoes">
-          <button type="button" class="btn prim" id="btn_on_gerar">Gerar orçamento</button>
           <button type="button" class="btn" id="btn_on_rascunho">Salvar rascunho</button>
+          <button type="button" class="btn prim" id="btn_on_gerar">Gerar orçamento</button>
         </div>
         </div>
         <div class="card on_card on_col_desc">
           <div class="on_desc_topo">
             <div class="on_tit">Descrição detalhada</div>
             <div class="on_acoes_topo">
-              <button type="button" class="on_btn" id="btn_on_bloco">+ Bloco</button>
-              <button type="button" class="on_btn" id="btn_on_abrir">Abrir tudo</button>
-              <button type="button" class="on_btn" id="btn_on_fechar">Fechar tudo</button>
+              <button type="button" class="on_ic" id="btn_on_bloco" title="Adicionar bloco" aria-label="Adicionar bloco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button type="button" class="on_ic" id="btn_on_abrir" title="Abrir tudo" aria-label="Abrir tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></button>
+              <button type="button" class="on_ic" id="btn_on_fechar" title="Fechar tudo" aria-label="Fechar tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l5-5 5 5M7 4l5 5 5-5"/></svg></button>
             </div>
           </div>
           <div id="on_blocos" data-lista="blocos"></div>
@@ -6503,7 +6533,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.6</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -11089,6 +11119,7 @@
         if (!o.blocos.length) o.blocos.push({ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] });
         return o;
       }
+      const ICO_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
       const ICO_DUP =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
       const ICO_REM =
@@ -11221,7 +11252,6 @@
             r = JSON.parse(armazenar.get(CHAVE_ON) || 'null');
           } catch (e) {}
           on = r && r.blocos && r.dados ? on_migrar(r) : on_vazio();
-          $('#aviso_on_rasc').classList.toggle('oculto', !on_tem_conteudo(r));
         }
         on_preencher_dados();
         on_render();
@@ -11295,13 +11325,13 @@
           `<span class="on_n">${n}</span>` +
           `<div class="on_qqp">${qqp}</div>` +
           `<div class="on_linha_tot" data-tot-linha>${on_html_tot_linha(t, l)}</div>` +
-          `<div class="on_linha_acoes"><button type="button" class="on_btn verde" data-ac="add_item">+ Item</button>${on_bt_dup('dup_linha', 'linha')}${on_bt_rem('rem_linha', 'linha')}</div>` +
+          `<div class="on_linha_acoes"><button type="button" class="on_ic add" data-ac="add_item" title="Adicionar item" aria-label="Adicionar item">${ICO_ADD}</button>${on_bt_dup('dup_linha', 'linha')}${on_bt_rem('rem_linha', 'linha')}</div>` +
           `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
           `</div>` +
           `<div class="on_itens" data-lista="itens" data-pai="${l.id}">` +
           (l.itens.length
             ? l.itens.map((it, k) => on_html_item(it, n, k + 1, t.unid)).join('')
-            : `<div class="on_vazio">${l.cod ? 'Nenhum item. Use “+ Item”.' : 'Escolha a linha da QQP para lançar os itens.'}</div>`) +
+            : `<div class="on_vazio">${l.cod ? 'Nenhum item. Use o + da linha.' : 'Escolha a linha da QQP para lançar os itens.'}</div>`) +
           `</div></div>`
         );
       }
@@ -11326,17 +11356,17 @@
                   `<button type="button" class="on_bloco_n" data-ac="num_bloco" title="Escolher o número do bloco">Bloco ${b.num}</button>` +
                   `<input type="text" class="on_bloco_titulo" value="${esc_pdf(b.titulo)}" placeholder="Título do bloco" />` +
                   `<span class="on_sub" data-tot-bloco>${b.linhas.length} ${b.linhas.length === 1 ? 'linha' : 'linhas'} · <b>${on_rs(on_total_bloco(b))}</b></span>` +
-                  `<button type="button" class="on_btn verde" data-ac="add_linha">+ Linha da QQP</button>` +
+                  `<button type="button" class="on_ic add" data-ac="add_linha" title="Adicionar linha da QQP" aria-label="Adicionar linha da QQP">${ICO_ADD}</button>` +
                   on_bt_dup('dup_bloco', 'bloco') +
                   on_bt_rem('rem_bloco', 'bloco') +
                   `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
                   `</div>` +
-                  `<div class="on_linhas" data-lista="linhas" data-pai="${b.id}">${linhas || `<div class="on_vazio">Nenhuma linha neste bloco. Use “+ Linha da QQP” ou arraste uma linha para cá.</div>`}</div>` +
+                  `<div class="on_linhas" data-lista="linhas" data-pai="${b.id}">${linhas || `<div class="on_vazio">Nenhuma linha neste bloco. Use o + do bloco ou arraste uma linha para cá.</div>`}</div>` +
                   `</div>`
                 );
               })
               .join('')
-          : '<div class="on_vazio">Use “+ Bloco” para começar.</div>';
+          : '<div class="on_vazio">Use o + ao lado de Descrição detalhada para criar um bloco.</div>';
         $('#on_blocos').innerHTML = h;
         on_render_resumo();
         if (foco && foco.id) {
@@ -11898,13 +11928,13 @@
         };
         $('#btn_on_abrir').addEventListener('click', () => todos(1));
         $('#btn_on_fechar').addEventListener('click', () => todos(0));
-        // o aviso de rascunho muda a altura disponível
-        $('#btn_on_descartar').addEventListener('click', () => requestAnimationFrame(on_ajustar_altura));
-        $('#btn_on_descartar').addEventListener('click', () => {
-          if (!confirm('Começar outro orçamento? O que estava montado neste aparelho será apagado.')) return;
+        // Limpar: apaga tudo e começa um orçamento do zero
+        $('#btn_on_limpar').addEventListener('click', () => {
+          if (on_tem_conteudo(on) && !confirm('Limpar tudo e começar um orçamento do zero?')) return;
           on = on_vazio();
           armazenar.del(CHAVE_ON);
-          $('#aviso_on_rasc').classList.add('oculto');
+          on_fechar_sug();
+          on_fechar_menu_num();
           on_preencher_dados();
           on_render();
         });
