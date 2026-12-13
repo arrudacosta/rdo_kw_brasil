@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.6</title>
+    <title>Gerência de campo | PHCode - 5.9.7</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3709,6 +3709,13 @@
         margin-top: 2px;
         line-height: 1.35;
       }
+      .cm_menu button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .cm_menu button:disabled:hover {
+        background: none;
+      }
       .cm_menu button.atual svg,
       .cm_menu button.atual small {
         color: rgba(255, 255, 255, 0.85);
@@ -3827,6 +3834,7 @@
         align-items: center;
         gap: 18px;
         flex-wrap: wrap;
+        min-height: 112px; /* o dobro da altura do título + material */
       }
       .cm_desenho {
         flex: none;
@@ -7195,7 +7203,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.6</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.7</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13093,6 +13101,10 @@
         $('#cm_botoes_ed').classList.toggle('oculto', !cad);
         $('#cm_botoes_novo').classList.toggle('oculto', cad);
         $('#cm_esq_tit').textContent = !cad ? 'Peso e área' : cm_edit ? 'Editar material' : 'Cadastrar material';
+        // editando um item: só sai por Cancelar ou Salvar
+        const bc = document.querySelector('[data-cm_modo="calc"]');
+        bc.disabled = !!(cad && cm_edit);
+        bc.title = bc.disabled ? 'Cancele ou salve a edição para voltar à calculadora.' : '';
         $('#btn_cm_salvar_ed').textContent = cm_edit ? 'Salvar alterações' : 'Cadastrar material';
         const bn = $('#btn_cm_cadastrar_atalho');
         bn.disabled = !cm_atual;
@@ -13317,7 +13329,12 @@
         });
         // atalho: cadastra o cálculo atual e leva para Itens cadastrados
         $('#btn_cm_cadastrar_atalho').addEventListener('click', cm_cadastrar);
-        document.querySelectorAll('[data-cm_modo]').forEach(b => b.addEventListener('click', () => cm_mostrar_lista(b.dataset.cm_modo === 'lista')));
+        document.querySelectorAll('[data-cm_modo]').forEach(b =>
+          b.addEventListener('click', () => {
+            if (cm.modo === 'cad' && cm_edit) return; // editando: sai só por Cancelar ou Salvar
+            cm_mostrar_lista(b.dataset.cm_modo === 'lista');
+          })
+        );
         $('#btn_cm_atualizar').addEventListener('click', cm_carregar_lista);
         $('#btn_cm_cancelar_ed').addEventListener('click', () => cm_mostrar_lista(true));
         $('#btn_cm_dlg_cancelar').addEventListener('click', cm_fechar_dialogo);
