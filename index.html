@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.21.0</title>
+    <title>Gerência de campo | PHCode - 5.23.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2882,6 +2882,29 @@
       }
       .on_res_topo {
         flex: none;
+        position: relative;
+      }
+      .on_sim_acoes {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .on_sim_acoes.oculto,
+      .on_modo_sim .on_col_esq,
+      .on_modo_sim .on_aba:not([data-aba='desc']),
+      .on_modo_sim #on_resumo_dados,
+      .on_modo_sim #on_aba_fotos,
+      .on_modo_sim #on_aba_projetos,
+      .on_modo_sim #on_aba_visita {
+        display: none !important;
+      }
+      @media (min-width: 1100px) {
+        .on_modo_sim .on_layout {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
       }
       .on_linha.on_inadequada {
         border-color: var(--erro);
@@ -6770,6 +6793,18 @@
             <small>Lista de materiais: calculadora de peso e área e itens cadastrados</small>
           </button>
 
+          <button type="button" class="mod_card breve bloqueado" data-ir="planejamento">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
+            </span>
+            <span class="mod_ic">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 1V3H15V1H17V3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H7V1H9ZM20 11H4V19H20V11ZM8 13V15H6V13H8ZM13 13V15H11V13H13ZM18 13V15H16V13H18ZM7 5H4V9H20V5H17V7H15V5H9V7H7V5Z"></path></svg>
+            </span>
+            <strong>Planejamento</strong>
+            <small>Planejamento da semana, do mês e do ano, cronogramas e acompanhamento</small>
+            <span class="em_breve">Em desenvolvimento</span>
+          </button>
+
         </div>
         <div class="inicio_extra">
           <button type="button" class="menu_item azul oculto" id="btn_instalar">
@@ -7538,6 +7573,21 @@
         </div>
       </div>
 
+      <!-- ===== PLANEJAMENTO (em desenvolvimento) ===== -->
+      <div class="tela oculto" id="tela_planejamento">
+        <div class="secao_head">Planejamento<small>Em desenvolvimento.</small></div>
+        <div class="card">
+          <p style="margin: 0 0 6px"><b>Esta área está em desenvolvimento.</b></p>
+          <p class="ajuda" style="margin: 0">Aqui vão ficar:</p>
+          <ul class="lista_escopo">
+            <li>O planejamento da semana</li>
+            <li>O planejamento do mês</li>
+            <li>O planejamento do ano</li>
+            <li>Os cronogramas</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="tela oculto" id="tela_orcamentos">
         <div class="menu">
           <button type="button" class="menu_item" data-ir="orcNovo">
@@ -7557,7 +7607,7 @@
           </button>
           <button type="button" class="menu_item" data-ir="orcQqp">
             <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3zM8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"></path></svg></span>
-            <span><strong>Calculadora de QQP</strong><small>Calcular o QQP do orçamento</small></span>
+            <span><strong>Calculadora de QQP</strong><small>Simular o valor de um orçamento pelas linhas da QQP</small></span>
             <span class="seta">›</span>
           </button>
         </div>
@@ -7722,7 +7772,11 @@
         </div>
         <aside class="on_resumo" id="on_resumo">
           <div class="on_res_topo">
-            <div class="on_res_rot">Código do orçamento</div>
+            <div class="on_sim_acoes oculto" id="on_sim_acoes">
+              <button type="button" class="on_limpar" id="btn_sim_limpar">Limpar</button>
+              <button type="button" class="on_ic" id="btn_sim_pdf" title="PDF da simulação" aria-label="PDF da simulação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></button>
+            </div>
+            <div class="on_res_rot" id="on_res_rot">Código do orçamento</div>
             <div class="on_res_cod" id="on_codigo">—</div>
             <div class="on_res_nota" id="on_codigo_nota">Buscando o próximo número livre…</div>
             <div id="on_resumo_dados"></div>
@@ -7730,7 +7784,7 @@
           <div class="on_res_rolar" id="on_resumo_corpo"></div>
           <div class="on_aviso_area oculto" id="on_aviso_area"></div>
           <div class="on_total_barra">
-            <span>Total do orçamento</span>
+            <span id="on_total_rot">Total do orçamento</span>
             <strong id="on_total">R$ 0,00</strong>
           </div>
         </aside>
@@ -8111,7 +8165,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.21.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.23.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10250,6 +10304,7 @@
           if (dif > 0) obs.style.marginTop = (parseFloat(getComputedStyle(obs).marginTop) / mm_px + dif).toFixed(2) + 'mm';
         };
         const secao_dados = (titulo_tabela) => {
+          if (inc.simulacao) return corpo.append(titulo_secao(titulo_tabela));
           corpo.append(titulo_secao('Dados do orçamento'));
           const cx = caixa_dados();
           corpo.append(cx);
@@ -10465,7 +10520,7 @@
           f.el.insertAdjacentHTML(
             'beforeend',
             `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
-              txt_base(`KW Brasil · Orçamento ${codigo}`, OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
+              txt_base(inc.simulacao ? 'KW Brasil · Cálculo de previsão (simulação)' : `KW Brasil · Orçamento ${codigo}`, OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
               txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
           );
         });
@@ -12929,7 +12984,7 @@
       const on_gravar = () => {
         clearTimeout(on_tempo_salvar);
         on_tempo_salvar = 0;
-        if (on) armazenar.set(on.edicao ? CHAVE_ON_ED : CHAVE_ON, JSON.stringify(on));
+        if (on) armazenar.set(on.simulacao ? CHAVE_ON_SIM : on.edicao ? CHAVE_ON_ED : CHAVE_ON, JSON.stringify(on));
       };
       // digitação grava logo depois de uma pausa; mudanças de estrutura gravam na hora
       function on_salvar(ja) {
@@ -12942,8 +12997,22 @@
       function on_tem_conteudo(o) {
         return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo) || (o.fotos || []).length || (o.projetos || []).length || !!o.visita);
       }
-      function abrir_orc_novo() {
-        if (on_ed_pedido) {
+      const eh_tela_on = () => tela_atual === 'orcNovo' || tela_atual === 'orcQqp';
+      const CHAVE_ON_SIM = 'kw_orc_simulacao_v1';
+      function abrir_orc_novo(modo) {
+        if (modo === 'sim') {
+          // Calculadora de QQP: a mesma tela, só a Descrição detalhada e o resumo (não vai para o banco de dados)
+          if (!on || !on.simulacao) {
+            let r = null;
+            try {
+              r = JSON.parse(armazenar.get(CHAVE_ON_SIM) || 'null');
+            } catch (e) {}
+            on = r && r.blocos ? on_migrar(r) : on_vazio();
+            on.simulacao = true;
+          }
+          on_aba.atual = 'desc';
+        } else if (on && on.simulacao) on = null;
+        if (modo !== 'sim' && on_ed_pedido) {
           on = on_ed_pedido;
           on_ed_pedido = null;
           on_aba.atual = 'desc';
@@ -12967,10 +13036,15 @@
       // Novo orçamento x Editar orçamento: título, botões e Limpar
       function on_modo_tela() {
         const ed = !!(on && on.edicao);
+        const sim = !!(on && on.simulacao);
         $('#tela_orc_novo').classList.toggle('on_modo_edicao', ed);
+        $('#tela_orc_novo').classList.toggle('on_modo_sim', sim);
+        $('#on_total_rot').textContent = sim ? 'Total da simulação' : 'Total do orçamento';
+        $('#on_res_rot').textContent = sim ? 'Simulação' : 'Código do orçamento';
+        $('#on_sim_acoes').classList.toggle('oculto', !sim);
         $('#btn_on_rascunho').textContent = ed ? 'Cancelar' : 'Salvar rascunho';
         $('#btn_on_limpar').classList.toggle('oculto', ed);
-        $('#barra_titulo').textContent = ed ? 'Editar orçamento' : 'Novo orçamento';
+        $('#barra_titulo').textContent = sim ? 'Calculadora de QQP' : ed ? 'Editar orçamento' : 'Novo orçamento';
       }
       function on_preencher_dados() {
         document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
@@ -13005,7 +13079,7 @@
         on_qqp.proximo_id = d.proximo_id || '';
         on_qqp.carregada = true;
         document.querySelectorAll('#tela_orc_novo [data-sug]').forEach(i => document.activeElement === i && on_sug_campo(i));
-        if (tela_atual === 'orcNovo' && !document.querySelector('#on_blocos input:focus')) on_render();
+        if (eh_tela_on() && !document.querySelector('#on_blocos input:focus')) on_render();
         else on_atualizar_totais();
       }
 
@@ -13196,12 +13270,13 @@
         window.scrollTo(0, 0);
         l.style.setProperty('--alt_on', Math.max(360, Math.floor(window.innerHeight - l.getBoundingClientRect().top - 12)) + 'px');
       }
-      window.addEventListener('resize', () => tela_atual === 'orcNovo' && on_ajustar_altura());
+      window.addEventListener('resize', () => eh_tela_on() && on_ajustar_altura());
 
       // ---------- resumo (coluna da direita) ----------
       const on_data_br = d => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('/') : '');
       // próximo código livre: o do servidor (quando já veio) ou o calculado pela lista de orçamentos deste aparelho
       function on_codigo() {
+        if (on && on.simulacao) return { id: 'Cálculo de previsão', confirmado: 1 };
         if (on && on.edicao) return { id: on.edicao.codigo, confirmado: 1 };
         const agora = new Date();
         const mmaa = String(agora.getMonth() + 1).padStart(2, '0') + String(agora.getFullYear()).slice(-2);
@@ -13221,7 +13296,7 @@
         const mes = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
         $('#on_codigo').textContent = c ? c.id : '—';
         $('#on_codigo_nota').textContent =
-          on.edicao ? `Editando a versão ${on.edicao.versao} · ${on.edicao.status || 'sem status'}` : c ? `Próximo número livre · ${mes}` : 'Buscando o próximo número livre…';
+          on.simulacao ? 'Só para ter uma ideia do valor · não vai para o banco de dados' : on.edicao ? `Editando a versão ${on.edicao.versao} · ${on.edicao.status || 'sem status'}` : c ? `Próximo número livre · ${mes}` : 'Buscando o próximo número livre…';
         const d = on.dados;
         const lin = (r, v) => `<div class="on_res_lin">${r}: <b>${esc_pdf(String(v || '').trim() || '-')}</b></div>`;
         const hd =
@@ -13863,7 +13938,7 @@
         }
       }
       function on_render_estado_arq(t) {
-        if (tela_atual !== 'orcNovo') return;
+        if (!eh_tela_on()) return;
         if (on_aba.atual === t) {
           const L = on_lista_arq(t);
           document.querySelectorAll('#on_' + t + '_mini button').forEach(b => {
@@ -14031,11 +14106,11 @@
           palco.addEventListener('dblclick', e => !e.target.closest('button') && on_zoom(t, g.z > 1 ? 1 : 2.5, e.clientX, e.clientY));
         });
         document.addEventListener('keydown', e => {
-          if (tela_atual !== 'orcNovo' || on_aba.atual === 'desc' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+          if (!eh_tela_on() || on_aba.atual === 'desc' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
           if (e.key === 'ArrowLeft') on_mostrar_arq(on_aba.atual, on_gal[on_aba.atual].i - 1);
           if (e.key === 'ArrowRight') on_mostrar_arq(on_aba.atual, on_gal[on_aba.atual].i + 1);
         });
-        window.addEventListener('resize', () => tela_atual === 'orcNovo' && on_aba.atual !== 'desc' && on_encaixar(on_aba.atual));
+        window.addEventListener('resize', () => eh_tela_on() && on_aba.atual !== 'desc' && on_encaixar(on_aba.atual));
         // clique numa miniatura do resumo abre a aba naquele arquivo
         $('#on_resumo_corpo').addEventListener('click', e => {
           const b = e.target.closest('.on_res_grade button[data-k]');
@@ -14410,6 +14485,48 @@
           document.body.append(cx);
         });
       }
+
+      // ---------- Calculadora de QQP: PDF da simulação (mesmo layout do PDF do orçamento, na janela padrão de PDF) ----------
+      function det_simulacao() {
+        const itens = on_itens_para_gerar().map(x => Object.assign({}, x, { id: '', rev: '-', total_num: x.total }));
+        const qqp = {};
+        itens.forEach(x => {
+          const q = on_qqp_de(x.qqp);
+          if (q) qqp[x.qqp] = { descricao: q.descricao, unidade: q.unidade, preco: q.preco, area: q.area };
+        });
+        return { itens, qqp };
+      }
+      function abrir_pdf_simulacao() {
+        const det = det_simulacao();
+        if (!det.itens.length) return alert('Adicione ao menos uma linha da QQP com itens para gerar o PDF.');
+        const hoje = new Date().toLocaleDateString('pt-BR').replace(/\//g, '-');
+        pv_abrir({
+          titulo: 'Cálculo de previsão',
+          status: { txt: 'Simulação', cls: 'st_cinza' },
+          nome: `Calculo de previsao - ${hoje}.pdf`,
+          com_valores: true,
+          carregar: async () => {
+            const { folhas } = await montar_pdf_orc({ id: 'CÁLCULO DE PREVISÃO' }, det_simulacao(), null, { orcamento: 1, simulacao: 1 });
+            const pags = [];
+            for (const f of folhas) pags.push(await folha_em_imagem(f.el, 2.5));
+            medidor_op().innerHTML = '';
+            return { folhas: pags };
+          }
+        });
+      }
+      (() => {
+        $('#btn_sim_pdf').addEventListener('click', abrir_pdf_simulacao);
+        $('#btn_sim_limpar').addEventListener('click', () => {
+          if (!on || !on.simulacao) return;
+          if (on.blocos.some(b => b.linhas.length || b.titulo) && !confirm('Limpar a simulação e começar do zero?')) return;
+          on = Object.assign(on_vazio(), { simulacao: true });
+          armazenar.del(CHAVE_ON_SIM);
+          on_fechar_sug();
+          on_fechar_menu_num();
+          on_render();
+        });
+      })();
+
       // ---------- Gerar orçamento ----------
       /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
        * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
@@ -14575,7 +14692,7 @@
               ? `O orçamento ${on.gerado.codigo} já foi salvo, mas faltou uma etapa (${e.message}). Toque em "Concluir envio dos arquivos" para tentar de novo.`
               : `Não foi possível salvar: ${e.message}. Nada foi salvo; tente de novo.`
           );
-          if (tela_atual === 'orcNovo') on_render_resumo();
+          if (eh_tela_on()) on_render_resumo();
         } finally {
           on_gerando = false;
         }
@@ -16458,11 +16575,12 @@
         detalhe: '#tela_detalhe',
         pendentes: '#tela_pendentes',
         escopo: '#tela_escopo',
+        planejamento: '#tela_planejamento',
         orcamentos: '#tela_orcamentos',
         orcNovo: '#tela_orc_novo',
         orcFeitos: '#tela_orc_feitos',
         orcPendentes: '#tela_orc_pendentes',
-        orcQqp: '#tela_orc_qqp',
+        orcQqp: '#tela_orc_novo', // Calculadora de QQP usa a tela do Novo orçamento (modo simulação)
         matLista: '#tela_orc_material',
         lote: '#tela_lote'
       };
@@ -16480,6 +16598,7 @@
         detalhe: 'Formulário enviado',
         pendentes: 'Pendentes',
         escopo: 'Projetos',
+        planejamento: 'Planejamento',
         orcamentos: 'Orçamentos',
         orcNovo: 'Novo orçamento',
         orcFeitos: 'Orçamentos feitos',
@@ -16501,6 +16620,7 @@
         menu: 'inicio',
         visitas: 'inicio',
         escopo: 'inicio',
+        planejamento: 'inicio',
         orcamentos: 'inicio',
         orcNovo: 'orcamentos',
         orcFeitos: 'orcamentos',
@@ -16525,7 +16645,7 @@
       const acesso_valido = () => Number(armazenar.get(CHAVE_ACESSO_ATE) || 0) > Date.now();
       const eh_orcamento = t => t === 'orcamentos' || /^orc[A-Z]/.test(t);
       const eh_material = t => t === 'materiais' || /^mat[A-Z]/.test(t);
-      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote' || eh_orcamento(t) || eh_material(t);
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'planejamento' || t === 'lote' || eh_orcamento(t) || eh_material(t);
       const nome_restrita = t =>
         eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : eh_orcamento(t) ? 'Orçamentos' : eh_material(t) ? 'Materiais' : 'Projetos';
       let senha_destino = null;
@@ -16625,18 +16745,18 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'matLista');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcQqp' || tela === 'matLista');
         document.body.classList.toggle('tela_cm_ativa', tela === 'matLista');
-        document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo');
-        if (tela !== 'orcNovo') on_fechar_sug(), on_fechar_menu_num();
+        document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo' || tela === 'orcQqp');
+        if (tela !== 'orcNovo' && tela !== 'orcQqp') on_fechar_sug(), on_fechar_menu_num();
         if (tela === 'orcFeitos') requestAnimationFrame(ajustar_altura_orc);
-        Object.entries(TELAS).forEach(([k, sel]) => $(sel).classList.toggle('oculto', k !== tela));
+        Object.values(TELAS).forEach(sel => $(sel).classList.toggle('oculto', sel !== TELAS[tela]));
         $('#barra').classList.toggle('oculto', tela === 'inicio');
         posicionar_tema(tela === 'inicio');
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo' || eh_orcamento(tela) || eh_material(tela)
+          tela === 'inicio' || tela === 'escopo' || tela === 'planejamento' || eh_orcamento(tela) || eh_material(tela)
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
@@ -16660,6 +16780,7 @@
         if (tela === 'visDet') render_vis_det();
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
+        if (tela === 'orcQqp') abrir_orc_novo('sim');
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
         if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm.modo === 'prop' ? cm_mostrar_prop() : cm.modo === 'dir' ? cm_mostrar_dir() : cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
@@ -18797,6 +18918,7 @@
         pintar_olhos_valores();
         // a prévia do orçamento é redesenhada (as folhas levam a marca, então a impressão e o PDF baixado saem iguais)
         document.querySelectorAll('#orc_folha .op_pag').forEach(el => el.classList.toggle('op_sem_valor', ocultar_valores));
+        if (pv_aberta() && PV.cfg && PV.cfg.com_valores) pv_carregar(false);
       }
       document.addEventListener('click', ev => {
         const b = ev.target.closest && ev.target.closest('.btn_olho_valores');
