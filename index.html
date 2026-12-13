@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.20.1</title>
+    <title>Gerência de campo | PHCode - 5.21.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4118,6 +4118,11 @@
         flex-direction: column;
         gap: 14px;
       }
+      .cm_layout:not([data-modo='dir']) .cm_dir_forn,
+      .cm_layout[data-modo='dir'] .cm_esq,
+      .cm_layout[data-modo='dir'] #cm_resultado,
+      .cm_layout[data-modo='dir'] .cm_lista,
+      .cm_layout[data-modo='dir'] .cm_prop,
       .cm_layout:not([data-modo='prop']) .cm_prop,
       .cm_layout[data-modo='prop'] .cm_esq,
       .cm_layout[data-modo='prop'] #cm_resultado,
@@ -4220,7 +4225,8 @@
           overflow-y: auto;
         }
         .cm_layout[data-modo='lista'] .cm_lista,
-        .cm_layout[data-modo='prop'] .cm_prop {
+        .cm_layout[data-modo='prop'] .cm_prop,
+        .cm_layout[data-modo='dir'] .cm_dir_forn {
           grid-column: 2 / 4;
         }
         .cm_esq {
@@ -7875,6 +7881,10 @@
                 ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7"/></svg
                 ><span><strong>Materiais por proposta</strong><small>Quantidade de uma linha da QQP em cada orçamento</small></span></button
               >
+              <button type="button" data-cm_modo="dir"
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16"/><path d="M8.5 11.5l1.5 1.5 3-3M8.5 16.5h7"/></svg
+                ><span><strong>Diretrizes de fornecimento</strong><small>De quem é a responsabilidade de cada linha da QQP</small></span></button
+              >
             </div>
           </nav>
           <div class="card cm_esq">
@@ -7925,6 +7935,12 @@
               </div>
             </div>
             <div class="orc_lista pg_lista" id="cm_tabela"></div>
+          </div>
+          <div class="cm_dir cm_dir_forn" id="cm_dir_forn">
+            <div class="cm_lista_topo">
+              <div class="cm_lista_tit"><h2>Diretrizes de fornecimento</h2></div>
+            </div>
+            <div class="card vazio">Em desenvolvimento.</div>
           </div>
           <div class="cm_dir cm_prop pg_tela" id="cm_prop">
             <div class="cm_lista_topo">
@@ -8095,7 +8111,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.20.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.21.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -16090,6 +16106,7 @@
           b.addEventListener('click', () => {
             if (cm.modo === 'cad' && cm_edit) return; // editando: sai só por Cancelar ou Salvar
             if (b.dataset.cm_modo === 'prop') return cm_mostrar_prop();
+            if (b.dataset.cm_modo === 'dir') return cm_mostrar_dir();
             cm_mostrar_lista(b.dataset.cm_modo === 'lista');
           })
         );
@@ -16169,6 +16186,14 @@
       const cm_prop_ops = campo => [...new Set(cm_prop_lista().map(o => String(o[campo] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
       const cm_prop_status_sel = () => cm_prop.status || new Set(cm_prop_ops('status'));
       const cm_prop_filtrado = () => !!cm_prop.id.trim() || !!cm_prop.desc.trim() || !!cm_prop.area || !!cm_prop.cc || !!cm_prop.status;
+      // Diretrizes de fornecimento (responsável pelo fornecimento de cada linha da QQP): em desenvolvimento
+      function cm_mostrar_dir() {
+        cm_sair_cad();
+        cm.modo = 'dir';
+        cm_salvar();
+        $('#cm_layout').dataset.modo = 'dir';
+        document.querySelectorAll('[data-cm_modo]').forEach(b => b.classList.toggle('atual', b.dataset.cm_modo === 'dir'));
+      }
       function cm_mostrar_prop() {
         cm_sair_cad();
         cm.modo = 'prop';
@@ -16636,7 +16661,7 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
-        if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm.modo === 'prop' ? cm_mostrar_prop() : cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
+        if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm.modo === 'prop' ? cm_mostrar_prop() : cm.modo === 'dir' ? cm_mostrar_dir() : cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
           render_vis_rel();
           atualizar_vis_rel(false);
