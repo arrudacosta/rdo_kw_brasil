@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.15.2</title>
+    <title>Gerência de campo | PHCode - 5.16.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3256,6 +3256,24 @@
       #on_blocos.oculto {
         display: none !important;
       }
+      .on_vis_escolhida {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--cor_suave);
+        color: var(--titulo);
+        font-size: 13px;
+      }
+      .on_vis_escolhida .btn {
+        flex: 0 0 auto;
+      }
+      #on_aba_visita .orc_filtros {
+        margin: 0;
+      }
       .on_aba_pane {
         margin-top: 12px;
         padding-bottom: 12px;
@@ -4587,6 +4605,9 @@
       }
       #orc_visual[data-modo='planilha'] .orc_aba[data-aba='fotos'] {
         order: 4;
+      }
+      #orc_visual[data-modo='planilha'] .orc_aba[data-aba='visita'] {
+        display: none;
       }
       .pl_folha.oculto {
         display: none;
@@ -7269,6 +7290,7 @@
               <button type="button" class="on_aba atual" data-aba="desc" role="tab">Descrição detalhada <span class="on_bal" id="on_bal_desc">0</span></button>
               <button type="button" class="on_aba" data-aba="fotos" role="tab">Fotos <span class="on_bal" id="on_bal_fotos">0</span></button>
               <button type="button" class="on_aba" data-aba="projetos" role="tab">Projetos <span class="on_bal" id="on_bal_projetos">0</span></button>
+              <button type="button" class="on_aba" data-aba="visita" role="tab">Visita <span class="on_bal" id="on_bal_visita">0</span></button>
             </div>
             <div class="on_acoes_topo" id="on_acoes_desc">
               <button type="button" class="on_ic" id="btn_on_cfg" title="Opções" aria-label="Opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -7331,6 +7353,31 @@
               </div>
               <div class="gal_mini" id="on_projetos_mini"></div>
             </div>
+          </div>
+          <div class="on_aba_pane oculto pg_tela" id="on_aba_visita">
+            <div class="on_vis_escolhida" id="on_vis_escolhida"></div>
+            <div class="card orc_filtros">
+              <div class="orc_filtros_grade">
+                <div class="orc_f_largo"><label class="q" for="on_vis_f_desc">Descrição</label><input type="search" id="on_vis_f_desc" placeholder="Palavra da descrição" autocomplete="off" /></div>
+                <div><label class="q" for="on_vis_f_area">Área</label><button type="button" class="orc_msel" id="on_vis_f_area" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div><label class="q" for="on_vis_f_sub">Subárea</label><button type="button" class="orc_msel" id="on_vis_f_sub" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div><label class="q" for="on_vis_f_resp">Responsável</label><button type="button" class="orc_msel" id="on_vis_f_resp" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              </div>
+              <div class="orc_filtros_rodape">
+                <span class="ajuda" id="on_vis_info"></span>
+                <button type="button" class="btn_redondo orc_engrenagem" id="btn_on_vis_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_on_vis_atualizar">Atualizar</button>
+                <button type="button" class="btn prim pg_limpar" id="btn_on_vis_limpar">Limpar filtros</button>
+              </div>
+              <div class="orc_colunas oculto" id="on_vis_colunas">
+                <div class="orc_colunas_titulo">
+                  <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+                  <button type="button" class="btn orc_btn_cinza" id="btn_on_vis_col_padrao">Voltar ao padrão</button>
+                </div>
+                <div class="orc_colunas_grade" id="on_vis_colunas_grade"></div>
+              </div>
+            </div>
+            <div class="orc_lista pg_lista" id="on_vis_tabela"></div>
           </div>
         </div>
         <aside class="on_resumo" id="on_resumo">
@@ -7433,12 +7480,12 @@
               </span>
             </div>
             <aside class="pdf_imp oculto" id="pdf_imp" aria-label="Imprimir">
-              <div class="pdf_imp_tit">Imprimir</div>
-              <div class="pdf_imp_sub">O que vai na impressão</div>
+              <div class="pdf_imp_tit" id="pdf_imp_tit">Imprimir</div>
+              <div class="pdf_imp_sub" id="pdf_imp_sub">O que vai na impressão</div>
               <label class="pdf_imp_op"><input type="checkbox" value="orcamento" checked><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Orçamento<small>Planilha de quantitativos e memorial descritivo</small></span><span class="pdf_imp_n" data-n="orcamento"></span></label>
               <label class="pdf_imp_op"><input type="checkbox" value="fotos"><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Fotos<small>Registro fotográfico</small></span><span class="pdf_imp_n" data-n="fotos"></span></label>
               <label class="pdf_imp_op"><input type="checkbox" value="projeto"><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Projeto<small>Páginas do projeto</small></span><span class="pdf_imp_n" data-n="projeto"></span></label>
-              <label class="pdf_imp_op"><input type="checkbox" value="visita" disabled><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Relatório de visita<small>Em breve</small></span><span class="pdf_imp_n"></span></label>
+              <label class="pdf_imp_op"><input type="checkbox" value="visita"><span class="pdf_imp_marca"></span><span class="pdf_imp_txt">Relatório de visita<small>Relatório da visita anexado ao orçamento</small></span><span class="pdf_imp_n" data-n="visita"></span></label>
               <div class="pdf_imp_rodape">
                 <button type="button" class="btn orc_btn_cinza" id="btn_pdf_imp_cancelar">Cancelar</button>
                 <button type="button" class="btn prim" id="btn_pdf_imp_ok">Imprimir</button>
@@ -7450,12 +7497,14 @@
               <div class="orc_pagina" data-aba="memorial"></div>
               <div class="orc_pagina oculto" data-aba="fotos"></div>
               <div class="orc_pagina oculto" data-aba="projeto"></div>
+              <div class="orc_pagina oculto" data-aba="visita"></div>
             </div>
             <div class="orc_abas" role="tablist">
               <button type="button" class="orc_aba ativa" role="tab" aria-selected="true" data-aba="orcamento">Quantitativo</button>
               <button type="button" class="orc_aba" role="tab" aria-selected="false" data-aba="memorial">Memorial</button>
               <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="fotos">Fotos</button>
               <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="projeto">Projetos</button>
+              <button type="button" class="orc_aba oculto" role="tab" aria-selected="false" data-aba="visita">Relatório de visita</button>
             </div>
           </aside>
         </div>
@@ -7711,7 +7760,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.16.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9775,7 +9824,7 @@
       const altura_mm = el => el.getBoundingClientRect().height / mm_px;
 
       async function montar_pdf_orc(o, det, midias, inc) {
-        inc = inc || { orcamento: 1, fotos: 1, projeto: 1 };
+        inc = inc || { orcamento: 1, fotos: 1, projeto: 1, visita: 1 };
         await carregar_fontes_pdf();
         const [lkw, lam] = await carregar_logos_op();
         const p = det.itens[0] || {};
@@ -10041,9 +10090,26 @@
           );
         });
 
+        // ================= Relatório de visita anexado (as folhas do próprio relatório) =================
+        let vis_pags = [];
+        try {
+          if (inc.visita) vis_pags = await paginas_projeto(midias && midias.visita);
+        } catch (e) {
+          console.warn('Relatório de visita do orçamento:', e);
+        }
+        vis_pags.forEach(img => {
+          const src = typeof img === 'string' ? img : img.src;
+          const el = document.createElement('div');
+          el.className = 'pdf_pag op_pag';
+          el.innerHTML = `<img class="op_proj" alt="" src="${src}" style="left:0;top:0;width:210mm;height:297mm">`;
+          med.append(el);
+          folhas.push({ el, secao: 'visita', sem_rodape: 1 });
+        });
+
         // ---- rodapé em todas as folhas ----
         const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
         folhas.forEach((f, i) => {
+          if (f.sem_rodape) return;
           f.el.insertAdjacentHTML(
             'beforeend',
             `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
@@ -10057,7 +10123,7 @@
       // Coloca as folhas montadas nas seções da janela (cada folha dentro da moldura que recebe zoom e giro)
       function desenhar_pdf_orc(o, det, midias) {
         const pag = aba => $('#orc_folha .orc_pagina[data-aba="' + aba + '"]');
-        const secoes = ['orcamento', 'memorial', 'fotos', 'projeto'];
+        const secoes = ['orcamento', 'memorial', 'fotos', 'projeto', 'visita'];
         if (!det.itens.length) {
           secoes.forEach(a => (pag(a).innerHTML = ''));
           pag('orcamento').innerHTML = '<div class="pdf_vazio">Este orçamento ainda não tem itens na Base de dados de orçamentos.</div>';
@@ -10509,6 +10575,12 @@
       }
       async function imprimir_plan_orc(inc) {
         if (!plan_modelo) return;
+        let extra = '';
+        if (inc.visita) {
+          const mid = orc_midias_mem[plan_modelo.id] || orc_midias_mem[orc_visual_id];
+          const pags = await paginas_projeto(mid && mid.visita).catch(() => []);
+          extra = pags.map(im => `<section class="imp_vis"><img src="${typeof im === 'string' ? im : im.src}" alt=""></section>`).join('');
+        }
         let fr = document.getElementById('pdf_imp_quadro');
         if (fr) fr.remove();
         fr = document.createElement('iframe');
@@ -10517,7 +10589,12 @@
         document.body.append(fr);
         const d = fr.contentDocument;
         d.open();
-        d.write(html_impressao_plan(plan_modelo, inc));
+        d.write(
+          html_impressao_plan(plan_modelo, inc).replace(
+            '</body>',
+            extra + '<style>.imp_vis{break-before:page}.imp_vis img{display:block;width:100%;height:279mm;object-fit:contain}</style></body>'
+          )
+        );
         d.close();
         await Promise.all([...d.images].map(i => (i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r)))));
         fr.contentWindow.focus();
@@ -10885,21 +10962,23 @@
           return { jpg: cv2.toDataURL('image/jpeg', 0.9), w: cv2.width, h: cv2.height, links: [] };
         }
       }
-      async function baixar_pdf_orc() {
+      async function baixar_pdf_orc(inc) {
         const o = orc_visual_obj,
           b = $('#btn_pdf_baixar');
-        const folhas = [...document.querySelectorAll('#orc_folha .orc_pagina:not(.oculto) .pdf_pag')];
-        if (!o || !folhas.length || b.classList.contains('gerando')) return;
+        const det = det_guardado(o && o.id);
+        if (!o || !det || b.classList.contains('gerando')) return;
         b.classList.add('gerando');
         try {
-          const det = det_guardado(o.id) || { itens: [] },
-            p = det.itens[0] || {};
+          const p = det.itens[0] || {};
           const rev = String(p.rev === undefined || p.rev === null ? '' : p.rev).trim();
           const base = String(p.id || o.id).trim();
           const nome = limpar_nome_arquivo(rev && rev !== '-' ? base + '_' + rev : base) + '.pdf';
           await carregar_fontes_pdf();
+          // monta só o que foi marcado (assim a numeração "1/N" do rodapé fica certa no arquivo)
+          const { folhas } = await montar_pdf_orc(o, det, orc_midias_mem[o.id], inc);
           const pags = [];
-          for (const f of folhas) pags.push(await folha_em_imagem(f, 2.5));
+          for (const f of folhas) pags.push(await folha_em_imagem(f.el, 2.5));
+          medidor_op().innerHTML = '';
           const blob = folhas_para_pdf(pags);
           const arq = new File([blob], nome, { type: 'application/pdf' });
           const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -10926,23 +11005,32 @@
         }
       }
       /* ---- Imprimir: painel lateral para escolher o que vai na impressão ---- */
-      function abrir_imp_pdf(abrir) {
+      function abrir_imp_pdf(abrir, modo) {
         const pn = $('#pdf_imp');
-        if (abrir === undefined) abrir = pn.classList.contains('oculto');
+        modo = modo || 'imprimir';
+        if (abrir === undefined) abrir = pn.classList.contains('oculto') || pn.dataset.modo !== modo;
         if (abrir) {
+          pn.dataset.modo = modo;
+          const baixar = modo === 'baixar';
+          $('#pdf_imp_tit').textContent = baixar ? 'Baixar o PDF' : 'Imprimir';
+          $('#pdf_imp_sub').textContent = baixar ? 'O que vai no PDF' : 'O que vai na impressão';
+          $('#btn_pdf_imp_ok').textContent = baixar ? 'Baixar' : 'Imprimir';
+          pn.setAttribute('aria-label', baixar ? 'Baixar o PDF' : 'Imprimir');
           $('#orc_visual').style.setProperty('--topo_vis', $('#orc_visual .orc_visual_topo').offsetHeight + 'px');
           const n = a => document.querySelectorAll(`#orc_folha .orc_pagina[data-aba="${a}"] .pdf_pag`).length;
           const plan = vis_modo === 'planilha';
           const tem_aba = a => (plan_modelo && plan_modelo.id === orc_visual_id && plan_modelo.folhas.some(f => f.aba === a) ? 1 : 0);
+          const mid = orc_midias_mem[orc_visual_id];
+          const tem_vis = mid && mid.visita && mid.visita.base64 ? 1 : 0;
           const qt = plan
-            ? { orcamento: tem_aba('orcamento'), fotos: tem_aba('fotos'), projeto: tem_aba('projeto') }
-            : { orcamento: n('orcamento') + n('memorial'), fotos: n('fotos'), projeto: n('projeto') };
+            ? { orcamento: tem_aba('orcamento'), fotos: tem_aba('fotos'), projeto: tem_aba('projeto'), visita: tem_vis }
+            : { orcamento: n('orcamento') + n('memorial'), fotos: n('fotos'), projeto: n('projeto'), visita: n('visita') };
           // o que cada opção imprime muda com o que a janela mostra
           const sub = plan
-            ? { orcamento: 'Abas Orçamento e Memorial', fotos: 'Aba Fotos', projeto: 'Aba Projeto' }
-            : { orcamento: 'Planilha de quantitativos e memorial descritivo', fotos: 'Registro fotográfico', projeto: 'Páginas do projeto' };
-          pn.querySelectorAll('.pdf_imp_op input:not([value="visita"])').forEach(i => (i.closest('.pdf_imp_op').querySelector('small').textContent = sub[i.value]));
-          pn.querySelectorAll('.pdf_imp_op input:not([value="visita"])').forEach(i => {
+            ? { orcamento: 'Abas Orçamento e Memorial', fotos: 'Aba Fotos', projeto: 'Aba Projeto', visita: 'Relatório da visita anexado ao orçamento' }
+            : { orcamento: 'Planilha de quantitativos e memorial descritivo', fotos: 'Registro fotográfico', projeto: 'Páginas do projeto', visita: 'Relatório da visita anexado ao orçamento' };
+          pn.querySelectorAll('.pdf_imp_op input').forEach(i => (i.closest('.pdf_imp_op').querySelector('small').textContent = sub[i.value]));
+          pn.querySelectorAll('.pdf_imp_op input').forEach(i => {
             const tem = qt[i.value] > 0;
             i.disabled = !tem;
             if (!tem) i.checked = false;
@@ -10954,7 +11042,8 @@
           atualizar_botao_imp();
         }
         pn.classList.toggle('oculto', !abrir);
-        $('#btn_pdf_imprimir').setAttribute('aria-expanded', abrir);
+        $('#btn_pdf_imprimir').setAttribute('aria-expanded', abrir && pn.dataset.modo === 'imprimir');
+        $('#btn_pdf_baixar').setAttribute('aria-expanded', abrir && pn.dataset.modo === 'baixar');
       }
       const atualizar_botao_imp = () => ($('#btn_pdf_imp_ok').disabled = !document.querySelector('#pdf_imp input:checked'));
       async function imprimir_pdf_orc() {
@@ -10965,8 +11054,20 @@
         document.querySelectorAll('#pdf_imp input:checked').forEach(i => (inc[i.value] = 1));
         const det = det_guardado(o.id);
         if (!det) return;
+        const baixar = $('#pdf_imp').dataset.modo === 'baixar';
+        const rot_ok = baixar ? 'Baixar' : 'Imprimir';
         b.disabled = true;
         b.textContent = 'Preparando…';
+        if (baixar) {
+          try {
+            await baixar_pdf_orc(inc);
+            abrir_imp_pdf(false);
+          } finally {
+            b.textContent = rot_ok;
+            atualizar_botao_imp();
+          }
+          return;
+        }
         if (vis_modo === 'planilha') {
           try {
             await imprimir_plan_orc(inc);
@@ -11070,7 +11171,7 @@
           encodeURIComponent(id);
         const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
         if (!d.ok) throw new Error(d.erro || 'erro');
-        return { fotos: d.fotos || [], projeto: d.projeto || {} };
+        return { fotos: d.fotos || [], projeto: d.projeto || {}, visita: d.visita || {} };
       }
       // Mostra logo o que já está guardado; depois atualiza com o banco de dados e, por último, traz fotos e projeto
       async function carregar_visual_orc(o) {
@@ -11095,14 +11196,14 @@
         try {
           const m = await buscar_midias_orc(id);
           orc_midias_mem[id] = m;
-          if (orc_visual_id === id && (m.fotos.some(f => f.base64) || m.projeto.base64)) await desenhar_visual(o, det, m);
+          if (orc_visual_id === id && (m.fotos.some(f => f.base64) || m.projeto.base64 || m.visita.base64)) await desenhar_visual(o, det, m);
         } catch (e) {
           console.warn('Fotos/projeto do orçamento:', e);
         }
       }
       const ROT_ABAS = {
-        pdf: { orcamento: 'Quantitativo', memorial: 'Memorial', fotos: 'Fotos', projeto: 'Projetos' },
-        planilha: { orcamento: 'Orçamento', memorial: 'Memorial', fotos: 'Fotos', projeto: 'Projeto' }
+        pdf: { orcamento: 'Quantitativo', memorial: 'Memorial', fotos: 'Fotos', projeto: 'Projetos', visita: 'Relatório de visita' },
+        planilha: { orcamento: 'Orçamento', memorial: 'Memorial', fotos: 'Fotos', projeto: 'Projeto', visita: 'Relatório de visita' }
       };
       function abrir_visual_orc(o, modo) {
         modo = modo || 'pdf';
@@ -12309,6 +12410,7 @@
       const on_id = () => Math.random().toString(36).slice(2, 10);
       const on_vazio = () => ({
         dados: { local: '', servico: '', obs: '', area: '', solicitante: '', centro_custo: '', tipo_servico: '', tipo_atendimento: '', visita: '', envio: '' },
+        visita: null,
         blocos: [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }],
         fotos: [],
         projetos: []
@@ -12323,6 +12425,7 @@
         });
         if (!o.blocos.length) o.blocos.push({ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] });
         ['centro_custo', 'tipo_servico', 'tipo_atendimento'].forEach(k => o.dados[k] === undefined && (o.dados[k] = ''));
+        if (o.visita === undefined) o.visita = null;
         ['fotos', 'projetos'].forEach(t => {
           if (!Array.isArray(o[t])) o[t] = [];
           o[t].forEach(x => x.status === 'enviando' && (x.status = 'pendente'));
@@ -12481,7 +12584,7 @@
       window.addEventListener('pagehide', () => on_tempo_salvar && on_gravar());
       document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && on_tempo_salvar && on_gravar());
       function on_tem_conteudo(o) {
-        return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo) || (o.fotos || []).length || (o.projetos || []).length);
+        return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo) || (o.fotos || []).length || (o.projetos || []).length || !!o.visita);
       }
       function abrir_orc_novo() {
         if (!on) {
@@ -12760,6 +12863,7 @@
           lin('Data da visita', on_data_br(d.visita)) +
           lin('Data de envio', on_data_br(d.envio)) +
           lin('Observações', d.obs) +
+          lin('Relatório de visita', on.visita ? `${on.visita.area} · ${on.visita.subarea} · ${on.visita.data}` : '') +
           `</div>`;
         $('#on_resumo_dados').innerHTML = hd;
         let h = '';
@@ -13172,14 +13276,16 @@
         document.querySelectorAll('.on_aba').forEach(b => b.classList.toggle('atual', b.dataset.aba === a));
         $('#on_blocos').classList.toggle('oculto', a !== 'desc');
         $('#on_acoes_desc').classList.toggle('oculto', a !== 'desc');
-        ['fotos', 'projetos'].forEach(t => $('#on_aba_' + t).classList.toggle('oculto', a !== t));
-        if (a !== 'desc') on_render_arq(a);
+        ['fotos', 'projetos', 'visita'].forEach(t => $('#on_aba_' + t).classList.toggle('oculto', a !== t));
+        if (a === 'visita') on_vis_abrir();
+        else if (a !== 'desc') on_render_arq(a);
       }
       function on_atualizar_baloes() {
         if (!on) return;
         $('#on_bal_desc').textContent = on.blocos.reduce((k, b) => k + b.linhas.length, 0);
         $('#on_bal_fotos').textContent = on_lista_arq('fotos').length;
         $('#on_bal_projetos').textContent = on_lista_arq('projetos').length;
+        $('#on_bal_visita').textContent = on.visita ? 1 : 0;
       }
       function on_render_arq(t) {
         const L = on_lista_arq(t);
@@ -13555,6 +13661,178 @@
       })();
 
 
+
+      // ---------- Aba Visita: escolher o relatório de visita do orçamento ----------
+      const ON_VIS_CHAVE_COLS = 'kw_on_vis_cols_v1';
+      const ON_VIS_COLS = () => [
+        ['Data', 'data', '96px', 'c'],
+        ['Área', 'area', 'minmax(90px,1fr)', ''],
+        ['Subárea', 'subarea', 'minmax(90px,1fr)', ''],
+        ['Responsável', 'responsavel', 'minmax(90px,1fr)', ''],
+        ['Descrição', 'descricao', 'minmax(160px,2.4fr)', ''],
+        ['Arquivos', 'arquivos', '78px', 'c'],
+        ['ID', 'id', 'minmax(90px,1fr)', '']
+      ];
+      const ON_VIS_PADRAO = ['data', 'area', 'subarea', 'responsavel', 'descricao', 'arquivos'];
+      const on_vis = { desc: '', area: null, sub: null, resp: null, ordem: { col: '', dir: 0 }, buscando: false };
+      const on_vis_lista = () => ((vis_rel_guardado() || {}).visitas || []);
+      const on_vis_ops = campo =>
+        [...new Set(on_vis_lista().map(v => String(v[campo] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const on_vis_filtrado = () => !!(on_vis.desc || on_vis.area || on_vis.sub || on_vis.resp);
+      function on_vis_abrir() {
+        on_vis_render();
+        const g = vis_rel_guardado();
+        // primeira vez (ou lista com mais de 5 minutos): busca no banco de dados
+        if (!on_vis.buscando && (!g || Date.now() - (g.atualizadoEm || 0) > 5 * 60 * 1000)) on_vis_atualizar();
+      }
+      async function on_vis_atualizar() {
+        if (on_vis.buscando) return;
+        on_vis.buscando = true;
+        const b = $('#btn_on_vis_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        on_vis_render();
+        try {
+          await atualizar_vis_rel(false);
+        } finally {
+          on_vis.buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          on_vis_render();
+        }
+      }
+      function on_vis_escolher(v) {
+        if (!on) return;
+        on.visita = on.visita && on.visita.id === v.id ? null : Object.assign({}, v);
+        on.visita_enviada = '';
+        on_salvar(1);
+        on_vis_render();
+        on_atualizar_baloes();
+        on_render_resumo();
+      }
+      function on_vis_render() {
+        const esc_v = $('#on_vis_escolhida');
+        if (!esc_v || !on) return;
+        esc_v.innerHTML = '';
+        if (on.visita) {
+          const v = on.visita;
+          esc_v.innerHTML = `<span><b>Relatório de visita deste orçamento:</b> ${esc_pdf(v.area)} · ${esc_pdf(v.subarea)} · ${esc_pdf(v.data)}</span>`;
+          const t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'btn orc_btn_cinza';
+          t.textContent = 'Tirar do orçamento';
+          t.addEventListener('click', () => on_vis_escolher(v));
+          esc_v.append(t);
+        } else esc_v.innerHTML = '<span>Nenhum relatório de visita escolhido. Use o botão <b>✓</b> na lista para anexar o relatório ao orçamento.</span>';
+        const todas = on_vis_lista();
+        pg_pintar_msel($('#on_vis_f_area'), on_vis.area, on_vis_ops('area'), '(todos)');
+        pg_pintar_msel($('#on_vis_f_sub'), on_vis.sub, on_vis_ops('subarea'), '(todos)');
+        pg_pintar_msel($('#on_vis_f_resp'), on_vis.resp, on_vis_ops('responsavel'), '(todos)');
+        $('#on_vis_f_desc').classList.toggle('filtro_ativo', !!on_vis.desc);
+        $('#btn_on_vis_limpar').disabled = !on_vis_filtrado();
+        const info = $('#on_vis_info'),
+          box = $('#on_vis_tabela');
+        const g = vis_rel_guardado();
+        if (!g) {
+          info.textContent = on_vis.buscando ? 'Buscando as visitas…' : '';
+          box.innerHTML = `<div class="card vazio">${on_vis.buscando ? 'Buscando as visitas…' : 'Nenhuma visita carregada. Toque em Atualizar com internet.'}</div>`;
+          return;
+        }
+        const fd = sem_acento(on_vis.desc);
+        const rows = todas.filter(
+          v =>
+            (!on_vis.area || on_vis.area.has(String(v.area || '').trim())) &&
+            (!on_vis.sub || on_vis.sub.has(String(v.subarea || '').trim())) &&
+            (!on_vis.resp || on_vis.resp.has(String(v.responsavel || '').trim())) &&
+            (!fd || sem_acento(v.descricao).includes(fd))
+        );
+        info.textContent = '';
+        const dest = t => {
+          const e = document.createElement('span');
+          e.className = 'orc_destaque';
+          e.textContent = t;
+          return e;
+        };
+        info.append(dest((on_vis_filtrado() ? rows.length + ' de ' + todas.length : todas.length) + ' visita(s)'));
+        if (on.visita) info.append(' · 1 escolhida');
+        info.append(' · atualizado em ' + new Date(g.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        pg_tabela(box, {
+          chave: ON_VIS_CHAVE_COLS,
+          todas: ON_VIS_COLS(),
+          padrao: ON_VIS_PADRAO,
+          ordem: on_vis.ordem,
+          linhas: rows,
+          vazio: todas.length ? 'Nenhuma visita com esses filtros.' : 'Nenhuma visita no banco de dados ainda.',
+          classe: v => (v.verificado ? 'st_ok' : 'st_pend') + (on.visita && on.visita.id === v.id ? ' visualizando' : ''),
+          celula: (v, col) => {
+            if (col === 'arquivos') return (v.arquivos || []).length;
+            const t = String(v[col] == null ? '' : v[col]).trim();
+            if (col === 'descricao' || col === 'id') {
+              const e = document.createElement('span');
+              e.className = col === 'id' ? 'orc_cinza' : 'orc_desc';
+              e.textContent = t || '—';
+              e.title = t;
+              return e;
+            }
+            return t;
+          },
+          valor: (v, col) => (col === 'data' ? data_para_num(v.data) : col === 'arquivos' ? (v.arquivos || []).length : String(v[col] || '')),
+          acoes: [
+            { rot: 'Ver o relatório da visita', d: PG_ICO_VER, fazer: v => abrir_relatorio_visita(v) },
+            {
+              rot: 'Anexar este relatório ao orçamento',
+              rot_ligada: 'Tirar este relatório do orçamento',
+              d: 'M5 12.5l4.5 4.5L19 7.5',
+              ligada: v => !!(on.visita && on.visita.id === v.id),
+              fazer: on_vis_escolher
+            }
+          ],
+          redesenhar: on_vis_render
+        });
+      }
+      (() => {
+        const ms = (id, ops, k) =>
+          $('#' + id).addEventListener('click', () =>
+            pg_msel($('#' + id), { ops: on_vis_ops(ops), get: () => on_vis[k], set: v => (on_vis[k] = v), depois: on_vis_render })
+          );
+        ms('on_vis_f_area', 'area', 'area');
+        ms('on_vis_f_sub', 'subarea', 'sub');
+        ms('on_vis_f_resp', 'responsavel', 'resp');
+        $('#on_vis_f_desc').addEventListener('input', e => {
+          on_vis.desc = e.target.value.trim();
+          on_vis_render();
+        });
+        $('#btn_on_vis_limpar').addEventListener('click', () => {
+          Object.assign(on_vis, { desc: '', area: null, sub: null, resp: null });
+          $('#on_vis_f_desc').value = '';
+          on_vis_render();
+        });
+        $('#btn_on_vis_atualizar').addEventListener('click', on_vis_atualizar);
+        $('#btn_on_vis_cols').addEventListener('click', () => {
+          const p = $('#on_vis_colunas'),
+            abrir = p.classList.contains('oculto');
+          if (abrir) pg_painel_colunas($('#on_vis_colunas_grade'), ON_VIS_CHAVE_COLS, ON_VIS_COLS(), ON_VIS_PADRAO, on_vis_render);
+          p.classList.toggle('oculto', !abrir);
+          $('#btn_on_vis_cols').setAttribute('aria-expanded', abrir);
+        });
+        $('#btn_on_vis_col_padrao').addEventListener('click', () => {
+          armazenar.set(ON_VIS_CHAVE_COLS, JSON.stringify(ON_VIS_PADRAO));
+          pg_painel_colunas($('#on_vis_colunas_grade'), ON_VIS_CHAVE_COLS, ON_VIS_COLS(), ON_VIS_PADRAO, on_vis_render);
+          on_vis_render();
+        });
+      })();
+      // gera o PDF do relatório de visita escolhido (o mesmo do "Gerar PDF" das visitas) e manda para a pasta do orçamento
+      async function on_enviar_visita(codigo) {
+        const v = on.visita;
+        const { m, aviso } = await obter_midias_visita(v);
+        if (aviso) throw new Error('fotos da visita: ' + aviso);
+        const folhas = await desenhar_relatorio_canvas(v, m);
+        const blob = folhas_para_pdf(folhas);
+        await on_post({ acao: 'salvarVisitaOrcamento', codigo, visita_id: v.id, nome: nome_relatorio(v), base64: await on_blob_b64(blob) });
+        on.visita_enviada = codigo;
+        on_salvar(1);
+      }
+
       // ---------- Gerar orçamento ----------
       /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
        * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
@@ -13604,7 +13882,7 @@
           const itens = on_itens_para_gerar();
           if (!itens.length) return alert('O orçamento não tem itens nas linhas da QQP.');
           const c = on_codigo();
-          if (!confirm(`Gerar o orçamento${c ? ' ' + c.id : ''}?\n\n${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${on_rs(on_total_geral())}` + (n_arq ? `\n${n_arq} ${n_arq === 1 ? 'arquivo' : 'arquivos'} (fotos e projetos)` : ''))) return;
+          if (!confirm(`Gerar o orçamento${c ? ' ' + c.id : ''}?\n\n${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${on_rs(on_total_geral())}` + (n_arq ? `\n${n_arq} ${n_arq === 1 ? 'arquivo' : 'arquivos'} (fotos e projetos)` : '') + (on.visita ? `\nRelatório de visita: ${on.visita.area} · ${on.visita.subarea} · ${on.visita.data}` : ''))) return;
         }
         on_gerando = true;
         const ov = $('#overlay'),
@@ -13628,7 +13906,11 @@
           if (faltam) {
             await on_enviar_arquivos(codigo, (k, n) => mostrar(`Enviando arquivos ${k} de ${n}…`));
           }
-          if (n_arq) {
+          if (on.visita && on.visita_enviada !== codigo) {
+            mostrar('Gerando o relatório de visita…');
+            await on_enviar_visita(codigo);
+          }
+          if (n_arq || on.visita) {
             mostrar('Gravando os links dos arquivos…');
             await on_post({ acao: 'gravarLinksOrcamento', codigo });
           }
@@ -15833,10 +16115,8 @@
         $('#orc_folha').addEventListener(
           'wheel',
           ev => {
-            // Fotos e Projetos: a roda dá zoom. Quantitativo e Memorial: a roda rola a página; zoom só com Ctrl
-            const sec = ev.target.closest && ev.target.closest('.orc_pagina');
-            const aba = sec ? sec.dataset.aba : (document.querySelector('#orc_visual .orc_aba.ativa') || {}).dataset?.aba;
-            if (!ev.ctrlKey && aba !== 'fotos' && aba !== 'projeto') return;
+            // Em todas as seções a roda rola a página; zoom só com Ctrl + roda
+            if (!ev.ctrlKey) return;
             ev.preventDefault();
             const f = $('#orc_folha'),
               r = f.getBoundingClientRect();
@@ -15874,8 +16154,8 @@
           f.addEventListener('pointerup', soltar);
           f.addEventListener('pointercancel', soltar);
         });
-        $('#btn_pdf_baixar').addEventListener('click', () => (vis_modo === 'planilha' ? baixar_plan_orc() : baixar_pdf_orc()));
-        $('#btn_pdf_imprimir').addEventListener('click', () => abrir_imp_pdf());
+        $('#btn_pdf_baixar').addEventListener('click', () => (vis_modo === 'planilha' ? baixar_plan_orc() : abrir_imp_pdf(undefined, 'baixar')));
+        $('#btn_pdf_imprimir').addEventListener('click', () => abrir_imp_pdf(undefined, 'imprimir'));
         $('#btn_pdf_imp_cancelar').addEventListener('click', () => abrir_imp_pdf(false));
         $('#btn_pdf_imp_ok').addEventListener('click', imprimir_pdf_orc);
         document.querySelectorAll('#pdf_imp input').forEach(i => i.addEventListener('change', atualizar_botao_imp));
