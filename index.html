@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.7.9</title>
+    <title>Gerência de campo | PHCode - 5.8.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6283,11 +6283,11 @@
             <button type="button" class="on_limpar" id="btn_on_limpar">Limpar</button>
           </div>
           <div class="on_grade">
-            <label class="on_campo on_largo"><span>Local</span><input type="text" id="on_local" data-dado="local" placeholder="Título do orçamento" /></label>
-            <label class="on_campo on_largo"><span>Serviço</span><input type="text" id="on_servico" data-dado="servico" /></label>
+            <label class="on_campo on_largo"><span>Local <b class="req">*</b></span><input type="text" id="on_local" data-dado="local" placeholder="Título do orçamento" /></label>
+            <label class="on_campo on_largo"><span>Serviço <b class="req">*</b></span><input type="text" id="on_servico" data-dado="servico" /></label>
             <label class="on_campo on_largo"><span>Observações</span><textarea id="on_obs" data-dado="obs" rows="2"></textarea></label>
             <div class="on_campo">
-              <label for="on_area"><span>Área/Local</span></label>
+              <label for="on_area"><span>Área/Local <b class="req">*</b></span></label>
               <input type="text" id="on_area" data-dado="area" data-sug="areas" />
               <div class="sugestoes oculto" data-sug-de="on_area">
                 <div class="sug_tit">Já usadas nos orçamentos. Toque para escolher:</div>
@@ -6295,7 +6295,7 @@
               </div>
             </div>
             <div class="on_campo">
-              <label for="on_solicitante"><span>Solicitante</span></label>
+              <label for="on_solicitante"><span>Solicitante <b class="req">*</b></span></label>
               <input type="text" id="on_solicitante" data-dado="solicitante" data-sug="solicitantes" />
               <div class="sugestoes oculto" data-sug-de="on_solicitante">
                 <div class="sug_tit">Já usados nos orçamentos. Toque para escolher:</div>
@@ -6308,7 +6308,7 @@
         </div>
         <div class="on_botoes">
           <button type="button" class="btn" id="btn_on_rascunho">Salvar rascunho</button>
-          <button type="button" class="btn prim" id="btn_on_gerar">Gerar orçamento</button>
+          <button type="button" class="btn prim" id="btn_on_gerar" disabled>Gerar orçamento</button>
         </div>
         </div>
         <div class="card on_card on_col_desc">
@@ -6603,7 +6603,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.9</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.8.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -11641,6 +11641,19 @@
         h += `<div class="on_res_sec">${comp ? `<div class="on_res_cont">${n_lin} ${n_lin === 1 ? 'linha' : 'linhas'} da QQP · ${n_it} ${n_it === 1 ? 'item' : 'itens'}</div>` + comp : '<div class="on_res_cont">Nenhuma linha da QQP ainda.</div>'}</div>`;
         $('#on_resumo_corpo').innerHTML = h;
         $('#on_total').textContent = on_rs(on_total_geral());
+        // Gerar orçamento só com Local, Serviço, Área/Local e Solicitante preenchidos e total maior que zero
+        const falta = [
+          ['local', 'Local'],
+          ['servico', 'Serviço'],
+          ['area', 'Área/Local'],
+          ['solicitante', 'Solicitante']
+        ]
+          .filter(([k]) => !String(d[k] || '').trim())
+          .map(([, t]) => t);
+        if (!(on_total_geral() > 0)) falta.push('ao menos uma linha da QQP com valor');
+        const bg = $('#btn_on_gerar');
+        bg.disabled = falta.length > 0;
+        bg.title = falta.length ? 'Falta preencher: ' + falta.join(', ') : 'Gerar o orçamento';
         // aviso acima do Total: linhas da QQP de outra área
         const ruins = on.blocos.reduce((k, b) => k + b.linhas.filter(on_inadequada).length, 0);
         const av = $('#on_aviso_area');
