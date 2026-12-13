@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.23.0</title>
+    <title>Gerência de campo | PHCode - 5.24.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3282,6 +3282,128 @@
       .on_card_ed {
         z-index: 80;
       }
+      /* ===== Fotos no mapa ===== */
+      body.tela_fotos_ativa {
+        overflow: hidden;
+      }
+      .fm_area {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: var(--fm_topo, 56px);
+        z-index: 5;
+      }
+      .fm_mapa {
+        position: absolute;
+        inset: 0;
+        background: #1d2a1f;
+      }
+      .fm_filtros {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 500;
+        margin: 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+      @media (min-width: 1100px) {
+        .fm_grade {
+          grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+        }
+      }
+      .fm_msg {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        z-index: 500;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        font-size: 13px;
+      }
+      .fm_msg.oculto {
+        display: none;
+      }
+      .fm_pin {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        border: 3px solid #fff;
+        background: #2b3a2e center / cover no-repeat;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        position: relative;
+      }
+      .fm_pin::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: -9px;
+        margin-left: -6px;
+        border: 6px solid transparent;
+        border-top-color: #fff;
+        border-bottom: 0;
+      }
+      .fm_pin .fm_sel {
+        position: absolute;
+        right: -6px;
+        top: -8px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #f0a030;
+        color: #fff;
+        font: 700 10px/16px sans-serif;
+      }
+      .fm_pop {
+        width: 260px;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .fm_pop img {
+        display: block;
+        width: 100%;
+        max-height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        background: #eee;
+      }
+      .fm_pop b {
+        font-size: 13px;
+      }
+      .fm_card_lista {
+        max-height: 40vh;
+        overflow-y: auto;
+        margin: 8px 0 12px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+      }
+      .fm_card_lista div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 10px;
+        font-size: 13px;
+        border-top: 1px solid var(--borda);
+      }
+      .fm_card_lista div:first-child {
+        border-top: 0;
+      }
+      .fm_card_lista .sem {
+        color: #a52a1f;
+      }
+      .fm_card_lista .com {
+        color: var(--cor);
+      }
+      .fm_card_campos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
       .on_card_ed .box {
         width: min(1040px, 94vw);
         max-width: none !important;
@@ -4049,6 +4171,11 @@
         padding: 8px 10px;
         cursor: pointer;
         color: var(--titulo);
+      }
+      /* 3 px entre as opções da lista (selecionada e com o mouse em cima não ficam coladas) */
+      .on_sug button + button,
+      .on_sug > * + button {
+        margin-top: 3px;
       }
       .on_sug button.ativo,
       .on_sug button:hover {
@@ -5364,6 +5491,20 @@
         background: var(--cor_suave);
         border-color: var(--cor);
         color: var(--cor);
+      }
+      .op_sim_aviso {
+        position: absolute;
+        height: 8.6mm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4.3mm;
+        background: #f0a030;
+        color: #fff;
+        font-family: 'InterPDF', sans-serif;
+        font-size: 3.4mm;
+        font-weight: 700;
+        letter-spacing: 0.1mm;
       }
       .op_c.op_rs {
         justify-content: space-between;
@@ -6805,6 +6946,17 @@
             <span class="em_breve">Em desenvolvimento</span>
           </button>
 
+          <button type="button" class="mod_card bloqueado" data-ir="fotos">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
+            </span>
+            <span class="mod_ic">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 6C2 5.44772 2.44772 5 3 5H21C21.5523 5 22 5.44772 22 6V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V6ZM4 7V19H20V7H4ZM14 16C15.6569 16 17 14.6569 17 13C17 11.3431 15.6569 10 14 10C12.3431 10 11 11.3431 11 13C11 14.6569 12.3431 16 14 16ZM14 18C11.2386 18 9 15.7614 9 13C9 10.2386 11.2386 8 14 8C16.7614 8 19 10.2386 19 13C19 15.7614 16.7614 18 14 18ZM4 2H10V4H4V2Z"></path></svg>
+            </span>
+            <strong>Fotos</strong>
+            <small>Fotos e vídeos com localização no mapa de satélite: RDO, drone e envios</small>
+          </button>
+
         </div>
         <div class="inicio_extra">
           <button type="button" class="menu_item azul oculto" id="btn_instalar">
@@ -7588,6 +7740,33 @@
         </div>
       </div>
 
+      <!-- ===== FOTOS NO MAPA ===== -->
+      <div class="tela oculto" id="tela_fotos">
+        <div class="fm_area" id="fm_area">
+          <div class="fm_mapa" id="fm_mapa"></div>
+          <div class="card orc_filtros fm_filtros" id="fm_filtros">
+            <div class="orc_filtros_grade fm_grade">
+              <div><label class="q" for="fm_d_de">Data de</label><input type="date" id="fm_d_de" /></div>
+              <div><label class="q" for="fm_d_ate">Data até</label><input type="date" id="fm_d_ate" /></div>
+              <div><label class="q" for="fm_h_de">Hora de</label><input type="time" id="fm_h_de" /></div>
+              <div><label class="q" for="fm_h_ate">Hora até</label><input type="time" id="fm_h_ate" /></div>
+              <div><label class="q" for="fm_f_local">Local</label><button type="button" class="orc_msel" id="fm_f_local" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="fm_f_por">Enviado por</label><button type="button" class="orc_msel" id="fm_f_por" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="fm_f_tipo">Tipo</label><button type="button" class="orc_msel" id="fm_f_tipo" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="fm_f_origem">Origem</label><button type="button" class="orc_msel" id="fm_f_origem" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            </div>
+            <div class="orc_filtros_rodape">
+              <span class="ajuda" id="fm_info"></span>
+              <button type="button" class="btn orc_btn_cinza" id="btn_fm_atualizar">Atualizar</button>
+              <button type="button" class="btn orc_btn_cinza pg_limpar" id="btn_fm_limpar">Limpar filtros</button>
+              <button type="button" class="btn prim" id="btn_fm_carregar">Carregar fotos</button>
+              <input type="file" id="fm_arq" class="oculto" multiple accept="image/*,video/*" />
+            </div>
+          </div>
+          <div class="fm_msg oculto" id="fm_msg"></div>
+        </div>
+      </div>
+
       <div class="tela oculto" id="tela_orcamentos">
         <div class="menu">
           <button type="button" class="menu_item" data-ir="orcNovo">
@@ -8165,7 +8344,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.23.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.24.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -8949,7 +9128,13 @@
         atualizar_fotos(tipo);
         for (const f of lista) {
           try {
-            fotos[tipo].push(await comprimir(f));
+            let geo = null;
+            try {
+              geo = await ler_geo_arquivo(f);
+            } catch (e) {}
+            const u = await comprimir(f);
+            fotos[tipo].push(u);
+            if (tem_geo(geo)) guardar_geo_rdo(u, geo);
           } catch (e) {
             falhas.push(f.name);
           }
@@ -9283,11 +9468,16 @@
         const pacote = tipo =>
           fotos[tipo]
             .filter(u => /^data:/.test(u))
-            .map((u, i) => ({
-              nome: `${tipo}_${editando_rdo ? 'ed' + Date.now().toString(36) + '_' : ''}${String(i + 1).padStart(2, '0')}.jpg`,
-              mime: 'image/jpeg',
-              base64: u.split(',')[1]
-            }));
+            .map((u, i) =>
+              Object.assign(
+                {
+                  nome: `${tipo}_${editando_rdo ? 'ed' + Date.now().toString(36) + '_' : ''}${String(i + 1).padStart(2, '0')}.jpg`,
+                  mime: 'image/jpeg',
+                  base64: u.split(',')[1]
+                },
+                geo_da_foto_rdo(u) || {} // com localização: a foto também entra no mapa de Fotos
+              )
+            );
         const manter_tipo = tipo => fotos[tipo].filter(u => /^https?:/.test(u)).map(fid_da_foto).filter(Boolean);
         const payload = Object.assign({}, d, {
           chave: CHAVE,
@@ -10272,7 +10462,8 @@
           return pg;
         };
         const usado = () => altura_mm(corpo);
-        const cabe = (extra = 0) => usado() + extra <= OP_AREA + 0.05;
+        const AREA_UTIL = OP_AREA - (inc.simulacao ? 11 : 0); // simulação: espaço do balão de aviso no fim da folha
+        const cabe = (extra = 0) => usado() + extra <= AREA_UTIL + 0.05;
         const titulo_secao = t => {
           const d = document.createElement('div');
           d.className = 'op_titulo';
@@ -10383,9 +10574,9 @@
           if (ultima && !ultima.classList.contains('op_cab')) tab.append(ultima);
           tab.after(lin_total);
         }
-        // assinaturas: sempre no fim da última folha da planilha (o mais baixo possível)
-        if (!cabe(OP_ASSIN + 2)) nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
-        pg.el.insertAdjacentHTML(
+        // assinaturas: sempre no fim da última folha da planilha (o mais baixo possível); a simulação não tem
+        if (!inc.simulacao && !cabe(OP_ASSIN + 2)) nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
+        if (!inc.simulacao) pg.el.insertAdjacentHTML(
           'beforeend',
           `<div class="op_assin" style="left:${OP.x0}mm;width:${OP_W}mm;top:269.4mm">` +
             ['KW Brasil', 'Fiscalização - AMP', 'Solicitante - AMP'].map(t => `<div><span class="op_assin_lin"></span><span>${t}</span></div>`).join('') +
@@ -10517,6 +10708,11 @@
         const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
         folhas.forEach((f, i) => {
           if (f.sem_rodape) return;
+          if (inc.simulacao)
+            f.el.insertAdjacentHTML(
+              'beforeend',
+              `<div class="op_sim_aviso" style="left:${OP.x0}mm;width:${OP_W}mm;top:268.2mm">SIMULAÇÃO · Este documento é apenas um cálculo de previsão e não é uma proposta real</div>`
+            );
           f.el.insertAdjacentHTML(
             'beforeend',
             `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
@@ -14527,6 +14723,376 @@
         });
       })();
 
+
+      /* ===================== FOTOS NO MAPA =====================
+       * Mapa de satélite com as fotos e vídeos que têm localização (coordenada gravada no próprio arquivo: EXIF da foto
+       * ou ©xyz do vídeo). Entram: os enviados aqui (drone, celular) e as fotos do RDO com localização. Sem coordenada, não entra. */
+      // ---- localização e data dentro do arquivo ----
+      async function ler_geo_arquivo(f) {
+        const r = { lat: null, lng: null, tirada_em: '', tipo: 'Foto' };
+        const iso_local = d => {
+          const z = n => String(n).padStart(2, '0');
+          return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+        };
+        if (f.lastModified) r.tirada_em = iso_local(new Date(f.lastModified));
+        const video = /^video\//.test(f.type) || /\.(mp4|mov|m4v|3gp)$/i.test(f.name);
+        if (video) {
+          r.tipo = 'Vídeo';
+          // ©xyz: "+12.3456-045.1234/" (o átomo pode estar no começo ou no fim do arquivo)
+          const partes = [f.slice(0, 4 * 1048576), f.slice(Math.max(0, f.size - 4 * 1048576))];
+          for (const pt of partes) {
+            const b = new Uint8Array(await pt.arrayBuffer());
+            for (let i = 0; i < b.length - 30; i++) {
+              if (b[i] === 0xa9 && b[i + 1] === 0x78 && b[i + 2] === 0x79 && b[i + 3] === 0x7a) {
+                const txt = new TextDecoder('latin1').decode(b.slice(i + 4, i + 60));
+                const m = /([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)/.exec(txt);
+                if (m) {
+                  r.lat = Number(m[1]);
+                  r.lng = Number(m[2]);
+                  return r;
+                }
+              }
+            }
+          }
+          return r;
+        }
+        const buf = await f.slice(0, 1048576).arrayBuffer();
+        const dv = new DataView(buf);
+        const u8 = new Uint8Array(buf);
+        // foto 360: XMP do Google/Insta360/DJI ("equirectangular")
+        try {
+          const xmp = new TextDecoder('latin1').decode(u8);
+          if (/ProjectionType(?:="|>)equirectangular/i.test(xmp)) r.tipo = 'Foto 360';
+        } catch (e) {}
+        if (dv.byteLength < 4 || dv.getUint16(0) !== 0xffd8) return r;
+        let off = 2;
+        while (off + 4 < dv.byteLength) {
+          const marca = dv.getUint16(off);
+          const tam = dv.getUint16(off + 2);
+          if (marca === 0xffe1 && dv.getUint32(off + 4) === 0x45786966) {
+            const t = off + 10; // início do TIFF
+            const le = dv.getUint16(t) === 0x4949;
+            const g16 = o => dv.getUint16(t + o, le),
+              g32 = o => dv.getUint32(t + o, le);
+            const ifd = o => {
+              const n = g16(o),
+                tags = {};
+              for (let k = 0; k < n; k++) {
+                const e = o + 2 + k * 12;
+                tags[g16(e)] = { tipo: g16(e + 2), qtd: g32(e + 4), val: e + 8 };
+              }
+              return tags;
+            };
+            const rac = (e, i) => {
+              const p = g32(e.val) + i * 8;
+              const d = g32(p + 4);
+              return d ? g32(p) / d : 0;
+            };
+            const txt = e => {
+              const p = e.qtd > 4 ? g32(e.val) : e.val;
+              let s = '';
+              for (let i = 0; i < e.qtd - 1; i++) s += String.fromCharCode(dv.getUint8(t + p + i));
+              return s;
+            };
+            try {
+              const t0 = ifd(g32(4));
+              const ex = t0[0x8769] ? ifd(g32(t0[0x8769].val)) : {};
+              const dt = ex[0x9003] || t0[0x0132];
+              if (dt) {
+                const m = /(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(txt(dt));
+                if (m) r.tirada_em = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`;
+              }
+              if (t0[0x8825]) {
+                const gp = ifd(g32(t0[0x8825].val));
+                if (gp[2] && gp[4]) {
+                  const gms = e => rac(e, 0) + rac(e, 1) / 60 + rac(e, 2) / 3600;
+                  const ref = e => (e ? String.fromCharCode(dv.getUint8(t + e.val)) : '');
+                  let lat = gms(gp[2]),
+                    lng = gms(gp[4]);
+                  if (ref(gp[1]) === 'S') lat = -lat;
+                  if (ref(gp[3]) === 'W') lng = -lng;
+                  if (lat || lng) {
+                    r.lat = Number(lat.toFixed(7));
+                    r.lng = Number(lng.toFixed(7));
+                  }
+                }
+              }
+            } catch (e) {}
+            break;
+          }
+          if ((marca & 0xff00) !== 0xff00 || marca === 0xffda) break;
+          off += 2 + tam;
+        }
+        return r;
+      }
+      const tem_geo = g => !!g && isFinite(g.lat) && isFinite(g.lng) && g.lat !== null && g.lng !== null && !(g.lat === 0 && g.lng === 0);
+
+      // ---- tela ----
+      const CHAVE_FM = 'kw_fotos_mapa_v1';
+      const CHAVE_FM_QUEM = 'kw_fotos_mapa_quem_v1';
+      const FM = { mapa: null, camada: null, buscando: false, f: { local: null, por: null, tipo: null, origem: null }, enquadrou: false };
+      const fm_guardado = () => {
+        try {
+          return JSON.parse(armazenar.get(CHAVE_FM) || 'null');
+        } catch (e) {
+          return null;
+        }
+      };
+      const fm_lista = () => ((fm_guardado() || {}).fotos || []);
+      const fm_ops = k => [...new Set(fm_lista().map(x => String(x[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      function fm_msg(t) {
+        const m = $('#fm_msg');
+        m.textContent = t || '';
+        m.classList.toggle('oculto', !t);
+      }
+      async function abrir_fotos_mapa() {
+        $('#fm_area').style.setProperty('--fm_topo', ($('#barra').offsetHeight || 56) + 'px');
+        let sem_mapa = false;
+        try {
+          await carregar_leaflet();
+        } catch (e) {
+          sem_mapa = true;
+        }
+        if (sem_mapa) {
+          fm_render();
+          fm_msg('Sem internet para carregar o mapa.');
+          return;
+        }
+        if (!FM.mapa) {
+          const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxNativeZoom: ZOOM_SATELITE,
+            maxZoom: 21,
+            attribution: 'Imagens © Esri'
+          });
+          const ruas = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, attribution: '© OpenStreetMap' });
+          FM.mapa = L.map('fm_mapa', { layers: [satelite], maxZoom: 21, zoomControl: false }).setView(MAPA_CENTRO, 15);
+          L.control.zoom({ position: 'bottomright' }).addTo(FM.mapa);
+          L.control.layers({ Satélite: satelite, Mapa: ruas }, null, { position: 'bottomleft' }).addTo(FM.mapa);
+          FM.camada = L.layerGroup().addTo(FM.mapa);
+        }
+        setTimeout(() => FM.mapa.invalidateSize(), 60);
+        fm_render();
+        const g = fm_guardado();
+        if (!g || Date.now() - (g.em || 0) > 5 * 60 * 1000) fm_atualizar();
+      }
+      async function fm_atualizar() {
+        if (FM.buscando || !navigator.onLine) return;
+        FM.buscando = true;
+        const b = $('#btn_fm_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        try {
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=fotosMapa&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          armazenar.set(CHAVE_FM, JSON.stringify({ fotos: d.fotos || [], em: Date.now() }));
+        } catch (e) {
+          fm_msg('Não foi possível atualizar agora. Mostrando as fotos guardadas no aparelho.');
+          setTimeout(() => fm_msg(''), 4000);
+        } finally {
+          FM.buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          fm_render();
+        }
+      }
+      const fm_data_num = t => {
+        const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || ''));
+        return m ? Number(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')) : 0;
+      };
+      const iso_num = t => (t ? Number(t.replace(/-/g, '')) : 0);
+      function fm_filtradas() {
+        const f = FM.f,
+          dde = iso_num($('#fm_d_de').value),
+          date = iso_num($('#fm_d_ate').value),
+          hde = $('#fm_h_de').value,
+          hate = $('#fm_h_ate').value;
+        return fm_lista().filter(x => {
+          const dn = fm_data_num(x.data);
+          if (dde && (!dn || dn < dde)) return false;
+          if (date && (!dn || dn > date)) return false;
+          if (hde && (!x.hora || x.hora < hde)) return false;
+          if (hate && (!x.hora || x.hora > hate)) return false;
+          if (f.local && !f.local.has(String(x.local || '').trim())) return false;
+          if (f.por && !f.por.has(String(x.por || '').trim())) return false;
+          if (f.tipo && !f.tipo.has(String(x.tipo || '').trim())) return false;
+          if (f.origem && !f.origem.has(String(x.origem || '').trim())) return false;
+          return true;
+        });
+      }
+      const fm_filtrando = () => !!(FM.f.local || FM.f.por || FM.f.tipo || FM.f.origem || ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].some(id => $('#' + id).value));
+      function fm_render() {
+        [
+          ['fm_f_local', 'local'],
+          ['fm_f_por', 'por'],
+          ['fm_f_tipo', 'tipo'],
+          ['fm_f_origem', 'origem']
+        ].forEach(([id, k]) => pg_pintar_msel($('#' + id), FM.f[k], fm_ops(k), '(todos)'));
+        ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value));
+        $('#btn_fm_limpar').disabled = !fm_filtrando();
+        const g = fm_guardado();
+        const todas = fm_lista(),
+          L_ = fm_filtradas();
+        const info = $('#fm_info');
+        info.textContent = '';
+        const dest = t => {
+          const e = document.createElement('span');
+          e.className = 'orc_destaque';
+          e.textContent = t;
+          return e;
+        };
+        info.append(dest((fm_filtrando() ? L_.length + ' de ' + todas.length : todas.length) + ' no mapa'));
+        if (g && g.em) info.append(' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        else if (FM.buscando) info.append(' · buscando…');
+        if (!FM.mapa) return;
+        FM.camada.clearLayers();
+        const pts = [];
+        L_.forEach(x => {
+          const fid = id_do_drive_url(x.url) || x.id;
+          const mini = fid ? `https://lh3.googleusercontent.com/d/${fid}=w160` : '';
+          const selo = x.tipo === 'Vídeo' ? '▶' : x.tipo === 'Foto 360' ? '360' : '';
+          const icone = L.divIcon({
+            className: '',
+            html: `<div class="fm_pin" style="background-image:url('${mini}')">${selo ? `<span class="fm_sel">${selo}</span>` : ''}</div>`,
+            iconSize: [46, 46],
+            iconAnchor: [23, 55],
+            popupAnchor: [0, -52]
+          });
+          const abrir = fid ? `https://drive.google.com/file/d/${fid}/view` : x.url;
+          const pop = `<div class="fm_pop">${mini ? `<img src="https://lh3.googleusercontent.com/d/${fid}=w600" alt="">` : ''}<b>${esc_pdf(x.data || 'Sem data')}${x.hora ? ' · ' + esc_pdf(x.hora) : ''}</b><br>${esc_pdf(x.tipo || 'Foto')} · ${esc_pdf(x.origem || '')}${x.ref ? ' ' + esc_pdf(x.ref) : ''}<br>${esc_pdf(x.por || '—')}${x.local ? ' · ' + esc_pdf(x.local) : ''}<br><a href="${esc_pdf(abrir)}" target="_blank" rel="noopener">Abrir em tamanho real</a></div>`;
+          L.marker([x.lat, x.lng], { icon: icone }).bindPopup(pop, { maxWidth: 280 }).addTo(FM.camada);
+          pts.push([x.lat, x.lng]);
+        });
+        if (pts.length && (!FM.enquadrou || fm_filtrando())) {
+          FM.mapa.fitBounds(pts, { padding: [60, 60], maxZoom: 18, paddingTopLeft: [60, 200] });
+          FM.enquadrou = true;
+        }
+        if (!todas.length && g) fm_msg('Nenhuma foto com localização ainda. Toque em "Carregar fotos" para enviar.');
+        else fm_msg('');
+      }
+      const id_do_drive_url = u => ((/\/d\/([\w-]{20,})/.exec(u || '') || /[?&]id=([\w-]{20,})/.exec(u || '') || [])[1] || '');
+      // ---- carregar fotos ----
+      async function fm_escolheu(files) {
+        files = [...files];
+        if (!files.length) return;
+        fm_msg('Lendo a localização dos arquivos…');
+        const lidos = [];
+        for (const f of files) {
+          let g = null;
+          try {
+            g = await ler_geo_arquivo(f);
+          } catch (e) {}
+          lidos.push({ f, g, grande: f.size > 45 * 1048576 });
+        }
+        fm_msg('');
+        const vao = lidos.filter(x => tem_geo(x.g) && !x.grande);
+        const quem = armazenar.get(CHAVE_FM_QUEM) || '';
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed modal_conf';
+        cx.innerHTML = `<div class="box"><h2>Carregar fotos no mapa</h2>
+          <p class="modal_conf_txt">${vao.length} de ${lidos.length} ${lidos.length === 1 ? 'arquivo tem' : 'arquivos têm'} localização e ${vao.length === 1 ? 'vai' : 'vão'} para o mapa.</p>
+          <div class="fm_card_lista">${lidos
+            .map(x => `<div><span>${esc_pdf(x.f.name)}</span><span class="${tem_geo(x.g) && !x.grande ? 'com' : 'sem'}">${x.grande ? 'Maior que 45 MB' : tem_geo(x.g) ? (x.g.tipo || 'Foto') + ' · com localização' : 'Sem localização: não entra'}</span></div>`)
+            .join('')}</div>
+          <div class="fm_card_campos">
+            <label class="on_campo"><span>Enviado por</span><input type="text" id="fm_quem" value="${esc_pdf(quem)}" autocomplete="off" /></label>
+            <label class="on_campo"><span>Local</span><input type="text" id="fm_local" placeholder="Ex.: Alto Forno · Casa de corrida 1" autocomplete="off" /></label>
+          </div>
+          <div class="on_ced_botoes"><button type="button" class="btn prim" data-r="1" ${vao.length ? '' : 'disabled'}>Enviar ${vao.length} para o mapa</button></div></div>`;
+        document.body.append(cx);
+        sem_autopreencher(cx);
+        const ok = await new Promise(res => {
+          cx.addEventListener('click', ev => {
+            if (ev.target.closest('[data-r="1"]')) res(true);
+            else if (ev.target === cx) res(false);
+          });
+        });
+        const por = cx.querySelector('#fm_quem').value.trim(),
+          local = cx.querySelector('#fm_local').value.trim();
+        cx.remove();
+        if (!ok || !vao.length) return;
+        if (por) armazenar.set(CHAVE_FM_QUEM, por);
+        const P = prog_abrir('Carregando fotos no mapa', [
+          ['arq', `Enviando ${vao.length} ${vao.length === 1 ? 'arquivo' : 'arquivos'}`],
+          ['mapa', 'Atualizando o mapa']
+        ]);
+        let falhas = 0;
+        try {
+          for (let i = 0; i < vao.length; i++) {
+            P.pct('arq', (i / vao.length) * 100);
+            const x = vao[i];
+            try {
+              await on_post({
+                acao: 'salvarFotoMapa',
+                nome: x.f.name,
+                mime: x.f.type || (x.g.tipo === 'Vídeo' ? 'video/mp4' : 'image/jpeg'),
+                base64: await on_blob_b64(x.f),
+                lat: x.g.lat,
+                lng: x.g.lng,
+                tirada_em: x.g.tirada_em,
+                tipo: x.g.tipo,
+                enviado_por: por,
+                local
+              });
+            } catch (e) {
+              falhas++;
+            }
+          }
+          P.ok('arq');
+          P.rodar('mapa');
+          FM.enquadrou = false;
+          await fm_atualizar();
+          P.ok('mapa');
+          if (falhas === vao.length) P.erro('Nenhum arquivo foi enviado. Confira a internet e tente de novo.');
+          else P.fim(`${vao.length - falhas} ${vao.length - falhas === 1 ? 'arquivo carregado' : 'arquivos carregados'} no mapa.`, falhas ? `${falhas} não foram enviados; tente de novo.` : '');
+        } catch (e) {
+          P.erro('Não foi possível carregar: ' + e.message);
+        }
+      }
+      (() => {
+        const ms = (id, k) =>
+          $('#' + id).addEventListener('click', () => pg_msel($('#' + id), { ops: fm_ops(k), get: () => FM.f[k], set: v => (FM.f[k] = v), depois: fm_render }));
+        ms('fm_f_local', 'local');
+        ms('fm_f_por', 'por');
+        ms('fm_f_tipo', 'tipo');
+        ms('fm_f_origem', 'origem');
+        ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => $('#' + id).addEventListener('change', fm_render));
+        $('#btn_fm_limpar').addEventListener('click', () => {
+          FM.f = { local: null, por: null, tipo: null, origem: null };
+          ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => ($('#' + id).value = ''));
+          FM.enquadrou = false;
+          fm_render();
+        });
+        $('#btn_fm_atualizar').addEventListener('click', fm_atualizar);
+        $('#btn_fm_carregar').addEventListener('click', () => $('#fm_arq').click());
+        $('#fm_arq').addEventListener('change', e => {
+          const fs = [...e.target.files];
+          e.target.value = '';
+          fm_escolheu(fs);
+        });
+        window.addEventListener('resize', () => FM.mapa && tela_atual === 'fotos' && ($('#fm_area').style.setProperty('--fm_topo', ($('#barra').offsetHeight || 56) + 'px'), FM.mapa.invalidateSize()));
+      })();
+
+      // ---- RDO: guarda a localização das fotos (lida antes de reduzir a foto, que perde os dados do arquivo) ----
+      const CHAVE_RDO_GEO = 'kw_rdo_fotos_geo_v1';
+      const chave_foto_geo = u => String(u || '').length + ':' + String(u || '').slice(-48);
+      const rdo_geo = (() => {
+        try {
+          return JSON.parse(armazenar.get(CHAVE_RDO_GEO) || '{}');
+        } catch (e) {
+          return {};
+        }
+      })();
+      function guardar_geo_rdo(u, g) {
+        rdo_geo[chave_foto_geo(u)] = { lat: g.lat, lng: g.lng, tirada_em: g.tirada_em, tipo: g.tipo };
+        const ks = Object.keys(rdo_geo);
+        if (ks.length > 120) ks.slice(0, ks.length - 120).forEach(k => delete rdo_geo[k]);
+        try {
+          armazenar.set(CHAVE_RDO_GEO, JSON.stringify(rdo_geo));
+        } catch (e) {}
+      }
+      const geo_da_foto_rdo = u => rdo_geo[chave_foto_geo(u)] || null;
+
       // ---------- Gerar orçamento ----------
       /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
        * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
@@ -16576,6 +17142,7 @@
         pendentes: '#tela_pendentes',
         escopo: '#tela_escopo',
         planejamento: '#tela_planejamento',
+        fotos: '#tela_fotos',
         orcamentos: '#tela_orcamentos',
         orcNovo: '#tela_orc_novo',
         orcFeitos: '#tela_orc_feitos',
@@ -16599,6 +17166,7 @@
         pendentes: 'Pendentes',
         escopo: 'Projetos',
         planejamento: 'Planejamento',
+        fotos: 'Fotos',
         orcamentos: 'Orçamentos',
         orcNovo: 'Novo orçamento',
         orcFeitos: 'Orçamentos feitos',
@@ -16621,6 +17189,7 @@
         visitas: 'inicio',
         escopo: 'inicio',
         planejamento: 'inicio',
+        fotos: 'inicio',
         orcamentos: 'inicio',
         orcNovo: 'orcamentos',
         orcFeitos: 'orcamentos',
@@ -16645,7 +17214,7 @@
       const acesso_valido = () => Number(armazenar.get(CHAVE_ACESSO_ATE) || 0) > Date.now();
       const eh_orcamento = t => t === 'orcamentos' || /^orc[A-Z]/.test(t);
       const eh_material = t => t === 'materiais' || /^mat[A-Z]/.test(t);
-      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'planejamento' || t === 'lote' || eh_orcamento(t) || eh_material(t);
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'planejamento' || t === 'fotos' || t === 'lote' || eh_orcamento(t) || eh_material(t);
       const nome_restrita = t =>
         eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : eh_orcamento(t) ? 'Orçamentos' : eh_material(t) ? 'Materiais' : 'Projetos';
       let senha_destino = null;
@@ -16756,7 +17325,7 @@
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo' || tela === 'planejamento' || eh_orcamento(tela) || eh_material(tela)
+          tela === 'inicio' || tela === 'escopo' || tela === 'planejamento' || tela === 'fotos' || eh_orcamento(tela) || eh_material(tela)
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
@@ -16781,6 +17350,8 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcQqp') abrir_orc_novo('sim');
+        document.body.classList.toggle('tela_fotos_ativa', tela === 'fotos');
+        if (tela === 'fotos') abrir_fotos_mapa();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
         if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm.modo === 'prop' ? cm_mostrar_prop() : cm.modo === 'dir' ? cm_mostrar_dir() : cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
