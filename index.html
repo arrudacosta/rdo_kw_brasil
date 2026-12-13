@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.24.1</title>
+    <title>Gerência de campo | PHCode - 5.24.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5410,6 +5410,11 @@
         color: #fff;
         white-space: pre;
       }
+      /* tabelas das linhas da QQP no Memorial: cantos arredondados */
+      .op_tab.op_tab_mem {
+        border-radius: 2.6mm;
+        overflow: hidden;
+      }
       .op_tab > .op_lin:last-child:not(.op_cab) {
         border-bottom: 0.25mm solid #dedede;
       }
@@ -8344,7 +8349,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.24.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.24.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10506,11 +10511,13 @@
         const grade = cols => cols.map(c => c + 'fr').join(' ');
         const nova_tabela = (cols, cab_html, cor_cab, onde) => {
           const t = document.createElement('div');
-          t.className = 'op_tab';
+          t.className = onde ? 'op_tab op_tab_mem' : 'op_tab'; // com destino = tabela do Memorial
           const c = document.createElement('div');
           c.className = 'op_lin op_cab';
           c.style.gridTemplateColumns = grade(cols);
-          c.style.background = OP.cab; // todos os cabeçalhos de tabela na mesma cor (verde-claro)
+          // cabeçalho verde-claro; dentro de um bloco colorido, a cor do bloco um pouco mais escura
+          c.style.background = (cor_cab && cor_cab.fundo) || OP.cab;
+          if (cor_cab && cor_cab.texto) c.style.color = cor_cab.texto;
           c.innerHTML = cab_html;
           t.append(c);
           (onde || corpo).append(t);
@@ -10604,9 +10611,16 @@
           else grupos.push({ n: b.n_bloco, titulo: b.titulo, bloco_txt: b.bloco, blocos: [b] });
         });
         let primeiro_conteudo = true;
+        // cabeçalho das linhas da QQP no Memorial: cor do bloco levemente escurecida (bloco branco ou sem bloco: verde)
+        const cab_do_bloco = cor => {
+          if (!cor || !/^#[0-9a-f]{6}$/i.test(cor.fundo) || /^#f{6}$/i.test(cor.fundo)) return null;
+          const [h, s, l] = rgb_hsl(cor.fundo.slice(1));
+          return { fundo: hsl_css(h, s, Math.max(0, l - 0.08)), texto: l < 0.6 ? '#ffffff' : '' };
+        };
         grupos.forEach(g => {
           const com_moldura = g.n !== 0;
           const cor = com_moldura ? cor_bloco(g.n) : null;
+          const cor_cab = cab_do_bloco(cor);
           let mold = null;
           const abrir_moldura = () => {
             mold = document.createElement('div');
@@ -10625,7 +10639,7 @@
           }
           primeiro_conteudo = false;
           g.blocos.forEach(b => {
-            let t = nova_tabela(COLS_MEMORIAL, cab_bloco(b), cor && cor.cab, destino());
+            let t = nova_tabela(COLS_MEMORIAL, cab_bloco(b), cor_cab, destino());
             b.itens.forEach((it, k) => {
               const l = linha(COLS_MEMORIAL, lin_item(b, it, k), k % 2 === 1);
               t.append(l);
@@ -10638,7 +10652,7 @@
                   abrir_moldura();
                   mold.style.marginTop = '';
                 }
-                t = nova_tabela(COLS_MEMORIAL, cab_bloco(b), cor && cor.cab, destino());
+                t = nova_tabela(COLS_MEMORIAL, cab_bloco(b), cor_cab, destino());
                 t.append(l);
               }
             });
