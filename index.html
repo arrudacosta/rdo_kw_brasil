@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.13.0</title>
+    <title>Gerência de campo | PHCode - 5.14.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2818,7 +2818,7 @@
       @media (min-width: 1100px) {
         .on_layout {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+          grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
           gap: 16px;
           align-items: start;
         }
@@ -3197,6 +3197,222 @@
       }
       .on_campo input[type='date'] {
         max-width: none;
+      }
+      /* Abas da coluna do meio do Novo orçamento (Descrição detalhada, Fotos, Projetos) */
+      .on_abas {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .on_aba {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: none;
+        color: var(--sub);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+      }
+      .on_aba:hover {
+        color: var(--titulo);
+      }
+      .on_aba.atual {
+        color: var(--titulo);
+        border-bottom-color: var(--cor);
+      }
+      .on_bal {
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--cor_suave);
+        color: var(--cor);
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0;
+      }
+      .on_aba.atual .on_bal {
+        background: var(--cor);
+        color: #fff;
+      }
+      .on_aba_pane {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+        flex: 1 1 auto;
+        overflow-y: auto;
+      }
+      #on_blocos.oculto {
+        display: none !important;
+      }
+      .on_aba_pane {
+        margin-top: 12px;
+        padding-bottom: 12px;
+      }
+      .on_aba_pane.oculto,
+      .on_galeria.oculto,
+      .on_arq_vazio.oculto {
+        display: none;
+      }
+      .on_arq_topo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      html .on_arq_topo .btn.orc_btn_cinza {
+        flex: 0 0 auto;
+        width: auto;
+        height: 36px;
+        min-height: 0;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--titulo);
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .on_arq_topo .btn svg {
+        width: 18px;
+        height: 18px;
+      }
+      .on_arq_info {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .on_arq_vazio {
+        flex: 1 1 auto;
+        min-height: 220px;
+        border: 2px dashed var(--borda);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--sub);
+        text-align: center;
+        padding: 20px;
+        cursor: pointer;
+      }
+      .on_arq_vazio svg {
+        width: 40px;
+        height: 40px;
+        color: var(--cor);
+      }
+      .on_arq_vazio b {
+        color: var(--titulo);
+      }
+      .on_aba_pane.arrastando_arq .on_arq_vazio,
+      .on_aba_pane.arrastando_arq .gal_palco {
+        outline: 3px dashed var(--cor);
+        outline-offset: 2px;
+      }
+      .on_galeria {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .on_galeria .gal_palco {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 260px;
+      }
+      .on_gal_pdf {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+        display: none;
+      }
+      .on_galeria .gal_topo {
+        gap: 6px;
+      }
+      .on_galeria .gal_mini button {
+        position: relative;
+      }
+      .on_mini_pdf {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #b3261e;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .on_arq_st {
+        position: absolute;
+        right: 3px;
+        bottom: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .on_arq_st.erro {
+        background: #d93b3b;
+      }
+      .on_arq_st svg {
+        width: 12px;
+        height: 12px;
+      }
+      .on_arq_st.enviando svg {
+        animation: on_girar 1s linear infinite;
+      }
+      @keyframes on_girar {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      /* miniaturas no resumo (3 por linha) */
+      .on_res_grade {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .on_res_grade button {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        padding: 0;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #111;
+        cursor: pointer;
+      }
+      .on_res_grade img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
       .on_desc_topo {
         display: flex;
@@ -7025,8 +7241,12 @@
         </div>
         <div class="card on_card on_col_desc">
           <div class="on_desc_topo">
-            <div class="on_tit">Descrição detalhada</div>
-            <div class="on_acoes_topo">
+            <div class="on_abas" role="tablist">
+              <button type="button" class="on_aba atual" data-aba="desc" role="tab">Descrição detalhada <span class="on_bal" id="on_bal_desc">0</span></button>
+              <button type="button" class="on_aba" data-aba="fotos" role="tab">Fotos <span class="on_bal" id="on_bal_fotos">0</span></button>
+              <button type="button" class="on_aba" data-aba="projetos" role="tab">Projetos <span class="on_bal" id="on_bal_projetos">0</span></button>
+            </div>
+            <div class="on_acoes_topo" id="on_acoes_desc">
               <button type="button" class="on_ic" id="btn_on_cfg" title="Opções" aria-label="Opções"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
               <button type="button" class="on_ic" id="btn_on_bloco" title="Adicionar bloco" aria-label="Adicionar bloco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
               <button type="button" class="on_ic" id="btn_on_abrir" title="Abrir tudo" aria-label="Abrir tudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></button>
@@ -7034,6 +7254,60 @@
             </div>
           </div>
           <div id="on_blocos" data-lista="blocos"></div>
+          <div class="on_aba_pane oculto" id="on_aba_fotos" data-tipo="fotos">
+            <div class="on_arq_topo">
+              <button type="button" class="btn orc_btn_cinza on_arq_add" data-tipo="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar fotos</button>
+              <span class="on_arq_info" id="on_fotos_info"></span>
+              <input type="file" class="oculto" id="on_fotos_arq" multiple accept="image/*" />
+            </div>
+            <div class="on_arq_vazio" id="on_fotos_vazio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+              <b>Arraste as fotos para cá</b>
+              <span>ou toque em Adicionar fotos. Só imagens; vídeos não são aceitos.</span>
+            </div>
+            <div class="lote_galeria on_galeria oculto" id="on_fotos_gal">
+              <div class="gal_palco" id="on_fotos_palco">
+                <img id="on_fotos_img" alt="" draggable="false" />
+                <iframe id="on_fotos_pdf" class="on_gal_pdf" title="Projeto em PDF"></iframe>
+                <div class="gal_aviso" id="on_fotos_aviso"></div>
+                <button type="button" class="gal_seta gal_esq" id="on_fotos_ant" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" class="gal_seta gal_dir" id="on_fotos_prox" title="Próximo" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+                <div class="gal_topo">
+                  <span id="on_fotos_cont">1 / 1</span>
+                  <button type="button" class="gal_btn" id="on_fotos_baixar" title="Baixar" aria-label="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
+                  <button type="button" class="gal_btn" id="on_fotos_excluir" title="Remover do orçamento" aria-label="Remover do orçamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+              <div class="gal_mini" id="on_fotos_mini"></div>
+            </div>
+          </div>
+          <div class="on_aba_pane oculto" id="on_aba_projetos" data-tipo="projetos">
+            <div class="on_arq_topo">
+              <button type="button" class="btn orc_btn_cinza on_arq_add" data-tipo="projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar projetos</button>
+              <span class="on_arq_info" id="on_projetos_info"></span>
+              <input type="file" class="oculto" id="on_projetos_arq" multiple accept="image/*,application/pdf,.pdf" />
+            </div>
+            <div class="on_arq_vazio" id="on_projetos_vazio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+              <b>Arraste os projetos para cá</b>
+              <span>ou toque em Adicionar projetos. PDF ou imagem; vídeos não são aceitos.</span>
+            </div>
+            <div class="lote_galeria on_galeria oculto" id="on_projetos_gal">
+              <div class="gal_palco" id="on_projetos_palco">
+                <img id="on_projetos_img" alt="" draggable="false" />
+                <iframe id="on_projetos_pdf" class="on_gal_pdf" title="Projeto em PDF"></iframe>
+                <div class="gal_aviso" id="on_projetos_aviso"></div>
+                <button type="button" class="gal_seta gal_esq" id="on_projetos_ant" title="Anterior" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" class="gal_seta gal_dir" id="on_projetos_prox" title="Próximo" aria-label="Próximo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+                <div class="gal_topo">
+                  <span id="on_projetos_cont">1 / 1</span>
+                  <button type="button" class="gal_btn" id="on_projetos_baixar" title="Baixar" aria-label="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
+                  <button type="button" class="gal_btn" id="on_projetos_excluir" title="Remover do orçamento" aria-label="Remover do orçamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+              <div class="gal_mini" id="on_projetos_mini"></div>
+            </div>
+          </div>
         </div>
         <aside class="on_resumo" id="on_resumo">
           <div class="on_res_topo">
@@ -7413,7 +7687,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.13.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.14.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12011,7 +12285,9 @@
       const on_id = () => Math.random().toString(36).slice(2, 10);
       const on_vazio = () => ({
         dados: { local: '', servico: '', obs: '', area: '', solicitante: '', visita: '', envio: '' },
-        blocos: [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }]
+        blocos: [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }],
+        fotos: [],
+        projetos: []
       });
       // rascunho da versão anterior: "Itens sem bloco" vira bloco 0 e os outros ganham o número pela ordem
       function on_migrar(o) {
@@ -12022,6 +12298,10 @@
           delete b.geral;
         });
         if (!o.blocos.length) o.blocos.push({ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] });
+        ['fotos', 'projetos'].forEach(t => {
+          if (!Array.isArray(o[t])) o[t] = [];
+          o[t].forEach(x => x.status === 'enviando' && (x.status = 'pendente'));
+        });
         return o;
       }
       const ICO_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -12176,7 +12456,7 @@
       window.addEventListener('pagehide', () => on_tempo_salvar && on_gravar());
       document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && on_tempo_salvar && on_gravar());
       function on_tem_conteudo(o) {
-        return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo));
+        return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo) || (o.fotos || []).length || (o.projetos || []).length);
       }
       function abrir_orc_novo() {
         if (!on) {
@@ -12191,6 +12471,8 @@
         requestAnimationFrame(on_ajustar_altura);
         on_carregar_qqp();
         if (!orc_guardados()) buscar_orcamentos(true).then(on_render_resumo);
+        on_trocar_aba(on_aba.atual);
+        on_fila_arq();
       }
       function on_preencher_dados() {
         document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
@@ -12474,7 +12756,10 @@
             `</div>`;
         });
         h += `<div class="on_res_sec">${comp ? `<div class="on_res_cont">${n_lin} ${n_lin === 1 ? 'linha' : 'linhas'} da QQP · ${n_it} ${n_it === 1 ? 'item' : 'itens'}</div>` + comp : '<div class="on_res_cont">Nenhuma linha da QQP ainda.</div>'}</div>`;
+        h += on_html_res_arq();
         $('#on_resumo_corpo').innerHTML = h;
+        on_res_preencher_imgs();
+        on_atualizar_baloes();
         $('#on_total').textContent = on_rs(on_total_geral());
         // Gerar orçamento só com Local, Serviço, Área/Local e Solicitante preenchidos e total maior que zero
         const falta = [
@@ -12772,6 +13057,476 @@
         if (f) f.focus();
       }
 
+
+      /* ===== Fotos e Projetos do Novo orçamento =====
+       * Arquivos guardados no aparelho (IndexedDB) e enviados para o Drive na pasta do orçamento
+       * (<código>/Fotos e <código>/Projetos). Sem internet ficam na fila e sobem quando a conexão voltar. */
+      const ON_TIPOS = { fotos: 'Foto', projetos: 'Projeto' };
+      const on_arq_db = (() => {
+        let p = null;
+        const abrir = () =>
+          p ||
+          (p = new Promise((res, rej) => {
+            const r = indexedDB.open('kw_on_arquivos', 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('a');
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => rej(r.error);
+          }));
+        const tx = (modo, f) =>
+          abrir().then(
+            db =>
+              new Promise((res, rej) => {
+                const t = db.transaction('a', modo);
+                const q = f(t.objectStore('a'));
+                t.oncomplete = () => res(q && q.result);
+                t.onerror = () => rej(t.error);
+              })
+          );
+        return { get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k)) };
+      })();
+      const on_arq_url = {}; // id -> URL do arquivo guardado no aparelho
+      const on_arq_thumb = {}; // id -> miniatura (PDF)
+      const on_aba = { atual: 'desc' };
+      const on_gal = { fotos: { i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0 }, projetos: { i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0 } };
+      const on_eh_pdf = it => /pdf/i.test(it.mime || '') || /\.pdf$/i.test(it.nome || '');
+      function on_lista_arq(t) {
+        if (!on) return [];
+        if (!Array.isArray(on[t])) on[t] = [];
+        return on[t];
+      }
+      async function on_url_de(it) {
+        if (on_arq_url[it.id]) return on_arq_url[it.id];
+        try {
+          const b = await on_arq_db.get(it.id);
+          if (b) return (on_arq_url[it.id] = URL.createObjectURL(b));
+        } catch (e) {}
+        return it.fid ? 'https://lh3.googleusercontent.com/d/' + it.fid : '';
+      }
+      async function on_thumb_de(it) {
+        if (!on_eh_pdf(it)) return on_url_de(it);
+        if (on_arq_thumb[it.id]) return on_arq_thumb[it.id];
+        try {
+          const t = await on_arq_db.get(it.id + '_t');
+          if (t) return (on_arq_thumb[it.id] = t);
+          const b = await on_arq_db.get(it.id);
+          if (!b) return '';
+          const lib = await carregar_pdfjs();
+          const doc = await lib.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise;
+          const pg = await doc.getPage(1);
+          const vp0 = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: 300 / Math.max(vp0.width, vp0.height) });
+          const c = document.createElement('canvas');
+          c.width = vp.width;
+          c.height = vp.height;
+          await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const d = c.toDataURL('image/jpeg', 0.8);
+          on_arq_thumb[it.id] = d;
+          on_arq_db.set(it.id + '_t', d).catch(() => {});
+          return d;
+        } catch (e) {
+          return '';
+        }
+      }
+      const ON_IC_ST = {
+        pendente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>',
+        enviando: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>',
+        erro: '!'
+      };
+      const on_st_html = it =>
+        it.status && it.status !== 'ok'
+          ? `<span class="on_arq_st ${it.status}" title="${it.status === 'erro' ? 'Não enviado: ' + esc_pdf(it.erro || '') + ' (tenta de novo sozinho)' : it.status === 'enviando' ? 'Enviando…' : 'Esperando internet para enviar'}">${ON_IC_ST[it.status] || ''}</span>`
+          : '';
+      function on_trocar_aba(a) {
+        on_aba.atual = a;
+        document.querySelectorAll('.on_aba').forEach(b => b.classList.toggle('atual', b.dataset.aba === a));
+        $('#on_blocos').classList.toggle('oculto', a !== 'desc');
+        $('#on_acoes_desc').classList.toggle('oculto', a !== 'desc');
+        ['fotos', 'projetos'].forEach(t => $('#on_aba_' + t).classList.toggle('oculto', a !== t));
+        if (a !== 'desc') on_render_arq(a);
+      }
+      function on_atualizar_baloes() {
+        if (!on) return;
+        $('#on_bal_desc').textContent = on.blocos.reduce((k, b) => k + b.linhas.length, 0);
+        $('#on_bal_fotos').textContent = on_lista_arq('fotos').length;
+        $('#on_bal_projetos').textContent = on_lista_arq('projetos').length;
+      }
+      function on_render_arq(t) {
+        const L = on_lista_arq(t);
+        const pend = L.filter(x => x.status !== 'ok').length;
+        $('#on_' + t + '_info').textContent = L.length
+          ? `${L.length} ${t === 'fotos' ? (L.length === 1 ? 'foto' : 'fotos') : L.length === 1 ? 'projeto' : 'projetos'}` +
+            (pend ? ` · ${pend} ${navigator.onLine ? 'enviando' : 'esperando internet'}` : ' · tudo salvo no banco de dados')
+          : '';
+        $('#on_' + t + '_vazio').classList.toggle('oculto', !!L.length);
+        $('#on_' + t + '_gal').classList.toggle('oculto', !L.length);
+        if (!L.length) return;
+        const g = on_gal[t];
+        g.i = Math.max(0, Math.min(L.length - 1, g.i));
+        const mini = $('#on_' + t + '_mini');
+        mini.innerHTML = L.map(
+          (it, k) => `<button type="button" data-k="${k}" class="${k === g.i ? 'atual' : ''}" title="${esc_pdf(it.nome)}">${on_eh_pdf(it) ? '<span class="on_mini_pdf">PDF</span>' : ''}${on_st_html(it)}</button>`
+        ).join('');
+        L.forEach((it, k) =>
+          on_thumb_de(it).then(u => {
+            const b = mini.querySelector(`button[data-k="${k}"]`);
+            if (!u || !b || L[k] !== it) return;
+            const pdf = b.querySelector('.on_mini_pdf');
+            if (pdf) pdf.remove();
+            const im = document.createElement('img');
+            im.src = u;
+            im.alt = '';
+            im.draggable = false;
+            b.prepend(im);
+          })
+        );
+        on_mostrar_arq(t, g.i);
+      }
+      async function on_mostrar_arq(t, k) {
+        const L = on_lista_arq(t),
+          g = on_gal[t];
+        if (!L.length) return;
+        g.i = Math.max(0, Math.min(L.length - 1, k));
+        const it = L[g.i];
+        const img = $('#on_' + t + '_img'),
+          pdf = $('#on_' + t + '_pdf'),
+          av = $('#on_' + t + '_aviso');
+        $('#on_' + t + '_cont').textContent = `${g.i + 1} / ${L.length} · ${it.nome}`;
+        $('#on_' + t + '_ant').disabled = g.i === 0;
+        $('#on_' + t + '_prox').disabled = g.i === L.length - 1;
+        document.querySelectorAll('#on_' + t + '_mini button').forEach(b => b.classList.toggle('atual', +b.dataset.k === g.i));
+        const atual = document.querySelector('#on_' + t + '_mini button.atual');
+        if (atual) atual.scrollIntoView({ block: 'nearest', inline: 'center' });
+        img.style.display = 'none';
+        pdf.style.display = 'none';
+        av.textContent = 'Carregando…';
+        const url = await on_url_de(it);
+        if (L[g.i] !== it) return;
+        if (!url) return (av.textContent = 'Arquivo não encontrado neste aparelho.');
+        $('#on_' + t + '_palco').classList.toggle('com_video', on_eh_pdf(it));
+        if (on_eh_pdf(it)) {
+          img.removeAttribute('src');
+          pdf.src = url;
+          pdf.style.display = 'block';
+          av.textContent = '';
+          return;
+        }
+        pdf.removeAttribute('src');
+        img.onload = () => {
+          if (L[g.i] !== it) return;
+          av.textContent = '';
+          img.style.display = 'block';
+          on_encaixar(t);
+        };
+        img.onerror = () => (av.textContent = 'Não foi possível abrir esta imagem.');
+        img.src = url;
+      }
+      function on_encaixar(t) {
+        const g = on_gal[t],
+          img = $('#on_' + t + '_img'),
+          p = $('#on_' + t + '_palco');
+        if (!img.naturalWidth) return;
+        const k = Math.min(p.clientWidth / img.naturalWidth, p.clientHeight / img.naturalHeight);
+        g.bw = img.naturalWidth * k;
+        g.bh = img.naturalHeight * k;
+        g.z = 1;
+        on_desenhar_img(t);
+      }
+      function on_desenhar_img(t) {
+        const g = on_gal[t],
+          p = $('#on_' + t + '_palco'),
+          img = $('#on_' + t + '_img');
+        const W = p.clientWidth,
+          H = p.clientHeight,
+          w = g.bw * g.z,
+          h = g.bh * g.z;
+        g.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, g.x));
+        g.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, g.y));
+        Object.assign(img.style, { width: w + 'px', height: h + 'px', left: g.x + 'px', top: g.y + 'px' });
+        p.style.cursor = g.z > 1 ? '' : 'default';
+      }
+      function on_zoom(t, novo, cx, cy) {
+        const g = on_gal[t];
+        novo = Math.max(1, Math.min(8, novo));
+        const r = $('#on_' + t + '_palco').getBoundingClientRect();
+        const px = cx - r.left,
+          py = cy - r.top;
+        g.x = px - ((px - g.x) * novo) / g.z;
+        g.y = py - ((py - g.y) * novo) / g.z;
+        g.z = novo;
+        on_desenhar_img(t);
+      }
+      // reduz a foto (mesmo padrão das fotos do RDO); projetos vão como estão
+      const on_dataurl_blob = d => fetch(d).then(r => r.blob());
+      async function on_add_arquivos(t, files) {
+        if (!on) return;
+        const L = on_lista_arq(t);
+        const recusados = [];
+        for (const f of [...files]) {
+          const pdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+          const img = /^image\//i.test(f.type);
+          if (/^video\//i.test(f.type) || (t === 'fotos' && !img) || (t === 'projetos' && !img && !pdf)) {
+            recusados.push(f.name);
+            continue;
+          }
+          if (f.size > 30 * 1024 * 1024) {
+            recusados.push(f.name + ' (maior que 30 MB)');
+            continue;
+          }
+          let blob = f,
+            nome = f.name,
+            mime = f.type || (pdf ? 'application/pdf' : 'image/jpeg');
+          if (t === 'fotos') {
+            try {
+              blob = await on_dataurl_blob(await comprimir(f));
+              nome = nome.replace(/\.[^.]+$/, '') + '.jpg';
+              mime = 'image/jpeg';
+            } catch (e) {}
+          }
+          const id = on_id() + on_id();
+          await on_arq_db.set(id, blob);
+          L.push({ id, nome, mime, status: 'pendente', fid: '', url: '', codigo: '' });
+        }
+        if (recusados.length) alert((t === 'fotos' ? 'Só imagens podem ser adicionadas em Fotos' : 'Só PDF ou imagem podem ser adicionados em Projetos') + ' (vídeos não são aceitos). Não adicionados:\n' + recusados.join('\n'));
+        on_gal[t].i = L.length - 1;
+        on_salvar(1);
+        on_atualizar_baloes();
+        on_render_arq(t);
+        on_render_resumo();
+        on_fila_arq();
+      }
+      const on_blob_b64 = b =>
+        new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result).split(',')[1]);
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(b);
+        });
+      let on_arq_enviando = false;
+      // envia um arquivo por vez; sem internet ou com erro para e tenta de novo depois
+      async function on_fila_arq() {
+        if (on_arq_enviando || !on || !navigator.onLine) return;
+        const c = on_codigo();
+        if (!c || !c.confirmado) return setTimeout(on_fila_arq, 5000); // espera o código do orçamento
+        on_arq_enviando = true;
+        try {
+          for (;;) {
+            let t = 'fotos',
+              it = on_lista_arq('fotos').find(x => x.status === 'pendente' || x.status === 'erro');
+            if (!it) (t = 'projetos'), (it = on_lista_arq('projetos').find(x => x.status === 'pendente' || x.status === 'erro'));
+            if (!it) break;
+            it.status = 'enviando';
+            on_render_estado_arq(t);
+            try {
+              const b = await on_arq_db.get(it.id);
+              if (!b) throw new Error('arquivo não está mais no aparelho');
+              const r = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ chave: CHAVE, acao: 'salvarArquivoOrcamento', codigo: c.id, tipo: t, nome: it.nome, mime: it.mime, base64: await on_blob_b64(b) })
+              });
+              const j = await r.json();
+              if (!j.ok) throw new Error(j.erro || 'erro');
+              Object.assign(it, { status: 'ok', fid: j.fid, url: j.url, codigo: c.id, erro: '' });
+            } catch (e) {
+              it.status = 'erro';
+              it.erro = e.message;
+              on_salvar(1);
+              on_render_estado_arq(t);
+              setTimeout(on_fila_arq, 30000);
+              break;
+            }
+            on_salvar(1);
+            on_render_estado_arq(t);
+          }
+        } finally {
+          on_arq_enviando = false;
+        }
+      }
+      function on_render_estado_arq(t) {
+        if (tela_atual !== 'orcNovo') return;
+        if (on_aba.atual === t) {
+          const L = on_lista_arq(t);
+          document.querySelectorAll('#on_' + t + '_mini button').forEach(b => {
+            const it = L[+b.dataset.k];
+            const st = b.querySelector('.on_arq_st');
+            if (st) st.remove();
+            if (it) b.insertAdjacentHTML('beforeend', on_st_html(it));
+          });
+          const pend = L.filter(x => x.status !== 'ok').length;
+          $('#on_' + t + '_info').textContent =
+            `${L.length} ${t === 'fotos' ? (L.length === 1 ? 'foto' : 'fotos') : L.length === 1 ? 'projeto' : 'projetos'}` +
+            (pend ? ` · ${pend} ${navigator.onLine ? 'enviando' : 'esperando internet'}` : ' · tudo salvo no banco de dados');
+        }
+        on_render_resumo();
+      }
+      async function on_excluir_arq(t) {
+        const L = on_lista_arq(t),
+          g = on_gal[t],
+          it = L[g.i];
+        if (!it || !confirm(`Remover "${it.nome}" do orçamento?` + (it.fid ? ' O arquivo também sai da pasta do orçamento no banco de dados.' : ''))) return;
+        L.splice(g.i, 1);
+        on_arq_db.del(it.id).catch(() => {});
+        on_arq_db.del(it.id + '_t').catch(() => {});
+        if (on_arq_url[it.id]) URL.revokeObjectURL(on_arq_url[it.id]), delete on_arq_url[it.id];
+        on_salvar(1);
+        on_atualizar_baloes();
+        on_render_arq(t);
+        on_render_resumo();
+        if (it.fid)
+          fetch(SCRIPT_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ chave: CHAVE, acao: 'excluirArquivoOrcamento', codigo: it.codigo, fid: it.fid })
+          }).catch(() => {});
+      }
+      async function on_baixar_arq(t) {
+        const it = on_lista_arq(t)[on_gal[t].i];
+        if (!it) return;
+        const u = await on_url_de(it);
+        if (!u) return;
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = it.nome;
+        if (/^https?:/.test(u)) a.target = '_blank';
+        a.click();
+      }
+      // miniaturas no resumo (direita): grade de 3 colunas para fotos e para projetos
+      function on_html_res_arq() {
+        let h = '';
+        [['fotos', 'Fotos'], ['projetos', 'Projetos']].forEach(([t, rot]) => {
+          const L = on_lista_arq(t);
+          if (!L.length) return;
+          h += `<div class="on_res_sec"><div class="on_res_cont">${rot} · ${L.length}</div><div class="on_res_grade" data-tipo="${t}">${L.map(
+            (it, k) => `<button type="button" data-k="${k}" title="${esc_pdf(it.nome)}">${on_eh_pdf(it) ? '<span class="on_mini_pdf">PDF</span>' : ''}${on_st_html(it)}</button>`
+          ).join('')}</div></div>`;
+        });
+        return h;
+      }
+      function on_res_preencher_imgs() {
+        document.querySelectorAll('#on_resumo_corpo .on_res_grade').forEach(gr => {
+          const L = on_lista_arq(gr.dataset.tipo);
+          gr.querySelectorAll('button[data-k]').forEach(b => {
+            const it = L[+b.dataset.k];
+            if (!it) return;
+            on_thumb_de(it).then(u => {
+              if (!u || !b.isConnected) return;
+              const pdf = b.querySelector('.on_mini_pdf');
+              if (pdf) pdf.remove();
+              const im = document.createElement('img');
+              im.src = u;
+              im.alt = '';
+              b.prepend(im);
+            });
+          });
+        });
+      }
+      (() => {
+        document.querySelectorAll('.on_aba').forEach(b => b.addEventListener('click', () => on_trocar_aba(b.dataset.aba)));
+        ['fotos', 'projetos'].forEach(t => {
+          const inp = $('#on_' + t + '_arq'),
+            pane = $('#on_aba_' + t),
+            palco = $('#on_' + t + '_palco');
+          const abrir = () => inp.click();
+          pane.querySelector('.on_arq_add').addEventListener('click', abrir);
+          $('#on_' + t + '_vazio').addEventListener('click', abrir);
+          inp.addEventListener('change', () => {
+            if (inp.files.length) on_add_arquivos(t, inp.files);
+            inp.value = '';
+          });
+          pane.addEventListener('dragover', e => {
+            e.preventDefault();
+            pane.classList.add('arrastando_arq');
+          });
+          pane.addEventListener('dragleave', e => !pane.contains(e.relatedTarget) && pane.classList.remove('arrastando_arq'));
+          pane.addEventListener('drop', e => {
+            e.preventDefault();
+            pane.classList.remove('arrastando_arq');
+            if (e.dataTransfer.files.length) on_add_arquivos(t, e.dataTransfer.files);
+          });
+          $('#on_' + t + '_ant').addEventListener('click', () => on_mostrar_arq(t, on_gal[t].i - 1));
+          $('#on_' + t + '_prox').addEventListener('click', () => on_mostrar_arq(t, on_gal[t].i + 1));
+          $('#on_' + t + '_baixar').addEventListener('click', () => on_baixar_arq(t));
+          $('#on_' + t + '_excluir').addEventListener('click', () => on_excluir_arq(t));
+          $('#on_' + t + '_mini').addEventListener('click', e => {
+            const b = e.target.closest('button[data-k]');
+            if (b) on_mostrar_arq(t, +b.dataset.k);
+          });
+          // zoom (roda, pinça, dois cliques) e arrastar a foto, como na galeria do Visualizar RDOs
+          const g = on_gal[t],
+            toques = new Map();
+          let pinca = null,
+            ultimo = 0;
+          palco.addEventListener(
+            'wheel',
+            e => {
+              if (palco.classList.contains('com_video')) return;
+              e.preventDefault();
+              on_zoom(t, g.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
+            },
+            { passive: false }
+          );
+          palco.addEventListener('pointerdown', e => {
+            if (e.target.closest('button') || palco.classList.contains('com_video')) return;
+            palco.setPointerCapture(e.pointerId);
+            toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (toques.size === 2) {
+              const [a, b] = [...toques.values()];
+              pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), z: g.z };
+            }
+            palco.classList.add('arrastando');
+          });
+          palco.addEventListener('pointermove', e => {
+            const ant = toques.get(e.pointerId);
+            if (!ant) return;
+            const agora = { x: e.clientX, y: e.clientY };
+            toques.set(e.pointerId, agora);
+            if (toques.size === 2 && pinca) {
+              const [a, b] = [...toques.values()];
+              on_zoom(t, (pinca.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinca.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+            } else if (toques.size === 1) {
+              g.x += agora.x - ant.x;
+              g.y += agora.y - ant.y;
+              on_desenhar_img(t);
+            }
+          });
+          const soltar = e => {
+            toques.delete(e.pointerId);
+            if (toques.size < 2) pinca = null;
+            if (!toques.size) palco.classList.remove('arrastando');
+          };
+          palco.addEventListener('pointerup', e => {
+            soltar(e);
+            if (e.pointerType === 'touch') {
+              const agora = Date.now();
+              if (agora - ultimo < 300) on_zoom(t, g.z > 1 ? 1 : 2.5, e.clientX, e.clientY);
+              ultimo = agora;
+            }
+          });
+          palco.addEventListener('pointercancel', soltar);
+          palco.addEventListener('dblclick', e => !e.target.closest('button') && on_zoom(t, g.z > 1 ? 1 : 2.5, e.clientX, e.clientY));
+        });
+        document.addEventListener('keydown', e => {
+          if (tela_atual !== 'orcNovo' || on_aba.atual === 'desc' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+          if (e.key === 'ArrowLeft') on_mostrar_arq(on_aba.atual, on_gal[on_aba.atual].i - 1);
+          if (e.key === 'ArrowRight') on_mostrar_arq(on_aba.atual, on_gal[on_aba.atual].i + 1);
+        });
+        window.addEventListener('resize', () => tela_atual === 'orcNovo' && on_aba.atual !== 'desc' && on_encaixar(on_aba.atual));
+        window.addEventListener('online', () => {
+          on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => x.status === 'erro' && (x.status = 'pendente'));
+          on_fila_arq();
+        });
+        // clique numa miniatura do resumo abre a aba naquele arquivo
+        $('#on_resumo_corpo').addEventListener('click', e => {
+          const b = e.target.closest('.on_res_grade button[data-k]');
+          if (!b) return;
+          const t = b.closest('.on_res_grade').dataset.tipo;
+          on_gal[t].i = +b.dataset.k;
+          on_trocar_aba(t);
+        });
+      })();
+
       // ---------- arrastar para reordenar (Ctrl solta uma cópia) ----------
       function on_arrastar(ev, alca) {
         if (ev.button !== 0) return;
@@ -13061,8 +13816,10 @@
         // Limpar: apaga tudo e começa um orçamento do zero
         $('#btn_on_limpar').addEventListener('click', () => {
           if (on_tem_conteudo(on) && !confirm('Limpar tudo e começar um orçamento do zero?')) return;
+          on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
           on = on_vazio();
           armazenar.del(CHAVE_ON);
+          on_trocar_aba(on_aba.atual);
           on_fechar_sug();
           on_fechar_menu_num();
           on_preencher_dados();
@@ -17912,7 +18669,7 @@
       };
       let app_conferindo = false;
       async function conferir_atualizacao_app(motivo) {
-        if (app_conferindo || !navigator.onLine) return;
+        if (app_conferindo || !navigator.onLine || !/^https?:$/.test(location.protocol)) return;
         const ultima = Number(armazenar.get(CHAVE_APP_CONFERIDO) || 0);
         if (Date.now() - ultima < APP_INTERVALO) return;
         app_conferindo = true;
