@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.5</title>
+    <title>Gerência de campo | PHCode - 5.9.6</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4039,6 +4039,11 @@
         text-align: right;
         white-space: nowrap;
       }
+      .cm_tabela td.cen,
+      .cm_tabela th.cen {
+        text-align: center;
+        white-space: nowrap;
+      }
       .cm_tabela td.cm_item {
         font-weight: 700;
         color: var(--cor);
@@ -7190,7 +7195,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.6</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13277,15 +13282,14 @@
           return;
         }
         $('#cm_tabela').innerHTML =
-          `<table class="cm_tabela"><thead><tr><th class="num">Item</th><th>Nome</th><th>Tipo de item</th><th>Tipo de material</th><th>Medidas (mm)</th><th class="num">Comprimento (mm)</th>` +
-          `<th class="num">Peso linear (kg/m)</th><th class="num">Peso da peça (kg)</th><th class="num">Pintura por metro (m²/m)</th><th class="num">Pintura da peça (m²)</th><th></th></tr></thead><tbody>` +
+          `<table class="cm_tabela"><thead><tr><th class="cen">Item</th><th>Nome</th><th>Tipo de item</th><th>Tipo de material</th>` +
+          `<th class="cen">Comprimento (mm)</th><th class="cen">Peso da peça (kg)</th><th class="cen">Pintura da peça (m²)</th><th></th></tr></thead><tbody>` +
           l
             .map(
               o =>
-                `<tr${String(o.id) && String(o.id) === String(cm_lista_destaque) ? ' class="ativo"' : ''}><td class="num cm_item">${esc_pdf(cm_item_txt(o.id))}</td><td class="nome">${esc_pdf(o.nome)}</td><td>${esc_pdf(o.tipo)}</td><td>${esc_pdf(o.material)}</td>` +
-                `<td class="med">${esc_pdf(cm_medidas_txt(o))}</td><td class="num">${n(o.comp_mm, 0)}</td><td class="num">${n(o.peso_linear, 3)}</td><td class="num">${n(o.peso_peca)}</td>` +
-                `<td class="num">${n(o.pint_m, 3)}</td><td class="num">${n(o.pint_peca, 3)}</td>` +
-                `<td><button type="button" class="on_ic" data-cm_editar="${esc_pdf(o.id)}" title="Editar" aria-label="Editar ${esc_pdf(o.nome)}">${ic_editar}</button></td></tr>`
+                `<tr${String(o.id) && String(o.id) === String(cm_lista_destaque) ? ' class="ativo"' : ''}><td class="cen cm_item">${esc_pdf(cm_item_txt(o.id))}</td><td class="nome">${esc_pdf(o.nome)}</td><td>${esc_pdf(o.tipo)}</td><td>${esc_pdf(o.material)}</td>` +
+                `<td class="cen">${n(o.comp_mm, 0)}</td><td class="cen">${n(o.peso_peca)}</td><td class="cen">${n(o.pint_peca, 3)}</td>` +
+                `<td class="cen"><button type="button" class="on_ic" data-cm_editar="${esc_pdf(o.id)}" title="Editar" aria-label="Editar ${esc_pdf(o.nome)}">${ic_editar}</button></td></tr>`
             )
             .join('') +
           `</tbody></table>`;
