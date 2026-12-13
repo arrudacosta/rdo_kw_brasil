@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.8.1</title>
+    <title>Gerência de campo | PHCode - 5.9.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3647,6 +3647,221 @@
       .on_total_barra strong {
         font-size: 20px;
       }
+      /* ===== Calculadora de material ===== */
+      @media (min-width: 900px) {
+        body.tela_cm_ativa.tela_larga_ativa .wrap {
+          max-width: 1920px;
+        }
+      }
+      .cm_layout {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      @media (min-width: 1000px) {
+        .cm_layout {
+          display: grid;
+          grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+          gap: 18px;
+          align-items: start;
+        }
+        .cm_esq {
+          position: sticky;
+          top: 72px;
+        }
+      }
+      .cm_esq {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        margin-bottom: 0;
+      }
+      .cm_dens {
+        font-size: 13px;
+        color: var(--sub);
+        margin-top: -4px;
+      }
+      .cm_dens b {
+        color: var(--titulo);
+      }
+      .cm_tit_sec {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cor);
+        margin-top: 4px;
+      }
+      #cm_campos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
+      }
+      #cm_campos .on_campo.largo {
+        grid-column: 1 / -1;
+      }
+      .cm_esq input.on_erro {
+        border-color: var(--erro) !important;
+      }
+      .cm_check {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--texto);
+      }
+      .cm_check input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--cor);
+      }
+      .cm_nota {
+        font-size: 12px;
+        color: var(--sub);
+        margin: 0;
+      }
+      .cm_dir {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .cm_cab {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .cm_desenho {
+        flex: none;
+        width: 150px;
+        height: 150px;
+        border-radius: var(--raio);
+        background: var(--card);
+        border: 1px solid var(--borda);
+        display: grid;
+        place-items: center;
+      }
+      .cm_desenho svg {
+        width: 124px;
+        height: 124px;
+      }
+      .cm_desenho .forma {
+        fill: var(--cor_suave);
+        stroke: var(--cor);
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+      }
+      .cm_desenho .cota {
+        stroke: var(--laranja_esc);
+        stroke-width: 1.3;
+        fill: none;
+      }
+      .cm_desenho text {
+        fill: var(--laranja_esc);
+        font: 700 11px system-ui, sans-serif;
+      }
+      .cm_cab_txt h2 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--titulo);
+      }
+      .cm_cab_txt p {
+        margin: 4px 0 0;
+        color: var(--sub);
+        font-size: 14px;
+      }
+      .cm_cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+      }
+      .cm_card {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: var(--raio);
+        padding: 16px;
+      }
+      .cm_card.destaque {
+        background: var(--cor);
+        border-color: var(--cor);
+        color: #fff;
+      }
+      .cm_card small {
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--sub);
+      }
+      .cm_card.destaque small,
+      .cm_card.destaque .cm_sub {
+        color: rgba(255, 255, 255, 0.82);
+      }
+      .cm_card b {
+        display: block;
+        font-size: 28px;
+        line-height: 1.2;
+        margin-top: 6px;
+        color: var(--titulo);
+      }
+      .cm_card.destaque b {
+        color: #fff;
+      }
+      .cm_card b span {
+        font-size: 16px;
+        font-weight: 700;
+        margin-left: 4px;
+      }
+      .cm_sub {
+        font-size: 13px;
+        color: var(--sub);
+        margin-top: 4px;
+      }
+      .cm_detalhe {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: var(--raio);
+        padding: 14px 16px;
+        font-size: 14px;
+      }
+      .cm_detalhe h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cor);
+      }
+      .cm_detalhe table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .cm_detalhe td {
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--borda);
+        color: var(--texto);
+      }
+      .cm_detalhe tr:last-child td {
+        border-bottom: 0;
+      }
+      .cm_detalhe td:last-child {
+        text-align: right;
+        font-weight: 700;
+        color: var(--titulo);
+        white-space: nowrap;
+      }
+      .cm_aviso {
+        padding: 12px 14px;
+        border: 1px solid var(--erro);
+        border-radius: var(--raio);
+        color: var(--erro);
+        background: rgba(214, 107, 107, 0.08);
+        font-size: 14px;
+        font-weight: 600;
+      }
       /* ---- Visualizar planilha (layout do Excel) ---- */
       .orc_planilha {
         display: none;
@@ -6471,9 +6686,18 @@
       </div>
 
       <div class="tela oculto" id="tela_orc_material">
-        <div class="secao_head">Calculadora de material<small>Em breve.</small></div>
-        <div class="card">
-          <p style="margin: 0"><b>Esta área está em desenvolvimento.</b></p>
+        <div class="cm_layout">
+          <div class="card cm_esq">
+            <div class="on_tit">Peso e área</div>
+            <label class="on_campo"><span>Tipo de item</span><select id="cm_tipo"></select></label>
+            <label class="on_campo"><span>Tipo de material</span><select id="cm_material"></select></label>
+            <div class="cm_dens" id="cm_dens"></div>
+            <div class="cm_tit_sec">Medidas</div>
+            <div id="cm_campos"></div>
+            <label class="on_campo"><span>Quantidade de peças</span><input type="text" inputmode="decimal" id="cm_qtd" data-cm="qtd" value="1" /></label>
+            <p class="cm_nota">Medidas da seção em milímetros. Nos campos de número você pode usar fórmulas, como no Excel: <b>=6000/2</b>.</p>
+          </div>
+          <div class="cm_dir" id="cm_resultado"></div>
         </div>
       </div>
 
@@ -6615,7 +6839,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.8.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12143,6 +12367,304 @@
       document.querySelectorAll('form').forEach(f => f.setAttribute('autocomplete', 'off'));
       new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && sem_autopreencher(n)))).observe(document.body, { childList: true, subtree: true });
 
+      /* ===================== CALCULADORA DE MATERIAL =====================
+       * Base: tabela de tipos de item e materiais (gramatura em g/cm³) enviada pelo usuário.
+       * Medidas da seção em mm. Peso linear (kg/m) = área da seção (mm²) × densidade (g/cm³) ÷ 1000.
+       * Área de pintura (m²/m) = perímetro da seção (mm) ÷ 1000.
+       */
+      const CM_MATERIAIS = [
+        ['Aço', 7.85], ['Aço Carbono', 9.97], ['Alumínio', 2.73], ['Latão', 8.55], ['Cobre', 8.93], ['Bronze', 8.88],
+        ['Zinco', 7.2], ['Crômio', 7.1], ['Chumbo', 11.37], ['Ferro', 7.86], ['Ouro', 19.36], ['Magnésio', 1.7],
+        ['Níquel', 8.85], ['Titânio', 4.5], ['Estanho', 7.26], ['Teflon', 2.2], ['Prata', 10.5], ['Platina', 21.45],
+        ['Aço Inoxidavel 304/310', 7.92], ['Aço Inoxidavel 316/321', 7.94], ['Aço Inoxidavel 410/430', 7.71],
+        ['Zircônio', 6.51], ['Molibdênio', 10.28], ['Aço Galvanizado', 7.85]
+      ];
+      const r3 = Math.sqrt(3);
+      // cada tipo: medidas (chave, rótulo), área da seção e perímetro (mm²/mm), e o desenho
+      const CM_TIPOS = {
+        'Barra Sextavada': {
+          m: [['s', 'Medida entre faces (s)']],
+          a: v => (r3 / 2) * v.s * v.s,
+          p: v => 2 * r3 * v.s,
+          d: '<polygon class="forma" points="40,18 80,18 102,60 80,102 40,102 18,60"/><path class="cota" d="M110 18v84M106 18h8M106 102h8"/><text x="112" y="64">s</text>'
+        },
+        'Barra Redonda': {
+          m: [['d', 'Diâmetro (D)']],
+          a: v => (Math.PI * v.d * v.d) / 4,
+          p: v => Math.PI * v.d,
+          d: '<circle class="forma" cx="60" cy="60" r="40"/><path class="cota" d="M20 60h80"/><text x="54" y="54">D</text>'
+        },
+        Tubo: {
+          m: [
+            ['d', 'Diâmetro externo (D)'],
+            ['e', 'Espessura da parede (e)']
+          ],
+          interna: 1,
+          ok: v => v.d > 2 * v.e || 'A espessura precisa ser menor que a metade do diâmetro.',
+          a: v => (Math.PI / 4) * (v.d * v.d - (v.d - 2 * v.e) ** 2),
+          p: v => Math.PI * v.d,
+          pi: v => Math.PI * (v.d - 2 * v.e),
+          d: '<circle class="forma" cx="60" cy="60" r="42"/><circle cx="60" cy="60" r="32" fill="var(--card)" stroke="var(--cor)" stroke-width="2.2"/><path class="cota" d="M18 112h84M18 108v8M102 108v8"/><text x="56" y="108">D</text><text x="96" y="40">e</text>'
+        },
+        'Barra Quadrada': {
+          m: [['a', 'Lado (a)']],
+          a: v => v.a * v.a,
+          p: v => 4 * v.a,
+          d: '<rect class="forma" x="22" y="22" width="76" height="76"/><path class="cota" d="M22 110h76M22 106v8M98 106v8"/><text x="56" y="106">a</text>'
+        },
+        'Tubo Quadrado': {
+          m: [
+            ['a', 'Lado externo (a)'],
+            ['e', 'Espessura da parede (e)']
+          ],
+          interna: 1,
+          ok: v => v.a > 2 * v.e || 'A espessura precisa ser menor que a metade do lado.',
+          a: v => v.a * v.a - (v.a - 2 * v.e) ** 2,
+          p: v => 4 * v.a,
+          pi: v => 4 * (v.a - 2 * v.e),
+          d: '<rect class="forma" x="22" y="18" width="76" height="76"/><rect x="32" y="28" width="56" height="56" fill="var(--card)" stroke="var(--cor)" stroke-width="2.2"/><path class="cota" d="M22 108h76M22 104v8M98 104v8"/><text x="56" y="104">a</text><text x="90" y="24">e</text>'
+        },
+        'Perfil T': {
+          m: [
+            ['b', 'Largura da mesa (b)'],
+            ['h', 'Altura total (h)'],
+            ['e', 'Espessura (e)']
+          ],
+          ok: v => (v.h > v.e && v.b > v.e) || 'A espessura precisa ser menor que a largura e a altura.',
+          a: v => v.b * v.e + (v.h - v.e) * v.e,
+          p: v => 2 * v.b + 2 * v.h,
+          d: '<path class="forma" d="M18 22h84v14H67v66H53V36H18z"/><path class="cota" d="M18 12h84"/><text x="56" y="10">b</text><path class="cota" d="M110 22v80"/><text x="112" y="66">h</text><text x="72" y="80">e</text>'
+        },
+        'Perfil I/H': {
+          m: [
+            ['h', 'Altura (h)'],
+            ['b', 'Largura da mesa (b)'],
+            ['tf', 'Espessura da mesa (tf)'],
+            ['tw', 'Espessura da alma (tw)']
+          ],
+          ok: v => (v.h > 2 * v.tf && v.b > v.tw) || 'Confira as medidas: a altura precisa ser maior que 2 × tf e a mesa maior que a alma.',
+          a: v => 2 * v.b * v.tf + (v.h - 2 * v.tf) * v.tw,
+          p: v => 2 * v.h + 4 * v.b - 2 * v.tw,
+          d: '<path class="forma" d="M22 18h76v12H66v60h32v12H22V90h32V30H22z"/><path class="cota" d="M110 18v84"/><text x="112" y="64">h</text><path class="cota" d="M22 110h76"/><text x="56" y="120">b</text><text x="100" y="28">tf</text><text x="70" y="64">tw</text>'
+        },
+        'Perfil U Laminado': {
+          m: [
+            ['h', 'Altura (h)'],
+            ['b', 'Largura da aba (b)'],
+            ['tf', 'Espessura da aba (tf)'],
+            ['tw', 'Espessura da alma (tw)']
+          ],
+          ok: v => (v.h > 2 * v.tf && v.b > v.tw) || 'Confira as medidas: a altura precisa ser maior que 2 × tf e a aba maior que a alma.',
+          a: v => 2 * v.b * v.tf + (v.h - 2 * v.tf) * v.tw,
+          p: v => 2 * v.h + 4 * v.b - 2 * v.tw,
+          d: '<path class="forma" d="M28 18h60v12H42v60h46v12H28z"/><path class="cota" d="M18 18v84"/><text x="8" y="64">h</text><path class="cota" d="M28 110h60"/><text x="54" y="120">b</text><text x="92" y="28">tf</text><text x="46" y="64">tw</text>'
+        },
+        'Perfil U Enrijecido': {
+          m: [
+            ['h', 'Altura (h)'],
+            ['b', 'Largura da aba (b)'],
+            ['c', 'Enrijecedor (c)'],
+            ['e', 'Espessura (e)']
+          ],
+          ok: v => (v.h > 2 * v.e && v.b > 2 * v.e && v.c > v.e) || 'A espessura está grande demais para essas medidas.',
+          a: v => v.e * (v.h + 2 * v.b + 2 * v.c - 4 * v.e),
+          p: v => 2 * (v.h + 2 * v.b + 2 * v.c - 4 * v.e) + 2 * v.e,
+          d: '<path class="forma" d="M30 18h58v26h-8V26H38v68h42V76h8v26H30z"/><path class="cota" d="M18 18v84"/><text x="8" y="64">h</text><path class="cota" d="M30 112h58"/><text x="54" y="122">b</text><text x="92" y="38">c</text><text x="42" y="64">e</text>'
+        },
+        'Perfil L': {
+          m: [
+            ['a', 'Aba 1 (a)'],
+            ['b', 'Aba 2 (b)'],
+            ['e', 'Espessura (e)']
+          ],
+          ok: v => (v.a > v.e && v.b > v.e) || 'A espessura precisa ser menor que as abas.',
+          a: v => v.e * (v.a + v.b - v.e),
+          p: v => 2 * (v.a + v.b),
+          d: '<path class="forma" d="M28 18h14v70h60v14H28z"/><path class="cota" d="M16 18v84"/><text x="6" y="64">a</text><path class="cota" d="M28 112h74"/><text x="62" y="122">b</text><text x="46" y="40">e</text>'
+        },
+        'Barra Chata': {
+          m: [
+            ['l', 'Largura (L)'],
+            ['e', 'Espessura (e)']
+          ],
+          a: v => v.l * v.e,
+          p: v => 2 * (v.l + v.e),
+          d: '<rect class="forma" x="14" y="48" width="92" height="22"/><path class="cota" d="M14 86h92M14 82v8M106 82v8"/><text x="56" y="100">L</text><path class="cota" d="M112 48v22"/><text x="114" y="64">e</text>'
+        },
+        Chapa: {
+          chapa: 1,
+          m: [
+            ['e', 'Espessura (e)'],
+            ['l', 'Largura (L)'],
+            ['c', 'Comprimento (C)']
+          ],
+          d: '<path class="forma" d="M14 70l40-30h56l-40 30z"/><path class="forma" d="M14 70v10h56l40-30v-10l-40 30z"/><text x="80" y="38">C</text><text x="30" y="96">L</text><text x="112" y="62">e</text>'
+        }
+      };
+      const CHAVE_CM = 'kw_calc_mat_v1';
+      let cm = { tipo: 'Perfil I/H', material: 'Aço', v: {}, comp: '6', qtd: '1', interna: 0 };
+      try {
+        Object.assign(cm, JSON.parse(armazenar.get(CHAVE_CM) || '{}'));
+      } catch (e) {}
+      const cm_salvar = () => armazenar.set(CHAVE_CM, JSON.stringify(cm));
+      const cm_fmt = (n, c = 2) => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+      function abrir_calc_material() {
+        const t = $('#cm_tipo'),
+          m = $('#cm_material');
+        if (!t.options.length) {
+          t.innerHTML = Object.keys(CM_TIPOS).map(k => `<option>${k}</option>`).join('');
+          m.innerHTML = CM_MATERIAIS.map(([k]) => `<option>${esc_pdf(k)}</option>`).join('');
+        }
+        if (!CM_TIPOS[cm.tipo]) cm.tipo = 'Perfil I/H';
+        t.value = cm.tipo;
+        m.value = cm.material;
+        cm_campos();
+        cm_calcular();
+      }
+      function cm_campos() {
+        const T = CM_TIPOS[cm.tipo];
+        const campo = (k, r, largo) =>
+          `<label class="on_campo${largo ? ' largo' : ''}"><span>${r}</span><input type="text" inputmode="decimal" data-cm="${k}" value="${esc_pdf(
+            k === 'comp' ? cm.comp : (cm.v[cm.tipo] || {})[k] || ''
+          )}" placeholder="mm" /></label>`;
+        let h = T.m.map(([k, r]) => campo(k, r + ' · mm')).join('');
+        if (!T.chapa) h += campo('comp', 'Comprimento da peça · metros', 1).replace('placeholder="mm"', 'placeholder="m"');
+        if (T.interna) h += `<label class="cm_check"><input type="checkbox" id="cm_interna"${cm.interna ? ' checked' : ''} /> Pintar também por dentro</label>`;
+        $('#cm_campos').innerHTML = h;
+        $('#cm_qtd').value = cm.qtd;
+        const d = CM_MATERIAIS.find(x => x[0] === cm.material);
+        $('#cm_dens').innerHTML = d ? `Gramatura: <b>${cm_fmt(d[1])} g/cm³</b>` : '';
+      }
+      // lê um campo (aceita 1.234,5 e fórmulas =...)
+      function cm_valor(t) {
+        t = String(t || '').trim();
+        if (!t) return NaN;
+        if (t[0] === '=') {
+          try {
+            return on_formula(t);
+          } catch (e) {
+            return NaN;
+          }
+        }
+        const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
+        return isFinite(n) ? n : NaN;
+      }
+      function cm_calcular() {
+        const T = CM_TIPOS[cm.tipo];
+        const dens = (CM_MATERIAIS.find(x => x[0] === cm.material) || [, 0])[1];
+        const vals = cm.v[cm.tipo] || {};
+        const v = {};
+        const faltam = [];
+        T.m.forEach(([k, r]) => {
+          v[k] = cm_valor(vals[k]);
+          if (!(v[k] > 0)) faltam.push(r.replace(/\s*\(.*\)/, ''));
+        });
+        const comp = cm_valor(cm.comp),
+          qtd = cm_valor(cm.qtd);
+        if (!T.chapa && !(comp > 0)) faltam.push('Comprimento');
+        const q = qtd > 0 ? qtd : 1;
+        const desenho = `<div class="cm_desenho"><svg viewBox="0 0 124 124">${T.d}</svg></div>`;
+        const cab = `<div class="cm_cab">${desenho}<div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div></div>`;
+        const card = (rot, val, un, sub, dest) =>
+          `<div class="cm_card${dest ? ' destaque' : ''}"><small>${rot}</small><b>${val}<span>${un}</span></b>${sub ? `<div class="cm_sub">${sub}</div>` : ''}</div>`;
+        let h = cab;
+        const erro = faltam.length ? `Preencha: ${faltam.join(', ')}.` : T.ok ? T.ok(v) : true;
+        if (erro !== true) {
+          $('#cm_resultado').innerHTML = h + `<div class="cm_aviso">${esc_pdf(erro)}</div>`;
+          return;
+        }
+        if (T.chapa) {
+          // chapa: L × C × e
+          const area = (v.l * v.c) / 1e6; // m² (uma face)
+          const kg_m2 = v.e * dens; // kg/m² (e em mm × g/cm³)
+          const peso = (v.l * v.c * v.e * dens) / 1e6; // kg
+          const pint = (2 * v.l * v.c + 2 * v.e * (v.l + v.c)) / 1e6;
+          h +=
+            `<div class="cm_cards">` +
+            card('Peso da chapa', cm_fmt(peso), 'kg', q !== 1 ? `${cm_fmt(peso * q)} kg em ${cm_fmt(q, 0)} peças` : '', 1) +
+            card('Peso por m²', cm_fmt(kg_m2), 'kg/m²', `Espessura de ${cm_fmt(v.e)} mm`) +
+            card('Área da chapa', cm_fmt(area, 3), 'm²', q !== 1 ? `${cm_fmt(area * q, 3)} m² em ${cm_fmt(q, 0)} peças` : 'Uma face') +
+            card('Área de pintura', cm_fmt(pint * q, 3), 'm²', 'As duas faces e as bordas' + (q !== 1 ? ` · ${cm_fmt(q, 0)} peças` : '')) +
+            `</div>` +
+            `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
+            `<tr><td>Volume (L × C × e)</td><td>${cm_fmt((v.l * v.c * v.e) / 1000, 2)} cm³</td></tr>` +
+            `<tr><td>Peso = volume × ${cm_fmt(dens)} g/cm³</td><td>${cm_fmt(peso)} kg</td></tr>` +
+            `<tr><td>Quantidade de peças</td><td>${cm_fmt(q, 0)}</td></tr>` +
+            `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
+            `</table></div>`;
+        } else {
+          const sec = T.a(v); // mm²
+          const kg_m = (sec * dens) / 1000;
+          const per = T.p(v) + (T.interna && cm.interna ? T.pi(v) : 0); // mm
+          const m2_m = per / 1000;
+          const peso = kg_m * comp;
+          h +=
+            `<div class="cm_cards">` +
+            card('Peso linear', cm_fmt(kg_m, 3), 'kg/m', 'Peso de 1 metro') +
+            card(`Peso de ${cm_fmt(comp)} m`, cm_fmt(peso), 'kg', q !== 1 ? `${cm_fmt(peso * q)} kg em ${cm_fmt(q, 0)} peças` : '', 1) +
+            card('Área de pintura por metro', cm_fmt(m2_m, 3), 'm²/m', T.interna ? (cm.interna ? 'Por fora e por dentro' : 'Só por fora') : 'Superfície externa') +
+            card(`Área de pintura de ${cm_fmt(comp)} m`, cm_fmt(m2_m * comp * q, 3), 'm²', q !== 1 ? `${cm_fmt(q, 0)} peças` : '') +
+            `</div>` +
+            `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
+            `<tr><td>Área da seção</td><td>${cm_fmt(sec)} mm²</td></tr>` +
+            `<tr><td>Peso linear = seção × ${cm_fmt(dens)} g/cm³ ÷ 1000</td><td>${cm_fmt(kg_m, 3)} kg/m</td></tr>` +
+            `<tr><td>Perímetro pintado da seção</td><td>${cm_fmt(per)} mm</td></tr>` +
+            `<tr><td>Comprimento × quantidade</td><td>${cm_fmt(comp)} m × ${cm_fmt(q, 0)}</td></tr>` +
+            `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
+            `</table></div>`;
+        }
+        $('#cm_resultado').innerHTML = h;
+      }
+      (() => {
+        const tela = $('#tela_orc_material');
+        $('#cm_tipo').addEventListener('change', e => {
+          cm.tipo = e.target.value;
+          cm_campos();
+          cm_calcular();
+          cm_salvar();
+        });
+        $('#cm_material').addEventListener('change', e => {
+          cm.material = e.target.value;
+          cm_campos();
+          cm_calcular();
+          cm_salvar();
+        });
+        tela.addEventListener('input', e => {
+          const k = e.target.dataset && e.target.dataset.cm;
+          if (!k) return;
+          if (k === 'comp') cm.comp = e.target.value;
+          else if (k === 'qtd') cm.qtd = e.target.value;
+          else (cm.v[cm.tipo] = cm.v[cm.tipo] || {})[k] = e.target.value;
+          e.target.classList.toggle('on_erro', /^\s*=/.test(e.target.value) && isNaN(cm_valor(e.target.value)));
+          cm_calcular();
+          cm_salvar();
+        });
+        tela.addEventListener('change', e => {
+          if (e.target.id === 'cm_interna') {
+            cm.interna = e.target.checked ? 1 : 0;
+            cm_calcular();
+            cm_salvar();
+          }
+        });
+        // fórmula: ao sair do campo fica só o valor
+        tela.addEventListener('focusout', e => {
+          const k = e.target.dataset && e.target.dataset.cm;
+          if (!k || !/^\s*=/.test(e.target.value)) return;
+          const n = cm_valor(e.target.value);
+          if (isNaN(n)) return;
+          e.target.value = Number(n.toFixed(6)).toLocaleString('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
+          e.target.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        // Enter passa para o próximo campo
+        tela.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' || !e.target.dataset || !e.target.dataset.cm) return;
+          e.preventDefault();
+          const cs = [...tela.querySelectorAll('input[data-cm]')];
+          const p = cs[cs.indexOf(e.target) + 1];
+          if (p) p.focus(), p.select();
+          else e.target.blur();
+        });
+      })();
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
@@ -12324,7 +12846,8 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcMaterial');
+        document.body.classList.toggle('tela_cm_ativa', tela === 'orcMaterial');
         document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo');
         if (tela !== 'orcNovo') on_fechar_sug(), on_fechar_menu_num();
         if (tela === 'orcFeitos') requestAnimationFrame(ajustar_altura_orc);
@@ -12359,6 +12882,7 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcNovo') abrir_orc_novo();
+        if (tela === 'orcMaterial') abrir_calc_material();
         if (tela === 'visRel') {
           render_vis_rel();
           atualizar_vis_rel(false);
