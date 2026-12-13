@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.18.0</title>
+    <title>Gerência de campo | PHCode - 5.18.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4714,10 +4714,14 @@
       html .orc_visual_topo #btn_pdf_baixar svg {
         fill: none !important;
       }
-      #btn_pdf_imprimir[aria-expanded='true'] {
+      /* botão em uso (painel aberto ou atualizando): destacado igual em todas as janelas de PDF */
+      html .orc_visual_topo .btn.orc_btn_cinza[aria-expanded='true'],
+      html .orc_visual_topo .btn.orc_btn_cinza.girando,
+      html .orc_visual_topo .btn.orc_btn_cinza.girando:disabled {
         background: var(--cor_suave);
         border-color: var(--cor);
         color: var(--cor);
+        opacity: 1;
       }
       .pdf_imp {
         position: absolute;
@@ -4822,7 +4826,8 @@
         opacity: 0.5;
         pointer-events: none;
       }
-      #btn_pdf_atualizar.girando svg {
+      #btn_pdf_atualizar.girando svg,
+      #pv_atualizar.girando svg {
         animation: pdf_gira 0.9s linear infinite;
       }
       @keyframes pdf_gira {
@@ -5088,12 +5093,12 @@
         min-width: 70px;
         display: inline-block;
       }
-      .btn_olho_valores .olho_fechado,
-      .btn_olho_valores.oculto_ativo .olho_aberto {
-        display: none;
+      html .orc_visual_topo .btn.btn_olho_valores svg.olho_fechado,
+      html .orc_visual_topo .btn.btn_olho_valores.oculto_ativo svg.olho_aberto {
+        display: none !important;
       }
-      .btn_olho_valores.oculto_ativo .olho_fechado {
-        display: block;
+      html .orc_visual_topo .btn.btn_olho_valores.oculto_ativo svg.olho_fechado {
+        display: block !important;
       }
       html .orc_visual_topo .btn.btn_olho_valores svg {
         width: 17px;
@@ -7864,7 +7869,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.18.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.18.1</div>
     </div>
 
     <nav class="nav" id="nav">
