@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.18.2</title>
+    <title>Gerência de campo | PHCode - 5.19.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3255,6 +3255,77 @@
       }
       #on_blocos.oculto {
         display: none !important;
+      }
+      .on_card_ed {
+        z-index: 80;
+      }
+      .on_card_ed .box {
+        width: min(520px, 92vw);
+        text-align: left;
+      }
+      .on_card_ed h2 {
+        margin: 0 0 4px;
+      }
+      .on_ced_sub {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .on_ced_vals {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--cor_suave);
+      }
+      .on_ced_vals > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--titulo);
+      }
+      .on_ced_vals b {
+        white-space: nowrap;
+      }
+      .on_ced_vals .on_ced_novo {
+        color: var(--cor);
+        font-size: 16px;
+      }
+      .on_ced_dif.mais b {
+        color: #c0392b;
+      }
+      .on_ced_dif.menos b {
+        color: #2e7d32;
+      }
+      .on_ced_nota {
+        margin: 12px 0 14px;
+        font-size: 13px;
+        color: var(--sub);
+        line-height: 1.45;
+      }
+      .on_ced_botoes {
+        display: flex;
+        gap: 8px;
+      }
+      .on_ced_botoes .btn {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .on_ced_cancelar {
+        display: block;
+        margin: 12px auto 0;
+        border: 0;
+        background: none;
+        color: var(--sub);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .on_modo_edicao #btn_on_rascunho {
+        display: none;
       }
       .on_vis_escolhida {
         display: flex;
@@ -7872,7 +7943,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.18.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.19.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9531,7 +9602,7 @@
       function classe_status(st) {
         const t = sem_acento(st);
         if (/^feito|conclu/.test(t)) return 'st_ok';
-        if (/obsoleto|cancelad/.test(t)) return 'st_cinza';
+        if (/obsoleto|cancelad|rascunho/.test(t)) return 'st_cinza';
         if (/revisar/.test(t)) return 'st_erro';
         if (/^aprovado/.test(t)) return 'st_aprov';
         if (/pendente|aguardando/.test(t)) return 'st_pend';
@@ -9657,7 +9728,7 @@
       // Variação do valor em relação à versão anterior do mesmo orçamento (ID sem o "_REV_nn")
       // Opções do orçamento: [nome na coluna, nome no menu do botão direito, ícone, já funciona?]
       const ORC_ACOES = [
-        ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4'],
+        ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', 'editar'],
         ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'visualizar'],
         ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5', 'planilha'],
         ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
@@ -9665,7 +9736,8 @@
         ['Valores do orçamento', 'Valores', 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.7 4.5 3.3 4.5 1.8 4.5 3.7-2 3.5-4.5 3.5-4.5-1.3-4.5-3']
       ];
       function executar_acao_orc(acao, o) {
-        if (acao === 'isolar') isolar_orc(base_orc(o.id));
+        if (acao === 'editar') abrir_edicao_orc(o);
+        else if (acao === 'isolar') isolar_orc(base_orc(o.id));
         else if (acao === 'visualizar') abrir_visual_orc(o, 'pdf');
         else if (acao === 'planilha') abrir_visual_orc(o, 'planilha');
       }
@@ -12689,7 +12761,7 @@
       const on_gravar = () => {
         clearTimeout(on_tempo_salvar);
         on_tempo_salvar = 0;
-        if (on) armazenar.set(CHAVE_ON, JSON.stringify(on));
+        if (on) armazenar.set(on.edicao ? CHAVE_ON_ED : CHAVE_ON, JSON.stringify(on));
       };
       // digitação grava logo depois de uma pausa; mudanças de estrutura gravam na hora
       function on_salvar(ja) {
@@ -12703,6 +12775,13 @@
         return o && (Object.values(o.dados).some(v => String(v).trim()) || o.blocos.some(b => b.linhas.length || b.titulo) || (o.fotos || []).length || (o.projetos || []).length || !!o.visita);
       }
       function abrir_orc_novo() {
+        if (on_ed_pedido) {
+          on = on_ed_pedido;
+          on_ed_pedido = null;
+          on_aba.atual = 'desc';
+        } else if (on && on.edicao && !on_ed_ficar) on = null; // saiu da edição: volta ao rascunho do Novo orçamento
+        on_ed_ficar = false;
+        on_modo_tela();
         if (!on) {
           let r = null;
           try {
@@ -12716,6 +12795,14 @@
         on_carregar_qqp();
         if (!orc_guardados()) buscar_orcamentos(true).then(on_render_resumo);
         on_trocar_aba(on_aba.atual);
+      }
+      // Novo orçamento x Editar orçamento: título, botões e Limpar
+      function on_modo_tela() {
+        const ed = !!(on && on.edicao);
+        $('#tela_orc_novo').classList.toggle('on_modo_edicao', ed);
+        $('#btn_on_rascunho').classList.toggle('oculto', ed);
+        $('#btn_on_limpar').classList.toggle('oculto', ed);
+        $('#barra_titulo').textContent = ed ? 'Editar orçamento' : 'Novo orçamento';
       }
       function on_preencher_dados() {
         document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
@@ -12947,6 +13034,7 @@
       const on_data_br = d => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('/') : '');
       // próximo código livre: o do servidor (quando já veio) ou o calculado pela lista de orçamentos deste aparelho
       function on_codigo() {
+        if (on && on.edicao) return { id: on.edicao.codigo, confirmado: 1 };
         const agora = new Date();
         const mmaa = String(agora.getMonth() + 1).padStart(2, '0') + String(agora.getFullYear()).slice(-2);
         if (on_qqp.proximo_id && on_qqp.proximo_id.endsWith('_' + mmaa)) return { id: on_qqp.proximo_id, confirmado: 1 };
@@ -12964,7 +13052,8 @@
         const c = on_codigo();
         const mes = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
         $('#on_codigo').textContent = c ? c.id : '—';
-        $('#on_codigo_nota').textContent = c ? `Próximo número livre · ${mes}` : 'Buscando o próximo número livre…';
+        $('#on_codigo_nota').textContent =
+          on.edicao ? `Editando a versão ${on.edicao.versao} · ${on.edicao.status || 'sem status'}` : c ? `Próximo número livre · ${mes}` : 'Buscando o próximo número livre…';
         const d = on.dados;
         const lin = (r, v) => `<div class="on_res_lin">${r}: <b>${esc_pdf(String(v || '').trim() || '-')}</b></div>`;
         const hd =
@@ -13024,6 +13113,9 @@
         const bg = $('#btn_on_gerar');
         bg.disabled = !on.gerado && falta.length > 0;
         bg.textContent = on.gerado ? 'Concluir envio dos arquivos' : 'Gerar orçamento';
+        const br = $('#btn_on_rascunho');
+        br.disabled = !!on.gerado || !on.blocos.some(b => b.linhas.some(l => l.itens.length));
+        br.title = br.disabled ? (on.gerado ? 'Termine o envio dos arquivos' : 'Adicione ao menos um item para salvar o rascunho') : 'Salvar como rascunho (status "Rascunho ainda não válido")';
         bg.title = on.gerado ? `O orçamento ${on.gerado.codigo} já foi salvo. Falta enviar fotos/projetos.` : falta.length ? 'Falta preencher: ' + falta.join(', ') : 'Gerar o orçamento';
         // aviso acima do Total: linhas da QQP de outra área
         const ruins = on.blocos.reduce((k, b) => k + b.linhas.filter(on_inadequada).length, 0);
@@ -13351,11 +13443,17 @@
           const b = await on_arq_db.get(it.id);
           if (b) return (on_arq_url[it.id] = URL.createObjectURL(b));
         } catch (e) {}
+        if (it.fid && on_eh_pdf(it)) return 'https://drive.google.com/file/d/' + it.fid + '/preview';
         return it.fid ? 'https://lh3.googleusercontent.com/d/' + it.fid : '';
       }
       async function on_thumb_de(it) {
         if (!on_eh_pdf(it)) return on_url_de(it);
         if (on_arq_thumb[it.id]) return on_arq_thumb[it.id];
+        if (it.fid) {
+          try {
+            if (!(await on_arq_db.get(it.id))) return 'https://lh3.googleusercontent.com/d/' + it.fid; // miniatura do Drive
+          } catch (e) {}
+        }
         try {
           const t = await on_arq_db.get(it.id + '_t');
           if (t) return (on_arq_thumb[it.id] = t);
@@ -13626,7 +13724,11 @@
         on_atualizar_baloes();
         on_render_arq(t);
         on_render_resumo();
-        if (it.fid)
+        if (it.fid && on.edicao) {
+          // editando: o arquivo só sai da pasta quando o orçamento for salvo (substituir)
+          if (it.codigo === on.edicao.codigo) (on.edicao.remover = on.edicao.remover || []).push(it.fid);
+          on_salvar(1);
+        } else if (it.fid)
           fetch(SCRIPT_URL, {
             method: 'POST',
             redirect: 'follow',
@@ -13949,6 +14051,145 @@
         on_salvar(1);
       }
 
+
+      // ---------- Editar orçamento (lápis em Orçamentos feitos) ----------
+      const CHAVE_ON_ED = 'kw_orc_edicao_v1';
+      let on_ed_pedido = null,
+        on_ed_ficar = false;
+      const sem_traco = t => {
+        t = String(t == null ? '' : t).trim();
+        return t === '-' ? '' : t;
+      };
+      const iso_de_br = t => {
+        const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || ''));
+        return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+      };
+      const on_ed_visita_mantida = () => {
+        const ed = on && on.edicao;
+        if (!ed || !ed.visita_fid) return false;
+        return on.visita ? on.visita.id === ed.visita_ini : !ed.visita_ini; // visita não identificada e nenhuma outra escolhida: mantém
+      };
+      async function abrir_edicao_orc(o) {
+        if (!navigator.onLine) return alert('Sem internet agora. Para editar, o orçamento precisa vir do banco de dados.');
+        const ov = $('#overlay'),
+          txt = $('#overlay_txt');
+        txt.textContent = 'Abrindo o orçamento para edição…';
+        ov.classList.remove('oculto');
+        try {
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(o.id) + '&_=' + Date.now();
+          const [det, arq] = await Promise.all([buscar_det_orc(o.id), fetch(url, { redirect: 'follow', cache: 'no-store' }).then(r => r.json())]);
+          if (!arq.ok) throw new Error(arq.erro || 'arquivos do orçamento');
+          if (!det.itens.length) throw new Error('o orçamento não tem itens na Base de dados de orçamentos');
+          if (!vis_rel_guardado()) await atualizar_vis_rel(false).catch(() => {});
+          const p = det.itens[0];
+          const ed = on_vazio();
+          ed.dados = {
+            local: sem_traco(p.local),
+            servico: sem_traco(p.servico),
+            obs: sem_traco(p.obs),
+            area: sem_traco(p.area),
+            solicitante: sem_traco(p.solicitante),
+            centro_custo: sem_traco(o.centro_custo),
+            tipo_servico: sem_traco(o.tipo_servico),
+            tipo_atendimento: sem_traco(o.tipo_atendimento),
+            visita: iso_de_br(p.visita),
+            envio: iso_de_br(p.envio)
+          };
+          // blocos (número + título) → linhas da QQP (na ordem das linhas da Base) → itens
+          ed.blocos = [];
+          const mapa = {};
+          det.itens.forEach(it => {
+            const num = Number(String(it.bloco).replace(',', '.')) || 0,
+              tit = sem_traco(it.titulo);
+            const kb = num + '|' + tit;
+            let b = mapa[kb];
+            if (!b) ed.blocos.push((b = mapa[kb] = { id: on_id(), num, titulo: tit, aberto: 1, linhas: [] }));
+            const cod = String(it.qqp || '').trim();
+            let l = b.linhas[b.linhas.length - 1];
+            if (!l || on_cod_chave(l.cod) !== on_cod_chave(cod)) b.linhas.push((l = { id: on_id(), cod, aberto: 1, itens: [] }));
+            l.itens.push({ id: on_id(), desc: sem_traco(it.item), qtd: sem_traco(it.qtd), qpu: sem_traco(it.qpu), dias: sem_traco(it.dias) });
+          });
+          if (!ed.blocos.length) ed.blocos = [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }];
+          const de_banco = (x, t) => ({ id: on_id(), nome: x.nome, mime: x.mime, status: 'ok', fid: x.fid, url: x.url, codigo: o.id, tipo: t });
+          ed.fotos = (arq.fotos || []).map(x => de_banco(x, 'fotos'));
+          ed.projetos = (arq.projetos || []).map(x => de_banco(x, 'projetos'));
+          // relatório de visita anexado: o protocolo da visita está no nome do PDF
+          const pdf = (arq.visita || [])[0];
+          const vis_id = pdf ? ((/VIS-\d{8}-\w+/i.exec(pdf.nome) || [])[0] || '') : '';
+          const v = vis_id ? on_vis_lista().find(x => x.id === vis_id) : null;
+          ed.visita = v ? Object.assign({}, v) : null;
+          ed.visita_enviada = v ? o.id : '';
+          const lista = (orc_guardados() || {}).lista || [];
+          const base = base_orc(o.id);
+          const maior = lista.filter(x => base_orc(x.id) === base).reduce((m, x) => Math.max(m, Number(x.versao) || 1), Number(o.versao) || 1);
+          ed.edicao = {
+            codigo: o.id,
+            versao: Number(o.versao) || 1,
+            proxima: maior + 1,
+            status: sem_traco(o.status),
+            valor_ant: valor_num(o.valor) || 0,
+            remover: [],
+            visita_fid: pdf ? pdf.fid : '',
+            visita_ini: v ? v.id : ''
+          };
+          on_ed_pedido = ed;
+          armazenar.set(CHAVE_ON_ED, JSON.stringify(ed));
+          ov.classList.add('oculto');
+          if (orc_visual_id) fechar_visual_orc();
+          ir_para('orcNovo');
+        } catch (e) {
+          ov.classList.add('oculto');
+          alert('Não foi possível abrir o orçamento para edição (' + e.message + ').');
+        }
+      }
+      // Card no meio da tela: criar a próxima revisão ou substituir a atual (rascunho: só gerar)
+      function on_card_edicao() {
+        return new Promise(res => {
+          const ed = on.edicao,
+            novo = on_total_geral();
+          const rasc = /rascunho/i.test(ed.status || '');
+          const dif = novo - (ed.valor_ant || 0);
+          const cx = document.createElement('div');
+          cx.className = 'overlay on_card_ed';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          const prox = 'REV_' + String(ed.proxima).padStart(2, '0');
+          cx.innerHTML = `<div class="box">
+            <h2>${rasc ? 'Gerar orçamento' : 'Salvar alterações'}</h2>
+            <p class="on_ced_sub">${esc_pdf(ed.codigo)} · versão ${ed.versao}${ed.status ? ' · ' + esc_pdf(ed.status) : ''}</p>
+            <div class="on_ced_vals">
+              <div><span>${rasc ? 'Valor do rascunho' : 'Valor da versão atual'}</span><b>${on_rs(ed.valor_ant || 0)}</b></div>
+              <div><span>Valor com as alterações</span><b class="on_ced_novo">${on_rs(novo)}</b></div>
+              <div class="on_ced_dif ${dif > 0.004 ? 'mais' : dif < -0.004 ? 'menos' : ''}"><span>Diferença</span><b>${dif > 0.004 ? '+ ' : dif < -0.004 ? '− ' : ''}${on_rs(Math.abs(dif))}</b></div>
+            </div>
+            <p class="on_ced_nota">${
+              rasc
+                ? 'O rascunho vira um orçamento válido, com o status "Pendente aprovação AMP".'
+                : `<b>Criar revisão</b>: a versão atual fica como está e nasce a ${esc_pdf(base_orc(ed.codigo) + '_' + prox)}. <b>Substituir</b>: as alterações entram no lugar da versão atual.`
+            }</p>
+            <div class="on_ced_botoes">${
+              rasc
+                ? '<button type="button" class="btn prim" data-r="substituir">Gerar orçamento</button>'
+                : `<button type="button" class="btn" data-r="substituir">Substituir a versão atual</button><button type="button" class="btn prim" data-r="revisao">Criar revisão ${ed.proxima}</button>`
+            }</div>
+            <button type="button" class="on_ced_cancelar" data-r="">Cancelar</button>
+          </div>`;
+          const fim = r => {
+            cx.remove();
+            document.removeEventListener('keydown', esc_k);
+            res(r);
+          };
+          const esc_k = ev => ev.key === 'Escape' && fim('');
+          cx.addEventListener('click', ev => {
+            const b = ev.target.closest('[data-r]');
+            if (b) fim(b.dataset.r);
+            else if (ev.target === cx) fim('');
+          });
+          document.addEventListener('keydown', esc_k);
+          document.body.append(cx);
+        });
+      }
+
       // ---------- Gerar orçamento ----------
       /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
        * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
@@ -13990,11 +14231,21 @@
         return j;
       }
       let on_gerando = false;
-      async function on_gerar() {
+      async function on_gerar(rascunho) {
+        rascunho = rascunho === true;
         if (on_gerando || !on) return;
         if (!navigator.onLine) return alert('Sem internet agora. O orçamento continua guardado neste aparelho; gere quando a internet voltar.');
         const n_arq = on_lista_arq('fotos').length + on_lista_arq('projetos').length;
-        if (!on.gerado) {
+        let modo_ed = '';
+        if (!on.gerado && on.edicao) {
+          if (!on_itens_para_gerar().length) return alert('O orçamento não tem itens nas linhas da QQP.');
+          modo_ed = await on_card_edicao();
+          if (!modo_ed) return;
+        } else if (!on.gerado && rascunho) {
+          const itens = on_itens_para_gerar();
+          if (!itens.length) return alert('Adicione ao menos um item para salvar o rascunho.');
+          if (!confirm(`Salvar como rascunho?\n\nO orçamento vai para o banco de dados com o status "Rascunho ainda não válido". Depois é só editar pelo lápis em Orçamentos feitos.\n\n${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${on_rs(on_total_geral())}`)) return;
+        } else if (!on.gerado) {
           const itens = on_itens_para_gerar();
           if (!itens.length) return alert('O orçamento não tem itens nas linhas da QQP.');
           const c = on_codigo();
@@ -14005,11 +14256,39 @@
           txt = $('#overlay_txt');
         const mostrar = t => ((txt.textContent = t), ov.classList.remove('oculto'));
         try {
+          if (!on.gerado && on.edicao) {
+            mostrar(modo_ed === 'revisao' ? 'Criando a nova revisão…' : 'Salvando o orçamento…');
+            const ed = on.edicao;
+            const manter_vis = on_ed_visita_mantida();
+            const copiar = [];
+            if (modo_ed === 'revisao') {
+              ['fotos', 'projetos'].forEach(t => on_lista_arq(t).forEach(x => x.status === 'ok' && x.fid && copiar.push({ fid: x.fid, tipo: t })));
+              if (manter_vis) copiar.push({ fid: ed.visita_fid, tipo: 'visita' });
+            }
+            const j = await on_post({
+              acao: 'salvarEdicaoOrcamento',
+              modo: modo_ed,
+              codigo: ed.codigo,
+              versao: ed.versao,
+              dados: on.dados,
+              itens: on_itens_para_gerar(),
+              valor: on_total_geral(),
+              remover: modo_ed === 'substituir' ? ed.remover || [] : [],
+              sem_visita: modo_ed === 'substituir' && !!ed.visita_fid && !manter_vis && !on.visita,
+              copiar
+            });
+            // arquivos copiados pelo servidor já estão na pasta da nova versão
+            if (modo_ed === 'revisao') ['fotos', 'projetos'].forEach(t => on_lista_arq(t).forEach(x => x.status === 'ok' && (x.codigo = j.codigo)));
+            if (manter_vis) on.visita_enviada = j.codigo;
+            on.gerado = { codigo: j.codigo, modo: modo_ed };
+            on_salvar(1);
+            on_atualizar_totais();
+          }
           if (!on.gerado) {
-            mostrar('Gerando orçamento…');
+            mostrar(rascunho ? 'Salvando o rascunho…' : 'Gerando orçamento…');
             const c = on_codigo();
-            const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on.dados, itens: on_itens_para_gerar(), valor: on_total_geral() });
-            on.gerado = { codigo: j.codigo };
+            const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on.dados, itens: on_itens_para_gerar(), valor: on_total_geral(), rascunho });
+            on.gerado = { codigo: j.codigo, rascunho };
             on_salvar(1);
             on_atualizar_totais();
             if (j.trocou) {
@@ -14026,20 +14305,31 @@
             mostrar('Gerando o relatório de visita…');
             await on_enviar_visita(codigo);
           }
-          if (n_arq || on.visita) {
+          if (n_arq || on.visita || on.edicao) {
             mostrar('Gravando os links dos arquivos…');
             await on_post({ acao: 'gravarLinksOrcamento', codigo });
           }
           ov.classList.add('oculto');
           // pronto: limpa o rascunho e atualiza as listas
           on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
+          if (on.edicao) {
+            const g = on.gerado;
+            on = null;
+            armazenar.del(CHAVE_ON_ED);
+            alert(g.modo === 'revisao' ? `Revisão ${codigo} criada e salva no banco de dados.` : `Orçamento ${codigo} salvo no banco de dados.`);
+            buscar_orcamentos(true).catch(() => {});
+            Object.keys(orc_midias_mem).forEach(k => delete orc_midias_mem[k]);
+            ir_para('orcFeitos');
+            return;
+          }
+          const era_rascunho = on.gerado && on.gerado.rascunho;
           on = on_vazio();
           armazenar.del(CHAVE_ON);
           on_qqp.proximo_id = '';
           on_trocar_aba('desc');
           on_preencher_dados();
           on_render();
-          alert(`Orçamento ${codigo} gerado e salvo no banco de dados.`);
+          alert(era_rascunho ? `Rascunho ${codigo} salvo no banco de dados (status "Rascunho ainda não válido"). Para continuar, use o lápis em Orçamentos feitos.` : `Orçamento ${codigo} gerado e salvo no banco de dados.`);
           on_carregar_qqp();
           buscar_orcamentos(true).then(on_render_resumo).catch(() => {});
         } catch (e) {
@@ -14340,7 +14630,8 @@
         $('#btn_on_cfg').addEventListener('click', ev => on_menu_cfg(ev.currentTarget));
         $('#btn_on_abrir').addEventListener('click', () => todos(1));
         $('#btn_on_fechar').addEventListener('click', () => todos(0));
-        $('#btn_on_gerar').addEventListener('click', on_gerar);
+        $('#btn_on_gerar').addEventListener('click', () => on_gerar(false));
+        $('#btn_on_rascunho').addEventListener('click', () => on_gerar(true));
         // Limpar: apaga tudo e começa um orçamento do zero
         $('#btn_on_limpar').addEventListener('click', () => {
           if (on_tem_conteudo(on) && !confirm('Limpar tudo e começar um orçamento do zero?')) return;
