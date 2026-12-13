@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.20.0</title>
+    <title>Gerência de campo | PHCode - 5.20.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3346,6 +3346,14 @@
         font-size: 13px;
         color: var(--sub);
         line-height: 1.45;
+      }
+      .modal_conf .box {
+        width: min(480px, 92vw) !important;
+      }
+      .modal_conf_txt {
+        margin: 6px 0 4px;
+        font-size: 14px;
+        color: var(--sub);
       }
       .on_ced_botoes {
         display: flex;
@@ -8087,7 +8095,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.20.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.20.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14199,7 +14207,8 @@
       // ---------- Editar orçamento (lápis em Orçamentos feitos) ----------
       const CHAVE_ON_ED = 'kw_orc_edicao_v1';
       let on_ed_pedido = null,
-        on_ed_ficar = false;
+        on_ed_ficar = false,
+        on_ed_origem = '';
       const sem_traco = t => {
         t = String(t == null ? '' : t).trim();
         return t === '-' ? '' : t;
@@ -14280,21 +14289,57 @@
           armazenar.set(CHAVE_ON_ED, JSON.stringify(ed));
           ov.classList.add('oculto');
           if (orc_visual_id) fechar_visual_orc();
+          on_ed_origem = tela_atual;
           ir_para('orcNovo');
         } catch (e) {
           ov.classList.add('oculto');
           alert('Não foi possível abrir o orçamento para edição (' + e.message + ').');
         }
       }
-      function on_cancelar_edicao() {
+      async function on_cancelar_edicao() {
         if (!on || !on.edicao) return;
-        if (on.gerado) {
-          if (!confirm(`O orçamento ${on.gerado.codigo} já foi salvo, mas faltam arquivos. Sair mesmo assim?`)) return;
-        } else if (!confirm('Cancelar a edição? As alterações feitas aqui não serão salvas.')) return;
+        const ok = await modal_confirmar(
+          on.gerado
+            ? { titulo: 'Sair da edição?', texto: `O orçamento ${on.gerado.codigo} já foi salvo, mas ainda faltam arquivos para enviar.`, nao: 'Continuar editando', sim: 'Sair mesmo assim' }
+            : { titulo: 'Cancelar a edição?', texto: 'As alterações feitas aqui não serão salvas.', nao: 'Continuar editando', sim: 'Cancelar edição' }
+        );
+        if (!ok || !on || !on.edicao) return;
         on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => x.status !== 'ok' && (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
         on = null;
         armazenar.del(CHAVE_ON_ED);
-        ir_para('orcFeitos');
+        on_sair_edicao();
+      }
+      /* Sai da edição voltando no histórico (a edição foi aberta a partir de Orçamentos feitos): assim o Voltar
+       * de cima não passa de novo pela tela de orçamento. */
+      function on_sair_edicao() {
+        if (history.state && history.state.tela === 'orcNovo' && on_ed_origem === 'orcFeitos') {
+          on_ed_origem = '';
+          history.back();
+        } else ir_para('orcFeitos');
+      }
+      // Pergunta no meio da tela (dois botões lado a lado; clicar fora = não)
+      function modal_confirmar({ titulo, texto, sim, nao }) {
+        return new Promise(res => {
+          const cx = document.createElement('div');
+          cx.className = 'overlay on_card_ed modal_conf';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          cx.innerHTML = `<div class="box"><h2>${esc_pdf(titulo)}</h2><p class="modal_conf_txt">${esc_pdf(texto)}</p><div class="on_ced_botoes"><button type="button" class="btn" data-r="0">${esc_pdf(nao || 'Cancelar')}</button><button type="button" class="btn prim" data-r="1">${esc_pdf(sim || 'OK')}</button></div></div>`;
+          const fim = r => {
+            cx.remove();
+            document.removeEventListener('keydown', tecla);
+            res(r);
+          };
+          const tecla = ev => ev.key === 'Escape' && fim(false);
+          cx.addEventListener('click', ev => {
+            const b = ev.target.closest('[data-r]');
+            if (b) fim(b.dataset.r === '1');
+            else if (ev.target === cx) fim(false);
+          });
+          document.addEventListener('keydown', tecla);
+          document.body.append(cx);
+          cx.querySelector('[data-r="1"]').focus();
+        });
       }
       // Card no meio da tela: criar a próxima revisão ou substituir a atual (rascunho: só gerar)
       function on_card_edicao() {
@@ -14495,7 +14540,7 @@
             buscar_orcamentos(true).catch(() => {});
             Object.keys(orc_midias_mem).forEach(k => delete orc_midias_mem[k]);
             P.fim(g.modo === 'revisao' ? `Revisão ${codigo} criada com sucesso.` : `Orçamento ${codigo} atualizado com sucesso.`);
-            ir_para('orcFeitos');
+            on_sair_edicao();
             return;
           }
           const era_rascunho = on.gerado && on.gerado.rascunho;
