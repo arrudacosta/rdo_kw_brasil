@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.9</title>
+    <title>Gerência de campo | PHCode - 5.9.11</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3865,6 +3865,11 @@
         fill: var(--laranja_esc);
         font: 700 11px system-ui, sans-serif;
       }
+      .cm_cfg_btn {
+        margin-left: auto;
+        align-self: flex-start;
+        color: var(--sub);
+      }
       .cm_cab_txt h2 {
         margin: 0;
         font-size: 22px;
@@ -4094,6 +4099,11 @@
       .cm_dlg_resumo {
         font-size: 13px;
         color: var(--texto);
+      }
+      .cm_dlg_nota {
+        margin: 0 0 6px;
+        font-size: 13px;
+        color: var(--sub);
       }
       .cm_dlg_resumo div {
         display: flex;
@@ -7203,7 +7213,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.9</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.11</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12157,7 +12167,7 @@
         const atual = m.querySelector('.atual');
         if (atual) atual.scrollIntoView({ block: 'nearest' });
       }
-      document.addEventListener('pointerdown', ev => on_menu_el && !on_menu_el.contains(ev.target) && !ev.target.closest('#btn_on_cfg') && on_fechar_menu_num(), true);
+      document.addEventListener('pointerdown', ev => on_menu_el && !on_menu_el.contains(ev.target) && !ev.target.closest('#btn_on_cfg, #btn_cm_cfg') && on_fechar_menu_num(), true);
       document.addEventListener('keydown', ev => ev.key === 'Escape' && on_fechar_menu_num());
       // Engrenagem: opções da descrição detalhada (por enquanto, casas decimais das quantidades)
       function on_menu_cfg(botao) {
@@ -13063,6 +13073,99 @@
         const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
         return isFinite(n) ? n : NaN;
       }
+      /* ---------- configuração do resultado: casas decimais, unidade de comprimento/área e de peso ---------- */
+      const CHAVE_CM_CFG = 'kw_cm_cfg_v1';
+      let cm_cfg = { casas: null, comp: 'm', peso: 'kg' };
+      try {
+        Object.assign(cm_cfg, JSON.parse(armazenar.get(CHAVE_CM_CFG) || '{}'));
+      } catch (e) {}
+      const CM_F_COMP = { mm: 1000, cm: 100, m: 1, km: 0.001 }; // a partir de metro
+      const CM_F_PESO = { g: 1000, kg: 1, t: 0.001 }; // a partir de quilo
+      const CM_NOME_COMP = { mm: 'milímetro', cm: 'centímetro', m: 'metro', km: 'quilômetro' };
+      // número no formato escolhido; "automático" usa o padrão de cada valor e mostra os dígitos que fariam falta
+      function cm_num(v, c) {
+        if (cm_cfg.casas !== null && cm_cfg.casas !== undefined) return cm_fmt(v, cm_cfg.casas);
+        let k = c;
+        while (k < 9 && v && Math.abs(v) < 1 && Math.abs(v) * Math.pow(10, k) < 100) k++;
+        return cm_fmt(v, k);
+      }
+      // converte valores em kg e metros para as unidades escolhidas
+      function cm_unid() {
+        const L = cm_cfg.comp,
+          P = cm_cfg.peso,
+          fl = CM_F_COMP[L] || 1,
+          fp = CM_F_PESO[P] || 1;
+        return {
+          L: [x => x * fl, L], // comprimento (m)
+          A: [x => x * fl * fl, L + '²'], // área (m²)
+          V: [x => x * fl * fl * fl, L + '³'], // volume (m³)
+          P: [x => x * fp, P], // peso (kg)
+          PL: [x => (x * fp) / fl, P + '/' + L], // kg/m
+          PA: [x => (x * fp) / (fl * fl), P + '/' + L + '²'], // kg/m²
+          D: [x => (x * fp) / (fl * fl * fl), P + '/' + L + '³'], // kg/m³
+          AL: [x => x * fl, L + '²/' + L] // m²/m
+        };
+      }
+      function cm_menu_cfg(botao) {
+        if (on_menu_el) return on_fechar_menu_num();
+        const m = document.createElement('div');
+        m.className = 'orc_menu_ctx on_num_menu cm_cfg_menu';
+        const sec = (tit, ops, atual, aplicar) => {
+          const t = document.createElement('div');
+          t.className = 'on_menu_tit';
+          t.textContent = tit;
+          m.append(t);
+          ops.forEach(([val, rot, ex]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            if (val === atual) b.className = 'atual';
+            b.innerHTML = `<span>${rot}</span>${ex ? `<span class="on_menu_ex">${ex}</span>` : ''}`;
+            b.addEventListener('click', () => {
+              aplicar(val);
+              armazenar.set(CHAVE_CM_CFG, JSON.stringify(cm_cfg));
+              on_fechar_menu_num();
+              cm_calcular();
+            });
+            m.append(b);
+          });
+        };
+        const ex = k => (1234.5678).toLocaleString('pt-BR', { minimumFractionDigits: k, maximumFractionDigits: k });
+        sec(
+          'Casas decimais',
+          [[null, 'Automático', '']].concat([0, 1, 2, 3, 4, 5, 6].map(k => [k, `${k} ${k === 1 ? 'casa' : 'casas'}`, ex(k)])),
+          cm_cfg.casas === undefined ? null : cm_cfg.casas,
+          v => (cm_cfg.casas = v)
+        );
+        sec(
+          'Comprimento e área',
+          [
+            ['mm', 'Milímetro', 'mm · mm²'],
+            ['cm', 'Centímetro', 'cm · cm²'],
+            ['m', 'Metro', 'm · m²'],
+            ['km', 'Quilômetro', 'km · km²']
+          ],
+          cm_cfg.comp,
+          v => (cm_cfg.comp = v)
+        );
+        sec(
+          'Peso',
+          [
+            ['g', 'Grama', 'g'],
+            ['kg', 'Quilo', 'kg'],
+            ['t', 'Tonelada', 't']
+          ],
+          cm_cfg.peso,
+          v => (cm_cfg.peso = v)
+        );
+        document.body.append(m);
+        on_menu_el = m;
+        const r = botao.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8)) + 'px';
+        const h = Math.min(m.offsetHeight, window.innerHeight - 16);
+        m.style.maxHeight = window.innerHeight - 16 + 'px';
+        m.style.overflowY = 'auto';
+        m.style.top = Math.max(8, Math.min(r.bottom + 4, window.innerHeight - h - 8)) + 'px';
+      }
       function cm_calcular() {
         const T = CM_TIPOS[cm.tipo];
         const dens = (CM_MATERIAIS.find(x => x[0] === cm.material) || [, 0])[1];
@@ -13077,7 +13180,10 @@
           qtd = cm_valor(cm.qtd);
         if (!T.chapa && !(comp > 0)) faltam.push('Comprimento');
         const q = qtd > 0 ? qtd : 1;
-        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div></div>`;
+        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div><button type="button" class="on_ic cm_cfg_btn" id="btn_cm_cfg" title="Casas decimais e unidades" aria-label="Casas decimais e unidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
+        const U = cm_unid();
+        const nv = (k, x, c) => cm_num(U[k][0](x), c); // só o número
+        const vu = (k, x, c) => nv(k, x, c) + ' ' + U[k][1]; // número e unidade
         const IC_PESO =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M6.5 8h11l3 12H3.5z"/></svg>';
         const IC_PINT =
@@ -13112,24 +13218,24 @@
           cm_atual = { tipo: cm.tipo, material: cm.material, dens, medidas, comp_mm: v.c, peso_peca: peso, peso_m2: kg_m2, area_chapa: area, pint_peca: pint, sup_peca: area };
           h +=
             `<div class="cm_grupos">` +
-            grupo(IC_PESO, 'Peso', cm_fmt(peso * q), 'kg', q !== 1 ? `Peso de ${pcs(q)}` : 'Peso da chapa', [
-              q !== 1 && ['Peso de 1 chapa', cm_fmt(peso) + ' kg'],
-              ['Peso por m²', cm_fmt(kg_m2) + ' kg/m²'],
-              ['Medida da chapa', `${cm_fmt(v.l / 1000, 3)} × ${cm_fmt(v.c / 1000, 3)} m`]
+            grupo(IC_PESO, 'Peso', nv('P', peso * q, 2), U.P[1], q !== 1 ? `Peso de ${pcs(q)}` : 'Peso da chapa', [
+              q !== 1 && ['Peso de 1 chapa', vu('P', peso, 2)],
+              [`Peso por ${U.A[1]}`, vu('PA', kg_m2, 2)],
+              ['Medida da chapa', `${nv('L', v.l / 1000, 3)} × ${nv('L', v.c / 1000, 3)} ${U.L[1]}`]
             ]) +
-            grupo(IC_PINT, 'Áreas', cm_fmt(pint * q, 3), 'm²', 'Área de pintura · as duas faces' + (q !== 1 ? ` · ${pcs(q)}` : ''), [
-              [`Área da superfície · uma face${q !== 1 ? ` · ${pcs(q)}` : ''}`, cm_fmt(area * q, 3) + ' m²'],
-              q !== 1 && ['Pintura de 1 chapa', cm_fmt(pint, 3) + ' m²'],
-              q !== 1 && ['Superfície de 1 chapa', cm_fmt(area, 3) + ' m²']
+            grupo(IC_PINT, 'Áreas', nv('A', pint * q, 3), U.A[1], 'Área de pintura · as duas faces' + (q !== 1 ? ` · ${pcs(q)}` : ''), [
+              [`Área da superfície · uma face${q !== 1 ? ` · ${pcs(q)}` : ''}`, vu('A', area * q, 3)],
+              q !== 1 && ['Pintura de 1 chapa', vu('A', pint, 3)],
+              q !== 1 && ['Superfície de 1 chapa', vu('A', area, 3)]
             ]) +
             `</div>` +
             `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
-            `<tr><td>Volume (L × C × e)</td><td>${cm_fmt((v.l * v.c * v.e) / 1e9, 6)} m³</td></tr>` +
-            `<tr><td>Peso = volume × ${cm_fmt(dens * 1000, 0)} kg/m³</td><td>${cm_fmt(peso)} kg</td></tr>` +
-            `<tr><td>Área da superfície (L × C)</td><td>${cm_fmt(area, 3)} m²</td></tr>` +
-            `<tr><td>Área de pintura = 2 × superfície</td><td>${cm_fmt(pint, 3)} m²</td></tr>` +
+            `<tr><td>Volume (L × C × e)</td><td>${vu('V', (v.l * v.c * v.e) / 1e9, 6)}</td></tr>` +
+            `<tr><td>Peso = volume × ${vu('D', dens * 1000, 0)}</td><td>${vu('P', peso, 2)}</td></tr>` +
+            `<tr><td>Área da superfície (L × C)</td><td>${vu('A', area, 3)}</td></tr>` +
+            `<tr><td>Área de pintura = 2 × superfície</td><td>${vu('A', pint, 3)}</td></tr>` +
             `<tr><td>Quantidade de peças</td><td>${cm_fmt(q, 0)}</td></tr>` +
-            `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
+            `<tr><td>Peso total</td><td>${vu('P', peso * q, 2)}</td></tr>` +
             `</table></div>`;
         } else {
           const sec = T.a(v); // mm²
@@ -13159,23 +13265,23 @@
           const leg_sup = cm.tipo === 'Barra Chata' ? 'Área da superfície · uma face' : 'Área da superfície · externa';
           h +=
             `<div class="cm_grupos">` +
-            grupo(IC_PESO, 'Peso', cm_fmt(peso * q), 'kg', q !== 1 ? `${pcs(q)} de ${cm_fmt(comp, 3)} m` : `Peça de ${cm_fmt(comp, 3)} m`, [
-              ['Peso linear', cm_fmt(kg_m, 3) + ' kg/m'],
-              q !== 1 && ['Peso de 1 peça', cm_fmt(peso) + ' kg']
+            grupo(IC_PESO, 'Peso', nv('P', peso * q, 2), U.P[1], q !== 1 ? `${pcs(q)} de ${vu('L', comp, 3)}` : `Peça de ${vu('L', comp, 3)}`, [
+              ['Peso linear', vu('PL', kg_m, 3)],
+              q !== 1 && ['Peso de 1 peça', vu('P', peso, 2)]
             ]) +
-            grupo(IC_PINT, 'Áreas', cm_fmt(m2_m * comp * q, 3), 'm²', leg_pint + (q !== 1 ? ` · ${pcs(q)}` : ''), [
-              [leg_sup + (q !== 1 ? ` · ${pcs(q)}` : ''), cm_fmt(sup_m * comp * q, 3) + ' m²'],
-              ['Pintura por metro', cm_fmt(m2_m, 3) + ' m²/m'],
-              ['Superfície por metro', cm_fmt(sup_m, 3) + ' m²/m']
+            grupo(IC_PINT, 'Áreas', nv('A', m2_m * comp * q, 3), U.A[1], leg_pint + (q !== 1 ? ` · ${pcs(q)}` : ''), [
+              [leg_sup + (q !== 1 ? ` · ${pcs(q)}` : ''), vu('A', sup_m * comp * q, 3)],
+              [`Pintura por ${CM_NOME_COMP[cm_cfg.comp] || 'metro'}`, vu('AL', m2_m, 3)],
+              [`Superfície por ${CM_NOME_COMP[cm_cfg.comp] || 'metro'}`, vu('AL', sup_m, 3)]
             ]) +
             `</div>` +
             `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
-            `<tr><td>Área da seção</td><td>${cm_fmt(sec / 1e6, 6)} m²</td></tr>` +
-            `<tr><td>Peso linear = seção × ${cm_fmt(dens * 1000, 0)} kg/m³</td><td>${cm_fmt(kg_m, 3)} kg/m</td></tr>` +
-            `<tr><td>Perímetro externo da seção</td><td>${cm_fmt(per / 1000, 3)} m</td></tr>` +
-            (dentro ? `<tr><td>Pintura por dentro: área externa × 2</td><td>${cm_fmt(m2_m, 3)} m²/m</td></tr>` : '') +
-            `<tr><td>Comprimento × quantidade</td><td>${cm_fmt(comp)} m × ${cm_fmt(q, 0)}</td></tr>` +
-            `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
+            `<tr><td>Área da seção</td><td>${vu('A', sec / 1e6, 6)}</td></tr>` +
+            `<tr><td>Peso linear = seção × ${vu('D', dens * 1000, 0)}</td><td>${vu('PL', kg_m, 3)}</td></tr>` +
+            `<tr><td>Perímetro externo da seção</td><td>${vu('L', per / 1000, 3)}</td></tr>` +
+            (dentro ? `<tr><td>Pintura por dentro: área externa × 2</td><td>${vu('AL', m2_m, 3)}</td></tr>` : '') +
+            `<tr><td>Comprimento × quantidade</td><td>${vu('L', comp, 2)} × ${cm_fmt(q, 0)}</td></tr>` +
+            `<tr><td>Peso total</td><td>${vu('P', peso * q, 2)}</td></tr>` +
             `</table></div>`;
         }
         $('#cm_resultado').innerHTML = h;
@@ -13388,7 +13494,9 @@
         h += lin('Área de pintura da peça', cm_fmt(a.pint_peca, 3) + ' m²');
         h += lin('Área da superfície da peça', cm_fmt(a.sup_peca, 3) + ' m²');
         if (a.pinta_dentro) h += lin('Pinta por dentro', a.pinta_dentro);
-        $('#cm_dlg_resumo').innerHTML = h;
+        const qn = cm_valor(cm.qtd);
+        $('#cm_dlg_resumo').innerHTML =
+          `<p class="cm_dlg_nota">Cadastro de <b>1 peça</b>${qn > 1 ? ` — a quantidade de ${cm_fmt(qn, 0)} peças serve só para o cálculo` : ''}.</p>` + h;
         const b = $('#btn_cm_dlg_salvar');
         b.disabled = false;
         b.textContent = 'Salvar';
@@ -13530,6 +13638,10 @@
       (() => {
         $('#btn_cm_cadastrar').addEventListener('click', () => cm_entrar_cad());
         $('#btn_cm_salvar_ed').addEventListener('click', cm_abrir_dialogo);
+        $('#cm_resultado').addEventListener('click', ev => {
+          const b = ev.target.closest('#btn_cm_cfg');
+          if (b) cm_menu_cfg(b);
+        });
         // limpa medidas, comprimento e quantidade (sem perguntar); mantém tipo de item e material
         $('#btn_cm_limpar').addEventListener('click', () => {
           cm.v = {};
