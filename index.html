@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.25.0</title>
+    <title>Gerência de campo | PHCode - 5.25.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3310,7 +3310,7 @@
       }
       @media (min-width: 1100px) {
         .fm_grade {
-          grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+          grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         }
       }
       .fm_msg {
@@ -3347,6 +3347,22 @@
         border-top-color: #fff;
         border-bottom: 0;
       }
+      .fm_pilha {
+        box-shadow: 4px -4px 0 -1px #fff, 4px -4px 0 1px rgba(0, 0, 0, 0.25), 8px -8px 0 -1px #fff, 8px -8px 0 1px rgba(0, 0, 0, 0.25), 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+      .fm_pin .fm_qtd {
+        position: absolute;
+        left: -8px;
+        top: -10px;
+        min-width: 20px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--cor);
+        color: #fff;
+        border: 2px solid #fff;
+        font: 700 11px/16px sans-serif;
+        text-align: center;
+      }
       .fm_pin .fm_sel {
         position: absolute;
         right: -6px;
@@ -3373,6 +3389,91 @@
       }
       .fm_pop b {
         font-size: 13px;
+      }
+      /* Visualizador de fotos do mapa: tela cheia com margem, setas, zoom, arrastar, baixar */
+      .fv_fundo {
+        position: fixed;
+        inset: 0;
+        z-index: 5000;
+        background: rgba(0, 0, 0, 0.72);
+      }
+      .fv_fundo.oculto {
+        display: none;
+      }
+      .fv_box {
+        position: absolute;
+        inset: 60px;
+        background: #111;
+        border-radius: 14px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      @media (max-width: 700px) {
+        .fv_box {
+          inset: 12px;
+        }
+      }
+      .fv_box .gal_palco {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        border-radius: 0;
+      }
+      .fv_video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: none;
+        background: #000;
+      }
+      .fv_info {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        max-width: calc(100% - 420px);
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 13px;
+        line-height: 1.4;
+        padding: 6px 12px;
+        border-radius: 12px;
+        pointer-events: none;
+      }
+      .fv_info b {
+        font-size: 14px;
+      }
+      @media (max-width: 700px) {
+        .fv_info {
+          top: auto;
+          bottom: 10px;
+          max-width: calc(100% - 20px);
+        }
+      }
+      .fv_box .gal_topo .fv_q {
+        width: auto;
+        min-width: 40px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font: 600 14px/40px inherit;
+      }
+      .fv_box .gal_btn.fv_fechar {
+        background: var(--cor);
+      }
+      .fv_box .gal_btn.gerando {
+        background: var(--cor);
+        opacity: 0.8;
+      }
+      .fv_box .gal_mini {
+        padding: 8px 10px;
+        background: #1b1b1b;
+      }
+      .fv_box .gal_mini button {
+        width: 84px;
+        height: 62px;
       }
       .fm_card_lista {
         max-height: 40vh;
@@ -7759,10 +7860,6 @@
           <div class="fm_mapa" id="fm_mapa"></div>
           <div class="card orc_filtros fm_filtros" id="fm_filtros">
             <div class="orc_filtros_grade fm_grade">
-              <div><label class="q" for="fm_d_de">Data de</label><input type="date" id="fm_d_de" /></div>
-              <div><label class="q" for="fm_d_ate">Data até</label><input type="date" id="fm_d_ate" /></div>
-              <div><label class="q" for="fm_h_de">Hora de</label><input type="time" id="fm_h_de" /></div>
-              <div><label class="q" for="fm_h_ate">Hora até</label><input type="time" id="fm_h_ate" /></div>
               <div><label class="q" for="fm_f_local">Local</label><button type="button" class="orc_msel" id="fm_f_local" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
               <div><label class="q" for="fm_f_por">Enviado por</label><button type="button" class="orc_msel" id="fm_f_por" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
               <div><label class="q" for="fm_f_tipo">Tipo</label><button type="button" class="orc_msel" id="fm_f_tipo" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -8357,7 +8454,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14905,6 +15002,8 @@
           L.control.zoom({ position: 'bottomright' }).addTo(FM.mapa);
           L.control.layers({ Satélite: satelite, Mapa: ruas }, null, { position: 'bottomleft' }).addTo(FM.mapa);
           FM.camada = L.layerGroup().addTo(FM.mapa);
+          FM.mapa.on('zoomend', fm_desenhar_pinos);
+          FM.mapa.on('click', () => fm_recolher(true));
         }
         setTimeout(() => FM.mapa.invalidateSize(), 60);
         fm_render();
@@ -14938,17 +15037,8 @@
       };
       const iso_num = t => (t ? Number(t.replace(/-/g, '')) : 0);
       function fm_filtradas() {
-        const f = FM.f,
-          dde = iso_num($('#fm_d_de').value),
-          date = iso_num($('#fm_d_ate').value),
-          hde = $('#fm_h_de').value,
-          hate = $('#fm_h_ate').value;
+        const f = FM.f;
         return fm_lista().filter(x => {
-          const dn = fm_data_num(x.data);
-          if (dde && (!dn || dn < dde)) return false;
-          if (date && (!dn || dn > date)) return false;
-          if (hde && (!x.hora || x.hora < hde)) return false;
-          if (hate && (!x.hora || x.hora > hate)) return false;
           if (f.local && !f.local.has(String(x.local || '').trim())) return false;
           if (f.por && !f.por.has(String(x.por || '').trim())) return false;
           if (f.tipo && !f.tipo.has(String(x.tipo || '').trim())) return false;
@@ -14956,7 +15046,7 @@
           return true;
         });
       }
-      const fm_filtrando = () => !!(FM.f.local || FM.f.por || FM.f.tipo || FM.f.origem || ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].some(id => $('#' + id).value));
+      const fm_filtrando = () => !!(FM.f.local || FM.f.por || FM.f.tipo || FM.f.origem);
       function fm_render() {
         [
           ['fm_f_local', 'local'],
@@ -14964,7 +15054,6 @@
           ['fm_f_tipo', 'tipo'],
           ['fm_f_origem', 'origem']
         ].forEach(([id, k]) => pg_pintar_msel($('#' + id), FM.f[k], fm_ops(k), '(todos)'));
-        ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value));
         $('#btn_fm_limpar').disabled = !fm_filtrando();
         const g = fm_guardado();
         const todas = fm_lista(),
@@ -14981,30 +15070,344 @@
         if (g && g.em) info.append(' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
         else if (FM.buscando) info.append(' · buscando…');
         if (!FM.mapa) return;
-        FM.camada.clearLayers();
-        const pts = [];
-        L_.forEach(x => {
-          const fid = id_do_drive_url(x.url) || x.id;
-          const mini = fid ? `https://lh3.googleusercontent.com/d/${fid}=w160` : '';
-          const selo = x.tipo === 'Vídeo' ? '▶' : x.tipo === 'Foto 360' ? '360' : '';
-          const icone = L.divIcon({
-            className: '',
-            html: `<div class="fm_pin" style="background-image:url('${mini}')">${selo ? `<span class="fm_sel">${selo}</span>` : ''}</div>`,
-            iconSize: [46, 46],
-            iconAnchor: [23, 55],
-            popupAnchor: [0, -52]
-          });
-          const abrir = fid ? `https://drive.google.com/file/d/${fid}/view` : x.url;
-          const pop = `<div class="fm_pop">${mini ? `<img src="https://lh3.googleusercontent.com/d/${fid}=w600" alt="">` : ''}<b>${esc_pdf(x.data || 'Sem data')}${x.hora ? ' · ' + esc_pdf(x.hora) : ''}</b><br>${esc_pdf(x.tipo || 'Foto')} · ${esc_pdf(x.origem || '')}${x.ref ? ' ' + esc_pdf(x.ref) : ''}<br>${esc_pdf(x.por || '—')}${x.local ? ' · ' + esc_pdf(x.local) : ''}<br><a href="${esc_pdf(abrir)}" target="_blank" rel="noopener">Abrir em tamanho real</a></div>`;
-          L.marker([x.lat, x.lng], { icon: icone }).bindPopup(pop, { maxWidth: 280 }).addTo(FM.camada);
-          pts.push([x.lat, x.lng]);
-        });
+        FM.visiveis = L_;
+        fm_desenhar_pinos();
+        const pts = L_.map(x => [x.lat, x.lng]);
         if (pts.length && (!FM.enquadrou || fm_filtrando())) {
           FM.mapa.fitBounds(pts, { padding: [60, 60], maxZoom: 18, paddingTopLeft: [60, 200] });
           FM.enquadrou = true;
         }
         if (!todas.length && g) fm_msg('Nenhuma foto com localização ainda. Toque em "Carregar fotos" para enviar.');
         else fm_msg('');
+      }
+
+      /* Pinos do mapa: fotos muito próximas (uma em cima da outra na tela) viram uma pilha com a quantidade;
+       * passando o mouse (ou tocando) na pilha, as fotos se espalham em círculo para escolher qualquer uma. */
+      function fm_marcador(x, ll) {
+        const fid = id_do_drive_url(x.url) || x.id;
+        const mini = fid ? `https://lh3.googleusercontent.com/d/${fid}=w160` : '';
+        const selo = x.tipo === 'Vídeo' ? '▶' : x.tipo === 'Foto 360' ? '360' : '';
+        const icone = L.divIcon({
+          className: '',
+          html: `<div class="fm_pin" style="background-image:url('${mini}')">${selo ? `<span class="fm_sel">${selo}</span>` : ''}</div>`,
+          iconSize: [46, 46],
+          iconAnchor: [23, 55],
+          popupAnchor: [0, -52]
+        });
+        const pop = `<div class="fm_pop">${mini ? `<img src="https://lh3.googleusercontent.com/d/${fid}=w600" alt="">` : ''}<b>${esc_pdf(x.data || 'Sem data')}${x.hora ? ' · ' + esc_pdf(x.hora) : ''}</b><br>${esc_pdf(x.tipo || 'Foto')} · ${esc_pdf(x.origem || '')}${x.ref ? ' ' + esc_pdf(x.ref) : ''}<br>${esc_pdf(x.por || '—')}${x.local ? ' · ' + esc_pdf(x.local) : ''}<br><a href="#" class="fm_abrir" data-fv="${esc_pdf(fm_chave(x))}">Abrir em tamanho real</a></div>`;
+        return L.marker(ll || [x.lat, x.lng], { icon: icone, riseOnHover: true }).bindPopup(pop, { maxWidth: 280 });
+      }
+      /* ---------- Visualizador das fotos do mapa (Abrir em tamanho real) ----------
+       * Modal grande com margem; anda pelas fotos que estão no mapa (filtros aplicados), em ordem de data/hora;
+       * zoom pela roda, pinça, dois cliques ou − / +; arrastar quando ampliada; Baixar; vídeo toca no próprio modal. */
+      const fm_chave = x => String(x.id || x.url || x.lat + ',' + x.lng + ',' + (x.data || '') + (x.hora || ''));
+      const FV = { L: [], i: 0, z: 1, x: 0, y: 0, bw: 0, bh: 0, pronto: false };
+      const fv_fid = x => id_do_drive_url(x.url) || x.id || '';
+      const fv_hora_num = h => Number(String(h || '').replace(/\D/g, '').padEnd(6, '0').slice(0, 6)) || 0;
+      function fv_montar() {
+        if (FV.pronto) return;
+        FV.pronto = true;
+        const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+        const f = document.createElement('div');
+        f.className = 'fv_fundo oculto';
+        f.id = 'fv';
+        f.innerHTML = `<div class="fv_box" id="fv_box">
+          <div class="gal_palco" id="fv_palco">
+            <img id="fv_img" alt="" draggable="false" />
+            <iframe id="fv_video" class="fv_video" title="Vídeo" allow="autoplay; fullscreen"></iframe>
+            <div class="gal_aviso" id="fv_aviso"></div>
+            <div class="fv_info" id="fv_info"></div>
+            <button type="button" class="gal_seta gal_esq" id="fv_ant" title="Anterior" aria-label="Anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>
+            <button type="button" class="gal_seta gal_dir" id="fv_prox" title="Próxima" aria-label="Próxima">${svg('<path d="M9 5l7 7-7 7"/>')}</button>
+            <div class="gal_topo">
+              <span id="fv_cont">1 / 1</span>
+              <button type="button" class="gal_btn fv_q" id="fv_menos" title="Diminuir o zoom">−</button>
+              <button type="button" class="gal_btn fv_q" id="fv_pct" title="Ajustar à tela">100%</button>
+              <button type="button" class="gal_btn fv_q" id="fv_mais" title="Aumentar o zoom">+</button>
+              <button type="button" class="gal_btn" id="fv_baixar" title="Baixar" aria-label="Baixar">${svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</button>
+              <button type="button" class="gal_btn fv_fechar" id="fv_fechar" title="Fechar" aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+            </div>
+          </div>
+          <div class="gal_mini" id="fv_mini"></div>
+        </div>`;
+        document.body.append(f);
+        const palco = $('#fv_palco');
+        f.addEventListener('click', e => e.target === f && fv_fechar());
+        $('#fv_fechar').addEventListener('click', fv_fechar);
+        $('#fv_ant').addEventListener('click', () => fv_mostrar(FV.i - 1));
+        $('#fv_prox').addEventListener('click', () => fv_mostrar(FV.i + 1));
+        $('#fv_baixar').addEventListener('click', fv_baixar);
+        const centro = () => {
+          const r = palco.getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        };
+        $('#fv_menos').addEventListener('click', () => fv_zoom(FV.z / 1.4, ...centro()));
+        $('#fv_mais').addEventListener('click', () => fv_zoom(FV.z * 1.4, ...centro()));
+        $('#fv_pct').addEventListener('click', fv_encaixar);
+        $('#fv_mini').addEventListener('click', e => {
+          const b = e.target.closest('button[data-k]');
+          if (b) fv_mostrar(+b.dataset.k);
+        });
+        palco.addEventListener(
+          'wheel',
+          e => {
+            if (palco.classList.contains('com_video')) return;
+            e.preventDefault();
+            fv_zoom(FV.z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY);
+          },
+          { passive: false }
+        );
+        const toques = new Map();
+        let pinca = null,
+          ultimo = 0;
+        palco.addEventListener('pointerdown', e => {
+          if (e.target.closest('button') || palco.classList.contains('com_video')) return;
+          palco.setPointerCapture(e.pointerId);
+          toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (toques.size === 2) {
+            const [a, b] = [...toques.values()];
+            pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), z: FV.z };
+          }
+          palco.classList.add('arrastando');
+        });
+        palco.addEventListener('pointermove', e => {
+          const ant = toques.get(e.pointerId);
+          if (!ant) return;
+          const agora = { x: e.clientX, y: e.clientY };
+          toques.set(e.pointerId, agora);
+          if (toques.size === 2 && pinca) {
+            const [a, b] = [...toques.values()];
+            fv_zoom((pinca.z * Math.hypot(a.x - b.x, a.y - b.y)) / pinca.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+          } else if (toques.size === 1) {
+            FV.x += agora.x - ant.x;
+            FV.y += agora.y - ant.y;
+            fv_desenhar();
+          }
+        });
+        const soltar = e => {
+          toques.delete(e.pointerId);
+          if (toques.size < 2) pinca = null;
+          if (!toques.size) palco.classList.remove('arrastando');
+        };
+        palco.addEventListener('pointerup', e => {
+          soltar(e);
+          if (e.pointerType === 'touch') {
+            const agora = Date.now();
+            if (agora - ultimo < 300) fv_zoom(FV.z > 1 ? 1 : 2.5, e.clientX, e.clientY);
+            ultimo = agora;
+          }
+        });
+        palco.addEventListener('pointercancel', soltar);
+        palco.addEventListener('dblclick', e => !e.target.closest('button') && fv_zoom(FV.z > 1 ? 1 : 2.5, e.clientX, e.clientY));
+        document.addEventListener('keydown', e => {
+          if ($('#fv').classList.contains('oculto')) return;
+          if (e.key === 'Escape') fv_fechar();
+          else if (e.key === 'ArrowLeft') fv_mostrar(FV.i - 1);
+          else if (e.key === 'ArrowRight') fv_mostrar(FV.i + 1);
+          else return;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+        window.addEventListener('resize', () => !$('#fv').classList.contains('oculto') && fv_encaixar());
+      }
+      function fv_abrir(chave) {
+        fv_montar();
+        const L = (FM.visiveis || []).slice().sort((a, b) => fm_data_num(a.data) - fm_data_num(b.data) || fv_hora_num(a.hora) - fv_hora_num(b.hora));
+        if (!L.length) return;
+        FV.L = L;
+        if (FM.mapa && FM.mapa.closePopup) FM.mapa.closePopup();
+        $('#fv_mini').innerHTML = L.map((x, k) => {
+          const fid = fv_fid(x);
+          return `<button type="button" data-k="${k}" title="${esc_pdf((x.data || '') + ' ' + (x.hora || ''))}">${fid ? `<img loading="lazy" src="https://lh3.googleusercontent.com/d/${fid}=w160" alt="">` : ''}${x.tipo === 'Vídeo' ? '<span class="gal_play"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>' : ''}</button>`;
+        }).join('');
+        $('#fv').classList.remove('oculto');
+        document.body.style.overflow = 'hidden';
+        fv_mostrar(Math.max(0, L.findIndex(x => fm_chave(x) === chave)));
+      }
+      function fv_fechar() {
+        const f = $('#fv');
+        if (!f || f.classList.contains('oculto')) return;
+        f.classList.add('oculto');
+        $('#fv_video').removeAttribute('src');
+        document.body.style.overflow = '';
+      }
+      function fv_mostrar(k) {
+        const L = FV.L;
+        if (k < 0 || k >= L.length) return;
+        FV.i = k;
+        const x = L[k],
+          fid = fv_fid(x),
+          img = $('#fv_img'),
+          vid = $('#fv_video'),
+          av = $('#fv_aviso'),
+          palco = $('#fv_palco');
+        $('#fv_cont').textContent = k + 1 + ' / ' + L.length;
+        $('#fv_ant').disabled = k === 0;
+        $('#fv_prox').disabled = k === L.length - 1;
+        $('#fv_info').innerHTML = `<b>${esc_pdf(x.data || 'Sem data')}${x.hora ? ' · ' + esc_pdf(x.hora) : ''}</b><br>${esc_pdf(x.tipo || 'Foto')} · ${esc_pdf(x.origem || '')}${x.ref ? ' ' + esc_pdf(x.ref) : ''}<br>${esc_pdf(x.por || '—')}${x.local ? ' · ' + esc_pdf(x.local) : ''}`;
+        document.querySelectorAll('#fv_mini button').forEach(b => b.classList.toggle('atual', +b.dataset.k === k));
+        const at = document.querySelector('#fv_mini button.atual');
+        if (at) at.scrollIntoView({ block: 'nearest', inline: 'center' });
+        const video = x.tipo === 'Vídeo';
+        palco.classList.toggle('com_video', video);
+        ['fv_menos', 'fv_pct', 'fv_mais'].forEach(id => ($('#' + id).style.display = video ? 'none' : ''));
+        img.style.display = 'none';
+        vid.style.display = 'none';
+        vid.removeAttribute('src');
+        if (!fid) return (av.textContent = 'Arquivo não encontrado no banco de dados.');
+        if (video) {
+          av.textContent = '';
+          vid.src = `https://drive.google.com/file/d/${fid}/preview`;
+          vid.style.display = 'block';
+          return;
+        }
+        av.textContent = 'Carregando…';
+        img.onload = () => {
+          if (FV.L[FV.i] !== x) return;
+          av.textContent = '';
+          img.style.display = 'block';
+          fv_encaixar();
+        };
+        img.onerror = () => FV.L[FV.i] === x && (av.textContent = 'Não foi possível abrir esta foto.');
+        img.src = `https://lh3.googleusercontent.com/d/${fid}=w3000`;
+      }
+      function fv_encaixar() {
+        const img = $('#fv_img'),
+          p = $('#fv_palco');
+        if (!img.naturalWidth) return;
+        const k = Math.min(p.clientWidth / img.naturalWidth, p.clientHeight / img.naturalHeight);
+        FV.bw = img.naturalWidth * k;
+        FV.bh = img.naturalHeight * k;
+        FV.z = 1;
+        fv_desenhar();
+      }
+      function fv_desenhar() {
+        const p = $('#fv_palco'),
+          img = $('#fv_img');
+        const W = p.clientWidth,
+          H = p.clientHeight,
+          w = FV.bw * FV.z,
+          h = FV.bh * FV.z;
+        FV.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, FV.x));
+        FV.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, FV.y));
+        Object.assign(img.style, { width: w + 'px', height: h + 'px', left: FV.x + 'px', top: FV.y + 'px' });
+        p.style.cursor = FV.z > 1 ? '' : 'default';
+        $('#fv_pct').textContent = Math.round(FV.z * 100) + '%';
+      }
+      function fv_zoom(novo, cx, cy) {
+        novo = Math.max(1, Math.min(8, novo));
+        const r = $('#fv_palco').getBoundingClientRect();
+        const px = cx - r.left,
+          py = cy - r.top;
+        FV.x = px - ((px - FV.x) * novo) / FV.z;
+        FV.y = py - ((py - FV.y) * novo) / FV.z;
+        FV.z = novo;
+        fv_desenhar();
+      }
+      async function fv_baixar() {
+        const b = $('#fv_baixar'),
+          x = FV.L[FV.i];
+        if (!x || b.classList.contains('gerando')) return;
+        const fid = fv_fid(x);
+        if (!fid) return;
+        const ext = x.tipo === 'Vídeo' ? '.mp4' : '.jpg';
+        const base = limpar_nome_arquivo(String(x.nome || ['Foto', x.data, x.hora, x.local].filter(Boolean).join(' ')).replace(/[\/:]/g, '-'));
+        const nome = /\.[a-z0-9]{2,4}$/i.test(base) ? base : base + ext;
+        b.classList.add('gerando');
+        try {
+          if (x.tipo === 'Vídeo') throw new Error('video');
+          const r = await fetch(`https://lh3.googleusercontent.com/d/${fid}=s0`);
+          if (!r.ok) throw new Error(r.status);
+          await entregar_arquivo(await r.blob(), nome);
+        } catch (e) {
+          // sem acesso direto ao arquivo: baixa pelo link de download (não abre a página do arquivo)
+          const a = document.createElement('a');
+          a.href = `https://drive.google.com/uc?export=download&id=${fid}`;
+          a.download = nome;
+          a.rel = 'noopener';
+          document.body.append(a);
+          a.click();
+          a.remove();
+        } finally {
+          b.classList.remove('gerando');
+        }
+      }
+      document.addEventListener('click', e => {
+        const a = e.target.closest('.fm_pop .fm_abrir');
+        if (!a) return;
+        e.preventDefault();
+        fv_abrir(a.dataset.fv);
+      });
+      function fm_desenhar_pinos() {
+        if (!FM.mapa) return;
+        fm_recolher(true);
+        FM.camada.clearLayers();
+        const lista = FM.visiveis || [];
+        // agrupa as que ficam a menos de 40 px uma da outra no zoom atual
+        const grupos = [];
+        lista.forEach(x => {
+          const p = FM.mapa.latLngToLayerPoint([x.lat, x.lng]);
+          const g = grupos.find(g => Math.hypot(g.p.x - p.x, g.p.y - p.y) < 40);
+          if (g) g.itens.push(x);
+          else grupos.push({ p, itens: [x] });
+        });
+        grupos.forEach(g => {
+          if (g.itens.length === 1) return fm_marcador(g.itens[0]).addTo(FM.camada);
+          const x = g.itens[0];
+          const fid = id_do_drive_url(x.url) || x.id;
+          const mini = fid ? `https://lh3.googleusercontent.com/d/${fid}=w160` : '';
+          const icone = L.divIcon({
+            className: '',
+            html: `<div class="fm_pin fm_pilha" style="background-image:url('${mini}')"><span class="fm_qtd">${g.itens.length}</span></div>`,
+            iconSize: [46, 46],
+            iconAnchor: [23, 55]
+          });
+          const m = L.marker([x.lat, x.lng], { icon: icone }).addTo(FM.camada);
+          const abrir = () => fm_espalhar(g, m);
+          m.on('mouseover', abrir);
+          m.on('click', abrir);
+        });
+      }
+      function fm_espalhar(g, pilha) {
+        if (FM.espalhado && FM.espalhado.g === g) return fm_manter();
+        fm_recolher(true);
+        const n = g.itens.length;
+        const raio = Math.max(62, n * 13);
+        const centro = g.p;
+        const camada = L.layerGroup().addTo(FM.mapa);
+        FM.espalhado = { g, pilha, camada, aberto: false };
+        pilha.setOpacity(0.25);
+        g.itens.forEach((x, i) => {
+          const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+          const ll = FM.mapa.layerPointToLatLng([centro.x + raio * Math.cos(ang), centro.y + raio * Math.sin(ang)]);
+          L.polyline([[x.lat, x.lng], ll], { color: '#ffffff', weight: 1.5, opacity: 0.9, interactive: false }).addTo(camada);
+          const m = fm_marcador(x, ll).addTo(camada);
+          m.on('mouseover', fm_manter);
+          m.on('mouseout', () => fm_recolher(false));
+          m.on('popupopen', () => FM.espalhado && (FM.espalhado.aberto = true));
+          m.on('popupclose', () => {
+            if (FM.espalhado) FM.espalhado.aberto = false;
+            fm_recolher(false);
+          });
+        });
+        pilha.off('mouseout').on('mouseout', () => fm_recolher(false));
+      }
+      function fm_manter() {
+        clearTimeout(FM.tempo_recolher);
+      }
+      function fm_recolher(ja) {
+        clearTimeout(FM.tempo_recolher);
+        const fazer = () => {
+          const e = FM.espalhado;
+          if (!e || e.aberto) return;
+          FM.mapa.removeLayer(e.camada);
+          e.pilha.setOpacity(1);
+          FM.espalhado = null;
+        };
+        if (ja) {
+          if (FM.espalhado) FM.espalhado.aberto = false;
+          fazer();
+        } else FM.tempo_recolher = setTimeout(fazer, 700);
       }
       const id_do_drive_url = u => ((/\/d\/([\w-]{20,})/.exec(u || '') || /[?&]id=([\w-]{20,})/.exec(u || '') || [])[1] || '');
       // ---- carregar fotos ----
@@ -15092,10 +15495,8 @@
         ms('fm_f_por', 'por');
         ms('fm_f_tipo', 'tipo');
         ms('fm_f_origem', 'origem');
-        ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => $('#' + id).addEventListener('change', fm_render));
         $('#btn_fm_limpar').addEventListener('click', () => {
           FM.f = { local: null, por: null, tipo: null, origem: null };
-          ['fm_d_de', 'fm_d_ate', 'fm_h_de', 'fm_h_ate'].forEach(id => ($('#' + id).value = ''));
           FM.enquadrou = false;
           fm_render();
         });
