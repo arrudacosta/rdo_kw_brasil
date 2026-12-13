@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.7</title>
+    <title>Gerência de campo | PHCode - 5.9.8</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7203,7 +7203,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.7</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.8</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12440,6 +12440,116 @@
         if (b) b.scrollIntoView({ block: 'nearest' });
       }
 
+
+      // ---------- materiais cadastrados na descrição do item (Lista de materiais) ----------
+      let on_msug_el = null,
+        on_msug_res = [],
+        on_msug_ativo = 0,
+        on_msug_input = null;
+      function on_unid_item(input) {
+        const l = input.closest('.on_linha');
+        const a = l ? on_achar(l.dataset.id) : null;
+        const q = a ? on_qqp_de(a.obj.cod) : null;
+        return q ? String(q.unidade || '').trim() : '';
+      }
+      // o que cada material leva para o campo "por unid.", conforme a unidade da linha
+      function on_mat_valores(o, u) {
+        const num = x => (x === '' || x === null || x === undefined || !isFinite(Number(x)) ? null : Number(x));
+        if (u === 'KG') {
+          const v = num(o.peso_peca);
+          return [{ o, v, rot: v === null ? '' : `Peso da peça: ${cm_fmt(v)} kg` }];
+        }
+        if (u === 'M') {
+          const v = num(o.comp_mm);
+          return [{ o, v: v === null ? null : v / 1000, rot: v === null ? '' : `Comprimento: ${cm_fmt(v / 1000, 3)} m` }];
+        }
+        if (u === 'M²' || u === 'M2') {
+          const p = num(o.pint_peca);
+          let s = num(o.sup_peca);
+          if (s === null) s = num(o.area_chapa) !== null ? num(o.area_chapa) : p;
+          const r = [];
+          if (p !== null) r.push({ o, v: p, rot: `Área de pintura: ${cm_fmt(p, 3)} m²` });
+          if (s !== null && (p === null || Math.abs(s - p) > 1e-9)) r.push({ o, v: s, rot: `Área da superfície (limpeza): ${cm_fmt(s, 3)} m²` });
+          return r.length ? r : [{ o, v: null, rot: '' }];
+        }
+        return [{ o, v: null, rot: '' }];
+      }
+      function on_buscar_mat(t, u) {
+        const q = sem_acento(t).toLowerCase().trim();
+        if (q.length < 2) return [];
+        const pal = q.split(/\s+/).filter(Boolean);
+        const res = [];
+        cm_lista.forEach(o => {
+          const b = sem_acento([o.nome, o.tipo, o.material].join(' ')).toLowerCase();
+          if (pal.every(w => b.includes(w))) res.push(...on_mat_valores(o, u));
+        });
+        return res.slice(0, 40);
+      }
+      function on_mostrar_msug(input) {
+        on_msug_res = on_buscar_mat(input.value, on_unid_item(input));
+        if (!on_msug_res.length) return on_fechar_msug();
+        if (!on_msug_el) {
+          on_msug_el = document.createElement('div');
+          on_msug_el.className = 'on_sug oculto';
+          document.body.append(on_msug_el);
+          on_msug_el.addEventListener('pointerdown', ev => ev.preventDefault());
+          on_msug_el.addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-i]');
+            if (b && on_msug_input) on_escolher_mat(on_msug_input, on_msug_res[+b.dataset.i]);
+          });
+        }
+        on_msug_input = input;
+        on_msug_ativo = 0;
+        on_msug_el.innerHTML = on_msug_res
+          .map(
+            (r, i) =>
+              `<button type="button" data-i="${i}" class="${i === 0 ? 'ativo' : ''}"><span class="on_sug_cod">${esc_pdf(cm_item_txt(r.o.id))}</span><span class="on_sug_txt"><span>${esc_pdf(
+                r.o.nome
+              )}</span><small>${esc_pdf(r.o.tipo)} · ${esc_pdf(r.o.material)}${r.rot ? ' · ' + r.rot : ''}</small></span></button>`
+          )
+          .join('');
+        const rc = input.getBoundingClientRect();
+        const w = Math.max(rc.width, Math.min(560, window.innerWidth - 16));
+        on_msug_el.style.width = w + 'px';
+        on_msug_el.style.left = Math.max(8, Math.min(rc.left, window.innerWidth - w - 8)) + 'px';
+        const baixo = window.innerHeight - rc.bottom;
+        on_msug_el.classList.remove('oculto');
+        if (baixo < 220 && rc.top > baixo) {
+          on_msug_el.style.top = '';
+          on_msug_el.style.bottom = window.innerHeight - rc.top + 4 + 'px';
+          on_msug_el.style.maxHeight = Math.min(320, rc.top - 12) + 'px';
+        } else {
+          on_msug_el.style.bottom = '';
+          on_msug_el.style.top = rc.bottom + 4 + 'px';
+          on_msug_el.style.maxHeight = Math.min(320, baixo - 12) + 'px';
+        }
+      }
+      function on_fechar_msug() {
+        if (on_msug_el) on_msug_el.classList.add('oculto');
+        on_msug_input = null;
+      }
+      function on_marcar_msug(d) {
+        if (!on_msug_el || !on_msug_res.length) return;
+        on_msug_ativo = (on_msug_ativo + d + on_msug_res.length) % on_msug_res.length;
+        on_msug_el.querySelectorAll('button').forEach((b, i) => b.classList.toggle('ativo', i === on_msug_ativo));
+        const b = on_msug_el.querySelectorAll('button')[on_msug_ativo];
+        if (b) b.scrollIntoView({ block: 'nearest' });
+      }
+      // escolheu: nome na descrição e o valor no campo "por unid." (KG, M, M²)
+      function on_escolher_mat(input, r) {
+        const el = input.closest('.on_item');
+        const a = el ? on_achar(el.dataset.id) : null;
+        on_fechar_msug();
+        if (!a || !r) return;
+        a.obj.desc = r.o.nome;
+        const u = on_unid_item(input);
+        if (r.v !== null && on_campos(u).some(c => c[0] === 'qpu')) a.obj.qpu = on_num_txt(r.v);
+        on_render();
+        on_salvar(1);
+        const f = document.querySelector(`#on_blocos .on_item[data-id="${a.obj.id}"] [data-campo="qtd"]`);
+        if (f) f.focus();
+      }
+
       // ---------- arrastar para reordenar (Ctrl solta uma cópia) ----------
       function on_arrastar(ev, alca) {
         if (ev.button !== 0) return;
@@ -12609,6 +12719,7 @@
           else if (e.dataset.campo) {
             ach.obj[e.dataset.campo] = e.value;
             if (!/^\s*=/.test(e.value)) e.classList.remove('on_erro');
+            if (e.dataset.campo === 'desc') on_mostrar_msug(e);
           }
           on_atualizar_totais();
           on_salvar();
@@ -12643,6 +12754,7 @@
             }
             return;
           }
+          if (e.dataset && e.dataset.campo === 'desc') setTimeout(() => on_msug_input === e && document.activeElement !== e && on_fechar_msug(), 150);
           if (e.dataset && e.dataset.campo && e.dataset.campo !== 'desc') e.value = on_campo_txt(e.value);
           if (e.dataset && e.dataset.busca) {
             setTimeout(() => {
@@ -12658,6 +12770,21 @@
         });
         tela.addEventListener('keydown', ev => {
           const e = ev.target;
+          // lista de materiais aberta na descrição do item
+          if (e.dataset && e.dataset.campo === 'desc' && on_msug_input === e && on_msug_el && !on_msug_el.classList.contains('oculto')) {
+            if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              return on_marcar_msug(ev.key === 'ArrowDown' ? 1 : -1);
+            }
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              return on_escolher_mat(e, on_msug_res[on_msug_ativo]);
+            }
+            if (ev.key === 'Escape') {
+              ev.preventDefault();
+              return on_fechar_msug();
+            }
+          }
           if (e.dataset && e.dataset.busca) {
             if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
               ev.preventDefault();
@@ -12720,6 +12847,8 @@
           on_render();
         });
         window.addEventListener('scroll', () => on_sug_input && on_mostrar_sug(on_sug_input), { passive: true });
+        $('#on_blocos').addEventListener('scroll', () => on_msug_input && on_mostrar_msug(on_msug_input), { passive: true });
+        window.addEventListener('resize', () => on_msug_input && on_mostrar_msug(on_msug_input));
         window.addEventListener('resize', () => on_sug_input && on_mostrar_sug(on_sug_input));
       })();
       /* Sem o balão do navegador com valores salvos (e-mails, endereços, textos digitados antes) em nenhum campo.
@@ -12776,6 +12905,7 @@
             ['d', 'Diâmetro externo (D)'],
             ['e', 'Espessura da parede (e)']
           ],
+          tubo: 1,
           ok: v => v.d > 2 * v.e || 'A espessura precisa ser menor que a metade do diâmetro.',
           a: v => (Math.PI / 4) * (v.d * v.d - (v.d - 2 * v.e) ** 2),
           p: v => Math.PI * v.d,
@@ -12792,6 +12922,7 @@
             ['a', 'Lado externo (a)'],
             ['e', 'Espessura da parede (e)']
           ],
+          tubo: 1,
           ok: v => v.a > 2 * v.e || 'A espessura precisa ser menor que a metade do lado.',
           a: v => v.a * v.a - (v.a - 2 * v.e) ** 2,
           p: v => 4 * v.a,
@@ -12887,7 +13018,6 @@
         }
         delete cm.comp;
       }
-      delete cm.interna;
       // o cadastro usa um estado próprio e não é guardado (não mexe nos dados da calculadora)
       const cm_salvar = () => cm.modo !== 'cad' && armazenar.set(CHAVE_CM, JSON.stringify(cm));
       const cm_fmt = (n, c = 2) => (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
@@ -12912,6 +13042,7 @@
           )}" placeholder="mm" /></label>`;
         let h = T.m.map(([k, r]) => campo(k, r + ' · mm')).join('');
         if (!T.chapa) h += campo('comp', 'Comprimento da peça · mm', 1);
+        if (T.tubo) h += `<label class="cm_check"><input type="checkbox" id="cm_interna"${cm.interna ? ' checked' : ''} /> Pintar também a parte interna</label>`;
         $('#cm_campos').innerHTML = h;
         $('#cm_qtd').value = cm.qtd;
         const d = CM_MATERIAIS.find(x => x[0] === cm.material);
@@ -12976,9 +13107,9 @@
           const area = (v.l * v.c) / 1e6; // m² (uma face)
           const kg_m2 = v.e * dens; // kg/m² (e em mm × g/cm³)
           const peso = (v.l * v.c * v.e * dens) / 1e6; // kg
-          const pint = (2 * v.l * v.c + 2 * v.e * (v.l + v.c)) / 1e6;
+          const pint = 2 * area; // pintura: as duas faces (o dobro da área da chapa)
           delete medidas.c; // o comprimento da chapa vai na coluna Comprimento
-          cm_atual = { tipo: cm.tipo, material: cm.material, dens, medidas, comp_mm: v.c, peso_peca: peso, peso_m2: kg_m2, area_chapa: area, pint_peca: pint };
+          cm_atual = { tipo: cm.tipo, material: cm.material, dens, medidas, comp_mm: v.c, peso_peca: peso, peso_m2: kg_m2, area_chapa: area, pint_peca: pint, sup_peca: area };
           h +=
             `<div class="cm_grupos">` +
             grupo(IC_PESO, 'Peso', cm_fmt(peso * q), 'kg', q !== 1 ? `Peso de ${pcs(q)}` : 'Peso da chapa', [
@@ -12986,40 +13117,63 @@
               ['Peso por m²', cm_fmt(kg_m2) + ' kg/m²'],
               ['Medida da chapa', `${cm_fmt(v.l / 1000, 3)} × ${cm_fmt(v.c / 1000, 3)} m`]
             ]) +
-            grupo(IC_PINT, 'Área de pintura', cm_fmt(pint * q, 3), 'm²', 'As duas faces e as bordas' + (q !== 1 ? ` · ${pcs(q)}` : ''), [
+            grupo(IC_PINT, 'Áreas', cm_fmt(pint * q, 3), 'm²', 'Área de pintura · as duas faces' + (q !== 1 ? ` · ${pcs(q)}` : ''), [
+              [`Área da superfície · uma face${q !== 1 ? ` · ${pcs(q)}` : ''}`, cm_fmt(area * q, 3) + ' m²'],
               q !== 1 && ['Pintura de 1 chapa', cm_fmt(pint, 3) + ' m²'],
-              ['Área da chapa (uma face)', cm_fmt(area, 3) + ' m²'],
-              q !== 1 && [`Área de ${pcs(q)} (uma face)`, cm_fmt(area * q, 3) + ' m²']
+              q !== 1 && ['Superfície de 1 chapa', cm_fmt(area, 3) + ' m²']
             ]) +
             `</div>` +
             `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
             `<tr><td>Volume (L × C × e)</td><td>${cm_fmt((v.l * v.c * v.e) / 1e9, 6)} m³</td></tr>` +
             `<tr><td>Peso = volume × ${cm_fmt(dens * 1000, 0)} kg/m³</td><td>${cm_fmt(peso)} kg</td></tr>` +
+            `<tr><td>Área da superfície (L × C)</td><td>${cm_fmt(area, 3)} m²</td></tr>` +
+            `<tr><td>Área de pintura = 2 × superfície</td><td>${cm_fmt(pint, 3)} m²</td></tr>` +
             `<tr><td>Quantidade de peças</td><td>${cm_fmt(q, 0)}</td></tr>` +
             `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
             `</table></div>`;
         } else {
           const sec = T.a(v); // mm²
           const kg_m = (sec * dens) / 1000;
-          const per = T.p(v); // mm (só a superfície externa)
-          const m2_m = per / 1000;
+          const per = T.p(v); // mm (superfície externa)
+          // superfície (limpeza): externa; barra chata: uma face. Pintura: tudo; tubo pintado por dentro: o dobro da externa
+          const sup_m = cm.tipo === 'Barra Chata' ? v.l / 1000 : per / 1000;
+          const dentro = T.tubo && cm.interna;
+          const m2_m = dentro ? (2 * per) / 1000 : per / 1000;
           const peso = kg_m * comp;
-          cm_atual = { tipo: cm.tipo, material: cm.material, dens, medidas, comp_mm: comp * 1000, secao: sec / 1e6, peso_linear: kg_m, peso_peca: peso, pint_m: m2_m, pint_peca: m2_m * comp };
+          cm_atual = {
+            tipo: cm.tipo,
+            material: cm.material,
+            dens,
+            medidas,
+            comp_mm: comp * 1000,
+            secao: sec / 1e6,
+            peso_linear: kg_m,
+            peso_peca: peso,
+            pint_m: m2_m,
+            pint_peca: m2_m * comp,
+            sup_m,
+            sup_peca: sup_m * comp,
+            pinta_dentro: T.tubo ? (dentro ? 'Sim' : 'Não') : ''
+          };
+          const leg_pint = dentro ? 'Área de pintura · por fora e por dentro' : cm.tipo === 'Barra Chata' ? 'Área de pintura · as duas faces e as bordas' : 'Área de pintura · superfície externa';
+          const leg_sup = cm.tipo === 'Barra Chata' ? 'Área da superfície · uma face' : 'Área da superfície · externa';
           h +=
             `<div class="cm_grupos">` +
             grupo(IC_PESO, 'Peso', cm_fmt(peso * q), 'kg', q !== 1 ? `${pcs(q)} de ${cm_fmt(comp, 3)} m` : `Peça de ${cm_fmt(comp, 3)} m`, [
               ['Peso linear', cm_fmt(kg_m, 3) + ' kg/m'],
               q !== 1 && ['Peso de 1 peça', cm_fmt(peso) + ' kg']
             ]) +
-            grupo(IC_PINT, 'Área de pintura', cm_fmt(m2_m * comp * q, 3), 'm²', 'Superfície externa' + (q !== 1 ? ` · ${pcs(q)}` : ''), [
-              ['Área por metro', cm_fmt(m2_m, 3) + ' m²/m'],
-              q !== 1 && ['Pintura de 1 peça', cm_fmt(m2_m * comp, 3) + ' m²']
+            grupo(IC_PINT, 'Áreas', cm_fmt(m2_m * comp * q, 3), 'm²', leg_pint + (q !== 1 ? ` · ${pcs(q)}` : ''), [
+              [leg_sup + (q !== 1 ? ` · ${pcs(q)}` : ''), cm_fmt(sup_m * comp * q, 3) + ' m²'],
+              ['Pintura por metro', cm_fmt(m2_m, 3) + ' m²/m'],
+              ['Superfície por metro', cm_fmt(sup_m, 3) + ' m²/m']
             ]) +
             `</div>` +
             `<div class="cm_detalhe"><h3>Como foi calculado</h3><table>` +
             `<tr><td>Área da seção</td><td>${cm_fmt(sec / 1e6, 6)} m²</td></tr>` +
             `<tr><td>Peso linear = seção × ${cm_fmt(dens * 1000, 0)} kg/m³</td><td>${cm_fmt(kg_m, 3)} kg/m</td></tr>` +
             `<tr><td>Perímetro externo da seção</td><td>${cm_fmt(per / 1000, 3)} m</td></tr>` +
+            (dentro ? `<tr><td>Pintura por dentro: área externa × 2</td><td>${cm_fmt(m2_m, 3)} m²/m</td></tr>` : '') +
             `<tr><td>Comprimento × quantidade</td><td>${cm_fmt(comp)} m × ${cm_fmt(q, 0)}</td></tr>` +
             `<tr><td>Peso total</td><td>${cm_fmt(peso * q)} kg</td></tr>` +
             `</table></div>`;
@@ -13048,6 +13202,12 @@
           else if (k === 'qtd') cm.qtd = e.target.value;
           else (cm.v[cm.tipo] = cm.v[cm.tipo] || {})[k] = e.target.value;
           e.target.classList.toggle('on_erro', /^\s*=/.test(e.target.value) && isNaN(cm_valor(e.target.value)));
+          cm_calcular();
+          cm_salvar();
+        });
+        tela.addEventListener('change', e => {
+          if (e.target.id !== 'cm_interna') return;
+          cm.interna = e.target.checked ? 1 : 0;
           cm_calcular();
           cm_salvar();
         });
@@ -13138,6 +13298,7 @@
           });
           cm.v[cm.tipo] = vals;
           if (!T.chapa) cm.comp_mm = o.comp_mm === '' ? '' : cm_num_txt(o.comp_mm, 6);
+          cm.interna = String(o.pinta_dentro).trim().toLowerCase() === 'sim' ? 1 : 0;
           cm_edit = { id: String(o.id), nome: String(o.nome), auto: String(o.nome) === cm_nome_padrao(o) };
         }
         $('#cm_layout').dataset.modo = 'cad';
@@ -13177,6 +13338,8 @@
         h += lin('Peso da peça', cm_fmt(a.peso_peca) + ' kg');
         if (a.pint_m !== undefined) h += lin('Área de pintura por metro', cm_fmt(a.pint_m, 3) + ' m²/m');
         h += lin('Área de pintura da peça', cm_fmt(a.pint_peca, 3) + ' m²');
+        h += lin('Área da superfície da peça', cm_fmt(a.sup_peca, 3) + ' m²');
+        if (a.pinta_dentro) h += lin('Pinta por dentro', a.pinta_dentro);
         $('#cm_dlg_resumo').innerHTML = h;
         const b = $('#btn_cm_dlg_salvar');
         b.disabled = false;
@@ -13194,7 +13357,8 @@
         const a = cm_atual;
         const mat = { id: cm_edit ? cm_edit.id : '', tipo: a.tipo, material: a.material, nome, dens: a.dens, comp_mm: cm_arred(a.comp_mm) };
         Object.keys(a.medidas).forEach(k => (mat['m_' + k] = cm_arred(a.medidas[k])));
-        ['secao', 'peso_linear', 'peso_peca', 'peso_m2', 'area_chapa', 'pint_m', 'pint_peca'].forEach(k => (mat[k] = a[k] === undefined ? '' : cm_arred(a[k])));
+        mat.pinta_dentro = a.pinta_dentro || '';
+        ['secao', 'peso_linear', 'peso_peca', 'peso_m2', 'area_chapa', 'pint_m', 'pint_peca', 'sup_m', 'sup_peca'].forEach(k => (mat[k] = a[k] === undefined ? '' : cm_arred(a[k])));
         const b = $('#btn_cm_dlg_salvar');
         b.disabled = true;
         b.textContent = 'Salvando…';
@@ -13220,8 +13384,10 @@
           b.textContent = 'Salvar';
         }
       }
+      let cm_lista_t = 0;
       function cm_guardar_lista(l) {
         cm_lista = l;
+        cm_lista_t = Date.now();
         armazenar.set(CHAVE_CM_LISTA, JSON.stringify(l));
       }
       async function cm_carregar_lista() {
@@ -13319,6 +13485,7 @@
         // limpa medidas, comprimento e quantidade (sem perguntar); mantém tipo de item e material
         $('#btn_cm_limpar').addEventListener('click', () => {
           cm.v = {};
+          cm.interna = 0;
           cm.comp_mm = '';
           cm.qtd = '1';
           cm_campos();
@@ -13568,7 +13735,7 @@
         if (tela === 'visDet') render_vis_det();
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
-        if (tela === 'orcNovo') abrir_orc_novo();
+        if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
         if (tela === 'orcMaterial') cm_sair_cad(), abrir_calc_material(), cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
           render_vis_rel();
