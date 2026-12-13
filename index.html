@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.12</title>
+    <title>Gerência de campo | PHCode - 5.10.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -1501,6 +1501,9 @@
         margin-left: auto;
         color: var(--sub);
         font-size: 22px;
+      }
+      .menu_item .cadeado_m + .seta {
+        margin-left: 8px;
       }
       .em_breve {
         display: inline-block;
@@ -5215,6 +5218,23 @@
         }
       }
       /* Cadeado no canto dos cards que pedem senha */
+      .menu_item .cadeado_m {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--cor_suave);
+        color: var(--cor);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+      }
+      .menu_item .cadeado_m svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
       .mod_card .cadeado {
         position: absolute;
         top: 12px;
@@ -6024,17 +6044,6 @@
             <span class="em_breve">Em breve</span>
           </button>
 
-          <button type="button" class="mod_card bloqueado" data-ir="lote">
-            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
-            </span>
-            <span class="mod_ic">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2C17.5523 2 18 2.44772 18 3V7H21C21.5523 7 22 7.44772 22 8V18C22 18.5523 21.5523 19 21 19H18V21C18 21.5523 17.5523 22 17 22H7C6.44772 22 6 21.5523 6 21V19H3C2.44772 19 2 18.5523 2 18V8C2 7.44772 2.44772 7 3 7H6V3C6 2.44772 6.44772 2 7 2H17ZM16 17H8V20H16V17ZM20 9H4V17H6V16C6 15.4477 6.44772 15 7 15H17C17.5523 15 18 15.4477 18 16V17H20V9ZM8 10V12H5V10H8ZM16 4H8V7H16V4Z"></path></svg>
-            </span>
-            <strong>Visualizar RDOs</strong>
-            <small>Gera os PDFs dos RDOs de uma vez, direto do banco de dados</small>
-          </button>
-
           <button type="button" class="mod_card breve bloqueado" data-ir="orcamentos">
             <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
@@ -6045,6 +6054,17 @@
             <strong>Orçamentos</strong>
             <small>Preparação de orçamentos, visualização, atualizações e acompanhamento</small>
             <span class="em_breve">Em breve</span>
+          </button>
+
+          <button type="button" class="mod_card bloqueado" data-ir="materiais">
+            <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
+            </span>
+            <span class="mod_ic">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.0833 15.1999L21.2854 15.9212C21.5221 16.0633 21.5989 16.3704 21.4569 16.6072C21.4146 16.6776 21.3557 16.7365 21.2854 16.7787L12.5144 22.0412C12.1977 22.2313 11.8021 22.2313 11.4854 22.0412L2.71451 16.7787C2.47772 16.6366 2.40093 16.3295 2.54301 16.0927C2.58523 16.0223 2.64413 15.9634 2.71451 15.9212L3.9166 15.1999L11.9999 20.0499L20.0833 15.1999ZM20.0833 10.4999L21.2854 11.2212C21.5221 11.3633 21.5989 11.6704 21.4569 11.9072C21.4146 11.9776 21.3557 12.0365 21.2854 12.0787L11.9999 17.6499L2.71451 12.0787C2.47772 11.9366 2.40093 11.6295 2.54301 11.3927C2.58523 11.3223 2.64413 11.2634 2.71451 11.2212L3.9166 10.4999L11.9999 15.3499L20.0833 10.4999ZM12.5144 1.30864L21.2854 6.5712C21.5221 6.71327 21.5989 7.0204 21.4569 7.25719C21.4146 7.32757 21.3557 7.38647 21.2854 7.42869L11.9999 12.9999L2.71451 7.42869C2.47772 7.28662 2.40093 6.97949 2.54301 6.7427C2.58523 6.67232 2.64413 6.61343 2.71451 6.5712L11.4854 1.30864C11.8021 1.11864 12.1977 1.11864 12.5144 1.30864ZM11.9999 3.33233L5.88723 6.99995L11.9999 10.6676L18.1126 6.99995L11.9999 3.33233Z"></path></svg>
+            </span>
+            <strong>Materiais</strong>
+            <small>Lista de materiais: calculadora de peso e área e itens cadastrados</small>
           </button>
 
         </div>
@@ -6457,6 +6477,12 @@
             >
             <span class="seta">›</span>
           </button>
+          <button type="button" class="menu_item" data-ir="lote">
+            <span class="ic_m"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2C17.5523 2 18 2.44772 18 3V7H21C21.5523 7 22 7.44772 22 8V18C22 18.5523 21.5523 19 21 19H18V21C18 21.5523 17.5523 22 17 22H7C6.44772 22 6 21.5523 6 21V19H3C2.44772 19 2 18.5523 2 18V8C2 7.44772 2.44772 7 3 7H6V3C6 2.44772 6.44772 2 7 2H17ZM16 17H8V20H16V17ZM20 9H4V17H6V16C6 15.4477 6.44772 15 7 15H17C17.5523 15 18 15.4477 18 16V17H20V9ZM8 10V12H5V10H8ZM16 4H8V7H16V4Z"></path></svg></span>
+            <span><strong>Visualizar RDOs</strong><small>Gera os PDFs dos RDOs de uma vez, direto do banco de dados</small></span>
+            <span class="cadeado_m" title="Acesso com senha" aria-label="Acesso com senha"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg></span>
+            <span class="seta">›</span>
+          </button>
         </div>
       </div>
 
@@ -6831,7 +6857,12 @@
             <span><strong>Calculadora de QQP</strong><small>Calcular o QQP do orçamento</small></span>
             <span class="seta">›</span>
           </button>
-          <button type="button" class="menu_item" data-ir="orcMaterial">
+        </div>
+      </div>
+
+      <div class="tela oculto" id="tela_materiais">
+        <div class="menu">
+          <button type="button" class="menu_item" data-ir="matLista">
             <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 17.5 17.5 3 21 6.5 6.5 21zM7 13.5l2 2M10 10.5l2 2M13 7.5l2 2"></path></svg></span>
             <span><strong>Lista de materiais</strong><small>Calculadora de peso e área e itens cadastrados</small></span>
             <span class="seta">›</span>
@@ -7221,7 +7252,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.12</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.10.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13416,7 +13447,7 @@
         window.scrollTo(0, 0);
         l.style.setProperty('--alt_cm', Math.max(420, Math.floor(window.innerHeight - l.getBoundingClientRect().top - 12)) + 'px');
       }
-      window.addEventListener('resize', () => tela_atual === 'orcMaterial' && cm_ajustar_altura());
+      window.addEventListener('resize', () => tela_atual === 'matLista' && cm_ajustar_altura());
       function cm_botao_cadastro() {
         const cad = cm.modo === 'cad';
         $('#cm_editando').classList.toggle('oculto', !cm_edit);
@@ -13707,7 +13738,8 @@
         orcFeitos: '#tela_orc_feitos',
         orcPendentes: '#tela_orc_pendentes',
         orcQqp: '#tela_orc_qqp',
-        orcMaterial: '#tela_orc_material',
+        materiais: '#tela_materiais',
+        matLista: '#tela_orc_material',
         lote: '#tela_lote'
       };
       const TITULOS = {
@@ -13729,7 +13761,8 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
-        orcMaterial: 'Lista de materiais',
+        materiais: 'Materiais',
+        matLista: 'Lista de materiais',
         lote: 'Visualizar RDOs'
       };
       let tela_atual = 'inicio';
@@ -13750,8 +13783,9 @@
         orcFeitos: 'orcamentos',
         orcPendentes: 'orcamentos',
         orcQqp: 'orcamentos',
-        orcMaterial: 'orcamentos',
-        lote: 'inicio',
+        materiais: 'inicio',
+        matLista: 'materiais',
+        lote: 'menu',
         detalhe: 'enviados',
         visNova: 'visitas',
         visNE: 'visitas',
@@ -13768,9 +13802,10 @@
         DIAS_ACESSO = 5;
       const acesso_valido = () => Number(armazenar.get(CHAVE_ACESSO_ATE) || 0) > Date.now();
       const eh_orcamento = t => t === 'orcamentos' || /^orc[A-Z]/.test(t);
-      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote' || eh_orcamento(t);
+      const eh_material = t => t === 'materiais' || /^mat[A-Z]/.test(t);
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'lote' || eh_orcamento(t) || eh_material(t);
       const nome_restrita = t =>
-        eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : eh_orcamento(t) ? 'Orçamentos' : 'Projetos';
+        eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : eh_orcamento(t) ? 'Orçamentos' : eh_material(t) ? 'Materiais' : 'Projetos';
       let senha_destino = null;
 
       function pedir_senha(tela, historico) {
@@ -13868,8 +13903,8 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcMaterial');
-        document.body.classList.toggle('tela_cm_ativa', tela === 'orcMaterial');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'matLista');
+        document.body.classList.toggle('tela_cm_ativa', tela === 'matLista');
         document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo');
         if (tela !== 'orcNovo') on_fechar_sug(), on_fechar_menu_num();
         if (tela === 'orcFeitos') requestAnimationFrame(ajustar_altura_orc);
@@ -13879,7 +13914,7 @@
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo' || tela === 'lote' || eh_orcamento(tela)
+          tela === 'inicio' || tela === 'escopo' || eh_orcamento(tela) || eh_material(tela)
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
@@ -13904,7 +13939,7 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
-        if (tela === 'orcMaterial') cm_sair_cad(), abrir_calc_material(), cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
+        if (tela === 'matLista') cm_sair_cad(), abrir_calc_material(), cm_mostrar_lista(cm.modo === 'lista'), requestAnimationFrame(cm_ajustar_altura);
         if (tela === 'visRel') {
           render_vis_rel();
           atualizar_vis_rel(false);
