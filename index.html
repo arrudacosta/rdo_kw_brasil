@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.19.0</title>
+    <title>Gerência de campo | PHCode - 5.20.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3260,7 +3260,10 @@
         z-index: 80;
       }
       .on_card_ed .box {
-        width: min(520px, 92vw);
+        width: min(1040px, 94vw);
+        max-width: none !important;
+        max-height: 92vh;
+        overflow-y: auto;
         text-align: left;
       }
       .on_card_ed h2 {
@@ -3270,6 +3273,45 @@
         margin: 0 0 14px;
         font-size: 13px;
         color: var(--sub);
+      }
+      .on_ced_tab {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: var(--titulo);
+      }
+      .on_ced_tab th {
+        background: #434343;
+        color: #fff;
+        font-weight: 600;
+        text-align: left;
+        padding: 8px 10px;
+      }
+      .on_ced_tab td {
+        padding: 8px 10px;
+        border-top: 1px solid var(--borda);
+      }
+      .on_ced_tab tbody tr:nth-child(even) {
+        background: rgba(0, 0, 0, 0.03);
+      }
+      .on_ced_tab tr.atual td {
+        background: var(--cor_suave);
+        font-weight: 700;
+      }
+      .on_ced_tab .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .on_ced_tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--cor);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
       }
       .on_ced_vals {
         display: flex;
@@ -3308,6 +3350,110 @@
       .on_ced_botoes {
         display: flex;
         gap: 8px;
+        margin-top: 14px;
+      }
+      /* janela de progresso */
+      .prog_modal {
+        z-index: 90;
+      }
+      .prog_modal .box {
+        width: min(620px, 92vw);
+        max-width: none !important;
+        text-align: left;
+      }
+      .prog_modal h2 {
+        margin: 0 0 14px;
+      }
+      .prog_lista {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .prog_et {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 14px;
+        color: var(--sub);
+      }
+      .prog_et.ativo,
+      .prog_et.feito {
+        color: var(--titulo);
+      }
+      .prog_dir {
+        flex: 0 0 170px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .prog_barra {
+        flex: 1 1 auto;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--borda);
+        overflow: hidden;
+      }
+      .prog_barra i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: #f0a030;
+        transition: width 0.3s ease;
+      }
+      .prog_pct {
+        flex: 0 0 38px;
+        text-align: right;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .prog_ok {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--cor);
+      }
+      .prog_falha {
+        font-size: 13px;
+        font-weight: 700;
+        color: #c0392b;
+      }
+      .prog_msg {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+      .prog_msg.ok {
+        background: var(--cor_suave);
+        color: var(--cor);
+      }
+      .prog_msg.erro {
+        background: #fdecea;
+        color: #a52a1f;
+      }
+      .prog_aviso {
+        display: block;
+        margin-top: 6px;
+        color: var(--titulo);
+        font-weight: 400;
+      }
+      .prog_botoes {
+        margin-top: 12px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .prog_botoes.oculto,
+      .prog_msg.oculto,
+      .prog_nota.oculto {
+        display: none;
+      }
+      .prog_nota {
+        margin: 14px 0 0;
+        font-size: 12px;
+        color: var(--sub);
+        text-align: center;
       }
       .on_ced_botoes .btn {
         flex: 1 1 0;
@@ -3324,9 +3470,7 @@
         cursor: pointer;
         text-decoration: underline;
       }
-      .on_modo_edicao #btn_on_rascunho {
-        display: none;
-      }
+
       .on_vis_escolhida {
         display: flex;
         align-items: center;
@@ -7943,7 +8087,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.19.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.20.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12800,7 +12944,7 @@
       function on_modo_tela() {
         const ed = !!(on && on.edicao);
         $('#tela_orc_novo').classList.toggle('on_modo_edicao', ed);
-        $('#btn_on_rascunho').classList.toggle('oculto', ed);
+        $('#btn_on_rascunho').textContent = ed ? 'Cancelar' : 'Salvar rascunho';
         $('#btn_on_limpar').classList.toggle('oculto', ed);
         $('#barra_titulo').textContent = ed ? 'Editar orçamento' : 'Novo orçamento';
       }
@@ -13112,10 +13256,10 @@
         if (!(on_total_geral() > 0)) falta.push('ao menos uma linha da QQP com valor');
         const bg = $('#btn_on_gerar');
         bg.disabled = !on.gerado && falta.length > 0;
-        bg.textContent = on.gerado ? 'Concluir envio dos arquivos' : 'Gerar orçamento';
+        bg.textContent = on.gerado ? 'Concluir envio dos arquivos' : on.edicao ? 'Atualizar orçamento' : 'Gerar orçamento';
         const br = $('#btn_on_rascunho');
-        br.disabled = !!on.gerado || !on.blocos.some(b => b.linhas.some(l => l.itens.length));
-        br.title = br.disabled ? (on.gerado ? 'Termine o envio dos arquivos' : 'Adicione ao menos um item para salvar o rascunho') : 'Salvar como rascunho (status "Rascunho ainda não válido")';
+        br.disabled = !on.edicao && (!!on.gerado || !on.blocos.some(b => b.linhas.some(l => l.itens.length)));
+        br.title = on.edicao ? 'Sair da edição sem salvar' : br.disabled ? (on.gerado ? 'Termine o envio dos arquivos' : 'Adicione ao menos um item para salvar o rascunho') : 'Salvar como rascunho (status "Rascunho ainda não válido")';
         bg.title = on.gerado ? `O orçamento ${on.gerado.codigo} já foi salvo. Falta enviar fotos/projetos.` : falta.length ? 'Falta preencher: ' + falta.join(', ') : 'Gerar o orçamento';
         // aviso acima do Total: linhas da QQP de outra área
         const ruins = on.blocos.reduce((k, b) => k + b.linhas.filter(on_inadequada).length, 0);
@@ -14142,6 +14286,16 @@
           alert('Não foi possível abrir o orçamento para edição (' + e.message + ').');
         }
       }
+      function on_cancelar_edicao() {
+        if (!on || !on.edicao) return;
+        if (on.gerado) {
+          if (!confirm(`O orçamento ${on.gerado.codigo} já foi salvo, mas faltam arquivos. Sair mesmo assim?`)) return;
+        } else if (!confirm('Cancelar a edição? As alterações feitas aqui não serão salvas.')) return;
+        on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => x.status !== 'ok' && (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
+        on = null;
+        armazenar.del(CHAVE_ON_ED);
+        ir_para('orcFeitos');
+      }
       // Card no meio da tela: criar a próxima revisão ou substituir a atual (rascunho: só gerar)
       function on_card_edicao() {
         return new Promise(res => {
@@ -14149,30 +14303,36 @@
             novo = on_total_geral();
           const rasc = /rascunho/i.test(ed.status || '');
           const dif = novo - (ed.valor_ant || 0);
+          // todas as versões deste orçamento, da primeira até a que está sendo editada
+          const base = base_orc(ed.codigo);
+          const versoes = ((orc_guardados() || {}).lista || [])
+            .filter(x => base_orc(x.id) === base && (Number(x.versao) || 1) <= ed.versao)
+            .sort((a, b) => (Number(a.versao) || 1) - (Number(b.versao) || 1));
+          if (!versoes.some(x => x.id === ed.codigo)) versoes.push({ id: ed.codigo, versao: ed.versao, status: ed.status, valor: on_rs(ed.valor_ant || 0) });
+          const linhas = versoes
+            .map(x => {
+              const atual = x.id === ed.codigo;
+              const v = valor_num(x.valor);
+              return `<tr class="${atual ? 'atual' : ''}"><td>V.${esc_pdf(x.versao || 1)}</td><td>${esc_pdf(x.id)}${atual ? ' <span class="on_ced_tag">editando</span>' : ''}</td><td>${esc_pdf(sem_traco(x.data_elaboracao) || '—')}</td><td><span class="orc_st ${classe_status(x.status)}">${esc_pdf(sem_traco(x.status) || 'Sem status')}</span></td><td class="num">${v || v === 0 ? on_rs(v) : '—'}</td></tr>`;
+            })
+            .join('');
           const cx = document.createElement('div');
           cx.className = 'overlay on_card_ed';
           cx.setAttribute('role', 'dialog');
           cx.setAttribute('aria-modal', 'true');
-          const prox = 'REV_' + String(ed.proxima).padStart(2, '0');
           cx.innerHTML = `<div class="box">
-            <h2>${rasc ? 'Gerar orçamento' : 'Salvar alterações'}</h2>
-            <p class="on_ced_sub">${esc_pdf(ed.codigo)} · versão ${ed.versao}${ed.status ? ' · ' + esc_pdf(ed.status) : ''}</p>
+            <h2>${rasc ? 'Gerar orçamento' : 'Atualizar orçamento'}</h2>
+            <p class="on_ced_sub">${esc_pdf(base)} · ${versoes.length} ${versoes.length === 1 ? 'versão' : 'versões'}</p>
+            <table class="on_ced_tab"><thead><tr><th>Versão</th><th>Código</th><th>Elaboração</th><th>Status</th><th class="num">Valor</th></tr></thead><tbody>${linhas}</tbody></table>
             <div class="on_ced_vals">
-              <div><span>${rasc ? 'Valor do rascunho' : 'Valor da versão atual'}</span><b>${on_rs(ed.valor_ant || 0)}</b></div>
               <div><span>Valor com as alterações</span><b class="on_ced_novo">${on_rs(novo)}</b></div>
-              <div class="on_ced_dif ${dif > 0.004 ? 'mais' : dif < -0.004 ? 'menos' : ''}"><span>Diferença</span><b>${dif > 0.004 ? '+ ' : dif < -0.004 ? '− ' : ''}${on_rs(Math.abs(dif))}</b></div>
+              <div class="on_ced_dif ${dif > 0.004 ? 'mais' : dif < -0.004 ? 'menos' : ''}"><span>Diferença para a versão ${ed.versao}</span><b>${dif > 0.004 ? '+ ' : dif < -0.004 ? '− ' : ''}${on_rs(Math.abs(dif))}</b></div>
             </div>
-            <p class="on_ced_nota">${
-              rasc
-                ? 'O rascunho vira um orçamento válido, com o status "Pendente aprovação AMP".'
-                : `<b>Criar revisão</b>: a versão atual fica como está e nasce a ${esc_pdf(base_orc(ed.codigo) + '_' + prox)}. <b>Substituir</b>: as alterações entram no lugar da versão atual.`
-            }</p>
             <div class="on_ced_botoes">${
               rasc
                 ? '<button type="button" class="btn prim" data-r="substituir">Gerar orçamento</button>'
                 : `<button type="button" class="btn" data-r="substituir">Substituir a versão atual</button><button type="button" class="btn prim" data-r="revisao">Criar revisão ${ed.proxima}</button>`
             }</div>
-            <button type="button" class="on_ced_cancelar" data-r="">Cancelar</button>
           </div>`;
           const fim = r => {
             cx.remove();
@@ -14183,13 +14343,12 @@
           cx.addEventListener('click', ev => {
             const b = ev.target.closest('[data-r]');
             if (b) fim(b.dataset.r);
-            else if (ev.target === cx) fim('');
+            else if (ev.target === cx) fim(''); // clicar fora fecha
           });
           document.addEventListener('keydown', esc_k);
           document.body.append(cx);
         });
       }
-
       // ---------- Gerar orçamento ----------
       /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
        * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
@@ -14252,12 +14411,22 @@
           if (!confirm(`Gerar o orçamento${c ? ' ' + c.id : ''}?\n\n${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${on_rs(on_total_geral())}` + (n_arq ? `\n${n_arq} ${n_arq === 1 ? 'arquivo' : 'arquivos'} (fotos e projetos)` : '') + (on.visita ? `\nRelatório de visita: ${on.visita.area} · ${on.visita.subarea} · ${on.visita.data}` : ''))) return;
         }
         on_gerando = true;
-        const ov = $('#overlay'),
-          txt = $('#overlay_txt');
-        const mostrar = t => ((txt.textContent = t), ov.classList.remove('oculto'));
+        // janela de progresso: uma linha por etapa, com a barra de cada uma
+        const etapas = [];
+        const ja_salvo = !!on.gerado;
+        etapas.push([
+          'dados',
+          on.edicao ? (modo_ed === 'revisao' || (on.gerado && on.gerado.modo === 'revisao') ? 'Criando a nova revisão no banco de dados' : 'Atualizando o orçamento no banco de dados') : rascunho || (on.gerado && on.gerado.rascunho) ? 'Salvando o rascunho no banco de dados' : 'Salvando o orçamento no banco de dados'
+        ]);
+        if (n_arq) etapas.push(['arq', 'Enviando fotos e projetos']);
+        if (on.visita) etapas.push(['vis', 'Gerando o relatório de visita']);
+        if (n_arq || on.visita || on.edicao) etapas.push(['links', 'Preparando o orçamento (links dos arquivos)']);
+        const P = prog_abrir(on.edicao ? 'Atualizando o orçamento' : rascunho ? 'Salvando o rascunho' : 'Gerando o orçamento', etapas);
+        let aviso_codigo = '';
         try {
+          if (ja_salvo) P.ok('dados');
           if (!on.gerado && on.edicao) {
-            mostrar(modo_ed === 'revisao' ? 'Criando a nova revisão…' : 'Salvando o orçamento…');
+            P.rodar('dados');
             const ed = on.edicao;
             const manter_vis = on_ed_visita_mantida();
             const copiar = [];
@@ -14283,42 +14452,49 @@
             on.gerado = { codigo: j.codigo, modo: modo_ed };
             on_salvar(1);
             on_atualizar_totais();
+            P.ok('dados');
           }
           if (!on.gerado) {
-            mostrar(rascunho ? 'Salvando o rascunho…' : 'Gerando orçamento…');
+            P.rodar('dados');
             const c = on_codigo();
             const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on.dados, itens: on_itens_para_gerar(), valor: on_total_geral(), rascunho });
             on.gerado = { codigo: j.codigo, rascunho };
             on_salvar(1);
             on_atualizar_totais();
-            if (j.trocou) {
-              ov.classList.add('oculto');
-              alert(`O código foi modificado devido ao código ${j.pedido} já estar em uso. Foi utilizado o último código disponível: ${j.codigo}.`);
-            }
+            if (j.trocou) aviso_codigo = `O código foi modificado devido ao código ${j.pedido} já estar em uso. Foi utilizado o último código disponível: ${j.codigo}.`;
+            P.ok('dados');
           }
           const codigo = on.gerado.codigo;
-          const faltam = on_lista_arq('fotos').concat(on_lista_arq('projetos')).filter(x => x.status !== 'ok' || x.codigo !== codigo).length;
-          if (faltam) {
-            await on_enviar_arquivos(codigo, (k, n) => mostrar(`Enviando arquivos ${k} de ${n}…`));
+          if (n_arq) {
+            const faltam = on_lista_arq('fotos').concat(on_lista_arq('projetos')).filter(x => x.status !== 'ok' || x.codigo !== codigo).length;
+            if (faltam) {
+              P.pct('arq', 0);
+              await on_enviar_arquivos(codigo, (k, n) => P.pct('arq', ((k - 1) / n) * 100));
+            }
+            P.ok('arq');
           }
-          if (on.visita && on.visita_enviada !== codigo) {
-            mostrar('Gerando o relatório de visita…');
-            await on_enviar_visita(codigo);
+          if (on.visita) {
+            if (on.edicao && on_ed_visita_mantida()) on.visita_enviada = codigo;
+            if (on.visita_enviada !== codigo) {
+              P.rodar('vis');
+              await on_enviar_visita(codigo);
+            }
+            P.ok('vis');
           }
           if (n_arq || on.visita || on.edicao) {
-            mostrar('Gravando os links dos arquivos…');
+            P.rodar('links');
             await on_post({ acao: 'gravarLinksOrcamento', codigo });
+            P.ok('links');
           }
-          ov.classList.add('oculto');
           // pronto: limpa o rascunho e atualiza as listas
           on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
           if (on.edicao) {
             const g = on.gerado;
             on = null;
             armazenar.del(CHAVE_ON_ED);
-            alert(g.modo === 'revisao' ? `Revisão ${codigo} criada e salva no banco de dados.` : `Orçamento ${codigo} salvo no banco de dados.`);
             buscar_orcamentos(true).catch(() => {});
             Object.keys(orc_midias_mem).forEach(k => delete orc_midias_mem[k]);
+            P.fim(g.modo === 'revisao' ? `Revisão ${codigo} criada com sucesso.` : `Orçamento ${codigo} atualizado com sucesso.`);
             ir_para('orcFeitos');
             return;
           }
@@ -14329,20 +14505,95 @@
           on_trocar_aba('desc');
           on_preencher_dados();
           on_render();
-          alert(era_rascunho ? `Rascunho ${codigo} salvo no banco de dados (status "Rascunho ainda não válido"). Para continuar, use o lápis em Orçamentos feitos.` : `Orçamento ${codigo} gerado e salvo no banco de dados.`);
+          P.fim(era_rascunho ? `Rascunho ${codigo} salvo com sucesso. Para continuar, use o lápis em Orçamentos feitos.` : `Orçamento ${codigo} gerado com sucesso.`, aviso_codigo);
           on_carregar_qqp();
           buscar_orcamentos(true).then(on_render_resumo).catch(() => {});
         } catch (e) {
-          ov.classList.add('oculto');
-          alert(
+          P.erro(
             on.gerado
-              ? `O orçamento ${on.gerado.codigo} já foi salvo, mas faltou enviar arquivos (${e.message}).\nToque em "Concluir envio dos arquivos" para tentar de novo.`
-              : `Não foi possível gerar o orçamento: ${e.message}\nNada foi salvo. Tente de novo.`
+              ? `O orçamento ${on.gerado.codigo} já foi salvo, mas faltou uma etapa (${e.message}). Toque em "Concluir envio dos arquivos" para tentar de novo.`
+              : `Não foi possível salvar: ${e.message}. Nada foi salvo; tente de novo.`
           );
           if (tela_atual === 'orcNovo') on_render_resumo();
         } finally {
           on_gerando = false;
         }
+      }
+      /* ---------- Janela de progresso (etapas com barra; laranja carregando, "Concluído" quando termina) ----------
+       * Ao terminar tudo mostra a mensagem de sucesso e fecha sozinha em 3 s (com aviso, espera o OK). */
+      function prog_abrir(titulo, etapas) {
+        const velho = $('#prog_modal');
+        if (velho) velho.remove();
+        const cx = document.createElement('div');
+        cx.id = 'prog_modal';
+        cx.className = 'overlay prog_modal';
+        cx.innerHTML = `<div class="box"><h2>${esc_pdf(titulo)}</h2><div class="prog_lista">${etapas
+          .map(
+            ([k, t]) =>
+              `<div class="prog_et" data-k="${k}"><span class="prog_txt">${esc_pdf(t)}</span><span class="prog_dir"><span class="prog_barra"><i></i></span><span class="prog_pct">0%</span></span></div>`
+          )
+          .join('')}</div><div class="prog_msg oculto"></div><div class="prog_botoes oculto"><button type="button" class="btn prim">OK</button></div><p class="prog_nota">Não feche esta página.</p></div>`;
+        document.body.append(cx);
+        const tempos = {};
+        const el = k => cx.querySelector(`.prog_et[data-k="${k}"]`);
+        const pct = (k, v) => {
+          const e = el(k);
+          if (!e || e.classList.contains('feito')) return;
+          v = Math.max(0, Math.min(100, v));
+          e.dataset.v = v;
+          e.classList.add('ativo');
+          e.querySelector('i').style.width = v + '%';
+          e.querySelector('.prog_pct').textContent = Math.round(v) + '%';
+        };
+        const parar = k => (clearInterval(tempos[k]), delete tempos[k]);
+        const fechar = () => {
+          Object.keys(tempos).forEach(parar);
+          cx.remove();
+        };
+        cx.querySelector('.prog_botoes button').addEventListener('click', fechar);
+        return {
+          pct: (k, v) => {
+            parar(k);
+            pct(k, v);
+          },
+          // etapa sem medida exata: a barra anda sozinha até perto do fim, e completa quando a etapa termina
+          rodar: k => {
+            parar(k);
+            pct(k, Number((el(k) || {}).dataset && el(k).dataset.v) || 3);
+            tempos[k] = setInterval(() => {
+              const e = el(k);
+              const v = Number(e.dataset.v) || 0;
+              pct(k, v + (92 - v) * 0.06);
+            }, 300);
+          },
+          ok: k => {
+            parar(k);
+            const e = el(k);
+            if (!e) return;
+            e.classList.remove('ativo');
+            e.classList.add('feito');
+            e.querySelector('.prog_dir').innerHTML = '<span class="prog_ok">Concluído</span>';
+          },
+          fim: (msg, aviso) => {
+            Object.keys(tempos).forEach(parar);
+            const m = cx.querySelector('.prog_msg');
+            m.className = 'prog_msg ok';
+            m.innerHTML = `<b>✓ ${esc_pdf(msg)}</b>` + (aviso ? `<span class="prog_aviso">${esc_pdf(aviso)}</span>` : '');
+            cx.querySelector('.prog_nota').classList.add('oculto');
+            if (aviso) cx.querySelector('.prog_botoes').classList.remove('oculto');
+            else setTimeout(fechar, 3000);
+          },
+          erro: msg => {
+            Object.keys(tempos).forEach(parar);
+            cx.querySelectorAll('.prog_et.ativo').forEach(e => (e.classList.add('falhou'), (e.querySelector('.prog_dir').innerHTML = '<span class="prog_falha">Falhou</span>')));
+            const m = cx.querySelector('.prog_msg');
+            m.className = 'prog_msg erro';
+            m.textContent = msg;
+            cx.querySelector('.prog_nota').classList.add('oculto');
+            cx.querySelector('.prog_botoes').classList.remove('oculto');
+          },
+          fechar
+        };
       }
       // ---------- arrastar para reordenar (Ctrl solta uma cópia) ----------
       function on_arrastar(ev, alca) {
@@ -14631,7 +14882,7 @@
         $('#btn_on_abrir').addEventListener('click', () => todos(1));
         $('#btn_on_fechar').addEventListener('click', () => todos(0));
         $('#btn_on_gerar').addEventListener('click', () => on_gerar(false));
-        $('#btn_on_rascunho').addEventListener('click', () => on_gerar(true));
+        $('#btn_on_rascunho').addEventListener('click', () => (on && on.edicao ? on_cancelar_edicao() : on_gerar(true)));
         // Limpar: apaga tudo e começa um orçamento do zero
         $('#btn_on_limpar').addEventListener('click', () => {
           if (on_tem_conteudo(on) && !confirm('Limpar tudo e começar um orçamento do zero?')) return;
@@ -19711,7 +19962,7 @@
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (!tinha_versao || recarregou) return;
           // não recarrega no meio de um envio
-          if (!$('#overlay').classList.contains('oculto')) return;
+          if (!$('#overlay').classList.contains('oculto') || $('#prog_modal')) return;
           recarregou = true;
           location.reload();
         });
@@ -19757,13 +20008,13 @@
             navigator.serviceWorker.getRegistration().then(reg => reg && reg.update().catch(() => {})).catch(() => {});
           if (nova && nova !== versao_atual_app()) {
             const ocupado = () =>
-              !$('#overlay').classList.contains('oculto') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+              !$('#overlay').classList.contains('oculto') || !!$('#prog_modal') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
             const recarregar_app = () => {
               armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now()));
               abrir_versao_nova(nova);
             };
             // abrindo/voltando ao app: atualiza na hora; com o app em uso, espera não estar ocupado
-            if (motivo !== 'online' && $('#overlay').classList.contains('oculto')) return recarregar_app();
+            if (motivo !== 'online' && $('#overlay').classList.contains('oculto') && !$('#prog_modal')) return recarregar_app();
             const tentar = () => {
               if (ocupado()) return setTimeout(tentar, 15000);
               recarregar_app();
