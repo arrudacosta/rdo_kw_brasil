@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.11</title>
+    <title>Gerência de campo | PHCode - 5.9.12</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3865,10 +3865,18 @@
         fill: var(--laranja_esc);
         font: 700 11px system-ui, sans-serif;
       }
-      .cm_cfg_btn {
+      .cm_cab_ics {
         margin-left: auto;
         align-self: flex-start;
+        display: flex;
+        gap: 4px;
+      }
+      .cm_cab_ics .on_ic {
         color: var(--sub);
+      }
+      .cm_cab_ics .on_ic:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
       }
       .cm_cab_txt h2 {
         margin: 0;
@@ -7213,7 +7221,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.11</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.12</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13180,7 +13188,7 @@
           qtd = cm_valor(cm.qtd);
         if (!T.chapa && !(comp > 0)) faltam.push('Comprimento');
         const q = qtd > 0 ? qtd : 1;
-        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div><button type="button" class="on_ic cm_cfg_btn" id="btn_cm_cfg" title="Casas decimais e unidades" aria-label="Casas decimais e unidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`;
+        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div><div class="cm_cab_ics"><button type="button" class="on_ic" id="btn_cm_imprimir" disabled title="Imprimir (em breve)" aria-label="Imprimir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.01"/></svg></button><button type="button" class="on_ic" id="btn_cm_baixar" disabled title="Baixar o PDF (em breve)" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button type="button" class="on_ic cm_cfg_btn" id="btn_cm_cfg" title="Casas decimais e unidades" aria-label="Casas decimais e unidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>`;
         const U = cm_unid();
         const nv = (k, x, c) => cm_num(U[k][0](x), c); // só o número
         const vu = (k, x, c) => nv(k, x, c) + ' ' + U[k][1]; // número e unidade
