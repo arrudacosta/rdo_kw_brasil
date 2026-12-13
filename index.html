@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.8</title>
+    <title>Gerência de campo | PHCode - 5.9.9</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7203,7 +7203,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.8</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.9</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13245,7 +13245,55 @@
       }
       const cm_num_txt = (n, c = 2) => (Number(n) || 0).toLocaleString('pt-BR', { maximumFractionDigits: c, useGrouping: false });
       // nome sugerido: tipo de item, tipo de material e comprimento em mm
-      const cm_nome_padrao = a => `${a.tipo}, ${a.material}, ${cm_num_txt(a.comp_mm)} mm`;
+      /* Nome sugerido no padrão do usuário: "Perfil U Laminado 4" - Aço Carbono - 6.000 mm"
+       * tipo + bitola em polegadas, material e comprimento em mm (com ponto de milhar). */
+      const CM_FRAC = { 1: '1/16', 2: '1/8', 3: '3/16', 4: '1/4', 5: '5/16', 6: '3/8', 7: '7/16', 8: '1/2', 9: '9/16', 10: '5/8', 11: '11/16', 12: '3/4', 13: '13/16', 14: '7/8', 15: '15/16' };
+      // mm → polegada comercial (passo de 1/8" nas medidas grandes, 1/16" nas espessuras); se não bate, fica em mm
+      function cm_pol(mm, passo, tol) {
+        const n = Math.round((mm / 25.4) * passo) / passo;
+        if (!(n > 0) || Math.abs(n * 25.4 - mm) > tol) return cm_mm_txt(mm) + ' mm';
+        const i = Math.floor(n + 1e-9),
+          f = Math.round((n - i) * 16);
+        return (i ? String(i) : '') + (f ? (i ? ' ' : '') + CM_FRAC[f] : '') + '"';
+      }
+      const cm_mm_txt = mm => (Number(mm) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+      // tubo: diâmetro externo → bitola nominal
+      const CM_TUBO_NOM = [[21.3, '1/2"'], [26.7, '3/4"'], [33.4, '1"'], [42.2, '1 1/4"'], [48.3, '1 1/2"'], [60.3, '2"'], [73, '2 1/2"'], [88.9, '3"'], [101.6, '3 1/2"'], [114.3, '4"'], [141.3, '5"'], [168.3, '6"'], [219.1, '8"'], [273, '10"'], [323.8, '12"']];
+      function cm_bitola(a) {
+        const m = k => Number(a.medidas ? a.medidas[k] : a['m_' + k]) || 0;
+        const g = mm => cm_pol(mm, 8, 2.5),
+          e = mm => cm_pol(mm, 16, 0.35);
+        switch (a.tipo) {
+          case 'Tubo': {
+            const t = CM_TUBO_NOM.find(x => Math.abs(x[0] - m('d')) <= 1);
+            return (t ? t[1] : g(m('d'))) + ' x ' + cm_mm_txt(m('e')) + ' mm';
+          }
+          case 'Tubo Quadrado':
+            return g(m('a')) + ' x ' + cm_mm_txt(m('e')) + ' mm';
+          case 'Barra Redonda':
+            return g(m('d'));
+          case 'Barra Quadrada':
+            return g(m('a'));
+          case 'Barra Sextavada':
+            return g(m('s'));
+          case 'Barra Chata':
+            return g(m('l')) + ' x ' + e(m('e'));
+          case 'Perfil L':
+            return g(m('a')) + (m('b') && m('b') !== m('a') ? ' x ' + g(m('b')) : '') + ' x ' + e(m('e'));
+          case 'Perfil T':
+            return g(m('b')) + ' x ' + g(m('h'));
+          case 'Chapa':
+            return e(m('e'));
+          default:
+            return cm_pol(m('h'), 2, 6); // perfis I/H e U: altura na bitola comercial (passo de 1/2")
+        }
+      }
+      function cm_nome_padrao(a) {
+        const comp = Number(a.comp_mm) || 0;
+        const larg = a.tipo === 'Chapa' ? Number(a.medidas ? a.medidas.l : a.m_l) || 0 : 0;
+        const fim = larg ? `${cm_mm_txt(larg)} x ${cm_mm_txt(comp)} mm` : `${cm_mm_txt(comp)} mm`;
+        return `${a.tipo} ${cm_bitola(a)} - ${a.material} - ${fim}`;
+      }
       const cm_arred = n => (isFinite(n) && n !== '' && n !== null ? Number(Number(n).toFixed(6)) : '');
       function cm_ajustar_altura() {
         const l = document.querySelector('#tela_orc_material .cm_layout');
