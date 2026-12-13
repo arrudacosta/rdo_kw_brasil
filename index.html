@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.14.0</title>
+    <title>Gerência de campo | PHCode - 5.15.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7230,6 +7230,30 @@
                 <div class="sug_lista"></div>
               </div>
             </div>
+            <div class="on_campo">
+              <label for="on_centro"><span>Centro de custo</span></label>
+              <input type="text" id="on_centro" data-dado="centro_custo" data-sug="centros" />
+              <div class="sugestoes oculto" data-sug-de="on_centro">
+                <div class="sug_tit">Já usados nos orçamentos. Toque para escolher:</div>
+                <div class="sug_lista"></div>
+              </div>
+            </div>
+            <div class="on_campo">
+              <label for="on_tipo_serv"><span>Tipo de serviço</span></label>
+              <input type="text" id="on_tipo_serv" data-dado="tipo_servico" data-sug="tipos_servico" />
+              <div class="sugestoes oculto" data-sug-de="on_tipo_serv">
+                <div class="sug_tit">Já usados nos orçamentos. Toque para escolher:</div>
+                <div class="sug_lista"></div>
+              </div>
+            </div>
+            <div class="on_campo">
+              <label for="on_tipo_atend"><span>Tipo de atendimento</span></label>
+              <input type="text" id="on_tipo_atend" data-dado="tipo_atendimento" data-sug="tipos_atendimento" />
+              <div class="sugestoes oculto" data-sug-de="on_tipo_atend">
+                <div class="sug_tit">Já usados nos orçamentos. Toque para escolher:</div>
+                <div class="sug_lista"></div>
+              </div>
+            </div>
             <label class="on_campo"><span>Data da visita</span><input type="date" id="on_visita" data-dado="visita" /></label>
             <label class="on_campo"><span>Data de envio</span><input type="date" id="on_envio" data-dado="envio" /></label>
           </div>
@@ -7687,7 +7711,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.14.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12284,7 +12308,7 @@
       let on_qqp = { lista: [], mapa: {}, areas: [], solicitantes: [], carregada: false, erro: '' };
       const on_id = () => Math.random().toString(36).slice(2, 10);
       const on_vazio = () => ({
-        dados: { local: '', servico: '', obs: '', area: '', solicitante: '', visita: '', envio: '' },
+        dados: { local: '', servico: '', obs: '', area: '', solicitante: '', centro_custo: '', tipo_servico: '', tipo_atendimento: '', visita: '', envio: '' },
         blocos: [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }],
         fotos: [],
         projetos: []
@@ -12298,6 +12322,7 @@
           delete b.geral;
         });
         if (!o.blocos.length) o.blocos.push({ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] });
+        ['centro_custo', 'tipo_servico', 'tipo_atendimento'].forEach(k => o.dados[k] === undefined && (o.dados[k] = ''));
         ['fotos', 'projetos'].forEach(t => {
           if (!Array.isArray(o[t])) o[t] = [];
           o[t].forEach(x => x.status === 'enviando' && (x.status = 'pendente'));
@@ -12472,7 +12497,6 @@
         on_carregar_qqp();
         if (!orc_guardados()) buscar_orcamentos(true).then(on_render_resumo);
         on_trocar_aba(on_aba.atual);
-        on_fila_arq();
       }
       function on_preencher_dados() {
         document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
@@ -12488,7 +12512,7 @@
           const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=qqp&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
           const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok || !Array.isArray(d.qqp)) throw new Error(d.erro || 'resposta sem a QQP');
-          armazenar.set(CHAVE_QQP, JSON.stringify({ qqp: d.qqp, areas: d.areas || [], solicitantes: d.solicitantes || [], proximo_id: d.proximo_id || '', em: Date.now() }));
+          armazenar.set(CHAVE_QQP, JSON.stringify({ qqp: d.qqp, areas: d.areas || [], solicitantes: d.solicitantes || [], centros: d.centros || [], tipos_servico: d.tipos_servico || [], tipos_atendimento: d.tipos_atendimento || [], proximo_id: d.proximo_id || '', em: Date.now() }));
           on_usar_qqp(d);
           on_qqp.erro = '';
         } catch (e) {
@@ -12501,6 +12525,9 @@
         on_qqp.lista.forEach(q => (on_qqp.mapa[on_cod_chave(q.cod)] = q));
         on_qqp.areas = d.areas || [];
         on_qqp.solicitantes = d.solicitantes || [];
+        on_qqp.centros = d.centros || [];
+        on_qqp.tipos_servico = d.tipos_servico || [];
+        on_qqp.tipos_atendimento = d.tipos_atendimento || [];
         on_qqp.proximo_id = d.proximo_id || '';
         on_qqp.carregada = true;
         document.querySelectorAll('#tela_orc_novo [data-sug]').forEach(i => document.activeElement === i && on_sug_campo(i));
@@ -12727,6 +12754,9 @@
           lin('Serviço', d.servico) +
           lin('Área/Local', d.area) +
           lin('Solicitante', d.solicitante) +
+          lin('Centro de custo', d.centro_custo) +
+          lin('Tipo de serviço', d.tipo_servico) +
+          lin('Tipo de atendimento', d.tipo_atendimento) +
           lin('Data da visita', on_data_br(d.visita)) +
           lin('Data de envio', on_data_br(d.envio)) +
           lin('Observações', d.obs) +
@@ -12772,8 +12802,9 @@
           .map(([, t]) => t);
         if (!(on_total_geral() > 0)) falta.push('ao menos uma linha da QQP com valor');
         const bg = $('#btn_on_gerar');
-        bg.disabled = falta.length > 0;
-        bg.title = falta.length ? 'Falta preencher: ' + falta.join(', ') : 'Gerar o orçamento';
+        bg.disabled = !on.gerado && falta.length > 0;
+        bg.textContent = on.gerado ? 'Concluir envio dos arquivos' : 'Gerar orçamento';
+        bg.title = on.gerado ? `O orçamento ${on.gerado.codigo} já foi salvo. Falta enviar fotos/projetos.` : falta.length ? 'Falta preencher: ' + falta.join(', ') : 'Gerar o orçamento';
         // aviso acima do Total: linhas da QQP de outra área
         const ruins = on.blocos.reduce((k, b) => k + b.linhas.filter(on_inadequada).length, 0);
         const av = $('#on_aviso_area');
@@ -13134,7 +13165,7 @@
       };
       const on_st_html = it =>
         it.status && it.status !== 'ok'
-          ? `<span class="on_arq_st ${it.status}" title="${it.status === 'erro' ? 'Não enviado: ' + esc_pdf(it.erro || '') + ' (tenta de novo sozinho)' : it.status === 'enviando' ? 'Enviando…' : 'Esperando internet para enviar'}">${ON_IC_ST[it.status] || ''}</span>`
+          ? `<span class="on_arq_st ${it.status}" title="${it.status === 'erro' ? 'Não enviado: ' + esc_pdf(it.erro || '') + ' (tenta de novo ao gerar o orçamento)' : it.status === 'enviando' ? 'Enviando…' : 'Guardado neste aparelho. Vai para o banco de dados ao gerar o orçamento'}">${ON_IC_ST[it.status] || ''}</span>`
           : '';
       function on_trocar_aba(a) {
         on_aba.atual = a;
@@ -13155,7 +13186,7 @@
         const pend = L.filter(x => x.status !== 'ok').length;
         $('#on_' + t + '_info').textContent = L.length
           ? `${L.length} ${t === 'fotos' ? (L.length === 1 ? 'foto' : 'fotos') : L.length === 1 ? 'projeto' : 'projetos'}` +
-            (pend ? ` · ${pend} ${navigator.onLine ? 'enviando' : 'esperando internet'}` : ' · tudo salvo no banco de dados')
+            (pend ? ` · ${on_arq_enviando ? pend + ' enviando' : 'vão para o banco de dados ao gerar o orçamento'}` : ' · tudo salvo no banco de dados')
           : '';
         $('#on_' + t + '_vazio').classList.toggle('oculto', !!L.length);
         $('#on_' + t + '_gal').classList.toggle('oculto', !L.length);
@@ -13292,7 +13323,6 @@
         on_atualizar_baloes();
         on_render_arq(t);
         on_render_resumo();
-        on_fila_arq();
       }
       const on_blob_b64 = b =>
         new Promise((res, rej) => {
@@ -13303,17 +13333,15 @@
         });
       let on_arq_enviando = false;
       // envia um arquivo por vez; sem internet ou com erro para e tenta de novo depois
-      async function on_fila_arq() {
-        if (on_arq_enviando || !on || !navigator.onLine) return;
-        const c = on_codigo();
-        if (!c || !c.confirmado) return setTimeout(on_fila_arq, 5000); // espera o código do orçamento
+      // envia os arquivos ainda não enviados para a pasta do orçamento (só chamado pelo Gerar orçamento, com o código garantido)
+      async function on_enviar_arquivos(codigo, progresso) {
+        const todos = [];
+        ['fotos', 'projetos'].forEach(t => on_lista_arq(t).forEach(it => it.status !== 'ok' && todos.push([t, it])));
         on_arq_enviando = true;
+        let feitos = 0;
         try {
-          for (;;) {
-            let t = 'fotos',
-              it = on_lista_arq('fotos').find(x => x.status === 'pendente' || x.status === 'erro');
-            if (!it) (t = 'projetos'), (it = on_lista_arq('projetos').find(x => x.status === 'pendente' || x.status === 'erro'));
-            if (!it) break;
+          for (const [t, it] of todos) {
+            progresso && progresso(++feitos, todos.length);
             it.status = 'enviando';
             on_render_estado_arq(t);
             try {
@@ -13323,18 +13351,17 @@
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ chave: CHAVE, acao: 'salvarArquivoOrcamento', codigo: c.id, tipo: t, nome: it.nome, mime: it.mime, base64: await on_blob_b64(b) })
+                body: JSON.stringify({ chave: CHAVE, acao: 'salvarArquivoOrcamento', codigo, tipo: t, nome: it.nome, mime: it.mime, base64: await on_blob_b64(b), sem_links: 1 })
               });
               const j = await r.json();
               if (!j.ok) throw new Error(j.erro || 'erro');
-              Object.assign(it, { status: 'ok', fid: j.fid, url: j.url, codigo: c.id, erro: '' });
+              Object.assign(it, { status: 'ok', fid: j.fid, url: j.url, codigo, erro: '' });
             } catch (e) {
               it.status = 'erro';
               it.erro = e.message;
               on_salvar(1);
               on_render_estado_arq(t);
-              setTimeout(on_fila_arq, 30000);
-              break;
+              throw new Error(`"${it.nome}": ${e.message}`);
             }
             on_salvar(1);
             on_render_estado_arq(t);
@@ -13356,7 +13383,7 @@
           const pend = L.filter(x => x.status !== 'ok').length;
           $('#on_' + t + '_info').textContent =
             `${L.length} ${t === 'fotos' ? (L.length === 1 ? 'foto' : 'fotos') : L.length === 1 ? 'projeto' : 'projetos'}` +
-            (pend ? ` · ${pend} ${navigator.onLine ? 'enviando' : 'esperando internet'}` : ' · tudo salvo no banco de dados');
+            (pend ? ` · ${on_arq_enviando ? pend + ' enviando' : 'vão para o banco de dados ao gerar o orçamento'}` : L.length ? ' · tudo salvo no banco de dados' : '');
         }
         on_render_resumo();
       }
@@ -13513,10 +13540,6 @@
           if (e.key === 'ArrowRight') on_mostrar_arq(on_aba.atual, on_gal[on_aba.atual].i + 1);
         });
         window.addEventListener('resize', () => tela_atual === 'orcNovo' && on_aba.atual !== 'desc' && on_encaixar(on_aba.atual));
-        window.addEventListener('online', () => {
-          on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => x.status === 'erro' && (x.status = 'pendente'));
-          on_fila_arq();
-        });
         // clique numa miniatura do resumo abre a aba naquele arquivo
         $('#on_resumo_corpo').addEventListener('click', e => {
           const b = e.target.closest('.on_res_grade button[data-k]');
@@ -13527,6 +13550,108 @@
         });
       })();
 
+
+      // ---------- Gerar orçamento ----------
+      /* 1) servidor garante o código (se já estiver em uso, usa o próximo livre) e grava Orçamentos + Base de dados;
+       * 2) só então as fotos e os projetos sobem para a pasta do orçamento, com o código garantido;
+       * 3) os links vão para as colunas Fotos e Projeto de todas as linhas do orçamento. */
+      function on_itens_para_gerar() {
+        const r = [];
+        on.blocos.forEach(b =>
+          b.linhas.forEach(l => {
+            const q = on_qqp_de(l.cod);
+            if (!q) return;
+            const campos = on_campos(q.unidade).map(x => x[0]);
+            l.itens.forEach(it =>
+              r.push({
+                qqp: q.cod,
+                desc_qqp: q.descricao,
+                item: String(it.desc || '').trim(),
+                qtd: on_num(it.qtd),
+                qpu: campos.includes('qpu') ? on_num(it.qpu) : '',
+                dias: campos.includes('dias') ? on_num(it.dias) : '',
+                unid: q.unidade,
+                total: Math.round(on_total_item(it, q.unidade) * 10000) / 10000,
+                bloco: b.num || 0,
+                titulo: String(b.titulo || '').trim() || '-'
+              })
+            );
+          })
+        );
+        return r;
+      }
+      async function on_post(corpo) {
+        const r = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ chave: CHAVE }, corpo))
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.erro || 'erro no banco de dados');
+        return j;
+      }
+      let on_gerando = false;
+      async function on_gerar() {
+        if (on_gerando || !on) return;
+        if (!navigator.onLine) return alert('Sem internet agora. O orçamento continua guardado neste aparelho; gere quando a internet voltar.');
+        const n_arq = on_lista_arq('fotos').length + on_lista_arq('projetos').length;
+        if (!on.gerado) {
+          const itens = on_itens_para_gerar();
+          if (!itens.length) return alert('O orçamento não tem itens nas linhas da QQP.');
+          const c = on_codigo();
+          if (!confirm(`Gerar o orçamento${c ? ' ' + c.id : ''}?\n\n${itens.length} ${itens.length === 1 ? 'item' : 'itens'} · ${on_rs(on_total_geral())}` + (n_arq ? `\n${n_arq} ${n_arq === 1 ? 'arquivo' : 'arquivos'} (fotos e projetos)` : ''))) return;
+        }
+        on_gerando = true;
+        const ov = $('#overlay'),
+          txt = $('#overlay_txt');
+        const mostrar = t => ((txt.textContent = t), ov.classList.remove('oculto'));
+        try {
+          if (!on.gerado) {
+            mostrar('Gerando orçamento…');
+            const c = on_codigo();
+            const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on.dados, itens: on_itens_para_gerar(), valor: on_total_geral() });
+            on.gerado = { codigo: j.codigo };
+            on_salvar(1);
+            on_atualizar_totais();
+            if (j.trocou) {
+              ov.classList.add('oculto');
+              alert(`O código foi modificado devido ao código ${j.pedido} já estar em uso. Foi utilizado o último código disponível: ${j.codigo}.`);
+            }
+          }
+          const codigo = on.gerado.codigo;
+          const faltam = on_lista_arq('fotos').concat(on_lista_arq('projetos')).filter(x => x.status !== 'ok').length;
+          if (faltam) {
+            await on_enviar_arquivos(codigo, (k, n) => mostrar(`Enviando arquivos ${k} de ${n}…`));
+          }
+          if (n_arq) {
+            mostrar('Gravando os links dos arquivos…');
+            await on_post({ acao: 'gravarLinksOrcamento', codigo });
+          }
+          ov.classList.add('oculto');
+          // pronto: limpa o rascunho e atualiza as listas
+          on_lista_arq('fotos').concat(on_lista_arq('projetos')).forEach(x => (on_arq_db.del(x.id).catch(() => {}), on_arq_db.del(x.id + '_t').catch(() => {})));
+          on = on_vazio();
+          armazenar.del(CHAVE_ON);
+          on_qqp.proximo_id = '';
+          on_trocar_aba('desc');
+          on_preencher_dados();
+          on_render();
+          alert(`Orçamento ${codigo} gerado e salvo no banco de dados.`);
+          on_carregar_qqp();
+          buscar_orcamentos(true).then(on_render_resumo).catch(() => {});
+        } catch (e) {
+          ov.classList.add('oculto');
+          alert(
+            on.gerado
+              ? `O orçamento ${on.gerado.codigo} já foi salvo, mas faltou enviar arquivos (${e.message}).\nToque em "Concluir envio dos arquivos" para tentar de novo.`
+              : `Não foi possível gerar o orçamento: ${e.message}\nNada foi salvo. Tente de novo.`
+          );
+          if (tela_atual === 'orcNovo') on_render_resumo();
+        } finally {
+          on_gerando = false;
+        }
+      }
       // ---------- arrastar para reordenar (Ctrl solta uma cópia) ----------
       function on_arrastar(ev, alca) {
         if (ev.button !== 0) return;
@@ -13813,6 +13938,7 @@
         $('#btn_on_cfg').addEventListener('click', ev => on_menu_cfg(ev.currentTarget));
         $('#btn_on_abrir').addEventListener('click', () => todos(1));
         $('#btn_on_fechar').addEventListener('click', () => todos(0));
+        $('#btn_on_gerar').addEventListener('click', on_gerar);
         // Limpar: apaga tudo e começa um orçamento do zero
         $('#btn_on_limpar').addEventListener('click', () => {
           if (on_tem_conteudo(on) && !confirm('Limpar tudo e começar um orçamento do zero?')) return;
