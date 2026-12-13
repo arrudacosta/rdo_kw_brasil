@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.7.3</title>
+    <title>Gerência de campo | PHCode - 5.7.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2822,7 +2822,15 @@
           margin-bottom: 0;
           min-height: 0;
         }
+        .on_col_esq {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+        }
         .on_col_dados {
+          flex: 1 1 auto;
+          min-height: 0;
+          margin-bottom: 0;
           overflow-y: auto;
           overscroll-behavior: contain;
         }
@@ -2862,6 +2870,21 @@
       }
       .on_res_topo {
         flex: none;
+      }
+      .on_botoes {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .on_botoes .btn {
+        flex: none;
+      }
+      @media (max-width: 1099px) {
+        .on_botoes {
+          margin: 0 0 12px;
+        }
       }
       @media (max-width: 1099px) {
         #on_blocos {
@@ -2924,9 +2947,20 @@
         border: 1px solid rgba(0, 0, 0, 0.2);
         flex: none;
       }
-      .on_num_menu button.atual {
+      .on_num_menu {
+        gap: 3px;
+      }
+      .on_num_menu button,
+      .on_num_menu button * {
+        font-weight: 400 !important;
+        color: var(--titulo) !important;
+      }
+      .on_num_menu button:hover {
+        background: var(--cor_sug);
+      }
+      .on_num_menu button.atual,
+      .on_num_menu button.atual:hover {
         background: var(--cor_suave);
-        font-weight: 800;
       }
       /* Resumo: sem fundo */
       .on_resumo {
@@ -6147,6 +6181,7 @@
           <button type="button" id="btn_on_descartar">Começar outro</button>
         </div>
         <div class="on_layout">
+        <div class="on_col_esq">
         <div class="card on_card on_col_dados">
           <div class="on_tit">Dados do orçamento</div>
           <div class="on_grade">
@@ -6172,6 +6207,11 @@
             <label class="on_campo"><span>Data da visita</span><input type="date" id="on_visita" data-dado="visita" /></label>
             <label class="on_campo"><span>Data de envio</span><input type="date" id="on_envio" data-dado="envio" /></label>
           </div>
+        </div>
+        <div class="on_botoes">
+          <button type="button" class="btn prim" id="btn_on_gerar">Gerar orçamento</button>
+          <button type="button" class="btn" id="btn_on_rascunho">Salvar rascunho</button>
+        </div>
         </div>
         <div class="card on_card on_col_desc">
           <div class="on_desc_topo">
@@ -6463,7 +6503,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.4</div>
     </div>
 
     <nav class="nav" id="nav">
