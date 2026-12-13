@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.11.0</title>
+    <title>Gerência de campo | PHCode - 5.12.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4009,10 +4009,82 @@
       .cm_editando b {
         word-break: break-word;
       }
-      .cm_prop {
+      /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
+      .pg_tela {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
+      }
+      .pg_tela > .orc_filtros {
+        flex: none;
+        margin: 0;
+      }
+      .pg_tela > .pg_lista {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      @media (min-width: 1000px) {
+        .cm_dir.pg_tela {
+          overflow: hidden;
+        }
+      }
+      .pg_lista .orc_item {
+        cursor: default;
+      }
+      .pg_lista .pg_c {
+        text-align: center;
+        justify-self: stretch;
+      }
+      .pg_lista .orc_cab .pg_c {
+        justify-content: center;
+        justify-self: center;
+      }
+      .pg_lista .pg_d {
+        text-align: right;
+        justify-self: stretch;
+      }
+      .pg_lista .orc_cab .pg_d {
+        justify-content: flex-end;
+        justify-self: end;
+      }
+      .pg_lista .orc_item.pg_novo {
+        background: var(--cor_suave);
+        box-shadow: inset 0 0 0 2px var(--cor);
+      }
+      .pg_lista .orc_item.visualizando {
+        background: var(--cor_suave);
+        box-shadow: inset 0 0 0 2px var(--cor);
+      }
+      .pg_lista .pg_num {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        color: var(--titulo);
+      }
+      html .orc_filtros_rodape .btn.pg_limpar {
+        height: 36px;
+        min-height: 0;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: 14px;
+      }
+      .orc_filtros_rodape .btn.pg_limpar:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      @media (max-width: 759px) {
+        .pg_lista .orc_cab {
+          display: grid;
+        }
+        .pg_lista .orc_cab,
+        .pg_lista .orc_linha {
+          grid-template-columns: var(--orc_cols, 1fr);
+          min-width: max-content;
+        }
+        .pg_lista .orc_linha > span {
+          display: block;
+        }
       }
       .cm_prop_st_cab {
         display: flex;
@@ -4155,6 +4227,15 @@
       .cm_dlg_resumo {
         font-size: 13px;
         color: var(--texto);
+      }
+      .cm_dialogo.cm_dens_dlg .box {
+        max-width: 480px;
+        max-height: calc(100vh - 40px);
+      }
+      .cm_dens_lista {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
       }
       .cm_dlg_nota {
         margin: 0 0 6px;
@@ -7134,37 +7215,62 @@
             </div>
           </div>
           <div class="cm_dir" id="cm_resultado"></div>
-          <div class="cm_dir cm_lista" id="cm_lista">
+          <div class="cm_dir cm_lista pg_tela" id="cm_lista">
             <div class="cm_lista_topo">
-              <div class="cm_lista_tit"><h2>Itens cadastrados</h2><small id="cm_lista_info"></small></div>
+              <div class="cm_lista_tit"><h2>Itens cadastrados</h2></div>
               <div class="cm_lista_ics">
                 <button type="button" class="on_ic" id="btn_cm_cadastrar" title="Cadastrar material" aria-label="Cadastrar material"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15h6"/></svg></button>
-                <button type="button" class="on_ic" id="btn_cm_atualizar" title="Atualizar lista" aria-label="Atualizar lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
               </div>
             </div>
-            <div class="cm_aviso oculto" id="cm_lista_aviso"></div>
-            <div class="cm_filtros">
-              <label class="on_campo"><span>Tipo de item</span><select id="cm_f_tipo"></select></label>
-              <label class="on_campo"><span>Tipo de material</span><select id="cm_f_material"></select></label>
-              <label class="on_campo"><span>Buscar pelo nome</span><input type="text" id="cm_f_busca" /></label>
+            <div class="card orc_filtros">
+              <div class="orc_filtros_grade">
+                <div><label class="q" for="cm_f_tipo">Tipo de item</label><button type="button" class="orc_msel" id="cm_f_tipo" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div><label class="q" for="cm_f_material">Tipo de material</label><button type="button" class="orc_msel" id="cm_f_material" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div class="orc_f_largo"><label class="q" for="cm_f_busca">Nome</label><input type="search" id="cm_f_busca" placeholder="Parte do nome" /></div>
+              </div>
+              <div class="orc_filtros_rodape">
+                <span class="ajuda" id="cm_info"></span>
+                <button type="button" class="btn_redondo orc_engrenagem" id="btn_cm_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_cm_atualizar">Atualizar</button>
+                <button type="button" class="btn prim pg_limpar" id="btn_cm_f_limpar">Limpar filtros</button>
+              </div>
+              <div class="orc_colunas oculto" id="cm_colunas">
+                <div class="orc_colunas_titulo">
+                  <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+                  <button type="button" class="btn orc_btn_cinza" id="btn_cm_col_padrao">Voltar ao padrão</button>
+                </div>
+                <div class="orc_colunas_grade" id="cm_colunas_grade"></div>
+              </div>
             </div>
-            <div class="cm_tabela_wrap" id="cm_tabela"></div>
+            <div class="orc_lista pg_lista" id="cm_tabela"></div>
           </div>
-          <div class="cm_dir cm_prop" id="cm_prop">
+          <div class="cm_dir cm_prop pg_tela" id="cm_prop">
             <div class="cm_lista_topo">
-              <div class="cm_lista_tit"><h2>Materiais por propostas</h2><small id="cm_prop_info"></small></div>
-              <div class="cm_lista_ics">
-                <button type="button" class="on_ic" id="btn_cm_prop_atualizar" title="Atualizar orçamentos" aria-label="Atualizar orçamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+              <div class="cm_lista_tit"><h2>Materiais por propostas</h2></div>
+            </div>
+            <div class="card orc_filtros">
+              <div class="orc_filtros_grade">
+                <div class="orc_f_largo"><label class="q" for="cm_prop_qqp">Linha da QQP</label><input type="search" id="cm_prop_qqp" placeholder="Nº da linha da QQP ou parte da descrição (ex.: JAT)" /></div>
+                <div><label class="q" for="cm_prop_f_id">ID</label><input type="search" id="cm_prop_f_id" placeholder="Parte do ID" /></div>
+                <div class="orc_f_largo"><label class="q" for="cm_prop_f_desc">Descrição</label><input type="search" id="cm_prop_f_desc" placeholder="Palavra da descrição" /></div>
+                <div><label class="q" for="cm_prop_f_area">Área</label><button type="button" class="orc_msel" id="cm_prop_f_area" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div><label class="q" for="cm_prop_f_status">Status</label><button type="button" class="orc_msel" id="cm_prop_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              </div>
+              <div class="orc_filtros_rodape">
+                <span class="ajuda" id="cm_prop_info"></span>
+                <button type="button" class="btn_redondo orc_engrenagem" id="btn_cm_prop_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_cm_prop_atualizar">Atualizar</button>
+                <button type="button" class="btn prim pg_limpar" id="btn_cm_prop_limpar">Limpar filtros</button>
+              </div>
+              <div class="orc_colunas oculto" id="cm_prop_colunas">
+                <div class="orc_colunas_titulo">
+                  <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+                  <button type="button" class="btn orc_btn_cinza" id="btn_cm_prop_col_padrao">Voltar ao padrão</button>
+                </div>
+                <div class="orc_colunas_grade" id="cm_prop_colunas_grade"></div>
               </div>
             </div>
-            <div class="cm_filtros cm_prop_filtros">
-              <label class="on_campo"><span>Linha da QQP</span><select id="cm_prop_qqp"></select></label>
-            </div>
-            <div class="cm_prop_st">
-              <div class="cm_prop_st_cab"><span>Status considerados</span><button type="button" class="on_limpar" id="btn_cm_prop_todos">Todos</button></div>
-              <div class="cm_chips" id="cm_prop_status"></div>
-            </div>
-            <div class="cm_tabela_wrap" id="cm_prop_tabela"></div>
+            <div class="orc_lista pg_lista" id="cm_prop_tabela"></div>
           </div>
         </div>
       </div>
@@ -7307,7 +7413,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.11.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -7385,6 +7491,17 @@
           <button type="submit" class="btn prim" id="btn_senha_entrar">Entrar</button>
         </div>
       </form>
+    </div>
+
+    <div class="overlay cm_dialogo cm_dens_dlg oculto" id="cm_dens_dlg" role="dialog" aria-modal="true" aria-labelledby="cm_dens_tit">
+      <div class="box">
+        <h2 id="cm_dens_tit">Densidade dos materiais</h2>
+        <p class="cm_dlg_nota">Gramatura de cada tipo de material, em quilos por metro cúbico.</p>
+        <div class="orc_lista pg_lista cm_dens_lista" id="cm_dens_tabela"></div>
+        <div class="cm_botoes">
+          <button type="button" class="btn prim" id="btn_cm_dens_fechar">Fechar</button>
+        </div>
+      </div>
     </div>
 
     <div class="overlay cm_dialogo oculto" id="cm_dialogo" role="dialog" aria-modal="true" aria-labelledby="cm_dlg_tit">
@@ -10744,6 +10861,7 @@
         $('#orc_visual').classList.add('oculto');
         $('#orc_visual_fundo').classList.add('oculto');
         desenhar_orc();
+        if (tela_atual === 'matLista' && cm.modo === 'prop') cm_render_prop();
       }
       function ajustar_largura_visual() {
         const v = $('#orc_visual');
@@ -13200,6 +13318,28 @@
           AL: [x => x * fl, L + '²/' + L] // m²/m
         };
       }
+      // janela com a densidade de cada tipo de material (g/cm³ × 1000 = kg/m³)
+      const cm_dens_ordem = { col: '', dir: 0 };
+      function cm_abrir_dens() {
+        const lin = CM_MATERIAIS.map(([nome, g]) => ({ nome, kg: g * 1000 }));
+        const desenhar = () =>
+          pg_tabela($('#cm_dens_tabela'), {
+            chave: 'kw_pg_cols_dens_v1',
+            todas: [
+              ['Tipo de material', 'nome', 'minmax(0, 1fr)', ''],
+              ['Densidade (kg/m³)', 'kg', '150px', 'c']
+            ],
+            padrao: ['nome', 'kg'],
+            ordem: cm_dens_ordem,
+            linhas: lin,
+            celula: (o, c) => (c === 'kg' ? o.kg.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : o.nome),
+            valor: (o, c) => (c === 'kg' ? o.kg : o.nome),
+            acoes: [],
+            redesenhar: () => desenhar()
+          });
+        desenhar();
+        $('#cm_dens_dlg').classList.remove('oculto');
+      }
       function cm_menu_cfg(botao) {
         if (on_menu_el) return on_fechar_menu_num();
         const m = document.createElement('div');
@@ -13274,7 +13414,7 @@
           qtd = cm_valor(cm.qtd);
         if (!T.chapa && !(comp > 0)) faltam.push('Comprimento');
         const q = qtd > 0 ? qtd : 1;
-        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div><div class="cm_cab_ics"><button type="button" class="on_ic" id="btn_cm_imprimir" disabled title="Imprimir (em breve)" aria-label="Imprimir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.01"/></svg></button><button type="button" class="on_ic" id="btn_cm_baixar" disabled title="Baixar o PDF (em breve)" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button type="button" class="on_ic cm_cfg_btn" id="btn_cm_cfg" title="Casas decimais e unidades" aria-label="Casas decimais e unidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>`;
+        const cab = `<div class="cm_cab"><div class="cm_cab_txt"><h2>${esc_pdf(cm.tipo)}</h2><p>${esc_pdf(cm.material)} · ${cm_fmt(dens)} g/cm³</p></div><div class="cm_cab_ics"><button type="button" class="on_ic" id="btn_cm_dens" title="Densidade dos materiais" aria-label="Densidade dos materiais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></svg></button><button type="button" class="on_ic" id="btn_cm_imprimir" disabled title="Imprimir (em breve)" aria-label="Imprimir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.01"/></svg></button><button type="button" class="on_ic" id="btn_cm_baixar" disabled title="Baixar o PDF (em breve)" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button type="button" class="on_ic cm_cfg_btn" id="btn_cm_cfg" title="Casas decimais e unidades" aria-label="Casas decimais e unidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>`;
         const U = cm_unid();
         const nv = (k, x, c) => cm_num(U[k][0](x), c); // só o número
         const vu = (k, x, c) => nv(k, x, c) + ' ' + U[k][1]; // número e unidade
@@ -13431,13 +13571,273 @@
         });
       })();
 
+
+      /* ===== Padrão de planilha do sistema (mesmo layout de Orçamentos feitos) =====
+       * pg_msel: filtro de múltipla escolha; pg_tabela: cabeçalho escuro, ordenar clicando, arrastar para mudar a
+       * ordem das colunas, coluna Opções no fim; pg_colunas: painel da engrenagem para escolher as colunas. */
+      function pg_msel_rotulo(sel, ops, todos) {
+        if (!sel || sel.size === ops.length) return todos;
+        if (!sel.size) return '(nenhum)';
+        if (sel.size === 1) return [...sel][0];
+        return sel.size + ' selecionados';
+      }
+      // cfg: { ops: [], get: () => Set|null, set: v => {}, depois: () => {} }
+      function pg_msel(bt, cfg) {
+        const ja = $('#orc_msel_pop');
+        const mesmo = ja && ja.dataset.id === bt.id;
+        fechar_msel();
+        if (mesmo) return;
+        const ops = cfg.ops;
+        const p = document.createElement('div');
+        p.id = 'orc_msel_pop';
+        p.className = 'orc_menu_ctx orc_msel_pop';
+        p.dataset.id = bt.id;
+        p.setAttribute('role', 'listbox');
+        const reabrir = () => {
+          cfg.depois();
+          const rolagem = p.scrollTop;
+          fechar_msel();
+          pg_msel(bt, cfg);
+          const novo = $('#orc_msel_pop');
+          if (novo) novo.scrollTop = rolagem;
+        };
+        const s = cfg.get();
+        const topo = document.createElement('div');
+        topo.className = 'msel_topo';
+        [
+          ['Marcar todos', !s || s.size === ops.length, () => cfg.set(null)],
+          ['Desmarcar todos', !!s && !s.size, () => cfg.set(new Set())]
+        ].forEach(([txt, desat, acao]) => {
+          const a = document.createElement('button');
+          a.type = 'button';
+          a.className = 'msel_link';
+          a.textContent = txt;
+          a.disabled = desat;
+          a.addEventListener('click', () => (acao(), reabrir()));
+          topo.append(a);
+        });
+        const linha = document.createElement('div');
+        linha.className = 'msel_div';
+        p.append(topo, linha);
+        ops.forEach(v => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          const bola = document.createElement('span');
+          bola.className = 'msel_bola' + (!s || s.has(v) ? ' marcada' : '');
+          bola.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8"></path></svg>';
+          const sp = document.createElement('span');
+          sp.textContent = v;
+          b.append(bola, sp);
+          b.addEventListener('click', () => {
+            const n = cfg.get() ? new Set(cfg.get()) : new Set(ops);
+            n.has(v) ? n.delete(v) : n.add(v);
+            cfg.set(n.size === ops.length ? null : n);
+            reabrir();
+          });
+          p.append(b);
+        });
+        document.body.append(p);
+        bt.classList.add('aberto');
+        const rb = bt.getBoundingClientRect();
+        p.style.minWidth = Math.max(220, rb.width) + 'px';
+        const r = p.getBoundingClientRect();
+        p.style.left = Math.max(8, Math.min(rb.left, window.innerWidth - r.width - 8)) + 'px';
+        const abaixo = window.innerHeight - rb.bottom - 12;
+        if (r.height > abaixo && rb.top > abaixo) {
+          p.style.maxHeight = Math.min(r.height, rb.top - 12) + 'px';
+          p.style.top = rb.top - 4 - Math.min(r.height, rb.top - 12) + 'px';
+        } else {
+          p.style.maxHeight = abaixo + 'px';
+          p.style.top = rb.bottom + 4 + 'px';
+        }
+      }
+      function pg_pintar_msel(bt, sel, ops, todos) {
+        bt.querySelector('.msel_txt').textContent = pg_msel_rotulo(sel, ops, todos);
+        const ativo = !!sel && sel.size !== ops.length;
+        bt.classList.toggle('filtro_ativo', ativo);
+        bt.title = ativo ? [...sel].join(', ') || 'Nenhum marcado' : '';
+      }
+      // Colunas escolhidas guardadas no aparelho (ordem incluída)
+      function pg_cols(chave, todas, padrao) {
+        try {
+          const c = JSON.parse(armazenar.get(chave) || 'null');
+          if (Array.isArray(c)) {
+            const ok = c.filter((k, i) => c.indexOf(k) === i && todas.some(t => t[1] === k));
+            if (ok.length) return ok;
+          }
+        } catch (e) {}
+        return padrao.slice();
+      }
+      function pg_painel_colunas(grade, chave, todas, padrao, redesenhar) {
+        const m = pg_cols(chave, todas, padrao);
+        grade.innerHTML = '';
+        todas.forEach(([rot, col]) => {
+          const lb = document.createElement('label');
+          const ck = document.createElement('input');
+          ck.type = 'checkbox';
+          ck.checked = m.includes(col);
+          ck.addEventListener('change', () => {
+            const atual = pg_cols(chave, todas, padrao);
+            const nova = ck.checked ? atual.concat(atual.includes(col) ? [] : [col]) : atual.filter(k => k !== col);
+            if (!nova.length) return (ck.checked = true);
+            armazenar.set(chave, JSON.stringify(nova));
+            redesenhar();
+          });
+          lb.append(ck, ' ' + rot);
+          grade.append(lb);
+        });
+      }
+      /* cfg: { chave, todas: [[rótulo, campo, largura, alinhamento 'c'|'d'|'']], padrao, ordem: {col, dir},
+       *        linhas, celula: (o, col) => texto ou elemento, valor: (o, col) => número ou texto (ordenar),
+       *        classe: o => '', acoes: [{ rot, d, ok: o => bool, ligada: o => bool, fazer: o => {} }],
+       *        vazio: 'texto', redesenhar: () => {} } */
+      function pg_tabela(box, cfg) {
+        box.innerHTML = '';
+        const marcadas = pg_cols(cfg.chave, cfg.todas, cfg.padrao);
+        const ativas = marcadas.map(k => cfg.todas.find(t => t[1] === k));
+        if (!cfg.linhas.length) {
+          box.innerHTML = `<div class="card vazio">${esc_pdf(cfg.vazio || 'Nada para mostrar.')}</div>`;
+          return;
+        }
+        let linhas = cfg.linhas.slice();
+        const ord = cfg.ordem;
+        if (ord.col) {
+          const val = o => cfg.valor(o, ord.col);
+          const vaz = x => x === '' || x === null || x === undefined || x === '-';
+          linhas.sort((a, b) => {
+            const x = val(a),
+              y = val(b);
+            if (vaz(x) || vaz(y)) return vaz(x) - vaz(y);
+            const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pt-BR', { numeric: true, sensitivity: 'base' });
+            return ord.dir * c;
+          });
+        }
+        const larg = ativas.map(c => c[2]).concat(cfg.acoes.length ? Math.max(70, 30 * cfg.acoes.length + 16) + 'px' : []);
+        box.style.setProperty('--orc_cols', larg.join(' '));
+        const cab = document.createElement('div');
+        cab.className = 'orc_cab';
+        const al = c => (c[3] === 'c' ? ' pg_c' : c[3] === 'd' ? ' pg_d' : '');
+        ativas.forEach(c => {
+          const [t, col] = c;
+          const sp = document.createElement('span');
+          sp.className = 'orc_cab_col c_' + col + al(c);
+          const txt = document.createElement('span');
+          txt.className = 'cab_txt';
+          txt.textContent = t;
+          sp.append(txt);
+          sp.setAttribute('role', 'button');
+          sp.tabIndex = 0;
+          sp.draggable = true;
+          sp.addEventListener('dragstart', ev => {
+            ev.dataTransfer.setData('text/plain', col);
+            ev.dataTransfer.effectAllowed = 'move';
+            sp.classList.add('arrastando');
+          });
+          sp.addEventListener('dragend', () => {
+            sp.classList.remove('arrastando');
+            cab.querySelectorAll('.alvo_esq, .alvo_dir').forEach(e => e.classList.remove('alvo_esq', 'alvo_dir'));
+          });
+          sp.addEventListener('dragover', ev => {
+            ev.preventDefault();
+            const r = sp.getBoundingClientRect();
+            cab.querySelectorAll('.alvo_esq, .alvo_dir').forEach(e => e.classList.remove('alvo_esq', 'alvo_dir'));
+            sp.classList.add(ev.clientX > r.left + r.width / 2 ? 'alvo_dir' : 'alvo_esq');
+          });
+          sp.addEventListener('drop', ev => {
+            ev.preventDefault();
+            const de = ev.dataTransfer.getData('text/plain');
+            if (!de || de === col) return cfg.redesenhar();
+            const r = sp.getBoundingClientRect(),
+              depois = ev.clientX > r.left + r.width / 2;
+            const l = pg_cols(cfg.chave, cfg.todas, cfg.padrao).filter(k => k !== de);
+            l.splice(l.indexOf(col) + (depois ? 1 : 0), 0, de);
+            armazenar.set(cfg.chave, JSON.stringify(l));
+            cfg.redesenhar();
+          });
+          const ordenar = () => {
+            if (ord.col !== col) (ord.col = col), (ord.dir = 1);
+            else if (ord.dir === 1) ord.dir = -1;
+            else (ord.col = ''), (ord.dir = 0);
+            cfg.redesenhar();
+          };
+          if (ord.col === col) {
+            sp.classList.add('ordenada');
+            const seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            seta.setAttribute('viewBox', '0 0 24 24');
+            seta.setAttribute('class', 'cab_seta');
+            seta.innerHTML = ord.dir === 1 ? '<path d="M12 19V5M6 11l6-6 6 6"></path>' : '<path d="M12 5v14M6 13l6 6 6-6"></path>';
+            sp.append(seta);
+            sp.title = ord.dir === 1 ? 'Em ordem crescente. Clique para inverter.' : 'Em ordem decrescente. Clique para tirar a ordem.';
+          } else sp.title = 'Clique para ordenar por ' + t.toLowerCase() + '. Arraste para mudar a coluna de lugar.';
+          sp.addEventListener('click', ordenar);
+          sp.addEventListener('keydown', ev => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), ordenar()));
+          cab.append(sp);
+        });
+        if (cfg.acoes.length) {
+          const op = document.createElement('span');
+          op.className = 'c_acoes';
+          op.textContent = 'Opções';
+          cab.append(op);
+        }
+        const frag = document.createDocumentFragment();
+        frag.append(cab);
+        linhas.forEach(o => {
+          const item = document.createElement('div');
+          item.className = 'orc_item ' + (cfg.classe ? cfg.classe(o) : '');
+          const linha = document.createElement('div');
+          linha.className = 'orc_linha';
+          ativas.forEach(c => {
+            let v = cfg.celula(o, c[1]);
+            let e;
+            if (v instanceof HTMLElement) e = v;
+            else {
+              e = document.createElement('span');
+              const t = v === null || v === undefined || String(v).trim() === '' ? '—' : String(v);
+              e.textContent = t;
+              e.title = t;
+            }
+            e.classList.add('c_' + c[1]);
+            (al(c).trim() ? al(c).trim().split(' ') : []).forEach(k => e.classList.add(k));
+            linha.append(e);
+          });
+          if (cfg.acoes.length) {
+            const ac = document.createElement('span');
+            ac.className = 'c_acoes orc_acoes';
+            cfg.acoes.forEach(a => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'orc_acao';
+              b.disabled = a.ok ? !a.ok(o) : false;
+              const lig = a.ligada ? a.ligada(o) : false;
+              if (lig) b.classList.add('ativa');
+              b.title = b.disabled ? a.rot + ' (em breve)' : lig && a.rot_ligada ? a.rot_ligada : a.rot;
+              b.setAttribute('aria-label', a.rot);
+              b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + a.d + '"></path></svg>';
+              if (!b.disabled)
+                b.addEventListener('click', ev => {
+                  ev.stopPropagation();
+                  a.fazer(o);
+                });
+              ac.append(b);
+            });
+            linha.append(ac);
+          }
+          item.append(linha);
+          frag.append(item);
+        });
+        box.append(frag);
+      }
+      const PG_ICO_EDITAR = 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4';
+      const PG_ICO_VER = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
+
       /* ---------- Materiais cadastrados (aba Base de dados de material) ---------- */
       const CHAVE_CM_LISTA = 'kw_materiais_v1';
       let cm_atual = null; // valores do cálculo atual, prontos para gravar
       let cm_edit = null; // { id, nome } quando está editando um material cadastrado
       let cm_lista = [];
       let cm_lista_carregando = false;
-      let cm_filtro = { tipo: '', material: '', busca: '' };
+      let cm_filtro = { tipo: null, material: null, busca: '' };
+      const cm_ordem = { col: '', dir: 0 };
       try {
         cm_lista = JSON.parse(armazenar.get(CHAVE_CM_LISTA) || '[]') || [];
       } catch (e) {
@@ -13643,7 +14043,7 @@
       async function cm_carregar_lista() {
         if (cm_lista_carregando) return;
         cm_lista_carregando = true;
-        $('#cm_lista_info').textContent = 'Atualizando…';
+        $('#cm_info').textContent = 'Atualizando…';
         try {
           if (!navigator.onLine) throw new Error('offline');
           const url = `${SCRIPT_URL}?acao=materiais&chave=${encodeURIComponent(CHAVE)}&t=${Date.now()}`;
@@ -13655,7 +14055,7 @@
         } catch (e) {
           cm_lista_carregando = false;
           cm_render_lista();
-          $('#cm_lista_info').textContent = 'Sem conexão com o banco de dados. Mostrando a última lista salva neste aparelho.';
+          $('#cm_info').textContent = 'Sem conexão com o banco de dados. Mostrando a última lista salva neste aparelho.';
         }
       }
       function cm_mostrar_lista(sim, destaque) {
@@ -13665,7 +14065,6 @@
         cm_salvar();
         $('#cm_layout').dataset.modo = cm.modo;
         document.querySelectorAll('[data-cm_modo]').forEach(b => b.classList.toggle('atual', b.dataset.cm_modo === cm.modo));
-        $('#cm_lista_aviso').classList.add('oculto');
         if (sim) {
           cm_render_lista();
           if (!destaque) cm_carregar_lista();
@@ -13685,42 +14084,85 @@
           .join(' · ');
       }
       const cm_item_txt = id => String(id == null ? '' : id).replace(/^MAT_0*(?=\d)/i, '');
+      const CM_COLS_TODAS = [
+        ['Item', 'id', '60px', 'c'],
+        ['Nome', 'nome', 'minmax(200px, 3fr)', ''],
+        ['Tipo de item', 'tipo', 'minmax(0, 1.2fr)', ''],
+        ['Tipo de material', 'material', 'minmax(0, 1.1fr)', ''],
+        ['Comprimento (mm)', 'comp_mm', '130px', 'c'],
+        ['Peso linear (kg/m)', 'peso_linear', '130px', 'c'],
+        ['Peso da peça (kg)', 'peso_peca', '130px', 'c'],
+        ['Pintura por metro (m²/m)', 'pint_m', '160px', 'c'],
+        ['Pintura da peça (m²)', 'pint_peca', '140px', 'c'],
+        ['Superfície da peça (m²)', 'sup_peca', '150px', 'c'],
+        ['Pinta por dentro', 'pinta_dentro', '120px', 'c'],
+        ['Data de cadastro', 'criado', '140px', 'c'],
+        ['Última alteração', 'alterado', '140px', 'c']
+      ];
+      const CM_COLS_PADRAO = ['id', 'nome', 'tipo', 'material', 'comp_mm', 'peso_peca', 'pint_peca'];
+      const CM_COLS_CHAVE = 'kw_pg_cols_mat_v1';
+      const cm_tipos_lista = () => [...new Set(cm_lista.map(o => String(o.tipo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const cm_mats_lista = () => [...new Set(cm_lista.map(o => String(o.material)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const cm_tem_filtro = () => !!cm_filtro.tipo || !!cm_filtro.material || !!cm_filtro.busca.trim();
       function cm_render_lista() {
-        const tipos = cm_lista.map(o => String(o.tipo)).filter(Boolean),
-          mats = cm_lista.map(o => String(o.material)).filter(Boolean);
-        if (cm_filtro.tipo && !tipos.includes(cm_filtro.tipo)) cm_filtro.tipo = '';
-        if (cm_filtro.material && !mats.includes(cm_filtro.material)) cm_filtro.material = '';
-        $('#cm_f_tipo').innerHTML = cm_opcoes(tipos, cm_filtro.tipo);
-        $('#cm_f_material').innerHTML = cm_opcoes(mats, cm_filtro.material);
+        const tipos = cm_tipos_lista(),
+          mats = cm_mats_lista();
+        pg_pintar_msel($('#cm_f_tipo'), cm_filtro.tipo, tipos, '(todos)');
+        pg_pintar_msel($('#cm_f_material'), cm_filtro.material, mats, '(todos)');
+        $('#cm_f_busca').classList.toggle('filtro_ativo', !!cm_filtro.busca.trim());
+        $('#btn_cm_f_limpar').disabled = !cm_tem_filtro();
         const busca = normalizar_txt(cm_filtro.busca);
         const l = cm_lista.filter(
           o =>
-            (!cm_filtro.tipo || String(o.tipo) === cm_filtro.tipo) &&
-            (!cm_filtro.material || String(o.material) === cm_filtro.material) &&
+            (!cm_filtro.tipo || cm_filtro.tipo.has(String(o.tipo))) &&
+            (!cm_filtro.material || cm_filtro.material.has(String(o.material))) &&
             (!busca || normalizar_txt(o.nome).includes(busca))
         );
-        if (!cm_lista_carregando) $('#cm_lista_info').textContent = cm_lista.length ? `${l.length} de ${cm_lista.length} materiais` : '';
-        const n = (v, c) => (v === '' || v === undefined || v === null ? '-' : cm_fmt(v, c));
-        const ic_editar =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-        if (!l.length) {
-          $('#cm_tabela').innerHTML = `<div class="cm_vazio">${
-            cm_lista.length ? 'Nenhum material com esses filtros.' : cm_lista_carregando ? 'Carregando materiais…' : 'Nenhum material cadastrado ainda.'
-          }</div>`;
-          return;
+        if (!cm_lista_carregando) {
+          const info = $('#cm_info');
+          info.textContent = '';
+          if (cm_lista.length) {
+            const b = document.createElement('span');
+            b.className = 'orc_destaque';
+            b.textContent = `${l.length} de ${cm_lista.length} materiais`;
+            info.append(b);
+          }
         }
-        $('#cm_tabela').innerHTML =
-          `<table class="cm_tabela"><thead><tr><th class="cen">Item</th><th>Nome</th><th>Tipo de item</th><th>Tipo de material</th>` +
-          `<th class="cen">Comprimento (mm)</th><th class="cen">Peso da peça (kg)</th><th class="cen">Pintura da peça (m²)</th><th></th></tr></thead><tbody>` +
-          l
-            .map(
-              o =>
-                `<tr${String(o.id) && String(o.id) === String(cm_lista_destaque) ? ' class="ativo"' : ''}><td class="cen cm_item">${esc_pdf(cm_item_txt(o.id))}</td><td class="nome">${esc_pdf(o.nome)}</td><td>${esc_pdf(o.tipo)}</td><td>${esc_pdf(o.material)}</td>` +
-                `<td class="cen">${n(o.comp_mm, 0)}</td><td class="cen">${n(o.peso_peca)}</td><td class="cen">${n(o.pint_peca, 3)}</td>` +
-                `<td class="cen"><button type="button" class="on_ic" data-cm_editar="${esc_pdf(o.id)}" title="Editar" aria-label="Editar ${esc_pdf(o.nome)}">${ic_editar}</button></td></tr>`
-            )
-            .join('') +
-          `</tbody></table>`;
+        const num = (v, c) => (v === '' || v === undefined || v === null || !isFinite(Number(v)) ? '' : cm_fmt(Number(v), c));
+        const NUM = { comp_mm: 0, peso_linear: 3, peso_peca: 2, pint_m: 3, pint_peca: 3, sup_peca: 3 };
+        pg_tabela($('#cm_tabela'), {
+          chave: CM_COLS_CHAVE,
+          todas: CM_COLS_TODAS,
+          padrao: CM_COLS_PADRAO,
+          ordem: cm_ordem,
+          linhas: l,
+          vazio: cm_lista.length ? 'Nenhum material com esses filtros.' : cm_lista_carregando ? 'Carregando materiais…' : 'Nenhum material cadastrado ainda.',
+          classe: o => (String(o.id) && String(o.id) === String(cm_lista_destaque) ? 'pg_novo' : ''),
+          celula: (o, c) => {
+            if (c === 'id') {
+              const e = document.createElement('span');
+              e.className = 'orc_id';
+              e.textContent = cm_item_txt(o.id);
+              return e;
+            }
+            if (c === 'nome') {
+              const e = document.createElement('span');
+              e.className = 'orc_desc';
+              e.textContent = o.nome;
+              e.title = o.nome;
+              return e;
+            }
+            if (c in NUM) return num(o[c] === '' && c === 'sup_peca' ? o.area_chapa || o.pint_peca : o[c], NUM[c]);
+            if (c === 'tipo' || c === 'material') return o[c];
+            const e = document.createElement('span');
+            e.className = 'orc_cinza';
+            e.textContent = String(o[c] || '').trim() || '—';
+            return e;
+          },
+          valor: (o, c) => (c in NUM || c === 'id' ? Number(c === 'id' ? cm_item_txt(o.id) : o[c]) || 0 : String(o[c] || '')),
+          acoes: [{ rot: 'Editar', d: PG_ICO_EDITAR, fazer: o => cm_editar(String(o.id)) }],
+          redesenhar: cm_render_lista
+        });
       }
       // carrega um material cadastrado na calculadora para editar
       function cm_editar(id) {
@@ -13735,7 +14177,11 @@
         $('#cm_resultado').addEventListener('click', ev => {
           const b = ev.target.closest('#btn_cm_cfg');
           if (b) cm_menu_cfg(b);
+          if (ev.target.closest('#btn_cm_dens')) cm_abrir_dens();
         });
+        $('#btn_cm_dens_fechar').addEventListener('click', () => $('#cm_dens_dlg').classList.add('oculto'));
+        $('#cm_dens_dlg').addEventListener('click', e => e.target.id === 'cm_dens_dlg' && $('#cm_dens_dlg').classList.add('oculto'));
+        document.addEventListener('keydown', e => e.key === 'Escape' && $('#cm_dens_dlg').classList.add('oculto'));
         // limpa medidas, comprimento e quantidade (sem perguntar); mantém tipo de item e material
         $('#btn_cm_limpar').addEventListener('click', () => {
           cm.v = {};
@@ -13766,29 +14212,81 @@
           cm_gravar();
         });
         document.addEventListener('keydown', e => e.key === 'Escape' && !$('#cm_dialogo').classList.contains('oculto') && cm_fechar_dialogo());
-        $('#cm_f_tipo').addEventListener('change', e => ((cm_filtro.tipo = e.target.value), cm_render_lista()));
-        $('#cm_f_material').addEventListener('change', e => ((cm_filtro.material = e.target.value), cm_render_lista()));
+        $('#cm_f_tipo').addEventListener('click', () =>
+          pg_msel($('#cm_f_tipo'), { ops: cm_tipos_lista(), get: () => cm_filtro.tipo, set: v => (cm_filtro.tipo = v), depois: cm_render_lista })
+        );
+        $('#cm_f_material').addEventListener('click', () =>
+          pg_msel($('#cm_f_material'), { ops: cm_mats_lista(), get: () => cm_filtro.material, set: v => (cm_filtro.material = v), depois: cm_render_lista })
+        );
         $('#cm_f_busca').addEventListener('input', e => ((cm_filtro.busca = e.target.value), cm_render_lista()));
-        $('#cm_tabela').addEventListener('click', e => {
-          const b = e.target.closest('[data-cm_editar]');
-          if (b) cm_editar(b.dataset.cm_editar);
+        $('#btn_cm_f_limpar').addEventListener('click', () => {
+          cm_filtro = { tipo: null, material: null, busca: '' };
+          $('#cm_f_busca').value = '';
+          cm_render_lista();
+        });
+        $('#btn_cm_cols').addEventListener('click', () => {
+          const p = $('#cm_colunas'),
+            abrir = p.classList.contains('oculto');
+          if (abrir) pg_painel_colunas($('#cm_colunas_grade'), CM_COLS_CHAVE, CM_COLS_TODAS, CM_COLS_PADRAO, cm_render_lista);
+          p.classList.toggle('oculto', !abrir);
+          $('#btn_cm_cols').setAttribute('aria-expanded', abrir);
+        });
+        $('#btn_cm_col_padrao').addEventListener('click', () => {
+          armazenar.set(CM_COLS_CHAVE, JSON.stringify(CM_COLS_PADRAO));
+          pg_painel_colunas($('#cm_colunas_grade'), CM_COLS_CHAVE, CM_COLS_TODAS, CM_COLS_PADRAO, cm_render_lista);
+          cm_render_lista();
         });
       })();
 
       /* ---------- Materiais por propostas: quantidade de uma linha da QQP em cada orçamento ---------- */
-      const CHAVE_CM_PROP = 'kw_cm_prop_v1';
-      let cm_prop = { cod: '', status: null };
+      const CHAVE_CM_PROP = 'kw_cm_prop_v2';
+      // filtros: linha da QQP, ID, descrição, área e status (null = todos; status padrão = todos menos Obsoleto)
+      let cm_prop = { cod: '', id: '', desc: '', area: null, status: 'padrao' };
       try {
         Object.assign(cm_prop, JSON.parse(armazenar.get(CHAVE_CM_PROP) || '{}'));
       } catch (e) {}
-      const cm_prop_salvar = () => armazenar.set(CHAVE_CM_PROP, JSON.stringify(cm_prop));
+      const cm_prop_set = v => (Array.isArray(v) ? new Set(v) : v);
+      cm_prop.area = cm_prop_set(cm_prop.area);
+      if (cm_prop.status !== 'padrao') cm_prop.status = cm_prop_set(cm_prop.status);
+      const cm_prop_salvar = () =>
+        armazenar.set(
+          CHAVE_CM_PROP,
+          JSON.stringify(Object.assign({}, cm_prop, { area: cm_prop.area ? [...cm_prop.area] : null, status: cm_prop.status instanceof Set ? [...cm_prop.status] : cm_prop.status }))
+        );
+      const cm_prop_ordem = { col: '', dir: 0 };
       let cm_prop_buscando = false;
+      const CM_PROP_COLS = () => {
+        const q = cm_prop.cod ? on_qqp_de(cm_prop.cod) : null;
+        return [
+          ['ID', 'id', 'minmax(185px, 1.3fr)', ''],
+          ['Versão', 'versao', '64px', 'c'],
+          ['Título da atividade', 'descricao', 'minmax(0, 3fr)', ''],
+          ['Área', 'setor', 'minmax(0, 1.1fr)', ''],
+          ['Centro de custo', 'centro_custo', 'minmax(0, 0.9fr)', ''],
+          ['Tipo de serviço', 'tipo_servico', 'minmax(0, 0.9fr)', ''],
+          ['Status', 'status', 'minmax(0, 1.3fr)', ''],
+          ['Quantidade' + (q && q.unidade ? ' (' + q.unidade + ')' : ''), 'qtd', '140px', 'c'],
+          ['Valor do orçamento', 'valor', '130px', 'd']
+        ];
+      };
+      const CM_PROP_PADRAO = ['id', 'descricao', 'setor', 'status', 'qtd'];
+      const CM_PROP_CHAVE_COLS = 'kw_pg_cols_prop_v1';
+      const cm_prop_lista = () => {
+        const g = orc_guardados();
+        return (g && g.lista) || [];
+      };
+      const cm_prop_ops = campo => [...new Set(cm_prop_lista().map(o => String(o[campo] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+      const cm_prop_status_padrao = () => new Set(cm_prop_ops('status').filter(x => normalizar_txt(x) !== 'obsoleto'));
+      const cm_prop_status_sel = () => (cm_prop.status === 'padrao' ? cm_prop_status_padrao() : cm_prop.status);
+      const cm_prop_filtrado = () => !!cm_prop.id.trim() || !!cm_prop.desc.trim() || !!cm_prop.area || cm_prop.status !== 'padrao';
       function cm_mostrar_prop() {
         cm_sair_cad();
         cm.modo = 'prop';
         cm_salvar();
         $('#cm_layout').dataset.modo = 'prop';
         document.querySelectorAll('[data-cm_modo]').forEach(b => b.classList.toggle('atual', b.dataset.cm_modo === 'prop'));
+        $('#cm_prop_f_id').value = cm_prop.id;
+        $('#cm_prop_f_desc').value = cm_prop.desc;
         cm_render_prop();
         on_carregar_qqp().then(() => tela_atual === 'matLista' && cm.modo === 'prop' && cm_render_prop());
         const g = orc_guardados();
@@ -13797,91 +14295,229 @@
       async function cm_prop_atualizar() {
         if (cm_prop_buscando) return;
         cm_prop_buscando = true;
+        $('#btn_cm_prop_atualizar').disabled = true;
+        $('#btn_cm_prop_atualizar').textContent = 'Atualizando…';
         cm_render_prop();
         try {
           await buscar_orcamentos(true);
         } finally {
           cm_prop_buscando = false;
+          $('#btn_cm_prop_atualizar').disabled = false;
+          $('#btn_cm_prop_atualizar').textContent = 'Atualizar';
           if (tela_atual === 'matLista' && cm.modo === 'prop') cm_render_prop();
         }
       }
+      const cm_prop_cod_txt = () => {
+        if (!cm_prop.cod) return '';
+        const q = on_qqp_de(cm_prop.cod);
+        return cm_prop.cod + (q ? ' · ' + q.descricao : '');
+      };
       function cm_render_prop() {
         const g = orc_guardados();
-        const L = (g && g.lista) || [];
-        const desc = (g && g.desc) || {};
+        const L = cm_prop_lista();
+        const inp = $('#cm_prop_qqp');
+        if (document.activeElement !== inp) inp.value = cm_prop_cod_txt();
+        inp.classList.toggle('filtro_ativo', !!cm_prop.cod);
+        ['cm_prop_f_id', 'cm_prop_f_desc'].forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value.trim()));
+        const st_sel = cm_prop_status_sel();
+        pg_pintar_msel($('#cm_prop_f_area'), cm_prop.area, cm_prop_ops('setor'), '(todos)');
+        pg_pintar_msel($('#cm_prop_f_status'), st_sel, cm_prop_ops('status'), '(todos)');
+        $('#btn_cm_prop_limpar').disabled = !cm_prop_filtrado();
         const info = $('#cm_prop_info');
-        // linhas da QQP que aparecem em algum orçamento
-        const cods = new Set();
-        L.forEach(o => o.qqp && Object.keys(o.qqp).forEach(c => cods.add(c)));
-        const lista_cod = [...cods].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
-        const q_de = c => on_qqp.mapa[on_cod_chave(c)] || null;
-        $('#cm_prop_qqp').innerHTML =
-          `<option value="">Escolha a linha da QQP</option>` +
-          lista_cod
-            .map(c => {
-              const q = q_de(c);
-              return `<option value="${esc_pdf(c)}"${c === cm_prop.cod ? ' selected' : ''}>${esc_pdf(c)}${q ? ' · ' + esc_pdf(q.descricao) + ' (' + esc_pdf(q.unidade) + ')' : ''}</option>`;
-            })
-            .join('');
-        // status: na ordem da aba Dados; por padrão todos menos Obsoleto
-        const st_lista = [...new Set([...Object.keys(desc), ...L.map(o => o.status).filter(Boolean)])];
-        if (!Array.isArray(cm_prop.status) && st_lista.length) cm_prop.status = st_lista.filter(x => normalizar_txt(x) !== 'obsoleto');
-        const st_sel = cm_prop.status || [];
-        $('#cm_prop_status').innerHTML = st_lista
-          .map(x => `<button type="button" data-st="${esc_pdf(x)}" class="${st_sel.includes(x) ? 'atual' : ''}" title="${esc_pdf(desc[x] || '')}">${esc_pdf(x)}</button>`)
-          .join('');
-        const tab = $('#cm_prop_tabela');
+        info.textContent = '';
+        const dest = (txt, forte) => {
+          const e = document.createElement(forte ? 'b' : 'span');
+          e.className = 'orc_destaque';
+          e.textContent = txt;
+          return e;
+        };
+        const box = $('#cm_prop_tabela');
+        const msg = t => (box.innerHTML = `<div class="card vazio">${t}</div>`);
         if (!L.length) {
           info.textContent = cm_prop_buscando ? 'Buscando os orçamentos…' : '';
-          tab.innerHTML = `<div class="cm_vazio">${cm_prop_buscando ? 'Buscando os orçamentos…' : 'Nenhum orçamento encontrado. Toque em atualizar com internet.'}</div>`;
-          return;
+          return msg(cm_prop_buscando ? 'Buscando os orçamentos…' : 'Nenhum orçamento encontrado. Toque em Atualizar com internet.');
         }
-        if (!lista_cod.length) {
-          info.textContent = cm_prop_buscando ? 'Atualizando…' : '';
-          tab.innerHTML = `<div class="cm_vazio">${cm_prop_buscando ? 'Atualizando os orçamentos…' : 'As quantidades por linha da QQP ainda não vieram do banco de dados. Toque em atualizar.'}</div>`;
-          return;
-        }
+        if (!L.some(o => o.qqp)) return msg(cm_prop_buscando ? 'Atualizando os orçamentos…' : 'As quantidades por linha da QQP ainda não vieram do banco de dados. Toque em Atualizar.');
         if (!cm_prop.cod) {
-          info.textContent = `${L.length} orçamentos${cm_prop_buscando ? ' · atualizando…' : ''}`;
-          tab.innerHTML = `<div class="cm_vazio">Escolha a linha da QQP para ver os orçamentos que a usam.</div>`;
-          return;
+          info.append(dest(L.length + ' orçamento(s)'), ' no banco de dados');
+          return msg('Escolha a linha da QQP para ver os orçamentos que a usam.');
         }
-        const q = q_de(cm_prop.cod);
+        const fid = sem_acento(cm_prop.id),
+          fdesc = sem_acento(cm_prop.desc);
+        const rows = L.filter(
+          o =>
+            o.qqp &&
+            Number(o.qqp[cm_prop.cod]) > 0 &&
+            st_sel.has(String(o.status || '').trim()) &&
+            (!cm_prop.area || cm_prop.area.has(String(o.setor || '').trim())) &&
+            (!fid || sem_acento(o.id).includes(fid)) &&
+            (!fdesc || sem_acento(o.descricao).includes(fdesc))
+        ).reverse(); // mais recentes primeiro, como em Orçamentos feitos
+        const q = on_qqp_de(cm_prop.cod);
         const un = q ? q.unidade : '';
-        const rows = L.filter(o => st_sel.includes(o.status) && o.qqp && Number(o.qqp[cm_prop.cod]) > 0);
         const n2 = x => (Number(x) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        info.textContent = `${rows.length} ${rows.length === 1 ? 'orçamento' : 'orçamentos'} com a linha ${cm_prop.cod}${cm_prop_buscando ? ' · atualizando…' : ''}`;
-        if (!rows.length) {
-          tab.innerHTML = `<div class="cm_vazio">Nenhum orçamento com a linha ${esc_pdf(cm_prop.cod)} nos status escolhidos.</div>`;
-          return;
-        }
         const total = rows.reduce((s, o) => s + Number(o.qqp[cm_prop.cod]), 0);
-        tab.innerHTML =
-          `<table class="cm_tabela"><thead><tr><th>Id do orçamento</th><th>Título da atividade</th><th>Status</th><th class="cen">Quantidade${un ? ' (' + esc_pdf(un) + ')' : ''}</th></tr></thead><tbody>` +
-          rows
-            .map(o => `<tr><td class="nome">${esc_pdf(o.id)}</td><td>${esc_pdf(o.descricao)}</td><td>${esc_pdf(o.status)}</td><td class="cen">${n2(o.qqp[cm_prop.cod])}</td></tr>`)
-            .join('') +
-          `</tbody><tfoot><tr><td colspan="3">Total</td><td class="cen">${n2(total)}</td></tr></tfoot></table>`;
+        info.append(dest(rows.length + ' orçamento(s)'), ' com a linha ' + cm_prop.cod + ' · total ', dest(n2(total) + (un ? ' ' + un : ''), true));
+        if (g && g.em) info.append(' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        pg_tabela(box, {
+          chave: CM_PROP_CHAVE_COLS,
+          todas: CM_PROP_COLS(),
+          padrao: CM_PROP_PADRAO,
+          ordem: cm_prop_ordem,
+          linhas: rows,
+          vazio: `Nenhum orçamento com a linha ${cm_prop.cod} nesses filtros.`,
+          classe: o => classe_status(o.status) + (orc_visual_id === o.id ? ' visualizando' : ''),
+          celula: (o, c) => {
+            const t = String(o[c] == null ? '' : o[c]).trim();
+            const el = (cls, txt) => {
+              const e = document.createElement('span');
+              e.className = cls;
+              e.textContent = txt;
+              e.title = txt;
+              return e;
+            };
+            if (c === 'id') return el('orc_id', o.id);
+            if (c === 'versao') return el('orc_v', 'V.' + (o.versao || '1'));
+            if (c === 'descricao') return el('orc_desc', t && t !== '-' ? t : '—');
+            if (c === 'status') return el('orc_st ' + classe_status(o.status), t && t !== '-' ? t : 'Sem status');
+            if (c === 'qtd') return el('pg_num', n2(o.qqp[cm_prop.cod]));
+            if (c === 'valor') return el('orc_valor', /\d/.test(t) ? reais(valor_num(t)) : '—');
+            if (c === 'setor') return t && t !== '-' ? t : '—';
+            return el('orc_cinza', t && t !== '-' ? t : '—');
+          },
+          valor: (o, c) => (c === 'qtd' ? Number(o.qqp[cm_prop.cod]) : c === 'valor' ? valor_num(o.valor) : String(o[c] || '')),
+          acoes: [
+            {
+              rot: 'Visualizar orçamento',
+              rot_ligada: 'Fechar visualização',
+              d: PG_ICO_VER,
+              ligada: o => orc_visual_id === o.id,
+              fazer: o => {
+                abrir_visual_orc(o, 'pdf');
+                cm_render_prop();
+              }
+            }
+          ],
+          redesenhar: cm_render_prop
+        });
+      }
+      // busca da linha da QQP: mesma lista do bloco do Novo orçamento
+      let cm_prop_sug = null,
+        cm_prop_res = [],
+        cm_prop_ativo = 0;
+      function cm_prop_mostrar_sug() {
+        const inp = $('#cm_prop_qqp');
+        if (!cm_prop_sug) {
+          cm_prop_sug = document.createElement('div');
+          cm_prop_sug.className = 'on_sug oculto';
+          document.body.append(cm_prop_sug);
+          cm_prop_sug.addEventListener('pointerdown', ev => ev.preventDefault());
+          cm_prop_sug.addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-i]');
+            if (b) cm_prop_escolher(cm_prop_res[+b.dataset.i]);
+          });
+        }
+        const txt = inp.value === cm_prop_cod_txt() ? '' : inp.value;
+        cm_prop_res = on_buscar_qqp(txt);
+        cm_prop_ativo = 0;
+        const usadas = new Set();
+        cm_prop_lista().forEach(o => o.qqp && Object.keys(o.qqp).forEach(c => usadas.add(c)));
+        if (!on_qqp.carregada) cm_prop_sug.innerHTML = `<div class="on_sug_msg">${on_qqp.erro || 'Carregando as linhas da QQP…'}</div>`;
+        else if (!cm_prop_res.length) cm_prop_sug.innerHTML = '<div class="on_sug_msg">Nenhuma linha da QQP encontrada.</div>';
+        else
+          cm_prop_sug.innerHTML = cm_prop_res
+            .map(
+              (q, i) =>
+                `<button type="button" data-i="${i}" class="${i === 0 ? 'ativo' : ''}${usadas.has(on_cod_chave(q.cod)) ? '' : ' fora'}"><span class="on_sug_cod">${esc_pdf(q.cod)}</span><span class="on_sug_txt"><span>${esc_pdf(q.descricao)}</span><small>${esc_pdf(q.unidade)} · ${on_rs(q.preco)}${
+                  q.area ? ' · ' + esc_pdf(q.area.charAt(0) + q.area.slice(1).toLowerCase()) : ''
+                }${usadas.has(on_cod_chave(q.cod)) ? '' : ' · em nenhum orçamento'}</small></span></button>`
+            )
+            .join('');
+        const r = inp.getBoundingClientRect();
+        const w = Math.max(r.width, Math.min(520, window.innerWidth - 16));
+        cm_prop_sug.style.width = w + 'px';
+        cm_prop_sug.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+        cm_prop_sug.style.bottom = '';
+        cm_prop_sug.style.top = r.bottom + 4 + 'px';
+        cm_prop_sug.style.maxHeight = Math.min(320, window.innerHeight - r.bottom - 12) + 'px';
+        cm_prop_sug.classList.remove('oculto');
+      }
+      const cm_prop_fechar_sug = () => cm_prop_sug && cm_prop_sug.classList.add('oculto');
+      function cm_prop_escolher(q) {
+        cm_prop_fechar_sug();
+        if (!q) return;
+        cm_prop.cod = on_cod_chave(q.cod);
+        cm_prop_salvar();
+        $('#cm_prop_qqp').value = cm_prop_cod_txt();
+        $('#cm_prop_qqp').blur();
+        cm_render_prop();
       }
       (() => {
-        $('#cm_prop_qqp').addEventListener('change', e => {
-          cm_prop.cod = e.target.value;
+        const inp = $('#cm_prop_qqp');
+        inp.addEventListener('focus', () => {
+          inp.select();
+          cm_prop_mostrar_sug();
+        });
+        inp.addEventListener('input', () => {
+          if (!inp.value.trim()) {
+            cm_prop.cod = '';
+            cm_prop_salvar();
+            cm_render_prop();
+          }
+          cm_prop_mostrar_sug();
+        });
+        inp.addEventListener('blur', () => {
+          setTimeout(cm_prop_fechar_sug, 120);
+          inp.value = cm_prop_cod_txt();
+        });
+        inp.addEventListener('keydown', ev => {
+          if (!cm_prop_sug || cm_prop_sug.classList.contains('oculto')) return;
+          const bs = cm_prop_sug.querySelectorAll('button[data-i]');
+          if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            if (!bs.length) return;
+            cm_prop_ativo = (cm_prop_ativo + (ev.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length;
+            bs.forEach((b, i) => b.classList.toggle('ativo', i === cm_prop_ativo));
+            bs[cm_prop_ativo].scrollIntoView({ block: 'nearest' });
+          } else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            cm_prop_escolher(cm_prop_res[cm_prop_ativo]);
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            cm_prop_fechar_sug();
+            inp.blur();
+          }
+        });
+        $('#cm_prop_f_id').addEventListener('input', e => ((cm_prop.id = e.target.value), cm_prop_salvar(), cm_render_prop()));
+        $('#cm_prop_f_desc').addEventListener('input', e => ((cm_prop.desc = e.target.value), cm_prop_salvar(), cm_render_prop()));
+        $('#cm_prop_f_area').addEventListener('click', () =>
+          pg_msel($('#cm_prop_f_area'), { ops: cm_prop_ops('setor'), get: () => cm_prop.area, set: v => (cm_prop.area = v), depois: () => (cm_prop_salvar(), cm_render_prop()) })
+        );
+        $('#cm_prop_f_status').addEventListener('click', () =>
+          pg_msel($('#cm_prop_f_status'), {
+            ops: cm_prop_ops('status'),
+            get: () => cm_prop_status_sel(),
+            set: v => (cm_prop.status = v || new Set(cm_prop_ops('status'))),
+            depois: () => (cm_prop_salvar(), cm_render_prop())
+          })
+        );
+        $('#btn_cm_prop_limpar').addEventListener('click', () => {
+          Object.assign(cm_prop, { id: '', desc: '', area: null, status: 'padrao' });
+          $('#cm_prop_f_id').value = '';
+          $('#cm_prop_f_desc').value = '';
           cm_prop_salvar();
           cm_render_prop();
         });
-        $('#cm_prop_status').addEventListener('click', e => {
-          const b = e.target.closest('[data-st]');
-          if (!b) return;
-          const x = b.dataset.st;
-          const at = cm_prop.status || [];
-          cm_prop.status = at.includes(x) ? at.filter(y => y !== x) : at.concat(x);
-          cm_prop_salvar();
-          cm_render_prop();
+        $('#btn_cm_prop_cols').addEventListener('click', () => {
+          const p = $('#cm_prop_colunas'),
+            abrir = p.classList.contains('oculto');
+          if (abrir) pg_painel_colunas($('#cm_prop_colunas_grade'), CM_PROP_CHAVE_COLS, CM_PROP_COLS(), CM_PROP_PADRAO, cm_render_prop);
+          p.classList.toggle('oculto', !abrir);
+          $('#btn_cm_prop_cols').setAttribute('aria-expanded', abrir);
         });
-        $('#btn_cm_prop_todos').addEventListener('click', () => {
-          const g = orc_guardados();
-          cm_prop.status = [...new Set([...Object.keys((g && g.desc) || {}), ...((g && g.lista) || []).map(o => o.status).filter(Boolean)])];
-          cm_prop_salvar();
+        $('#btn_cm_prop_col_padrao').addEventListener('click', () => {
+          armazenar.set(CM_PROP_CHAVE_COLS, JSON.stringify(CM_PROP_PADRAO));
+          pg_painel_colunas($('#cm_prop_colunas_grade'), CM_PROP_CHAVE_COLS, CM_PROP_COLS(), CM_PROP_PADRAO, cm_render_prop);
           cm_render_prop();
         });
         $('#btn_cm_prop_atualizar').addEventListener('click', cm_prop_atualizar);
