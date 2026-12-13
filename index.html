@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.25.2</title>
+    <title>Gerência de campo | PHCode - 5.25.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8454,7 +8454,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -9223,6 +9223,81 @@
         });
       }
 
+      /* Grava a localização (GPS) e a data em que a foto foi tirada dentro do JPEG reduzido (EXIF),
+       * para a foto guardada no banco de dados continuar com as coordenadas. */
+      function jpeg_com_gps(data_url, g) {
+        const bin = atob(data_url.split(',')[1]);
+        const jpg = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+        if (jpg[0] !== 0xff || jpg[1] !== 0xd8) return data_url;
+        const lat = Number(g.lat),
+          lng = Number(g.lng);
+        if (!isFinite(lat) || !isFinite(lng)) return data_url;
+        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(String(g.tirada_em || ''));
+        const quando = m ? `${m[1]}:${m[2]}:${m[3]} ${m[4]}:${m[5]}:${m[6]}` : '';
+        // TIFF little-endian
+        const t = [];
+        const u16 = v => t.push(v & 255, (v >> 8) & 255);
+        const u32 = v => t.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255);
+        const dms = v => {
+          v = Math.abs(v);
+          const d = Math.floor(v),
+            mi = Math.floor((v - d) * 60),
+            s = Math.round(((v - d) * 60 - mi) * 60 * 10000);
+          return [d, 1, mi, 1, s, 10000];
+        };
+        const n0 = 3,
+          ifd0 = 8,
+          ifd0_fim = ifd0 + 2 + n0 * 12 + 4;
+        const ne = quando ? 1 : 0,
+          exif = ifd0_fim,
+          exif_dados = exif + 2 + ne * 12 + 4,
+          exif_fim = exif_dados + (quando ? 20 : 0);
+        const ng = 5,
+          gps = exif_fim,
+          gps_dados = gps + 2 + ng * 12 + 4;
+        // cabeçalho
+        t.push(0x49, 0x49, 0x2a, 0x00);
+        u32(ifd0);
+        // IFD0: orientação normal (a foto reduzida já está na posição certa), Exif, GPS
+        u16(n0);
+        u16(0x0112), u16(3), u32(1), u16(1), u16(0);
+        u16(0x8769), u16(4), u32(1), u32(exif);
+        u16(0x8825), u16(4), u32(1), u32(gps);
+        u32(0);
+        // Exif: data em que foi tirada
+        u16(ne);
+        if (quando) u16(0x9003), u16(2), u32(20), u32(exif_dados);
+        u32(0);
+        if (quando) {
+          for (let i = 0; i < 19; i++) t.push(quando.charCodeAt(i));
+          t.push(0);
+        }
+        // GPS
+        u16(ng);
+        u16(0x0000), u16(1), u32(4), t.push(2, 3, 0, 0);
+        u16(0x0001), u16(2), u32(2), t.push(lat < 0 ? 0x53 : 0x4e, 0, 0, 0);
+        u16(0x0002), u16(5), u32(3), u32(gps_dados);
+        u16(0x0003), u16(2), u32(2), t.push(lng < 0 ? 0x57 : 0x45, 0, 0, 0);
+        u16(0x0004), u16(5), u32(3), u32(gps_dados + 24);
+        u32(0);
+        dms(lat).concat(dms(lng)).forEach(u32);
+        const corpo = [0x45, 0x78, 0x69, 0x66, 0, 0].concat(t);
+        const app1 = [0xff, 0xe1, ((corpo.length + 2) >> 8) & 255, (corpo.length + 2) & 255].concat(corpo);
+        // entra depois do APP0 (JFIF), se houver; tira um APP1 antigo, se houver
+        let pos = 2;
+        if (jpg[2] === 0xff && jpg[3] === 0xe0) pos = 4 + ((jpg[4] << 8) | jpg[5]);
+        let resto = pos;
+        if (jpg[resto] === 0xff && jpg[resto + 1] === 0xe1) resto += 2 + ((jpg[resto + 2] << 8) | jpg[resto + 3]);
+        const out = new Uint8Array(pos + app1.length + jpg.length - resto);
+        out.set(jpg.subarray(0, pos), 0);
+        out.set(app1, pos);
+        out.set(jpg.subarray(resto), pos + app1.length);
+        let s = '';
+        for (let i = 0; i < out.length; i += 32768) s += String.fromCharCode.apply(null, out.subarray(i, i + 32768));
+        return 'data:image/jpeg;base64,' + btoa(s);
+      }
+
       async function adicionar_fotos(tipo, files) {
         const livres = LIMITES[tipo] - fotos[tipo].length - processando[tipo];
         let lista = [...files].filter(
@@ -9242,9 +9317,15 @@
             try {
               geo = await ler_geo_arquivo(f);
             } catch (e) {}
-            const u = await comprimir(f);
+            let u = await comprimir(f);
+            // a redução da foto apaga os dados do arquivo: se a original tinha localização, ela é gravada de volta na foto reduzida
+            if (tem_geo(geo)) {
+              try {
+                u = jpeg_com_gps(u, geo);
+              } catch (e) {}
+              guardar_geo_rdo(u, geo);
+            }
             fotos[tipo].push(u);
-            if (tem_geo(geo)) guardar_geo_rdo(u, geo);
           } catch (e) {
             falhas.push(f.name);
           }
