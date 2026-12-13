@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.7.0</title>
+    <title>Gerência de campo | PHCode - 5.7.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2795,8 +2795,149 @@
       /* ===== Novo orçamento ===== */
       @media (min-width: 900px) {
         body.tela_on_ativa.tela_larga_ativa .wrap {
-          max-width: 1180px;
+          max-width: 1920px;
         }
+      }
+      .on_layout {
+        display: flex;
+        flex-direction: column;
+      }
+      /* Tela larga: Dados (1/4) · Descrição detalhada (2/4) · Resumo (1/4) */
+      @media (min-width: 1100px) {
+        .on_layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+          gap: 16px;
+          align-items: start;
+        }
+        .on_layout > .card {
+          margin-bottom: 0;
+        }
+        .on_col_dados,
+        .on_resumo {
+          position: sticky;
+          top: 64px;
+          max-height: calc(100vh - 76px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        .on_layout .on_grade {
+          grid-template-columns: 1fr;
+        }
+        .on_resumo .on_total_barra {
+          position: static;
+        }
+      }
+      /* Resumo: sem fundo */
+      .on_resumo {
+        padding: 4px 6px 12px;
+        color: var(--texto);
+      }
+      .on_res_rot {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cor);
+      }
+      .on_res_cod {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--titulo);
+        margin-top: 2px;
+        word-break: break-all;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .on_res_nota {
+        font-size: 12px;
+        color: var(--sub);
+        margin-bottom: 14px;
+      }
+      .on_res_sec {
+        border-top: 1px solid var(--borda);
+        padding: 12px 0;
+      }
+      .on_res_local {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--titulo);
+      }
+      .on_res_local.vazio {
+        color: var(--sub);
+        font-weight: 600;
+      }
+      .on_res_lin {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .on_res_lin b {
+        color: var(--titulo);
+      }
+      .on_res_bloco {
+        margin-top: 10px;
+      }
+      .on_res_bloco:first-child {
+        margin-top: 0;
+      }
+      .on_res_bloco_cab {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--titulo);
+        padding-bottom: 4px;
+      }
+      .on_res_bloco_cab i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: 0;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+      }
+      .on_res_linha {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 2px 8px;
+        font-size: 13px;
+        padding: 4px 0;
+        border-bottom: 1px dashed var(--borda);
+      }
+      .on_res_linha:last-child {
+        border-bottom: 0;
+      }
+      .on_res_linha .n {
+        font-weight: 800;
+        color: var(--cor);
+      }
+      .on_res_linha .d {
+        color: var(--titulo);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .on_res_linha .v {
+        font-weight: 700;
+        color: var(--titulo);
+        white-space: nowrap;
+      }
+      .on_res_linha .q {
+        grid-column: 2 / 4;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .on_res_cont {
+        font-size: 12px;
+        color: var(--sub);
+        margin-bottom: 10px;
+      }
+      input.on_erro {
+        border-color: var(--erro) !important;
+        outline-color: var(--erro) !important;
+        background: #fff3f3 !important;
       }
       .on_card {
         padding: 16px;
@@ -2828,7 +2969,14 @@
         gap: 4px;
         min-width: 0;
       }
-      .on_campo > span {
+      .on_campo > label {
+        display: block;
+      }
+      .on_campo .sugestoes {
+        margin-top: 6px;
+      }
+      .on_campo > span,
+      .on_campo > label > span {
         font-size: 13px;
         font-weight: 700;
         color: var(--sub);
@@ -2950,6 +3098,8 @@
         border-radius: 8px;
         padding: 6px 8px;
         min-height: 0 !important;
+        height: 30px;
+        padding: 3px 8px !important;
       }
       .on_bloco_titulo:hover,
       .on_bloco_titulo:focus {
@@ -3123,16 +3273,16 @@
         padding: 7px 9px !important;
       }
       .on_item_campo.desc {
-        flex: 1 1 240px;
+        flex: 1 1 180px;
       }
       .on_item_campo.num {
-        flex: 0 0 104px;
+        flex: 0 0 90px;
       }
       .on_item_campo.num input {
         text-align: right;
       }
       .on_item_tot {
-        flex: 0 0 110px;
+        flex: 0 0 92px;
         text-align: right;
         font-size: 12px;
         color: var(--sub);
@@ -5896,21 +6046,34 @@
           <span>Recuperamos o orçamento que você estava montando neste aparelho.</span>
           <button type="button" id="btn_on_descartar">Começar outro</button>
         </div>
-        <div class="card on_card">
+        <div class="on_layout">
+        <div class="card on_card on_col_dados">
           <div class="on_tit">Dados do orçamento</div>
           <div class="on_grade">
             <label class="on_campo on_largo"><span>Local</span><input type="text" id="on_local" data-dado="local" placeholder="Título do orçamento" /></label>
             <label class="on_campo on_largo"><span>Serviço</span><input type="text" id="on_servico" data-dado="servico" /></label>
             <label class="on_campo on_largo"><span>Observações</span><textarea id="on_obs" data-dado="obs" rows="2"></textarea></label>
-            <label class="on_campo"><span>Área/Local</span><input type="text" id="on_area" data-dado="area" list="on_lista_areas" /></label>
-            <label class="on_campo"><span>Solicitante</span><input type="text" id="on_solicitante" data-dado="solicitante" list="on_lista_solic" /></label>
+            <div class="on_campo">
+              <label for="on_area"><span>Área/Local</span></label>
+              <input type="text" id="on_area" data-dado="area" data-sug="areas" />
+              <div class="sugestoes oculto" data-sug-de="on_area">
+                <div class="sug_tit">Já usadas nos orçamentos. Toque para escolher:</div>
+                <div class="sug_lista"></div>
+              </div>
+            </div>
+            <div class="on_campo">
+              <label for="on_solicitante"><span>Solicitante</span></label>
+              <input type="text" id="on_solicitante" data-dado="solicitante" data-sug="solicitantes" />
+              <div class="sugestoes oculto" data-sug-de="on_solicitante">
+                <div class="sug_tit">Já usados nos orçamentos. Toque para escolher:</div>
+                <div class="sug_lista"></div>
+              </div>
+            </div>
             <label class="on_campo"><span>Data da visita</span><input type="date" id="on_visita" data-dado="visita" /></label>
             <label class="on_campo"><span>Data de envio</span><input type="date" id="on_envio" data-dado="envio" /></label>
           </div>
-          <datalist id="on_lista_areas"></datalist>
-          <datalist id="on_lista_solic"></datalist>
         </div>
-        <div class="card on_card">
+        <div class="card on_card on_col_desc">
           <div class="on_desc_topo">
             <div class="on_tit">Descrição detalhada</div>
             <div class="on_acoes_topo">
@@ -5921,13 +6084,21 @@
           </div>
           <p class="on_ajuda">
             Em cada linha, digite o número da linha da QQP ou parte da descrição (ex.: JAT) e escolha na lista. Arraste pelas
-            duas barrinhas para mudar a ordem; segurando Ctrl ao arrastar, você solta uma cópia.
+            duas barrinhas para mudar a ordem; segurando Ctrl ao arrastar, você solta uma cópia. Nas quantidades você pode
+            usar fórmulas, como no Excel: <b>=34*2</b> ou <b>=8*(3,14*2)</b>.
           </p>
           <div id="on_blocos" data-lista="blocos"></div>
         </div>
-        <div class="on_total_barra">
-          <span>Total do orçamento</span>
-          <strong id="on_total">R$ 0,00</strong>
+        <aside class="on_resumo" id="on_resumo">
+          <div class="on_res_rot">Código do orçamento</div>
+          <div class="on_res_cod" id="on_codigo">—</div>
+          <div class="on_res_nota" id="on_codigo_nota">Buscando o próximo número livre…</div>
+          <div id="on_resumo_corpo"></div>
+          <div class="on_total_barra">
+            <span>Total do orçamento</span>
+            <strong id="on_total">R$ 0,00</strong>
+          </div>
+        </aside>
         </div>
       </div>
 
@@ -6194,7 +6365,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.7.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10773,10 +10944,66 @@
       const on_linha_nova = () => ({ id: on_id(), cod: '', aberto: 1, itens: [] });
       const ALCA_SVG =
         '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-      // número digitado: aceita 1.234,5 e 1234.5
+      /* Fórmula como no Excel: "=34*2", "=8*(3,14*2)". Vírgula ou ponto como decimal; x ou × também multiplicam;
+       * ^ potência e % por cento. Lança erro se não for uma conta válida. */
+      function on_formula(t) {
+        const s = String(t).trim().replace(/^=/, '').replace(/\s+/g, '').replace(/[x×X]/g, '*').replace(/÷/g, '/').replace(/,/g, '.');
+        let i = 0;
+        const num = () => {
+          const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+          if (!m) throw new Error('conta inválida');
+          i += m[0].length;
+          return parseFloat(m[0]);
+        };
+        const fator = () => {
+          if (s[i] === '-') return i++, -fator();
+          if (s[i] === '+') return i++, fator();
+          let v;
+          if (s[i] === '(') {
+            i++;
+            v = soma();
+            if (s[i] !== ')') throw new Error('parêntese aberto');
+            i++;
+          } else v = num();
+          if (s[i] === '%') i++, (v /= 100);
+          if (s[i] === '^') i++, (v = Math.pow(v, fator()));
+          return v;
+        };
+        const termo = () => {
+          let v = fator();
+          while (s[i] === '*' || s[i] === '/') {
+            const o = s[i++],
+              w = fator();
+            v = o === '*' ? v * w : v / w;
+          }
+          return v;
+        };
+        const soma = () => {
+          let v = termo();
+          while (s[i] === '+' || s[i] === '-') {
+            const o = s[i++],
+              w = termo();
+            v = o === '+' ? v + w : v - w;
+          }
+          return v;
+        };
+        if (!s) throw new Error('vazia');
+        const v = soma();
+        if (i !== s.length || !isFinite(v)) throw new Error('conta inválida');
+        return v;
+      }
+      const on_num_txt = n => Number(n.toFixed(6)).toLocaleString('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
+      // número digitado: aceita 1.234,5 e 1234.5, e fórmulas começando com =
       const on_num = t => {
         t = String(t === null || t === undefined ? '' : t).trim();
         if (!t) return 0;
+        if (t[0] === '=') {
+          try {
+            return on_formula(t);
+          } catch (e) {
+            return 0;
+          }
+        }
         const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
         return isFinite(n) ? n : 0;
       };
@@ -10843,6 +11070,7 @@
         on_preencher_dados();
         on_render();
         on_carregar_qqp();
+        if (!orc_guardados()) buscar_orcamentos(true).then(on_render_resumo);
       }
       function on_preencher_dados() {
         document.querySelectorAll('#tela_orc_novo [data-dado]').forEach(e => (e.value = on.dados[e.dataset.dado] || ''));
@@ -10858,7 +11086,7 @@
           const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=qqp&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
           const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok || !Array.isArray(d.qqp)) throw new Error(d.erro || 'resposta sem a QQP');
-          armazenar.set(CHAVE_QQP, JSON.stringify({ qqp: d.qqp, areas: d.areas || [], solicitantes: d.solicitantes || [], em: Date.now() }));
+          armazenar.set(CHAVE_QQP, JSON.stringify({ qqp: d.qqp, areas: d.areas || [], solicitantes: d.solicitantes || [], proximo_id: d.proximo_id || '', em: Date.now() }));
           on_usar_qqp(d);
           on_qqp.erro = '';
         } catch (e) {
@@ -10871,9 +11099,9 @@
         on_qqp.lista.forEach(q => (on_qqp.mapa[on_cod_chave(q.cod)] = q));
         on_qqp.areas = d.areas || [];
         on_qqp.solicitantes = d.solicitantes || [];
+        on_qqp.proximo_id = d.proximo_id || '';
         on_qqp.carregada = true;
-        $('#on_lista_areas').innerHTML = on_qqp.areas.map(a => `<option value="${esc_pdf(a)}"></option>`).join('');
-        $('#on_lista_solic').innerHTML = on_qqp.solicitantes.map(a => `<option value="${esc_pdf(a)}"></option>`).join('');
+        document.querySelectorAll('#tela_orc_novo [data-sug]').forEach(i => document.activeElement === i && on_sug_campo(i));
         if (tela_atual === 'orcNovo' && !document.querySelector('#on_blocos input:focus')) on_render();
         else on_atualizar_totais();
       }
@@ -10888,7 +11116,7 @@
           `<span class="on_n">${n}.${k}</span>` +
           `<label class="on_item_campo desc"><small>Descrição do item</small><input type="text" data-campo="desc" value="${esc_pdf(it.desc)}" placeholder="Ex.: Chapa circular de topo" /></label>` +
           campos
-            .map(([c, r]) => `<label class="on_item_campo num"><small>${r}</small><input type="text" inputmode="decimal" data-campo="${c}" value="${esc_pdf(it[c])}" /></label>`)
+            .map(([c, r]) => `<label class="on_item_campo num"><small>${r}</small><input type="text" inputmode="decimal" data-campo="${c}" value="${esc_pdf(it[c])}" placeholder="0 ou =fórmula" /></label>`)
             .join('') +
           `<div class="on_item_tot"><small>Total</small><b data-tot-item>${on_fmt(tot)}</b>${unid ? esc_pdf(unid) : ''}</div>` +
           `<div class="on_item_acoes"><button type="button" class="on_btn leve" data-ac="dup_item">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_item">Remover</button></div>` +
@@ -10942,7 +11170,7 @@
                 : `<span class="on_alca" data-arrasta="bloco" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span><span class="on_bloco_n">Bloco ${nb}</span><input type="text" class="on_bloco_titulo" value="${esc_pdf(b.titulo)}" placeholder="Título do bloco" />`) +
               `<span class="on_sub" data-tot-bloco>${b.linhas.length} ${b.linhas.length === 1 ? 'linha' : 'linhas'} · <b>${on_rs(on_total_bloco(b))}</b></span>` +
               `<button type="button" class="on_btn verde" data-ac="add_linha">+ Linha da QQP</button>` +
-              (b.geral ? '' : `<button type="button" class="on_btn leve" data-ac="editar_titulo">Editar título</button><button type="button" class="on_btn leve" data-ac="dup_bloco">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_bloco">Remover</button>`) +
+              (b.geral ? '' : `<button type="button" class="on_btn leve" data-ac="dup_bloco">Duplicar</button><button type="button" class="on_btn leve" data-ac="rem_bloco">Remover</button>`) +
               `<button type="button" class="on_seta" data-ac="abrir" aria-label="Abrir ou fechar">▾</button>` +
               `</div>` +
               `<div class="on_linhas" data-lista="linhas" data-pai="${b.id}">${linhas || `<div class="on_vazio">${b.geral ? 'Linhas que não pertencem a nenhum bloco.' : 'Nenhuma linha neste bloco.'} Use “+ Linha da QQP” ou arraste uma linha para cá.</div>`}</div>` +
@@ -10951,7 +11179,7 @@
           })
           .join('');
         $('#on_blocos').innerHTML = h;
-        $('#on_total').textContent = on_rs(on_total_geral());
+        on_render_resumo();
         if (foco && foco.id) {
           const el = document.querySelector(`#on_blocos [data-id="${foco.id}"]`);
           const alvo =
@@ -10988,6 +11216,67 @@
             });
           });
         });
+        on_render_resumo();
+      }
+      // ---------- resumo (coluna da direita) ----------
+      const on_data_br = d => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('/') : '');
+      // próximo código livre: o do servidor (quando já veio) ou o calculado pela lista de orçamentos deste aparelho
+      function on_codigo() {
+        const agora = new Date();
+        const mmaa = String(agora.getMonth() + 1).padStart(2, '0') + String(agora.getFullYear()).slice(-2);
+        if (on_qqp.proximo_id && on_qqp.proximo_id.endsWith('_' + mmaa)) return { id: on_qqp.proximo_id, confirmado: 1 };
+        const g = orc_guardados();
+        if (!g) return null;
+        let maior = 0;
+        g.lista.forEach(o => {
+          const m = /^KW_ORC_(\d+)_\d{4}/i.exec(String(o.id || '').trim());
+          if (m) maior = Math.max(maior, Number(m[1]));
+        });
+        return { id: `KW_ORC_${maior + 1}_${mmaa}`, confirmado: 0 };
+      }
+      function on_render_resumo() {
+        if (!on) return;
+        const c = on_codigo();
+        const mes = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        $('#on_codigo').textContent = c ? c.id : '—';
+        $('#on_codigo_nota').textContent = c ? `Próximo número livre · ${mes}` : 'Buscando o próximo número livre…';
+        const d = on.dados;
+        const lin = (r, v) => (String(v || '').trim() ? `<div class="on_res_lin">${r}: <b>${esc_pdf(v)}</b></div>` : '');
+        let h =
+          `<div class="on_res_sec"><div class="on_res_local${d.local.trim() ? '' : ' vazio'}">${esc_pdf(d.local.trim() || 'Local ainda não informado')}</div>` +
+          lin('Serviço', d.servico) +
+          lin('Área/Local', d.area) +
+          lin('Solicitante', d.solicitante) +
+          lin('Visita', on_data_br(d.visita)) +
+          lin('Envio', on_data_br(d.envio)) +
+          lin('Observações', d.obs) +
+          `</div>`;
+        let n = 0,
+          nb = 0,
+          n_lin = 0,
+          n_it = 0,
+          comp = '';
+        on.blocos.forEach(b => {
+          const cor = b.geral ? null : cor_bloco(++nb);
+          const nb_atual = nb;
+          if (!b.linhas.length) return void (n += 0);
+          const linhas = b.linhas
+            .map(l => {
+              n++;
+              n_lin++;
+              n_it += l.itens.length;
+              const q = on_qqp_de(l.cod);
+              const t = on_total_linha(l);
+              return `<div class="on_res_linha"><span class="n">${n}</span><span class="d">${esc_pdf(l.cod ? l.cod + ' · ' + (q ? q.descricao : '') : 'Linha sem QQP')}</span><span class="v">${on_rs(t.valor)}</span><span class="q">${on_fmt(t.qtd)} ${esc_pdf(t.unid)} · ${l.itens.length} ${l.itens.length === 1 ? 'item' : 'itens'}</span></div>`;
+            })
+            .join('');
+          comp +=
+            `<div class="on_res_bloco"><div class="on_res_bloco_cab"><span>${cor ? `<i style="background:${cor.fundo}"></i>` : ''}${esc_pdf(b.geral ? 'Itens sem bloco' : `Bloco ${nb_atual}${b.titulo.trim() ? ' – ' + b.titulo.trim() : ''}`)}</span><span>${on_rs(on_total_bloco(b))}</span></div>` +
+            linhas +
+            `</div>`;
+        });
+        h += `<div class="on_res_sec">${comp ? `<div class="on_res_cont">${n_lin} ${n_lin === 1 ? 'linha' : 'linhas'} da QQP · ${n_it} ${n_it === 1 ? 'item' : 'itens'}</div>` + comp : '<div class="on_res_cont">Nenhuma linha da QQP ainda.</div>'}</div>`;
+        $('#on_resumo_corpo').innerHTML = h;
         $('#on_total').textContent = on_rs(on_total_geral());
       }
 
@@ -11272,21 +11561,55 @@
         window.addEventListener('keyup', tecla);
       }
 
+      // Área/Local e Solicitante: ao tocar no campo, mostra os já usados como botões (filtra enquanto digita)
+      function on_sug_campo(input) {
+        const caixa = document.querySelector(`[data-sug-de="${input.id}"]`);
+        if (!caixa) return;
+        const todos = on_qqp[input.dataset.sug] || [];
+        const q = sem_acento(input.value).toLowerCase().trim();
+        const lista = todos.filter(t => sem_acento(t).toLowerCase() !== q && (!q || sem_acento(t).toLowerCase().includes(q)));
+        const ul = caixa.querySelector('.sug_lista');
+        ul.innerHTML = '';
+        lista.forEach(t => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = t;
+          b.addEventListener('pointerdown', ev => ev.preventDefault()); // não tira o foco do campo
+          b.addEventListener('click', () => {
+            input.value = t;
+            on.dados[input.dataset.dado] = t;
+            on_salvar(1);
+            caixa.classList.add('oculto');
+          });
+          ul.append(b);
+        });
+        caixa.classList.toggle('oculto', !lista.length);
+      }
+
       // ---------- eventos ----------
       (() => {
         const tela = $('#tela_orc_novo');
+        tela.querySelectorAll('[data-sug]').forEach(i => {
+          i.addEventListener('focus', () => on_sug_campo(i));
+          i.addEventListener('input', () => on_sug_campo(i));
+          i.addEventListener('blur', () => setTimeout(() => document.activeElement !== i && document.querySelector(`[data-sug-de="${i.id}"]`).classList.add('oculto'), 150));
+        });
         tela.addEventListener('input', ev => {
           const e = ev.target;
           if (!on) return;
           if (e.dataset.dado) {
             on.dados[e.dataset.dado] = e.value;
+            on_render_resumo();
             return on_salvar();
           }
           if (e.dataset.busca) return on_mostrar_sug(e);
           const ach = e.closest('[data-id]') ? on_achar(e.closest('[data-id]').dataset.id) : null;
           if (!ach) return;
           if (e.classList.contains('on_bloco_titulo')) ach.obj.titulo = e.value;
-          else if (e.dataset.campo) ach.obj[e.dataset.campo] = e.value;
+          else if (e.dataset.campo) {
+            ach.obj[e.dataset.campo] = e.value;
+            if (!/^\s*=/.test(e.value)) e.classList.remove('on_erro');
+          }
           on_atualizar_totais();
           on_salvar();
         });
@@ -11295,6 +11618,23 @@
         });
         tela.addEventListener('focusout', ev => {
           const e = ev.target;
+          // fórmula: ao sair do campo, fica só o valor calculado
+          if (e.dataset && e.dataset.campo && e.dataset.campo !== 'desc' && /^\s*=/.test(e.value)) {
+            const ach = on_achar((e.closest('[data-id]') || {}).dataset?.id);
+            try {
+              const v = on_num_txt(on_formula(e.value));
+              e.value = v;
+              e.classList.remove('on_erro');
+              e.title = '';
+              if (ach) ach.obj[e.dataset.campo] = v;
+              on_atualizar_totais();
+              on_salvar(1);
+            } catch (er) {
+              e.classList.add('on_erro');
+              e.title = 'Fórmula inválida. Ex.: =34*2 ou =8*(3,14*2)';
+            }
+            return;
+          }
           if (e.dataset && e.dataset.busca) {
             setTimeout(() => {
               if (on_sug_input === e && document.activeElement !== e) on_fechar_sug();
@@ -11366,6 +11706,24 @@
         window.addEventListener('scroll', () => on_sug_input && on_mostrar_sug(on_sug_input), { passive: true });
         window.addEventListener('resize', () => on_sug_input && on_mostrar_sug(on_sug_input));
       })();
+      /* Sem o balão do navegador com valores salvos (e-mails, endereços, textos digitados antes) em nenhum campo.
+       * O Chrome ignora autocomplete="off" em campos que parecem e-mail/endereço; um valor que ele não reconhece desliga
+       * de verdade. Campos de e-mail viram texto com teclado de e-mail, para o navegador não tratá-los como e-mail salvo. */
+      function sem_autopreencher(raiz) {
+        const campos = raiz.matches && raiz.matches('input, textarea') ? [raiz] : raiz.querySelectorAll ? raiz.querySelectorAll('input, textarea') : [];
+        campos.forEach(c => {
+          if (c.type === 'email') {
+            c.type = 'text';
+            c.inputMode = 'email';
+          }
+          if (/^(checkbox|radio|file|range|color|hidden|button|submit)$/.test(c.type)) return;
+          if (c.getAttribute('autocomplete') !== 'kw-sem-sugestao') c.setAttribute('autocomplete', 'kw-sem-sugestao');
+        });
+      }
+      sem_autopreencher(document);
+      document.querySelectorAll('form').forEach(f => f.setAttribute('autocomplete', 'off'));
+      new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && sem_autopreencher(n)))).observe(document.body, { childList: true, subtree: true });
+
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
