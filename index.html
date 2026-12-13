@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.12.0</title>
+    <title>Gerência de campo | PHCode - 5.12.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7191,7 +7191,7 @@
               >
               <button type="button" data-cm_modo="prop"
                 ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 16h7"/></svg
-                ><span><strong>Materiais por propostas</strong><small>Quantidade de uma linha da QQP em cada orçamento</small></span></button
+                ><span><strong>Materiais por proposta</strong><small>Quantidade de uma linha da QQP em cada orçamento</small></span></button
               >
             </div>
           </nav>
@@ -7246,7 +7246,7 @@
           </div>
           <div class="cm_dir cm_prop pg_tela" id="cm_prop">
             <div class="cm_lista_topo">
-              <div class="cm_lista_tit"><h2>Materiais por propostas</h2></div>
+              <div class="cm_lista_tit"><h2>Materiais por proposta</h2></div>
             </div>
             <div class="card orc_filtros">
               <div class="orc_filtros_grade">
@@ -7254,7 +7254,7 @@
                 <div><label class="q" for="cm_prop_f_id">ID</label><input type="search" id="cm_prop_f_id" placeholder="Parte do ID" /></div>
                 <div class="orc_f_largo"><label class="q" for="cm_prop_f_desc">Descrição</label><input type="search" id="cm_prop_f_desc" placeholder="Palavra da descrição" /></div>
                 <div><label class="q" for="cm_prop_f_area">Área</label><button type="button" class="orc_msel" id="cm_prop_f_area" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-                <div><label class="q" for="cm_prop_f_status">Status</label><button type="button" class="orc_msel" id="cm_prop_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+                <div><label class="q" for="cm_prop_f_cc">Centro de custo</label><button type="button" class="orc_msel" id="cm_prop_f_cc" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div><div><label class="q" for="cm_prop_f_status">Status</label><button type="button" class="orc_msel" id="cm_prop_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
               </div>
               <div class="orc_filtros_rodape">
                 <span class="ajuda" id="cm_prop_info"></span>
@@ -7413,7 +7413,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14040,10 +14040,16 @@
         cm_lista_t = Date.now();
         armazenar.set(CHAVE_CM_LISTA, JSON.stringify(l));
       }
+      const cm_fim_atualizar = () => {
+        $('#btn_cm_atualizar').disabled = false;
+        $('#btn_cm_atualizar').textContent = 'Atualizar';
+      };
       async function cm_carregar_lista() {
         if (cm_lista_carregando) return;
         cm_lista_carregando = true;
         $('#cm_info').textContent = 'Atualizando…';
+        $('#btn_cm_atualizar').disabled = true;
+        $('#btn_cm_atualizar').textContent = 'Atualizando…';
         try {
           if (!navigator.onLine) throw new Error('offline');
           const url = `${SCRIPT_URL}?acao=materiais&chave=${encodeURIComponent(CHAVE)}&t=${Date.now()}`;
@@ -14051,9 +14057,11 @@
           if (!d.ok) throw new Error(d.erro || 'erro');
           cm_guardar_lista(d.materiais || []);
           cm_lista_carregando = false;
+          cm_fim_atualizar();
           cm_render_lista();
         } catch (e) {
           cm_lista_carregando = false;
+          cm_fim_atualizar();
           cm_render_lista();
           $('#cm_info').textContent = 'Sem conexão com o banco de dados. Mostrando a última lista salva neste aparelho.';
         }
@@ -14238,20 +14246,21 @@
         });
       })();
 
-      /* ---------- Materiais por propostas: quantidade de uma linha da QQP em cada orçamento ---------- */
+      /* ---------- Materiais por proposta: quantidade de uma linha da QQP em cada orçamento ---------- */
       const CHAVE_CM_PROP = 'kw_cm_prop_v2';
       // filtros: linha da QQP, ID, descrição, área e status (null = todos; status padrão = todos menos Obsoleto)
-      let cm_prop = { cod: '', id: '', desc: '', area: null, status: 'padrao' };
+      let cm_prop = { cod: '', id: '', desc: '', area: null, cc: null, status: null };
       try {
         Object.assign(cm_prop, JSON.parse(armazenar.get(CHAVE_CM_PROP) || '{}'));
       } catch (e) {}
       const cm_prop_set = v => (Array.isArray(v) ? new Set(v) : v);
       cm_prop.area = cm_prop_set(cm_prop.area);
-      if (cm_prop.status !== 'padrao') cm_prop.status = cm_prop_set(cm_prop.status);
+      cm_prop.cc = cm_prop_set(cm_prop.cc);
+      cm_prop.status = cm_prop.status === 'padrao' ? null : cm_prop_set(cm_prop.status); // padrão: todos os status
       const cm_prop_salvar = () =>
         armazenar.set(
           CHAVE_CM_PROP,
-          JSON.stringify(Object.assign({}, cm_prop, { area: cm_prop.area ? [...cm_prop.area] : null, status: cm_prop.status instanceof Set ? [...cm_prop.status] : cm_prop.status }))
+          JSON.stringify(Object.assign({}, cm_prop, { area: cm_prop.area ? [...cm_prop.area] : null, cc: cm_prop.cc ? [...cm_prop.cc] : null, status: cm_prop.status ? [...cm_prop.status] : null }))
         );
       const cm_prop_ordem = { col: '', dir: 0 };
       let cm_prop_buscando = false;
@@ -14276,9 +14285,8 @@
         return (g && g.lista) || [];
       };
       const cm_prop_ops = campo => [...new Set(cm_prop_lista().map(o => String(o[campo] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-      const cm_prop_status_padrao = () => new Set(cm_prop_ops('status').filter(x => normalizar_txt(x) !== 'obsoleto'));
-      const cm_prop_status_sel = () => (cm_prop.status === 'padrao' ? cm_prop_status_padrao() : cm_prop.status);
-      const cm_prop_filtrado = () => !!cm_prop.id.trim() || !!cm_prop.desc.trim() || !!cm_prop.area || cm_prop.status !== 'padrao';
+      const cm_prop_status_sel = () => cm_prop.status || new Set(cm_prop_ops('status'));
+      const cm_prop_filtrado = () => !!cm_prop.id.trim() || !!cm_prop.desc.trim() || !!cm_prop.area || !!cm_prop.cc || !!cm_prop.status;
       function cm_mostrar_prop() {
         cm_sair_cad();
         cm.modo = 'prop';
@@ -14321,6 +14329,7 @@
         ['cm_prop_f_id', 'cm_prop_f_desc'].forEach(id => $('#' + id).classList.toggle('filtro_ativo', !!$('#' + id).value.trim()));
         const st_sel = cm_prop_status_sel();
         pg_pintar_msel($('#cm_prop_f_area'), cm_prop.area, cm_prop_ops('setor'), '(todos)');
+        pg_pintar_msel($('#cm_prop_f_cc'), cm_prop.cc, cm_prop_ops('centro_custo'), '(todos)');
         pg_pintar_msel($('#cm_prop_f_status'), st_sel, cm_prop_ops('status'), '(todos)');
         $('#btn_cm_prop_limpar').disabled = !cm_prop_filtrado();
         const info = $('#cm_prop_info');
@@ -14350,6 +14359,7 @@
             Number(o.qqp[cm_prop.cod]) > 0 &&
             st_sel.has(String(o.status || '').trim()) &&
             (!cm_prop.area || cm_prop.area.has(String(o.setor || '').trim())) &&
+            (!cm_prop.cc || cm_prop.cc.has(String(o.centro_custo || '').trim())) &&
             (!fid || sem_acento(o.id).includes(fid)) &&
             (!fdesc || sem_acento(o.descricao).includes(fdesc))
         ).reverse(); // mais recentes primeiro, como em Orçamentos feitos
@@ -14396,7 +14406,8 @@
                 abrir_visual_orc(o, 'pdf');
                 cm_render_prop();
               }
-            }
+            },
+            { rot: 'Lista de itens', d: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', ok: () => false, fazer: () => {} }
           ],
           redesenhar: cm_render_prop
         });
@@ -14493,16 +14504,19 @@
         $('#cm_prop_f_area').addEventListener('click', () =>
           pg_msel($('#cm_prop_f_area'), { ops: cm_prop_ops('setor'), get: () => cm_prop.area, set: v => (cm_prop.area = v), depois: () => (cm_prop_salvar(), cm_render_prop()) })
         );
+        $('#cm_prop_f_cc').addEventListener('click', () =>
+          pg_msel($('#cm_prop_f_cc'), { ops: cm_prop_ops('centro_custo'), get: () => cm_prop.cc, set: v => (cm_prop.cc = v), depois: () => (cm_prop_salvar(), cm_render_prop()) })
+        );
         $('#cm_prop_f_status').addEventListener('click', () =>
           pg_msel($('#cm_prop_f_status'), {
             ops: cm_prop_ops('status'),
             get: () => cm_prop_status_sel(),
-            set: v => (cm_prop.status = v || new Set(cm_prop_ops('status'))),
+            set: v => (cm_prop.status = v),
             depois: () => (cm_prop_salvar(), cm_render_prop())
           })
         );
         $('#btn_cm_prop_limpar').addEventListener('click', () => {
-          Object.assign(cm_prop, { id: '', desc: '', area: null, status: 'padrao' });
+          Object.assign(cm_prop, { id: '', desc: '', area: null, cc: null, status: null });
           $('#cm_prop_f_id').value = '';
           $('#cm_prop_f_desc').value = '';
           cm_prop_salvar();
