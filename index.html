@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.12.1</title>
+    <title>Gerência de campo | PHCode - 5.12.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7413,7 +7413,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14034,11 +14034,14 @@
           b.textContent = 'Salvar';
         }
       }
-      let cm_lista_t = 0;
+      // hora da última atualização da lista (guardada no aparelho junto com a lista)
+      let cm_lista_t = Number(armazenar.get('kw_materiais_em_v1') || 0);
+      const CM_LISTA_VALIDADE = 5 * 60 * 1000; // 5 minutos
       function cm_guardar_lista(l) {
         cm_lista = l;
         cm_lista_t = Date.now();
         armazenar.set(CHAVE_CM_LISTA, JSON.stringify(l));
+        armazenar.set('kw_materiais_em_v1', String(cm_lista_t));
       }
       const cm_fim_atualizar = () => {
         $('#btn_cm_atualizar').disabled = false;
@@ -14075,7 +14078,8 @@
         document.querySelectorAll('[data-cm_modo]').forEach(b => b.classList.toggle('atual', b.dataset.cm_modo === cm.modo));
         if (sim) {
           cm_render_lista();
-          if (!destaque) cm_carregar_lista();
+          // usa a lista guardada no aparelho por 5 minutos (igual a Materiais por proposta); depois busca de novo
+          if (!destaque && (!cm_lista.length || Date.now() - cm_lista_t > CM_LISTA_VALIDADE)) cm_carregar_lista();
         }
       }
       let cm_lista_destaque = '';
@@ -14129,12 +14133,18 @@
         if (!cm_lista_carregando) {
           const info = $('#cm_info');
           info.textContent = '';
+          // mesmo padrão de Orçamentos feitos: quantidade · total · atualizado em
+          const dest = (txt, forte) => {
+            const e = document.createElement(forte ? 'b' : 'span');
+            e.className = 'orc_destaque';
+            e.textContent = txt;
+            return e;
+          };
           if (cm_lista.length) {
-            const b = document.createElement('span');
-            b.className = 'orc_destaque';
-            b.textContent = `${l.length} de ${cm_lista.length} materiais`;
-            info.append(b);
+            const peso = l.reduce((t, o) => t + (Number(o.peso_peca) || 0), 0);
+            info.append(dest(`${l.length} de ${cm_lista.length} materiais`), ' · peso total das peças ', dest(cm_fmt(peso, 2) + ' kg', true));
           }
+          if (cm_lista_t) info.append(' · atualizado em ' + new Date(cm_lista_t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
         }
         const num = (v, c) => (v === '' || v === undefined || v === null || !isFinite(Number(v)) ? '' : cm_fmt(Number(v), c));
         const NUM = { comp_mm: 0, peso_linear: 3, peso_peca: 2, pint_m: 3, pint_peca: 3, sup_peca: 3 };
