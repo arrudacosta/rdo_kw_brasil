@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.12.3</title>
+    <title>Gerência de campo | PHCode - 5.13.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7413,7 +7413,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.12.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.13.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17898,6 +17898,64 @@
             .catch(e => console.warn('SW:', e));
         });
       }
+
+      /* ---------- Atualização automática do sistema (a cada 24 horas) ----------
+       * Guarda no aparelho quando o sistema foi conferido pela última vez. Ao abrir o app, ao voltar para ele e
+       * quando a internet volta: se passaram mais de 24 horas, busca a página no servidor. Se a versão de lá for
+       * outra, recarrega já na versão nova. Sem internet nada muda: o app continua funcionando normalmente e
+       * tenta de novo assim que houver conexão. Não recarrega no meio de um envio nem com alguém digitando. */
+      const CHAVE_APP_CONFERIDO = 'kw_app_conferido_em_v1';
+      const APP_INTERVALO = 24 * 60 * 60 * 1000;
+      const versao_atual_app = () => {
+        const m = /Versão\s+([\d.]+)/.exec(($('.rodape') || {}).textContent || '');
+        return m ? m[1] : '';
+      };
+      let app_conferindo = false;
+      async function conferir_atualizacao_app(motivo) {
+        if (app_conferindo || !navigator.onLine) return;
+        const ultima = Number(armazenar.get(CHAVE_APP_CONFERIDO) || 0);
+        if (Date.now() - ultima < APP_INTERVALO) return;
+        app_conferindo = true;
+        try {
+          const url = location.href.split('#')[0].split('?')[0] + '?atualizar=' + Date.now();
+          const r = await fetch(url, { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const html = await r.text();
+          const m = /Versão\s+([\d.]+)/.exec(html);
+          const nova = m ? m[1] : '';
+          // a service worker também procura arquivos novos
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
+            navigator.serviceWorker.getRegistration().then(reg => reg && reg.update().catch(() => {})).catch(() => {});
+          if (nova && nova !== versao_atual_app()) {
+            const ocupado = () =>
+              !$('#overlay').classList.contains('oculto') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+            const recarregar_app = () => {
+              armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now()));
+              location.reload();
+            };
+            // abrindo/voltando ao app: atualiza na hora; com o app em uso, espera não estar ocupado
+            if (motivo !== 'online' && $('#overlay').classList.contains('oculto')) return recarregar_app();
+            const tentar = () => {
+              if (ocupado()) return setTimeout(tentar, 15000);
+              recarregar_app();
+            };
+            return document.visibilityState === 'hidden' ? recarregar_app() : setTimeout(tentar, 3000);
+          }
+          armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now())); // já está na versão mais nova
+        } catch (e) {
+          // sem internet (ou servidor fora): continua como está e tenta de novo quando a conexão voltar
+        } finally {
+          app_conferindo = false;
+        }
+      }
+      window.addEventListener('load', () => setTimeout(() => conferir_atualizacao_app('abrir'), 1500));
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && conferir_atualizacao_app('voltar'));
+      window.addEventListener('online', () => conferir_atualizacao_app('online'));
+      // o botão de atualizar da barra também conta como atualização feita
+      document.addEventListener('DOMContentLoaded', () => {
+        const b = $('#btn_atualizar_app');
+        if (b) b.addEventListener('click', () => armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now())), true);
+      });
 
       /* ---------- Aviso de mudança do app (aparece uma única vez em cada aparelho) ----------
        * Para mostrar um aviso novo no futuro, troque AVISO_APP_ID e o texto. */
