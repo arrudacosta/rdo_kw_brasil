@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.9.4</title>
+    <title>Gerência de campo | PHCode - 5.9.5</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -3682,7 +3682,7 @@
         font-weight: 400;
         text-align: left;
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 12px;
         padding: 12px;
         border: 0;
@@ -3696,7 +3696,6 @@
         width: 24px;
         height: 24px;
         color: var(--cor);
-        margin-top: 1px;
       }
       .cm_menu button strong {
         display: block;
@@ -3948,6 +3947,13 @@
         font-weight: 700;
         color: var(--titulo);
         white-space: nowrap;
+      }
+      .cm_esq_cab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: -4px 0;
       }
       .cm_botoes {
         display: flex;
@@ -7009,7 +7015,7 @@
           </nav>
           <div class="card cm_esq">
             <div class="cm_editando oculto" id="cm_editando"><span>Editando <b id="cm_editando_nome"></b></span></div>
-            <div class="on_tit" id="cm_esq_tit">Peso e área</div>
+            <div class="cm_esq_cab"><div class="on_tit" id="cm_esq_tit">Peso e área</div><button type="button" class="on_limpar" id="btn_cm_limpar">Limpar</button></div>
             <div class="cm_desenho" id="cm_desenho"></div>
             <label class="on_campo"><span>Tipo de item</span><select id="cm_tipo"></select></label>
             <label class="on_campo"><span>Tipo de material</span><select id="cm_material"></select></label>
@@ -7184,7 +7190,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.9.5</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12945,7 +12951,8 @@
         const erro = faltam.length ? `Preencha: ${faltam.join(', ')}.` : T.ok ? T.ok(v) : true;
         cm_atual = null;
         if (erro !== true) {
-          $('#cm_resultado').innerHTML = h + `<div class="cm_aviso">${esc_pdf(erro)}</div>`;
+          // faltando medidas: não mostra aviso; medida impossível: mostra o motivo
+          $('#cm_resultado').innerHTML = h + (faltam.length ? '' : `<div class="cm_aviso">${esc_pdf(erro)}</div>`);
           cm_botao_cadastro();
           return;
         }
@@ -13293,6 +13300,17 @@
       (() => {
         $('#btn_cm_cadastrar').addEventListener('click', () => cm_entrar_cad());
         $('#btn_cm_salvar_ed').addEventListener('click', cm_abrir_dialogo);
+        // limpa medidas, comprimento e quantidade (sem perguntar); mantém tipo de item e material
+        $('#btn_cm_limpar').addEventListener('click', () => {
+          cm.v = {};
+          cm.comp_mm = '';
+          cm.qtd = '1';
+          cm_campos();
+          cm_calcular();
+          cm_salvar();
+          const p = document.querySelector('#cm_campos input');
+          if (p) p.focus();
+        });
         // atalho: cadastra o cálculo atual e leva para Itens cadastrados
         $('#btn_cm_cadastrar_atalho').addEventListener('click', cm_cadastrar);
         document.querySelectorAll('[data-cm_modo]').forEach(b => b.addEventListener('click', () => cm_mostrar_lista(b.dataset.cm_modo === 'lista')));
