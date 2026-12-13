@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.10.0</title>
+    <title>Gerência de campo | PHCode - 5.10.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6053,10 +6053,10 @@
             </span>
             <strong>Orçamentos</strong>
             <small>Preparação de orçamentos, visualização, atualizações e acompanhamento</small>
-            <span class="em_breve">Em breve</span>
+            <span class="em_breve">Em desenvolvimento</span>
           </button>
 
-          <button type="button" class="mod_card bloqueado" data-ir="materiais">
+          <button type="button" class="mod_card bloqueado" data-ir="matLista">
             <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
             </span>
@@ -6860,16 +6860,6 @@
         </div>
       </div>
 
-      <div class="tela oculto" id="tela_materiais">
-        <div class="menu">
-          <button type="button" class="menu_item" data-ir="matLista">
-            <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 17.5 17.5 3 21 6.5 6.5 21zM7 13.5l2 2M10 10.5l2 2M13 7.5l2 2"></path></svg></span>
-            <span><strong>Lista de materiais</strong><small>Calculadora de peso e área e itens cadastrados</small></span>
-            <span class="seta">›</span>
-          </button>
-        </div>
-      </div>
-
       <div class="tela oculto" id="tela_orc_novo">
         <div class="on_layout">
         <div class="on_col_esq">
@@ -7252,7 +7242,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.10.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.10.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13738,7 +13728,6 @@
         orcFeitos: '#tela_orc_feitos',
         orcPendentes: '#tela_orc_pendentes',
         orcQqp: '#tela_orc_qqp',
-        materiais: '#tela_materiais',
         matLista: '#tela_orc_material',
         lote: '#tela_lote'
       };
@@ -13761,7 +13750,6 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
-        materiais: 'Materiais',
         matLista: 'Lista de materiais',
         lote: 'Visualizar RDOs'
       };
@@ -13783,8 +13771,7 @@
         orcFeitos: 'orcamentos',
         orcPendentes: 'orcamentos',
         orcQqp: 'orcamentos',
-        materiais: 'inicio',
-        matLista: 'materiais',
+        matLista: 'inicio',
         lote: 'menu',
         detalhe: 'enviados',
         visNova: 'visitas',
