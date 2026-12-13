@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.15.1</title>
+    <title>Gerência de campo | PHCode - 5.15.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7711,7 +7711,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.15.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -18794,7 +18794,7 @@
       const CHAVE_APP_CONFERIDO = 'kw_app_conferido_em_v1';
       const APP_INTERVALO = 24 * 60 * 60 * 1000;
       const versao_atual_app = () => {
-        const m = /Versão\s+([\d.]+)/.exec(($('.rodape') || {}).textContent || '');
+        const m = /Versão\s+([\d.]+)/.exec(($('.wrap > .rodape') || {}).textContent || '');
         return m ? m[1] : '';
       };
       let app_conferindo = false;
@@ -18818,7 +18818,7 @@
               !$('#overlay').classList.contains('oculto') || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
             const recarregar_app = () => {
               armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now()));
-              location.reload();
+              abrir_versao_nova(nova);
             };
             // abrindo/voltando ao app: atualiza na hora; com o app em uso, espera não estar ocupado
             if (motivo !== 'online' && $('#overlay').classList.contains('oculto')) return recarregar_app();
@@ -18838,11 +18838,37 @@
       window.addEventListener('load', () => setTimeout(() => conferir_atualizacao_app('abrir'), 1500));
       document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && conferir_atualizacao_app('voltar'));
       window.addEventListener('online', () => conferir_atualizacao_app('online'));
-      // o botão de atualizar da barra também conta como atualização feita
-      document.addEventListener('DOMContentLoaded', () => {
+      /* O servidor de páginas guarda uma cópia do endereço por alguns minutos: recarregar o mesmo endereço pode trazer a
+       * versão antiga. Para abrir a nova, usa um endereço único (?v=versão_hora); ao abrir, esse ?v sai da barra. */
+      function abrir_versao_nova(nova) {
+        const base = location.href.split('#')[0].split('?')[0];
+        location.replace(base + '?v=' + encodeURIComponent((nova || '') + '_' + Date.now()) + location.hash);
+      }
+      if (/[?&](v|atualizar)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+      // Botão de atualizar: confere na hora (sem esperar as 24 horas) e zera a contagem
+      let app_atualizando = false;
+      async function atualizar_app_agora() {
+        if (app_atualizando) return;
+        app_atualizando = true;
         const b = $('#btn_atualizar_app');
-        if (b) b.addEventListener('click', () => armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now())), true);
-      });
+        if (b) b.disabled = true;
+        armazenar.set(CHAVE_APP_CONFERIDO, String(Date.now()));
+        let nova = '';
+        try {
+          if (navigator.onLine && /^https?:$/.test(location.protocol)) {
+            const ctl = new AbortController();
+            const t = setTimeout(() => ctl.abort(), 8000);
+            const r = await fetch(location.href.split('#')[0].split('?')[0] + '?atualizar=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+            clearTimeout(t);
+            const m = r.ok ? /Versão\s+([\d.]+)/.exec(await r.text()) : null;
+            nova = m ? m[1] : '';
+            const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
+            if (reg) await reg.update().catch(() => {});
+          }
+        } catch (e) {}
+        if (nova && nova !== versao_atual_app()) abrir_versao_nova(nova);
+        else location.reload();
+      }
 
       /* ---------- Aviso de mudança do app (aparece uma única vez em cada aparelho) ----------
        * Para mostrar um aviso novo no futuro, troque AVISO_APP_ID e o texto. */
@@ -19217,7 +19243,7 @@
       document.addEventListener('DOMContentLoaded', () => {
         aplicar_tema(tema_pref());
         medir_tela();
-        $('#btn_atualizar_app').addEventListener('click', () => location.reload());
+        $('#btn_atualizar_app').addEventListener('click', atualizar_app_agora);
         aplicar_cor(document.documentElement.getAttribute('data-cor'));
         $('#btn_paletas').addEventListener('click', e => {
           e.stopPropagation();
