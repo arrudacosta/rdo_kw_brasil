@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.24.2</title>
+    <title>Gerência de campo | PHCode - 5.25.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5412,8 +5412,16 @@
       }
       /* tabelas das linhas da QQP no Memorial: cantos arredondados */
       .op_tab.op_tab_mem {
-        border-radius: 2.6mm;
         overflow: hidden;
+      }
+      /* só os 4 cantos de fora do conjunto de tabelas seguidas (entre elas, cantos retos) */
+      .op_tab.op_tab_mem:not(.op_tab_mem + .op_tab_mem) {
+        border-top-left-radius: 1.3mm;
+        border-top-right-radius: 1.3mm;
+      }
+      .op_tab.op_tab_mem:not(:has(+ .op_tab_mem)) {
+        border-bottom-left-radius: 1.3mm;
+        border-bottom-right-radius: 1.3mm;
       }
       .op_tab > .op_lin:last-child:not(.op_cab) {
         border-bottom: 0.25mm solid #dedede;
@@ -8349,7 +8357,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.24.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10245,6 +10253,11 @@
               cod,
               bloco,
               n_bloco: Number(String(bloco).replace(',', '.')) || 0,
+              // cor do bloco: coluna "Cor do bloco"; orçamentos antigos (sem a coluna) usam o número do bloco
+              cor_n:
+                it.cor !== undefined && it.cor !== null && String(it.cor).trim() !== ''
+                  ? Number(String(it.cor).replace(',', '.')) || 0
+                  : Number(String(bloco).replace(',', '.')) || 0,
               titulo: it.titulo === null || it.titulo === undefined ? '' : String(it.titulo),
               descricao: it.desc_qqp !== '' && it.desc_qqp !== undefined && it.desc_qqp !== null ? String(it.desc_qqp) : String(q.descricao || ''),
               unidade: it.unid !== '' && it.unid !== undefined && it.unid !== null ? String(it.unid) : String(q.unidade || ''),
@@ -10262,8 +10275,12 @@
           const n = Number(String(c).replace(/[.\s]/g, '').replace(',', '.'));
           return isNaN(n) ? Infinity : n;
         };
+        // ordem: a mesma em que os blocos e as linhas foram organizados no orçamento (ordem das linhas na Base);
+        // linhas do mesmo bloco ficam juntas, na posição em que o bloco aparece primeiro
         blocos.forEach((b, i) => (b.ordem = i));
-        blocos.sort((a, b) => a.n_bloco - b.n_bloco || num_qqp(a.cod) - num_qqp(b.cod) || a.ordem - b.ordem);
+        const pos_bloco = {};
+        blocos.forEach(b => (pos_bloco[b.n_bloco] = pos_bloco[b.n_bloco] === undefined ? b.ordem : pos_bloco[b.n_bloco]));
+        blocos.sort((a, b) => pos_bloco[a.n_bloco] - pos_bloco[b.n_bloco] || a.ordem - b.ordem);
         blocos.forEach((b, i) => {
           b.n = i + 1;
           // único cálculo do PDF: Qtd. da Planilha de quantitativos = soma dos Totais; R$ Total = Qtd. × R$ Unid.
@@ -10544,8 +10561,8 @@
             COLS_PLANILHA,
             cel(b.n) +
               cel(b.cod) +
-              (b.n_bloco
-                ? `<div class="op_c op_esq"><span class="op_bola" style="background:${cor_bloco(b.n_bloco).fundo}"></span>${sem_quebra(b.descricao)}</div>`
+              (b.cor_n
+                ? `<div class="op_c op_esq"><span class="op_bola" style="background:${cor_bloco(b.cor_n).fundo}"></span>${sem_quebra(b.descricao)}</div>`
                 : cel(b.descricao, 'op_esq')) +
               cel(f2(b.qtd)) +
               cel(b.unidade) +
@@ -10608,7 +10625,7 @@
         blocos.forEach(b => {
           const g = grupos[grupos.length - 1];
           if (g && g.n === b.n_bloco) g.blocos.push(b);
-          else grupos.push({ n: b.n_bloco, titulo: b.titulo, bloco_txt: b.bloco, blocos: [b] });
+          else grupos.push({ n: b.n_bloco, cor_n: b.cor_n, titulo: b.titulo, bloco_txt: b.bloco, blocos: [b] });
         });
         let primeiro_conteudo = true;
         // cabeçalho das linhas da QQP no Memorial: cor do bloco levemente escurecida (bloco branco ou sem bloco: verde)
@@ -10618,15 +10635,19 @@
           return { fundo: hsl_css(h, s, Math.max(0, l - 0.08)), texto: l < 0.6 ? '#ffffff' : '' };
         };
         grupos.forEach(g => {
-          const com_moldura = g.n !== 0;
-          const cor = com_moldura ? cor_bloco(g.n) : null;
+          const tit = String(g.titulo || '').trim();
+          const tem_tit = !!tit && tit !== '-';
+          // moldura: bloco com cor, ou sem cor mas com título (moldura branca); sem cor e sem título: tabela solta
+          const com_moldura = g.cor_n !== 0 || tem_tit;
+          const cor = com_moldura ? (g.cor_n ? cor_bloco(g.cor_n) : { fundo: '#ffffff', cab: hsl_css(0, 0, 0.56), titulo: OP.cinza_txt }) : null;
           const cor_cab = cab_do_bloco(cor);
           let mold = null;
           const abrir_moldura = () => {
             mold = document.createElement('div');
             mold.className = 'op_mold';
             mold.style.background = cor.fundo;
-            mold.innerHTML = `<div class="op_mold_tit" style="color:${cor.titulo}">${sem_quebra(g.bloco_txt)} - ${sem_quebra(g.titulo)}</div>`;
+            if (!g.cor_n) mold.style.boxShadow = 'inset 0 0 0 0.25mm #dedede';
+            mold.innerHTML = `<div class="op_mold_tit" style="color:${cor.titulo}">${tem_tit ? `${sem_quebra(g.bloco_txt)} - ${sem_quebra(g.titulo)}` : 'Bloco ' + sem_quebra(g.bloco_txt)}</div>`;
             if (!primeiro_conteudo) mold.style.marginTop = OP.gap + 'mm';
             corpo.append(mold);
           };
@@ -13346,7 +13367,7 @@
         let n = 0;
         const h = on.blocos.length
           ? on.blocos
-              .map(b => {
+              .map((b, i_b) => {
                 const cor = on_cor_num(b.num);
                 const estilo = cor ? ` style="--on_cor:${cor.fundo};--on_cor_txt:${cor.titulo === '#ffffff' ? '#ffffff' : '#34393d'}"` : '';
                 const linhas = b.linhas.map(l => on_html_linha(l, ++n)).join('');
@@ -13354,7 +13375,7 @@
                   `<div class="on_bloco${b.num > 0 ? '' : ' b0'}${b.aberto ? '' : ' fechado'}" data-id="${b.id}"${estilo}>` +
                   `<div class="on_bloco_cab" data-ac="abrir">` +
                   `<span class="on_alca" data-arrasta="bloco" title="Arraste para mudar a ordem (Ctrl: copiar)">${ALCA_SVG}</span>` +
-                  `<button type="button" class="on_bloco_n" data-ac="num_bloco" title="Escolher o número do bloco">Bloco ${b.num}</button>` +
+                  `<button type="button" class="on_bloco_n" data-ac="num_bloco" title="Escolher a cor do bloco">Bloco ${i_b + 1}</button>` +
                   `<input type="text" class="on_bloco_titulo" value="${esc_pdf(b.titulo)}" placeholder="Título do bloco" />` +
                   `<span class="on_sub" data-tot-bloco>${b.linhas.length} ${b.linhas.length === 1 ? 'linha' : 'linhas'} · <b>${on_rs(on_total_bloco(b))}</b></span>` +
                   `<button type="button" class="on_ic add" data-ac="add_linha" title="Adicionar linha da QQP" aria-label="Adicionar linha da QQP">${ICO_ADD}</button>` +
@@ -13412,7 +13433,7 @@
         });
         on_render_resumo();
       }
-      // ---------- número do bloco: lista Bloco 0 (sem cor), Bloco 1, 2… com a cor de cada um ----------
+      // ---------- cor do bloco: Sem cor, Cor 01, Cor 02… (o número do bloco é a posição dele na lista) ----------
       let on_menu_el = null;
       function on_fechar_menu_num() {
         if (on_menu_el) on_menu_el.remove();
@@ -13422,13 +13443,12 @@
         on_fechar_menu_num();
         const m = document.createElement('div');
         m.className = 'orc_menu_ctx on_num_menu';
-        const maior = Math.max(12, bloco.num, ...on.blocos.map(b => b.num || 0)) + 1;
-        for (let k = 0; k <= maior; k++) {
+        for (let k = 0; k <= 12; k++) {
           const c = on_cor_num(k);
           const b = document.createElement('button');
           b.type = 'button';
           if (k === bloco.num) b.className = 'atual';
-          b.innerHTML = `<span class="on_cor_bola" style="background:${c ? c.fundo : 'transparent'}"></span><span>Bloco ${k}${k === 0 ? ' · sem cor' : ''}</span>`;
+          b.innerHTML = `<span class="on_cor_bola" style="background:${c ? c.fundo : 'transparent'}"></span><span>${k === 0 ? 'Sem cor' : 'Cor ' + String(k).padStart(2, '0')}</span>`;
           b.addEventListener('click', () => {
             bloco.num = k;
             on_fechar_menu_num();
@@ -13529,7 +13549,7 @@
           n_lin = 0,
           n_it = 0,
           comp = '';
-        on.blocos.forEach(b => {
+        on.blocos.forEach((b, i_b) => {
           const cor = on_cor_num(b.num);
           if (!b.linhas.length) return;
           const linhas = b.linhas
@@ -13543,7 +13563,7 @@
             })
             .join('');
           comp +=
-            `<div class="on_res_bloco"><div class="on_res_bloco_cab"><span><i style="background:${cor ? cor.fundo : 'transparent'}"></i>${esc_pdf(`Bloco ${b.num}${b.titulo.trim() ? ' – ' + b.titulo.trim() : ''}`)}</span><span>${on_rs(on_total_bloco(b))}</span></div>` +
+            `<div class="on_res_bloco"><div class="on_res_bloco_cab"><span><i style="background:${cor ? cor.fundo : 'transparent'}"></i>${esc_pdf(`Bloco ${i_b + 1}${b.titulo.trim() ? ' – ' + b.titulo.trim() : ''}`)}</span><span>${on_rs(on_total_bloco(b))}</span></div>` +
             linhas +
             `</div>`;
         });
@@ -14553,9 +14573,11 @@
           ed.blocos = [];
           const mapa = {};
           det.itens.forEach(it => {
-            const num = Number(String(it.bloco).replace(',', '.')) || 0,
+            const pos = Number(String(it.bloco).replace(',', '.')) || 0,
               tit = sem_traco(it.titulo);
-            const kb = num + '|' + tit;
+            const tem_cor = it.cor !== undefined && it.cor !== null && String(it.cor).trim() !== '';
+            const num = tem_cor ? Number(String(it.cor).replace(',', '.')) || 0 : pos; // antigos: a cor era o número do bloco
+            const kb = pos + '|' + num + '|' + tit;
             let b = mapa[kb];
             if (!b) ed.blocos.push((b = mapa[kb] = { id: on_id(), num, titulo: tit, aberto: 1, linhas: [] }));
             const cod = String(it.qqp || '').trim();
@@ -15113,7 +15135,7 @@
        * 3) os links vão para as colunas Fotos e Projeto de todas as linhas do orçamento. */
       function on_itens_para_gerar() {
         const r = [];
-        on.blocos.forEach(b =>
+        on.blocos.forEach((b, i_b) =>
           b.linhas.forEach(l => {
             const q = on_qqp_de(l.cod);
             if (!q) return;
@@ -15128,7 +15150,8 @@
                 dias: campos.includes('dias') ? on_num(it.dias) : '',
                 unid: q.unidade,
                 total: Math.round(on_total_item(it, q.unidade) * 10000) / 10000,
-                bloco: b.num || 0,
+                bloco: i_b + 1, // número do bloco = posição na lista
+                cor: b.num || 0, // cor escolhida (0 = sem cor)
                 titulo: String(b.titulo || '').trim() || '-'
               })
             );
@@ -15618,7 +15641,7 @@
           if (b && b.closest('#on_blocos')) on_acao(b.dataset.ac, b);
         });
         $('#btn_on_bloco').addEventListener('click', () => {
-          const b = { id: on_id(), num: on.blocos.reduce((m, x) => Math.max(m, x.num || 0), 0) + 1, titulo: '', aberto: 1, linhas: [] };
+          const b = { id: on_id(), num: (on.blocos.reduce((m, x) => Math.max(m, x.num || 0), 0) % 12) + 1, titulo: '', aberto: 1, linhas: [] };
           on.blocos.push(b);
           on_render();
           on_salvar();
