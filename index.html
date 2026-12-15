@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.25.3</title>
+    <title>Gerência de campo | PHCode - 5.26.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4723,6 +4723,290 @@
       .cm_editando b {
         word-break: break-word;
       }
+      /* ===== Valores do orçamento (lançamento semanal) ===== */
+      @media (min-width: 1101px) {
+        .orc_visual.vl_janela:not(.oculto) {
+          inset: 40px 50px;
+        }
+      }
+      .vl_janela .orc_visual_topo {
+        flex-wrap: wrap;
+      }
+      html .orc_visual_topo .btn.vl_sem_btn {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        line-height: 1.1;
+        min-width: 160px;
+        padding: 0 14px;
+      }
+      .vl_sem_btn b {
+        font-size: 13px;
+        color: var(--titulo);
+      }
+      .vl_sem_btn span {
+        font-size: 11px;
+        font-weight: 500;
+      }
+      html .orc_visual_topo .btn.vl_sem_btn.vl_sem_atual,
+      html .orc_filtros .btn.vl_sem_btn.vl_sem_atual {
+        border-color: var(--cor);
+        box-shadow: inset 0 0 0 1px var(--cor);
+      }
+      html .orc_visual_topo .btn.orc_btn_cinza.vl_salvar.vl_pronto {
+        background: var(--laranja, #f0a030);
+        border-color: var(--laranja, #f0a030);
+        color: #fff;
+      }
+      html .orc_visual_topo .btn.orc_btn_cinza:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .vl_info {
+        flex: 0 0 auto;
+        padding: 8px 14px;
+        font-size: 13px;
+        color: var(--sub);
+        border-bottom: 1px solid var(--borda);
+      }
+      .vl_info:empty {
+        display: none;
+      }
+      .vl_corpo {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: var(--card);
+      }
+      .vl_tab {
+        min-width: 1220px;
+        --vl_cols: 42px 50px minmax(370px, 1fr) 46px 78px 88px 86px 112px 80px 76px 52px 100px;
+      }
+      .vl_cab,
+      .vl_lin {
+        display: grid;
+        grid-template-columns: var(--vl_cols);
+        gap: 0 10px;
+        align-items: start;
+        padding: 8px 12px;
+        border-left: 4px solid transparent;
+      }
+      .vl_cab {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #434343;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        align-items: end;
+      }
+      .vl_cab span:nth-child(n + 5),
+      .vl_lin > span:nth-child(n + 5) {
+        text-align: right;
+      }
+      .vl_cab .c_unid,
+      .vl_lin > .c_unid,
+      .vl_cab .c_bloco,
+      .vl_lin > .c_bloco,
+      .vl_cab .c_qqp,
+      .vl_lin > .c_qqp {
+        text-align: center;
+      }
+      .vl_bloco {
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--titulo);
+        background: color-mix(in srgb, var(--vl_cor) 45%, var(--card));
+        border-left: 4px solid var(--vl_cor);
+        border-top: 1px solid var(--borda);
+      }
+      .vl_lin {
+        border-top: 1px solid var(--borda);
+        font-size: 13px;
+        color: var(--titulo);
+        font-variant-numeric: tabular-nums;
+      }
+      .vl_lin:nth-of-type(even) {
+        background: rgba(0, 0, 0, 0.025);
+      }
+      .vl_lin > span {
+        padding-top: 6px;
+        min-width: 0;
+      }
+      .vl_lin > .c_esta {
+        padding-top: 0;
+      }
+      .vl_lin .c_qqp {
+        font-weight: 700;
+      }
+      .vl_lin .c_total {
+        font-weight: 700;
+      }
+      .vl_lin .c_antes small {
+        display: block;
+        font-size: 11px;
+        color: var(--sub);
+      }
+      .vl_desc_txt {
+        display: block;
+        font-weight: 600;
+      }
+      .vl_itens {
+        margin-top: 6px;
+        border: 1px solid var(--borda);
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: 11.5px;
+        color: var(--sub);
+      }
+      .vl_it {
+        display: grid;
+        grid-template-columns: minmax(90px, 1fr) 34px 66px 36px 64px;
+        gap: 6px;
+        padding: 3px 8px;
+      }
+      .vl_it + .vl_it {
+        border-top: 1px solid var(--borda);
+      }
+      .vl_it > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .vl_it > span:nth-child(n + 2) {
+        text-align: right;
+      }
+      .vl_it_cab {
+        background: rgba(0, 0, 0, 0.05);
+        font-weight: 700;
+        color: var(--titulo);
+      }
+      .vl_inp {
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        background: var(--fundo, #fff);
+        color: var(--titulo);
+        font: inherit;
+        font-weight: 700;
+        text-align: right;
+      }
+      .vl_inp:focus {
+        outline: none;
+        border-color: var(--cor);
+        box-shadow: 0 0 0 2px var(--cor_suave);
+        text-align: left;
+      }
+      .vl_inp.vl_erro {
+        border-color: #d93b3b;
+        box-shadow: 0 0 0 2px rgba(217, 59, 59, 0.18);
+      }
+      .vl_fx {
+        display: block;
+        min-height: 14px;
+        font-size: 11px;
+        color: var(--sub);
+      }
+      .vl_lin.vl_passou {
+        border-left-color: #d93b3b;
+        background: rgba(217, 59, 59, 0.06);
+      }
+      .vl_lin.vl_passou .c_acum,
+      .vl_lin.vl_passou .c_saldo,
+      .vl_lin.vl_passou .c_pct {
+        color: #c62828;
+        font-weight: 700;
+      }
+      .vl_orf {
+        margin: 16px 12px 24px;
+        padding: 12px 14px;
+        border: 1px solid #f0c9a0;
+        border-radius: 10px;
+        background: #fff7ee;
+        color: #5a3b12;
+      }
+      .vl_orf h3 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+      .vl_orf .ajuda {
+        margin: 0 0 8px;
+      }
+      .vl_orf_lin {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-top: 1px solid #f0dcc4;
+        font-size: 13px;
+      }
+      .vl_orf_lin small {
+        display: block;
+        color: #8a6a40;
+      }
+      .vl_orf_para {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+      html .vl_orf .btn.orc_btn_cinza {
+        width: auto;
+        height: 32px;
+        min-height: 0;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+      .vl_menu {
+        max-height: 50vh;
+        overflow-y: auto;
+        max-width: min(560px, 92vw);
+      }
+      .vl_menu button {
+        white-space: normal;
+        text-align: left;
+      }
+      /* Tela Lançamentos por semana */
+      .lc_semana {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      html .lc_semana .btn.orc_btn_cinza {
+        flex: 0 0 auto;
+        width: auto;
+        height: 40px;
+        min-height: 0;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--titulo);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      html .lc_semana .btn.vl_sem_btn {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.1;
+        min-width: 170px;
+        font-size: 13px;
+      }
+      #tela_orc_lanc .pg_lista {
+        max-height: calc(100vh - 300px);
+        min-height: 240px;
+      }
       /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
       .pg_tela {
         display: flex;
@@ -7894,6 +8178,11 @@
             <span><strong>Orçamentos pendentes</strong><small>Orçamentos que ainda aguardam alguma etapa</small></span>
             <span class="seta">›</span>
           </button>
+          <button type="button" class="menu_item" data-ir="orcLanc">
+            <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5zM3.5 9h17M8 2.5v4M16 2.5v4M7.5 13h3M13.5 13h3M7.5 16.5h3M13.5 16.5h3"></path></svg></span>
+            <span><strong>Lançamentos por semana</strong><small>Quantidades lançadas nos orçamentos em cada semana</small></span>
+            <span class="seta">›</span>
+          </button>
           <button type="button" class="menu_item" data-ir="orcQqp">
             <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3zM8 6.5h8v3H8zM8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"></path></svg></span>
             <span><strong>Calculadora de QQP</strong><small>Simular o valor de um orçamento pelas linhas da QQP</small></span>
@@ -8201,6 +8490,38 @@
         </div>
       </div>
 
+      <div class="tela oculto pg_tela" id="tela_orc_lanc">
+        <div class="card orc_filtros">
+          <div class="orc_filtros_grade">
+            <div class="orc_f_largo">
+              <label class="q">Semana (segunda a domingo)</label>
+              <span class="lc_semana">
+                <button type="button" class="btn orc_btn_cinza" id="lc_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
+                <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="lc_sem" title="Voltar para a semana atual"><b id="lc_sem_n"></b><span id="lc_sem_d"></span></button>
+                <button type="button" class="btn orc_btn_cinza" id="lc_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
+              </span>
+            </div>
+            <div><label class="q" for="lc_f_orc">Orçamento</label><button type="button" class="orc_msel" id="lc_f_orc" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lc_f_area">Área</label><button type="button" class="orc_msel" id="lc_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div class="orc_f_largo"><label class="q" for="lc_f_qqp">Linha da QQP</label><input type="search" id="lc_f_qqp" placeholder="Nº da linha ou parte da descrição" autocomplete="off" /></div>
+          </div>
+          <div class="orc_filtros_rodape">
+            <span class="ajuda" id="lc_info"></span>
+            <button type="button" class="btn_redondo orc_engrenagem" id="btn_lc_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+            <button type="button" class="btn orc_btn_cinza" id="btn_lc_atualizar">Atualizar</button>
+            <button type="button" class="btn prim pg_limpar" id="btn_lc_limpar">Limpar filtros</button>
+          </div>
+          <div class="orc_colunas oculto" id="lc_colunas">
+            <div class="orc_colunas_titulo">
+              <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+              <button type="button" class="btn orc_btn_cinza" id="btn_lc_col_padrao">Voltar ao padrão</button>
+            </div>
+            <div class="orc_colunas_grade" id="lc_colunas_grade"></div>
+          </div>
+        </div>
+        <div class="orc_lista pg_lista" id="lc_tabela"></div>
+      </div>
+
       <div class="tela oculto" id="tela_orc_qqp">
         <div class="secao_head">Calculadora de QQP<small>Em breve.</small></div>
         <div class="card">
@@ -8454,7 +8775,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.25.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.26.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -10336,13 +10657,14 @@
         ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5', 'planilha'],
         ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
         ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'isolar'],
-        ['Valores do orçamento', 'Valores', 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.7 4.5 3.3 4.5 1.8 4.5 3.7-2 3.5-4.5 3.5-4.5-1.3-4.5-3']
+        ['Valores do orçamento', 'Valores', 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.7 4.5 3.3 4.5 1.8 4.5 3.7-2 3.5-4.5 3.5-4.5-1.3-4.5-3', 'valores']
       ];
       function executar_acao_orc(acao, o) {
         if (acao === 'editar') abrir_edicao_orc(o);
         else if (acao === 'isolar') isolar_orc(base_orc(o.id));
         else if (acao === 'visualizar') abrir_visual_orc(o, 'pdf');
         else if (acao === 'planilha') abrir_visual_orc(o, 'planilha');
+        else if (acao === 'valores') vl_abrir(o);
       }
       // Painel de visualização (folha A4 à direita da lista)
       let orc_visual_id = '',
@@ -17645,6 +17967,646 @@
         });
         $('#btn_cm_prop_atualizar').addEventListener('click', cm_prop_atualizar);
       })();
+      /* ===== VALORES DO ORÇAMENTO: lançamento semanal das quantidades (semana de segunda a domingo) =====
+       * As linhas são as linhas da QQP da versão válida (a mais recente que não é rascunho). Os lançamentos ficam no
+       * orçamento-base e são ligados à linha pela chave "QQP#ocorrência", então a revisão nova herda os números da
+       * linha com a mesma QQP. O que não casar aparece em "Lançamentos sem linha" para apontar à mão.
+       * Quantidade na unidade da QQP; o campo aceita conta (=10*2,5+3). Passar do total da linha: deixa e marca. */
+      const VL = { o: null, base: '', ver: null, linhas: [], lanc: [], seg: null, edit: {}, reat: {}, sujo: false, vez: 0, itens: true };
+      const CHAVE_VL_ITENS = 'kw_vl_itens_v1';
+      try {
+        VL.itens = armazenar.get(CHAVE_VL_ITENS) !== '0';
+      } catch (e) {}
+      // datas da semana
+      const vl_seg = d => {
+        const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+        return x;
+      };
+      const vl_iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const vl_br = (d, ano) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}${ano ? '/' + d.getFullYear() : ''}`;
+      const vl_de_iso = t => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t || ''));
+        return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      };
+      function vl_semana_num(seg) {
+        const d = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 3);
+        const q1 = new Date(d.getFullYear(), 0, 4);
+        return { ano: d.getFullYear(), n: 1 + Math.round(((d - q1) / 86400000 - 3 + ((q1.getDay() + 6) % 7)) / 7) };
+      }
+      function vl_rotulo(seg) {
+        const dom = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 6);
+        const s = vl_semana_num(seg);
+        return { curto: 'Semana ' + String(s.n).padStart(2, '0'), datas: vl_br(seg, seg.getFullYear() !== dom.getFullYear()) + ' a ' + vl_br(dom, true) };
+      }
+      const vl_n = (x, c) => (Number(x) || 0).toLocaleString('pt-BR', { minimumFractionDigits: c === undefined ? 2 : c, maximumFractionDigits: c === undefined ? 2 : c });
+      const vl_q = x => (Number(x) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+      const vl_rs = x => (Number(x) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      // valor digitado: número (vírgula decimal) ou conta começando com "=" (ou só a conta, ex.: 10*2+3)
+      function vl_valor(t) {
+        t = String(t || '').trim();
+        if (!t) return 0;
+        if (t[0] !== '=' && /[+*/()xX×÷^]|\d\s*-\s*\d/.test(t)) t = '=' + t;
+        return cm_valor(t);
+      }
+      const vl_cod = c => String(c === null || c === undefined ? '' : c).replace(/[.\s]/g, '');
+      // versão válida do orçamento: a mais recente que não é rascunho (se só houver rascunho, a clicada)
+      function vl_versao_valida(o) {
+        const base = base_orc(o.id);
+        const L = ((orc_guardados() || {}).lista || []).filter(x => base_orc(x.id) === base);
+        const ok = L.filter(x => !/rascunho/i.test(String(x.status || '')));
+        const v = (ok.length ? ok : L).slice().sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0];
+        return v || o;
+      }
+      const vl_rev = id => {
+        const m = /_(REV_?\d+)\s*$/i.exec(String(id || ''));
+        return m ? m[1].toUpperCase() : '-';
+      };
+      // linhas da QQP da versão válida, com a chave de cada uma
+      function vl_montar_linhas(det) {
+        const blocos = montar_blocos_orc(det.itens || [], det.qqp || {});
+        const vez = {};
+        return blocos.map(b => {
+          const cod = vl_cod(b.cod);
+          vez[cod] = (vez[cod] || 0) + 1;
+          return Object.assign(b, { chave: cod + '#' + vez[cod] });
+        });
+      }
+      const vl_chave_de = l => (VL.reat[l.chave] !== undefined ? VL.reat[l.chave] : l.chave);
+      const vl_ini = () => vl_iso(VL.seg);
+      // quantidade desta semana de uma linha: o que foi digitado agora, ou o que já está no banco de dados
+      function vl_qtd_semana(ch) {
+        if (VL.edit[ch] !== undefined) return vl_valor(VL.edit[ch]);
+        return VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini === vl_ini()).reduce((s, x) => s + x.qtd, 0);
+      }
+      function vl_formula_semana(ch) {
+        if (VL.edit[ch] !== undefined) return VL.edit[ch];
+        const L = VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini === vl_ini());
+        if (!L.length) return '';
+        if (L.length === 1 && L[0].formula) return L[0].formula;
+        return vl_q(L.reduce((s, x) => s + x.qtd, 0));
+      }
+      const vl_antes = ch => VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini < vl_ini()).reduce((s, x) => s + x.qtd, 0);
+      const vl_depois = ch => VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini > vl_ini()).reduce((s, x) => s + x.qtd, 0);
+      const vl_semanas_de = ch => {
+        const m = {};
+        VL.lanc.filter(x => vl_chave_de(x) === ch).forEach(x => (m[x.ini] = (m[x.ini] || 0) + x.qtd));
+        return Object.keys(m)
+          .sort()
+          .map(k => {
+            const r = vl_rotulo(vl_de_iso(k));
+            return `${r.curto} (${r.datas}): ${vl_q(m[k])}`;
+          });
+      };
+      function vl_montar() {
+        if ($('#vl_janela')) return;
+        const fundo = document.createElement('div');
+        fundo.id = 'vl_fundo';
+        fundo.className = 'orc_visual_fundo pv_fundo oculto';
+        fundo.addEventListener('click', () => vl_fechar());
+        const j = document.createElement('aside');
+        j.id = 'vl_janela';
+        j.className = 'orc_visual pv_janela vl_janela oculto';
+        j.setAttribute('aria-label', 'Valores do orçamento');
+        j.innerHTML = `
+          <div class="orc_visual_topo">
+            <span class="orc_visual_nome"><span class="pv_titulo" id="vl_titulo">Valores do orçamento</span><span class="orc_st oculto" id="vl_status"></span></span>
+            <span class="pdf_ferr">
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
+              <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Voltar para a semana atual"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
+              <button type="button" class="btn orc_btn_cinza" id="vl_itens_btn"></button>
+              <button type="button" class="btn orc_btn_cinza" id="vl_atualizar">Atualizar</button>
+              <button type="button" class="btn orc_btn_cinza vl_salvar" id="vl_salvar">Salvar</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
+            </span>
+          </div>
+          <div class="vl_info" id="vl_info"></div>
+          <div class="vl_corpo" id="vl_corpo"></div>`;
+        document.body.append(fundo, j);
+        $('#vl_fechar').addEventListener('click', () => vl_fechar());
+        $('#vl_ant').addEventListener('click', () => vl_ir_semana(-7));
+        $('#vl_prox').addEventListener('click', () => vl_ir_semana(7));
+        $('#vl_sem').addEventListener('click', () => vl_ir_semana(0));
+        $('#vl_atualizar').addEventListener('click', () => vl_carregar(true));
+        $('#vl_salvar').addEventListener('click', vl_salvar);
+        $('#vl_itens_btn').addEventListener('click', () => {
+          VL.itens = !VL.itens;
+          try {
+            armazenar.set(CHAVE_VL_ITENS, VL.itens ? '1' : '0');
+          } catch (e) {}
+          vl_render();
+        });
+        const corpo = $('#vl_corpo');
+        // campo da semana: mostra a conta quando está escrevendo e o resultado quando sai
+        corpo.addEventListener('focusin', e => {
+          const inp = e.target.closest('.vl_inp');
+          if (!inp) return;
+          inp.value = vl_formula_semana(inp.dataset.ch);
+          inp.select();
+        });
+        corpo.addEventListener('input', e => {
+          const inp = e.target.closest('.vl_inp');
+          if (!inp) return;
+          VL.edit[inp.dataset.ch] = inp.value;
+          VL.sujo = true;
+          vl_atualizar_linha(inp.dataset.ch);
+        });
+        corpo.addEventListener('focusout', e => {
+          const inp = e.target.closest('.vl_inp');
+          if (!inp) return;
+          const v = vl_valor(inp.value);
+          if (!isNaN(v) && inp.value.trim()) inp.value = vl_q(v);
+        });
+        corpo.addEventListener('keydown', e => {
+          const inp = e.target.closest('.vl_inp');
+          if (!inp || (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+          e.preventDefault();
+          const cs = [...corpo.querySelectorAll('.vl_inp')];
+          const p = cs[cs.indexOf(inp) + (e.key === 'ArrowUp' ? -1 : 1)];
+          if (p) p.focus();
+          else inp.blur();
+        });
+        corpo.addEventListener('click', e => {
+          const ap = e.target.closest('[data-apontar]');
+          if (ap) return vl_menu_apontar(ap);
+          const des = e.target.closest('[data-desfazer]');
+          if (des) {
+            delete VL.reat[des.dataset.desfazer];
+            Object.keys(VL.reat).forEach(k => VL.reat[k] === des.dataset.desfazer && delete VL.reat[k]);
+            VL.sujo = Object.keys(VL.reat).length > 0 || Object.keys(VL.edit).length > 0;
+            vl_render();
+          }
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && $('#vl_janela') && !$('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) vl_fechar();
+        });
+      }
+      async function vl_abrir(o, semana) {
+        if (!o) return;
+        vl_montar();
+        fechar_menu_orc();
+        VL.o = o;
+        VL.base = base_orc(o.id);
+        VL.ver = vl_versao_valida(o);
+        VL.seg = vl_seg(semana ? vl_de_iso(semana) || new Date() : new Date());
+        VL.edit = {};
+        VL.reat = {};
+        VL.sujo = false;
+        VL.linhas = [];
+        VL.lanc = [];
+        $('#vl_titulo').textContent = 'Valores do orçamento · ' + VL.ver.id;
+        const st = $('#vl_status');
+        st.className = 'orc_st ' + classe_status(VL.ver.status);
+        st.textContent = VL.ver.status || 'Sem status';
+        $('#vl_janela').classList.remove('oculto');
+        $('#vl_fundo').classList.remove('oculto');
+        document.body.style.overflow = 'hidden';
+        vl_render();
+        vl_carregar(false);
+      }
+      async function vl_buscar_lanc(id) {
+        const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(id) + '&_=' + Date.now();
+        const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+        if (!d.ok) throw new Error(d.erro || 'erro');
+        return d.lancamentos || [];
+      }
+      async function vl_carregar(de_novo) {
+        if (de_novo && VL.sujo && !(await modal_confirmar({ titulo: 'Descartar o que não foi salvo?', texto: 'Atualizar busca de novo no banco de dados e perde os lançamentos desta tela que ainda não foram salvos.', sim: 'Descartar', nao: 'Voltar' }))) return;
+        const vez = ++VL.vez;
+        const b = $('#vl_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        VL.carregando = true;
+        VL.erro = '';
+        if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.sujo = false);
+        vl_render();
+        try {
+          const det_local = !de_novo && det_guardado(VL.ver.id);
+          const [det, lanc] = await Promise.all([det_local && det_local.itens ? det_local : buscar_det_orc(VL.ver.id), vl_buscar_lanc(VL.base)]);
+          if (vez !== VL.vez) return;
+          VL.linhas = vl_montar_linhas(det);
+          VL.lanc = lanc;
+        } catch (e) {
+          if (vez !== VL.vez) return;
+          VL.erro = navigator.onLine ? 'Não foi possível buscar os dados agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver e lançar os valores.';
+        } finally {
+          if (vez === VL.vez) {
+            VL.carregando = false;
+            b.disabled = false;
+            b.textContent = 'Atualizar';
+            vl_render();
+          }
+        }
+      }
+      async function vl_ir_semana(dias) {
+        const nova = dias ? new Date(VL.seg.getFullYear(), VL.seg.getMonth(), VL.seg.getDate() + dias) : vl_seg(new Date());
+        if (vl_iso(nova) === vl_ini()) return;
+        if (Object.keys(VL.edit).length && !(await modal_confirmar({ titulo: 'Descartar o que não foi salvo?', texto: 'Os lançamentos desta semana que ainda não foram salvos serão perdidos.', sim: 'Descartar', nao: 'Voltar' }))) return;
+        VL.edit = {};
+        VL.sujo = Object.keys(VL.reat).length > 0;
+        VL.seg = nova;
+        vl_render();
+      }
+      async function vl_fechar(forcar) {
+        const j = $('#vl_janela');
+        if (!j || j.classList.contains('oculto')) return;
+        if (!forcar && VL.sujo && !(await modal_confirmar({ titulo: 'Fechar sem salvar?', texto: 'Os lançamentos que ainda não foram salvos serão perdidos.', sim: 'Fechar sem salvar', nao: 'Voltar' }))) return;
+        VL.vez++;
+        j.classList.add('oculto');
+        $('#vl_fundo').classList.add('oculto');
+        document.body.style.overflow = '';
+        const m = $('#vl_menu');
+        if (m) m.remove();
+        if (tela_atual === 'orcLanc') lc_carregar(false);
+      }
+      // conta de uma linha (antes, esta semana, acumulado, saldo, %, R$)
+      function vl_conta(l) {
+        const ch = l.chave;
+        const antes = vl_antes(ch),
+          esta = vl_qtd_semana(ch),
+          depois = vl_depois(ch);
+        const ok = !isNaN(esta);
+        const acum = antes + (ok ? esta : 0);
+        const total = Number(l.qtd) || 0;
+        const tudo = acum + depois;
+        return { antes, esta, ok, acum, depois, tudo, total, saldo: total - acum, pct: total ? (acum / total) * 100 : 0, passou: tudo > total + 1e-9, rs: ok && l.preco !== null ? esta * l.preco : 0 };
+      }
+      function vl_info() {
+        const info = $('#vl_info');
+        if (!info) return;
+        const r = vl_rotulo(VL.seg);
+        $('#vl_sem_n').textContent = r.curto;
+        $('#vl_sem_d').textContent = r.datas;
+        $('#vl_sem').classList.toggle('vl_sem_atual', vl_ini() === vl_iso(vl_seg(new Date())));
+        $('#vl_itens_btn').textContent = VL.itens ? 'Ocultar itens' : 'Mostrar itens';
+        const sal = $('#vl_salvar');
+        sal.disabled = !VL.sujo || VL.carregando || !VL.linhas.length;
+        sal.classList.toggle('vl_pronto', VL.sujo);
+        info.textContent = '';
+        if (!VL.linhas.length) return;
+        let sem = 0,
+          acum = 0,
+          tot = 0,
+          n = 0;
+        VL.linhas.forEach(l => {
+          const c = vl_conta(l);
+          sem += c.rs;
+          if (l.preco !== null) (acum += c.acum * l.preco), (tot += c.total * l.preco);
+          if (c.ok && c.esta) n++;
+        });
+        const d = (t, f) => {
+          const e = document.createElement(f ? 'b' : 'span');
+          e.className = 'orc_destaque';
+          e.textContent = t;
+          return e;
+        };
+        info.append('Nesta semana: ', d(vl_rs(sem), true), ` em ${n} linha(s) · Acumulado até esta semana: `, d(vl_rs(acum)), ' de ', d(vl_rs(tot)), ` (${vl_n(tot ? (acum / tot) * 100 : 0, 1)}%)`);
+        if (VL.ver.id !== VL.o.id) info.append(' · Linhas da versão válida ' + VL.ver.id + '; os lançamentos valem para todas as versões.');
+        if (VL.sujo) info.append(' · ', d('Alterações não salvas'));
+      }
+      function vl_atualizar_linha(ch) {
+        const l = VL.linhas.find(x => x.chave === ch);
+        const row = document.querySelector(`#vl_corpo .vl_lin[data-ch="${CSS.escape(ch)}"]`);
+        if (!l || !row) return;
+        const c = vl_conta(l);
+        row.classList.toggle('vl_passou', c.passou);
+        row.querySelector('.vl_inp').classList.toggle('vl_erro', !c.ok);
+        row.querySelector('.vl_inp').title = c.ok ? '' : 'Conta inválida';
+        row.querySelector('.c_acum').textContent = vl_q(c.acum);
+        row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
+        row.querySelector('.c_pct').textContent = vl_n(c.pct, 1) + '%';
+        row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
+        const fx = row.querySelector('.vl_fx');
+        const raw = vl_formula_semana(ch);
+        fx.textContent = /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : '';
+        vl_info();
+      }
+      function vl_render() {
+        const corpo = $('#vl_corpo');
+        if (!corpo) return;
+        vl_info();
+        if (VL.erro) return (corpo.innerHTML = `<div class="card vazio">${esc_pdf(VL.erro)}</div>`);
+        if (!VL.linhas.length) return (corpo.innerHTML = `<div class="pdf_vazio"><div class="spin"></div>Buscando as linhas e os lançamentos…</div>`);
+        const cab = ['Bloco', 'QQP', 'Descrição', 'Unid.', 'Total da linha', 'R$ unit.', 'Até a semana anterior', 'Esta semana', 'Acumulado', 'Saldo', '%', 'R$ na semana'];
+        const cls = ['bloco', 'qqp', 'desc', 'unid', 'total', 'unit', 'antes', 'esta', 'acum', 'saldo', 'pct', 'rs'];
+        let h = `<div class="vl_tab"><div class="vl_cab">${cab.map((t, i) => `<span class="c_${cls[i]}">${t}</span>`).join('')}</div>`;
+        let bloco_ant = null;
+        VL.linhas.forEach(l => {
+          if (l.n_bloco !== bloco_ant) {
+            bloco_ant = l.n_bloco;
+            const cor = cor_bloco(l.cor_n || l.n_bloco || 6);
+            h += `<div class="vl_bloco" style="--vl_cor:${cor.fundo === '#ffffff' ? '#d9d9d9' : cor.fundo}">Bloco ${esc_pdf(l.bloco || '—')}${l.titulo && l.titulo !== '-' ? ' · ' + esc_pdf(l.titulo) : ''}</div>`;
+          }
+          const c = vl_conta(l);
+          const raw = vl_formula_semana(l.chave);
+          const mostra = VL.edit[l.chave] !== undefined ? (isNaN(c.esta) ? raw : vl_q(c.esta)) : raw && !isNaN(c.esta) ? vl_q(c.esta) : '';
+          const sems = vl_semanas_de(l.chave);
+          const itens = VL.itens
+            ? `<div class="vl_itens"><div class="vl_it vl_it_cab"><span>Item</span><span>Qtd</span><span>Qtd/unid.</span><span>Dias</span><span>Total</span></div>${l.itens
+                .map(it => `<div class="vl_it"><span title="${esc_pdf(it.item)}">${esc_pdf(it.item || '—')}</span><span>${esc_pdf(it.qtd || '—')}</span><span>${esc_pdf(it.qpu || '—')}</span><span>${esc_pdf(it.dias || '—')}</span><span>${esc_pdf(it.total || '—')}</span></div>`)
+                .join('')}</div>`
+            : '';
+          h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
+            <span class="c_bloco">${esc_pdf(l.bloco || '—')}</span>
+            <span class="c_qqp">${esc_pdf(l.cod || '—')}</span>
+            <span class="c_desc"><span class="vl_desc_txt">${esc_pdf(l.descricao || '—')}</span>${itens}</span>
+            <span class="c_unid">${esc_pdf(l.unidade || '—')}</span>
+            <span class="c_total">${vl_q(c.total)}</span>
+            <span class="c_unit">${l.preco === null ? '—' : vl_rs(l.preco)}</span>
+            <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
+            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small></span>
+            <span class="c_acum">${vl_q(c.acum)}</span>
+            <span class="c_saldo">${vl_q(c.saldo)}</span>
+            <span class="c_pct">${vl_n(c.pct, 1)}%</span>
+            <span class="c_rs">${c.rs ? vl_rs(c.rs) : '—'}</span>
+          </div>`;
+        });
+        h += '</div>';
+        // lançamentos que não acharam linha na versão válida
+        const chaves = new Set(VL.linhas.map(l => l.chave));
+        const orf = {};
+        VL.lanc.forEach(x => {
+          if (chaves.has(x.chave)) return;
+          const o = (orf[x.chave] = orf[x.chave] || { chave: x.chave, qqp: x.qqp, desc: x.desc, unid: x.unid, rev: x.rev, qtd: 0, sem: new Set() });
+          o.qtd += x.qtd;
+          o.sem.add(x.ini);
+        });
+        const L = Object.values(orf);
+        if (L.length) {
+          h += `<div class="vl_orf"><h3>Lançamentos sem linha na versão válida</h3><p class="ajuda">Eram de linhas da QQP que não existem mais (ou aparecem menos vezes) nesta versão. Aponte para qual linha eles passam a contar; vale para todas as semanas ao salvar.</p>`;
+          L.forEach(o => {
+            const para = VL.reat[o.chave];
+            const alvo = para !== undefined ? VL.linhas.find(l => l.chave === para) : null;
+            h += `<div class="vl_orf_lin"><span><b>${esc_pdf(o.qqp || '—')}</b> · ${esc_pdf(o.desc || '—')}<small>${vl_q(o.qtd)} ${esc_pdf(o.unid || '')} em ${o.sem.size} semana(s) · lançado na ${esc_pdf(o.rev || '-')}</small></span>${
+              alvo
+                ? `<span class="vl_orf_para">→ ${esc_pdf(alvo.cod)} · ${esc_pdf(alvo.descricao)} <button type="button" class="btn orc_btn_cinza" data-desfazer="${esc_pdf(o.chave)}">Desfazer</button></span>`
+                : `<button type="button" class="btn orc_btn_cinza" data-apontar="${esc_pdf(o.chave)}">Apontar para a linha…</button>`
+            }</div>`;
+          });
+          h += '</div>';
+        }
+        const foco = document.activeElement && document.activeElement.classList.contains('vl_inp') ? document.activeElement.dataset.ch : '';
+        const rol = corpo.scrollTop;
+        corpo.innerHTML = h;
+        corpo.scrollTop = rol;
+        if (foco) {
+          const i = corpo.querySelector(`.vl_inp[data-ch="${CSS.escape(foco)}"]`);
+          if (i) i.focus();
+        }
+      }
+      // menu do app para escolher a linha de um lançamento sem linha
+      function vl_menu_apontar(bt) {
+        const velho = $('#vl_menu');
+        if (velho) {
+          velho.remove();
+          if (velho.dataset.de === bt.dataset.apontar) return;
+        }
+        const m = document.createElement('div');
+        m.id = 'vl_menu';
+        m.className = 'orc_menu_ctx vl_menu';
+        m.dataset.de = bt.dataset.apontar;
+        m.setAttribute('role', 'listbox');
+        const de = bt.dataset.apontar;
+        const cod_de = de.split('#')[0];
+        // a mesma QQP primeiro
+        const L = VL.linhas.slice().sort((a, b) => (vl_cod(b.cod) === cod_de) - (vl_cod(a.cod) === cod_de));
+        L.forEach(l => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'option');
+          b.textContent = `Bloco ${l.bloco || '—'} · ${l.cod} · ${l.descricao}`;
+          b.addEventListener('click', () => {
+            VL.reat[de] = l.chave;
+            VL.sujo = true;
+            m.remove();
+            vl_render();
+          });
+          m.append(b);
+        });
+        document.body.append(m);
+        const r = bt.getBoundingClientRect(),
+          rm = m.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - rm.width - 8)) + 'px';
+        m.style.top = (r.bottom + rm.height + 8 > window.innerHeight ? Math.max(8, r.top - rm.height - 4) : r.bottom + 4) + 'px';
+        setTimeout(() => {
+          const fora = ev => {
+            if (!m.contains(ev.target)) m.remove(), document.removeEventListener('pointerdown', fora, true);
+          };
+          document.addEventListener('pointerdown', fora, true);
+        });
+      }
+      async function vl_salvar() {
+        if (!VL.sujo || VL.carregando) return;
+        const ruins = VL.linhas.filter(l => isNaN(vl_qtd_semana(l.chave)));
+        if (ruins.length) return alert('Corrija a conta da linha ' + ruins[0].cod + ' (' + ruins[0].descricao + ') antes de salvar.');
+        if (!navigator.onLine) return alert('Sem internet agora. Conecte-se para salvar os lançamentos.');
+        // linhas desta semana: as da versão válida + as que continuam sem linha (para não serem apagadas)
+        const chaves = new Set(VL.linhas.map(l => l.chave));
+        const linhas = VL.linhas
+          .map(l => {
+            const q = vl_qtd_semana(l.chave);
+            const raw = String(vl_formula_semana(l.chave) || '').trim();
+            return { chave: l.chave, qqp: l.cod, desc: l.descricao, unid: l.unidade, bloco: l.bloco, qtd: q, formula: /[+*/()xX×÷^]|\d\s*-\s*\d/.test(raw) ? (raw[0] === '=' ? raw : '=' + raw) : '', preco: l.preco || 0 };
+          })
+          .filter(x => x.qtd);
+        VL.lanc
+          .filter(x => x.ini === vl_ini() && !chaves.has(vl_chave_de(x)))
+          .forEach(x => linhas.push({ chave: x.chave, qqp: x.qqp, desc: x.desc, unid: x.unid, bloco: x.bloco, qtd: x.qtd, formula: x.formula, preco: x.preco }));
+        const reatribuir = Object.keys(VL.reat).map(de => {
+          const l = VL.linhas.find(z => z.chave === VL.reat[de]);
+          return { de, para: VL.reat[de], qqp: l.cod, desc: l.descricao, unid: l.unidade, bloco: l.bloco };
+        });
+        const r = vl_rotulo(VL.seg);
+        const P = prog_abrir('Salvando os lançamentos', [['salvar', `${r.curto} · ${r.datas}`]]);
+        P.rodar('salvar');
+        try {
+          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), linhas, reatribuir });
+          VL.lanc = j.lancamentos || [];
+          VL.edit = {};
+          VL.reat = {};
+          VL.sujo = false;
+          lc_mem = {};
+          P.ok('salvar');
+          P.fim('Lançamentos salvos.');
+          vl_render();
+        } catch (e) {
+          P.erro('Não foi possível salvar agora (' + e.message + '). Os números continuam nesta tela; tente de novo.');
+        }
+      }
+
+      /* ===== Tela "Lançamentos por semana": tudo o que foi lançado numa semana, em todos os orçamentos ===== */
+      const LC = { seg: vl_seg(new Date()), orc: null, area: null, qqp: '', ordem: { col: '', dir: 0 }, buscando: false, erro: '' };
+      let lc_mem = {}; // semana → { lista, em }
+      const CHAVE_LC_COLS = 'kw_lc_cols_v1';
+      const LC_COLS = () => [
+        ['Orçamento', 'orc', 'minmax(130px,1fr)', ''],
+        ['Revisão', 'rev', '80px', 'c'],
+        ['Descrição do orçamento', 'orc_desc', 'minmax(160px,1.6fr)', ''],
+        ['Área', 'area', 'minmax(90px,0.8fr)', ''],
+        ['QQP', 'qqp', '70px', 'c'],
+        ['Descrição da QQP', 'desc', 'minmax(180px,2fr)', ''],
+        ['Unid.', 'unid', '60px', 'c'],
+        ['Quantidade', 'qtd', '100px', 'd'],
+        ['Conta', 'formula', 'minmax(90px,0.8fr)', ''],
+        ['R$ unit.', 'preco', '110px', 'd'],
+        ['Valor', 'valor', '120px', 'd'],
+        ['Lançado em', 'em', '130px', 'c']
+      ];
+      const LC_PADRAO = ['orc', 'orc_desc', 'area', 'qqp', 'desc', 'unid', 'qtd', 'preco', 'valor'];
+      const lc_orc_de = id => ((orc_guardados() || {}).lista || []).filter(o => base_orc(o.id) === base_orc(id)).sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0] || null;
+      function lc_lista() {
+        const g = lc_mem[vl_iso(LC.seg)];
+        return ((g && g.lista) || []).map(x => {
+          const o = lc_orc_de(x.orc);
+          return Object.assign({}, x, { orc_desc: o ? o.descricao : '', area: o ? o.setor : '', _o: o });
+        });
+      }
+      const lc_ops = k => [...new Set(lc_lista().map(x => String(x[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+      const lc_filtrado = () => !!(LC.orc || LC.area || LC.qqp);
+      async function lc_carregar(forcar) {
+        const k = vl_iso(LC.seg);
+        if (!forcar && lc_mem[k] && Date.now() - lc_mem[k].em < 120000) return lc_render();
+        if (LC.buscando) return;
+        LC.buscando = true;
+        LC.erro = '';
+        const b = $('#btn_lc_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        lc_render();
+        try {
+          if (!orc_guardados()) buscar_orcamentos(true);
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosSemana&chave=' + encodeURIComponent(CHAVE) + '&semana=' + k + '&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          lc_mem[k] = { lista: d.lancamentos || [], em: Date.now() };
+        } catch (e) {
+          LC.erro = navigator.onLine ? 'Não foi possível buscar os lançamentos agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver os lançamentos.';
+        } finally {
+          LC.buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          if (k === vl_iso(LC.seg)) lc_render();
+          else lc_carregar(false);
+        }
+      }
+      function lc_semana(dias) {
+        LC.seg = dias ? new Date(LC.seg.getFullYear(), LC.seg.getMonth(), LC.seg.getDate() + dias) : vl_seg(new Date());
+        LC.orc = null;
+        lc_carregar(false);
+      }
+      function lc_render() {
+        if (!$('#lc_tabela')) return;
+        const r = vl_rotulo(LC.seg);
+        $('#lc_sem_n').textContent = r.curto;
+        $('#lc_sem_d').textContent = r.datas;
+        $('#lc_sem').classList.toggle('vl_sem_atual', vl_iso(LC.seg) === vl_iso(vl_seg(new Date())));
+        pg_pintar_msel($('#lc_f_orc'), LC.orc, lc_ops('orc'), '(todos)');
+        pg_pintar_msel($('#lc_f_area'), LC.area, lc_ops('area'), '(todas)');
+        $('#lc_f_qqp').classList.toggle('filtro_ativo', !!LC.qqp);
+        $('#btn_lc_limpar').disabled = !lc_filtrado();
+        const busca = sem_acento(LC.qqp);
+        const L = lc_lista().filter(
+          x =>
+            (!LC.orc || LC.orc.has(String(x.orc || '').trim())) &&
+            (!LC.area || LC.area.has(String(x.area || '').trim())) &&
+            (!busca || sem_acento(x.qqp + ' ' + x.desc).includes(busca))
+        );
+        const info = $('#lc_info');
+        info.textContent = '';
+        const box = $('#lc_tabela');
+        if (LC.erro) return (box.innerHTML = `<div class="card vazio">${esc_pdf(LC.erro)}</div>`);
+        const g = lc_mem[vl_iso(LC.seg)];
+        if (!g) {
+          info.textContent = LC.buscando ? 'Buscando os lançamentos…' : '';
+          return (box.innerHTML = `<div class="card vazio">${LC.buscando ? 'Buscando os lançamentos…' : 'Toque em Atualizar com internet.'}</div>`);
+        }
+        const tot = L.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+        const n_orc = new Set(L.map(x => x.orc)).size;
+        const dest = (t, f) => {
+          const e = document.createElement(f ? 'b' : 'span');
+          e.className = 'orc_destaque';
+          e.textContent = t;
+          return e;
+        };
+        info.append(dest(L.length + ' lançamento(s)'), ' em ', dest(n_orc + ' orçamento(s)'), ' · total ', dest(vl_rs(tot), true), ' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        pg_tabela(box, {
+          chave: CHAVE_LC_COLS,
+          todas: LC_COLS(),
+          padrao: LC_PADRAO,
+          ordem: LC.ordem,
+          linhas: L,
+          vazio: lc_lista().length ? 'Nenhum lançamento nesses filtros.' : `Nenhum lançamento na ${r.curto} (${r.datas}).`,
+          classe: x => (x._o ? classe_status(x._o.status) : ''),
+          celula: (x, c) => {
+            const el = (cls, t) => {
+              const e = document.createElement('span');
+              e.className = cls;
+              e.textContent = t;
+              e.title = t;
+              return e;
+            };
+            if (c === 'orc') return el('orc_id', x.orc);
+            if (c === 'qtd') return el('pg_num', vl_q(x.qtd));
+            if (c === 'preco') return el('pg_num', vl_rs(x.preco));
+            if (c === 'valor') return el('orc_valor', vl_rs(x.valor));
+            if (c === 'orc_desc') return el('orc_desc', x.orc_desc || '—');
+            return x[c];
+          },
+          valor: (x, c) => (c === 'qtd' || c === 'preco' || c === 'valor' ? Number(x[c]) || 0 : c === 'qqp' ? Number(vl_cod(x.qqp)) || 0 : String(x[c] || '')),
+          acoes: [
+            {
+              rot: 'Valores do orçamento',
+              d: ORC_ACOES.find(a => a[0] === 'Valores do orçamento')[2],
+              ok: x => !!x._o,
+              fazer: x => vl_abrir(x._o, vl_iso(LC.seg))
+            }
+          ],
+          redesenhar: lc_render
+        });
+      }
+      (() => {
+        const t = $('#tela_orc_lanc');
+        if (!t) return;
+        $('#lc_ant').addEventListener('click', () => lc_semana(-7));
+        $('#lc_prox').addEventListener('click', () => lc_semana(7));
+        $('#lc_sem').addEventListener('click', () => lc_semana(0));
+        $('#btn_lc_atualizar').addEventListener('click', () => lc_carregar(true));
+        $('#btn_lc_limpar').addEventListener('click', () => {
+          LC.orc = null;
+          LC.area = null;
+          LC.qqp = '';
+          $('#lc_f_qqp').value = '';
+          lc_render();
+        });
+        $('#lc_f_qqp').addEventListener('input', e => {
+          LC.qqp = e.target.value.trim();
+          lc_render();
+        });
+        [
+          ['lc_f_orc', 'orc'],
+          ['lc_f_area', 'area']
+        ].forEach(([id, k]) =>
+          $('#' + id).addEventListener('click', ev => {
+            ev.stopPropagation();
+            pg_msel($('#' + id), { ops: lc_ops(k), get: () => LC[k], set: v => (LC[k] = v), depois: lc_render });
+          })
+        );
+        const cols = $('#btn_lc_cols');
+        cols.addEventListener('click', () => {
+          const p = $('#lc_colunas');
+          const abrir = p.classList.contains('oculto');
+          p.classList.toggle('oculto', !abrir);
+          cols.setAttribute('aria-expanded', abrir);
+          cols.classList.toggle('ativo', abrir);
+          if (abrir) pg_painel_colunas($('#lc_colunas_grade'), CHAVE_LC_COLS, LC_COLS(), LC_PADRAO, () => (pg_painel_colunas($('#lc_colunas_grade'), CHAVE_LC_COLS, LC_COLS(), LC_PADRAO, lc_render), lc_render()));
+        });
+        $('#btn_lc_col_padrao').addEventListener('click', () => {
+          armazenar.set(CHAVE_LC_COLS, JSON.stringify(LC_PADRAO));
+          pg_painel_colunas($('#lc_colunas_grade'), CHAVE_LC_COLS, LC_COLS(), LC_PADRAO, lc_render);
+          lc_render();
+        });
+      })();
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
@@ -17666,6 +18628,7 @@
         orcNovo: '#tela_orc_novo',
         orcFeitos: '#tela_orc_feitos',
         orcPendentes: '#tela_orc_pendentes',
+        orcLanc: '#tela_orc_lanc',
         orcQqp: '#tela_orc_novo', // Calculadora de QQP usa a tela do Novo orçamento (modo simulação)
         matLista: '#tela_orc_material',
         lote: '#tela_lote'
@@ -17691,6 +18654,7 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
+        orcLanc: 'Lançamentos por semana',
         matLista: 'Materiais',
         lote: 'Visualizar RDOs'
       };
@@ -17714,6 +18678,7 @@
         orcFeitos: 'orcamentos',
         orcPendentes: 'orcamentos',
         orcQqp: 'orcamentos',
+        orcLanc: 'orcamentos',
         matLista: 'inicio',
         lote: 'menu',
         detalhe: 'enviados',
@@ -17833,7 +18798,7 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcQqp' || tela === 'matLista');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcQqp' || tela === 'matLista' || tela === 'orcLanc');
         document.body.classList.toggle('tela_cm_ativa', tela === 'matLista');
         document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo' || tela === 'orcQqp');
         if (tela !== 'orcNovo' && tela !== 'orcQqp') on_fechar_sug(), on_fechar_menu_num();
@@ -17869,6 +18834,7 @@
         if (tela === 'lote' && window.abrir_gerador_lote) window.abrir_gerador_lote();
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcQqp') abrir_orc_novo('sim');
+        if (tela === 'orcLanc') lc_carregar(false);
         document.body.classList.toggle('tela_fotos_ativa', tela === 'fotos');
         if (tela === 'fotos') abrir_fotos_mapa();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
