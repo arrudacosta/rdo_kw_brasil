@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.27.0</title>
+    <title>Gerência de campo | PHCode - 5.28.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4782,11 +4782,13 @@
         background: var(--card);
       }
       .vl_tab {
-        min-width: 1220px;
-        --vl_cols: 42px 50px minmax(370px, 1fr) 46px 78px 88px 86px 112px 80px 76px 52px 100px;
+        min-width: 1120px;
+        --vl_cols: minmax(260px, 1fr) 56px 78px 50px 100px 104px 124px 100px 94px 60px 118px;
       }
       .vl_cab,
-      .vl_lin {
+      .vl_lin,
+      .vl_grp,
+      .vl_rod {
         display: grid;
         grid-template-columns: var(--vl_cols);
         gap: 0 10px;
@@ -4804,17 +4806,71 @@
         font-weight: 600;
         align-items: end;
       }
-      .vl_cab span:nth-child(n + 5),
-      .vl_lin > span:nth-child(n + 5) {
+      .vl_cab span:nth-child(n + 2),
+      .vl_lin > span:nth-child(n + 2),
+      .vl_grp > span:nth-child(n + 2),
+      .vl_rod > span:nth-child(n + 2) {
         text-align: right;
       }
-      .vl_cab .c_unid,
-      .vl_lin > .c_unid,
-      .vl_cab .c_bloco,
-      .vl_lin > .c_bloco,
-      .vl_cab .c_qqp,
-      .vl_lin > .c_qqp {
-        text-align: center;
+      .vl_grp > .c_grp,
+      .vl_rod > .c_grp {
+        grid-column: span 4;
+        min-width: 0;
+      }
+      .vl_grp {
+        border-top: 1px solid var(--borda);
+        background: rgba(0, 0, 0, 0.045);
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--titulo);
+        font-variant-numeric: tabular-nums;
+        padding-top: 7px;
+        padding-bottom: 7px;
+      }
+      .vl_grp small,
+      .vl_rod small {
+        display: block;
+        font-weight: 500;
+        font-size: 11.5px;
+        color: var(--sub);
+      }
+      .vl_grp.vl_passou {
+        border-left-color: #d93b3b;
+      }
+      .vl_grp.vl_passou .c_acum,
+      .vl_grp.vl_passou .c_saldo,
+      .vl_grp.vl_passou .c_pct {
+        color: #c62828;
+      }
+      .vl_rod {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background: #434343;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        align-items: center;
+      }
+      .vl_rod small {
+        color: #d0d0d0;
+      }
+      .vl_rod .c_esta,
+      .vl_rod .c_rs {
+        color: #ffc46b;
+      }
+      .vl_lin .c_item {
+        padding-left: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .vl_lin .c_total small {
+        margin-left: 3px;
+        font-size: 11px;
+        color: var(--sub);
+        font-weight: 500;
       }
       .vl_bloco {
         padding: 6px 12px;
@@ -4831,8 +4887,9 @@
         color: var(--titulo);
         font-variant-numeric: tabular-nums;
       }
-      .vl_lin:nth-of-type(even) {
-        background: rgba(0, 0, 0, 0.025);
+      .vl_lin {
+        padding-top: 4px;
+        padding-bottom: 4px;
       }
       .vl_lin > span {
         padding-top: 6px;
@@ -5117,6 +5174,15 @@
         font-size: 15px;
         color: var(--titulo);
       }
+      .pm_dica_g {
+        font-size: 11.5px;
+        color: var(--sub);
+      }
+      .pm_det_dica {
+        margin: 6px 0 0;
+        font-size: 11.5px;
+        text-align: center;
+      }
       .pm_leg {
         display: inline-flex;
         align-items: center;
@@ -5344,6 +5410,112 @@
         margin-right: auto;
         font-size: 14px;
         color: var(--titulo);
+      }
+      .sw_corpo {
+        padding: 4px 14px 20px;
+      }
+      .sw_tit {
+        margin: 14px 0 6px;
+        font-size: 15px;
+        color: var(--titulo);
+      }
+      .sw_tab {
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        overflow: hidden;
+        font-size: 13px;
+        color: var(--titulo);
+        font-variant-numeric: tabular-nums;
+      }
+      .sw_tab_orc {
+        --sw_cols: minmax(150px, 1fr) minmax(180px, 2fr) minmax(90px, 0.8fr) 120px 124px 96px 130px 90px 90px 40px;
+      }
+      .sw_tab_it {
+        --sw_cols: minmax(140px, 1fr) 60px minmax(160px, 1.6fr) minmax(150px, 1.6fr) 56px 100px 104px 120px 80px;
+      }
+      .sw_cab,
+      .sw_lin,
+      .sw_rod {
+        display: grid;
+        grid-template-columns: var(--sw_cols);
+        gap: 0 10px;
+        align-items: center;
+        padding: 7px 12px;
+        border-left: 4px solid transparent;
+      }
+      .sw_cab {
+        background: #434343;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .sw_lin {
+        border-top: 1px solid var(--borda);
+      }
+      .sw_lin:nth-child(even) {
+        background: rgba(0, 0, 0, 0.025);
+      }
+      .sw_lin > *,
+      .sw_cab > * {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sw_tab_orc .sw_cab > :nth-child(n + 4),
+      .sw_tab_orc .sw_lin > :nth-child(n + 4),
+      .sw_tab_orc .sw_rod > :nth-child(n + 4),
+      .sw_tab_it .sw_cab > :nth-child(n + 6),
+      .sw_tab_it .sw_lin > :nth-child(n + 6),
+      .sw_tab_it .sw_rod > :nth-child(n + 6) {
+        text-align: right;
+      }
+      .sw_tab_it .sw_cab > :nth-child(2),
+      .sw_tab_it .sw_lin > :nth-child(2),
+      .sw_tab_it .sw_cab > :nth-child(5),
+      .sw_tab_it .sw_lin > :nth-child(5),
+      .sw_tab_it .sw_cab > :nth-child(9),
+      .sw_tab_it .sw_lin > :nth-child(9),
+      .sw_tab_orc .sw_cab > :nth-child(9),
+      .sw_tab_orc .sw_lin > :nth-child(9) {
+        text-align: center;
+      }
+      .sw_lin .orc_acao {
+        margin-left: auto;
+      }
+      .sw_acob {
+        color: #c77a10;
+        font-style: normal;
+        font-weight: 600;
+      }
+      .sw_sub {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 12px;
+        border-top: 1px solid var(--borda);
+        background: rgba(0, 0, 0, 0.05);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .sw_rod {
+        background: #434343;
+        color: #fff;
+        font-weight: 700;
+      }
+      .sw_rod b {
+        color: #ffc46b;
+        overflow: visible;
+      }
+      .sw_rod > span:first-child {
+        overflow: visible;
+      }
+      html .pm_det .btn.prim {
+        width: 100%;
+        height: 34px;
+        min-height: 0;
+        margin-top: 10px;
+        border-radius: 999px;
+        font-size: 13.5px;
       }
       .vl_bm_nota {
         display: block;
@@ -8509,7 +8681,7 @@
         <div class="card orc_filtros">
           <div class="orc_filtros_grade">
             <div class="orc_f_largo"><label class="q" for="pm_f_id">Orçamento</label><input type="search" id="pm_f_id" placeholder="Parte do ID ou da descrição" autocomplete="off" /></div>
-            <div><label class="q" for="pm_f_status">Status</label><button type="button" class="orc_msel" id="pm_f_status" aria-haspopup="listbox"><span class="msel_txt">Contratados</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="pm_f_status">Status</label><button type="button" class="orc_msel" id="pm_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="pm_f_area">Área</label><button type="button" class="orc_msel" id="pm_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
           </div>
           <div class="orc_filtros_rodape">
@@ -9167,7 +9339,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.27.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.28.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -18415,14 +18587,44 @@
         return m ? m[1].toUpperCase() : '-';
       };
       // linhas da QQP da versão válida, com a chave de cada uma
+      // uma entrada por item (linha da Base de dados), agrupada pela linha da QQP (g); chave = QQP|item#ocorrência
+      const vl_norm_item = t =>
+        String(t || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[|#]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
       function vl_montar_linhas(det) {
         const blocos = montar_blocos_orc(det.itens || [], det.qqp || {});
         const vez = {};
-        return blocos.map(b => {
+        const out = [];
+        blocos.forEach((b, g) => {
           const cod = vl_cod(b.cod);
-          vez[cod] = (vez[cod] || 0) + 1;
-          return Object.assign(b, { chave: cod + '#' + vez[cod] });
+          b.itens.forEach(it => {
+            const k = cod + '|' + vl_norm_item(it.item);
+            vez[k] = (vez[k] || 0) + 1;
+            out.push({
+              chave: k + '#' + vez[k],
+              g,
+              cod: b.cod,
+              descricao: b.descricao,
+              unidade: b.unidade,
+              preco: b.preco,
+              bloco: b.bloco,
+              n_bloco: b.n_bloco,
+              cor_n: b.cor_n,
+              titulo: b.titulo,
+              item: String(it.item || ''),
+              it_qtd: it.qtd,
+              it_qpu: it.qpu,
+              it_dias: it.dias,
+              qtd: typeof it.total_num === 'number' ? it.total_num : num_pdf(it.total) || 0
+            });
+          });
         });
+        return out;
       }
       const vl_chave_de = l => (VL.reat[l.chave] !== undefined ? VL.reat[l.chave] : l.chave);
       const vl_ini = () => vl_iso(VL.seg);
@@ -18474,7 +18676,6 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
               <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Voltar para a semana atual"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
-              <button type="button" class="btn orc_btn_cinza" id="vl_itens_btn"></button>
               <button type="button" class="btn orc_btn_cinza" id="vl_atualizar">Atualizar</button>
               <button type="button" class="btn orc_btn_cinza vl_salvar" id="vl_salvar">Salvar</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
@@ -18489,13 +18690,6 @@
         $('#vl_sem').addEventListener('click', () => vl_ir_semana(0));
         $('#vl_atualizar').addEventListener('click', () => vl_carregar(true));
         $('#vl_salvar').addEventListener('click', vl_salvar);
-        $('#vl_itens_btn').addEventListener('click', () => {
-          VL.itens = !VL.itens;
-          try {
-            armazenar.set(CHAVE_VL_ITENS, VL.itens ? '1' : '0');
-          } catch (e) {}
-          vl_render();
-        });
         const corpo = $('#vl_corpo');
         // campo da semana: mostra a conta quando está escrevendo e o resultado quando sai
         corpo.addEventListener('focusin', e => {
@@ -18639,7 +18833,6 @@
         $('#vl_sem_n').textContent = r.curto;
         $('#vl_sem_d').textContent = r.datas;
         $('#vl_sem').classList.toggle('vl_sem_atual', vl_ini() === vl_iso(vl_seg(new Date())));
-        $('#vl_itens_btn').textContent = VL.itens ? 'Ocultar itens' : 'Mostrar itens';
         const sal = $('#vl_salvar');
         sal.disabled = !VL.sujo || VL.carregando || !VL.linhas.length;
         sal.classList.toggle('vl_pronto', VL.sujo);
@@ -18661,9 +18854,55 @@
           e.textContent = t;
           return e;
         };
-        info.append('Nesta semana: ', d(vl_rs(sem), true), ` em ${n} linha(s) · Acumulado até esta semana: `, d(vl_rs(acum)), ' de ', d(vl_rs(tot)), ` (${vl_n(tot ? (acum / tot) * 100 : 0, 1)}%)`);
-        if (VL.ver.id !== VL.o.id) info.append(' · Linhas da versão válida ' + VL.ver.id + '; os lançamentos valem para todas as versões.');
+        info.append('Nesta semana: ', d(vl_rs(sem), true), ` em ${n} item(ns) · Acumulado até esta semana: `, d(vl_rs(acum)), ' de ', d(vl_rs(tot)), ` (${vl_n(tot ? (acum / tot) * 100 : 0, 1)}%)`);
+        if (VL.ver.id !== VL.o.id) info.append(' · Itens da versão válida ' + VL.ver.id + '; os lançamentos valem para todas as versões.');
         if (VL.sujo) info.append(' · ', d('Alterações não salvas'));
+      }
+      function vl_conta_grupo(g) {
+        const L = VL.linhas.filter(l => l.g === g);
+        const cs = L.map(vl_conta);
+        const s = k => cs.reduce((t, c) => t + (Number(c[k]) || 0), 0);
+        const total = s('total'),
+          acum = s('acum');
+        return { antes: s('antes'), esta: cs.every(c => c.ok) ? s('esta') : NaN, ok: cs.every(c => c.ok), acum, depois: s('depois'), total, saldo: total - acum, pct: total ? (acum / total) * 100 : 0, passou: s('tudo') > total + 1e-9, rs: s('rs') };
+      }
+      // totais do orçamento em R$ (rodapé)
+      function vl_totais() {
+        let antes = 0,
+          esta = 0,
+          acum = 0,
+          tot = 0;
+        VL.linhas.forEach(l => {
+          if (l.preco === null) return;
+          const c = vl_conta(l);
+          antes += c.antes * l.preco;
+          esta += c.rs;
+          acum += c.acum * l.preco;
+          tot += c.total * l.preco;
+        });
+        return { antes, esta, acum, tot, saldo: tot - acum, pct: tot ? (acum / tot) * 100 : 0 };
+      }
+      function vl_pintar_grupo(g) {
+        const row = document.querySelector(`#vl_corpo .vl_grp[data-g="${g}"]`);
+        if (!row) return;
+        const c = vl_conta_grupo(g);
+        row.classList.toggle('vl_passou', c.passou);
+        row.querySelector('.c_esta').textContent = c.ok ? vl_q(c.esta) : '—';
+        row.querySelector('.c_acum').textContent = vl_q(c.acum);
+        row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
+        row.querySelector('.c_pct').textContent = vl_n(c.pct, 1) + '%';
+        row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
+      }
+      function vl_pintar_rodape() {
+        const f = document.querySelector('#vl_corpo .vl_rod');
+        if (!f) return;
+        const t = vl_totais();
+        f.querySelector('.c_antes').textContent = vl_rs(t.antes);
+        f.querySelector('.c_esta').textContent = vl_rs(t.esta);
+        f.querySelector('.c_acum').textContent = vl_rs(t.acum);
+        f.querySelector('.c_saldo').textContent = vl_rs(t.saldo);
+        f.querySelector('.c_pct').textContent = vl_n(t.pct, 1) + '%';
+        f.querySelector('.c_rs').textContent = vl_rs(t.esta);
       }
       function vl_atualizar_linha(ch) {
         const l = VL.linhas.find(x => x.chave === ch);
@@ -18680,6 +18919,8 @@
         const fx = row.querySelector('.vl_fx');
         const raw = vl_formula_semana(ch);
         fx.textContent = /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : '';
+        vl_pintar_grupo(l.g);
+        vl_pintar_rodape();
         vl_info();
       }
       function vl_render() {
@@ -18687,61 +18928,72 @@
         if (!corpo) return;
         vl_info();
         if (VL.erro) return (corpo.innerHTML = `<div class="card vazio">${esc_pdf(VL.erro)}</div>`);
-        if (!VL.linhas.length) return (corpo.innerHTML = `<div class="pdf_vazio"><div class="spin"></div>Buscando as linhas e os lançamentos…</div>`);
-        const cab = ['Bloco', 'QQP', 'Descrição', 'Unid.', 'Total da linha', 'R$ unit.', 'Até a semana anterior', 'Esta semana', 'Acumulado', 'Saldo', '%', 'R$ na semana'];
-        const cls = ['bloco', 'qqp', 'desc', 'unid', 'total', 'unit', 'antes', 'esta', 'acum', 'saldo', 'pct', 'rs'];
+        if (!VL.linhas.length) return (corpo.innerHTML = `<div class="pdf_vazio"><div class="spin"></div>Buscando os itens e os lançamentos…</div>`);
+        const cab = ['Item', 'Qtd', 'Qtd/unid.', 'Dias', 'Total', 'Até a semana anterior', 'Esta semana', 'Acumulado', 'Saldo', '%', 'R$ na semana'];
+        const cls = ['item', 'qtd', 'qpu', 'dias', 'total', 'antes', 'esta', 'acum', 'saldo', 'pct', 'rs'];
         let h = `<div class="vl_tab"><div class="vl_cab">${cab.map((t, i) => `<span class="c_${cls[i]}">${t}</span>`).join('')}</div>`;
-        let bloco_ant = null;
+        let bloco_ant = null,
+          g_ant = null;
         VL.linhas.forEach(l => {
           if (l.n_bloco !== bloco_ant) {
             bloco_ant = l.n_bloco;
             const cor = cor_bloco(l.cor_n || l.n_bloco || 6);
             h += `<div class="vl_bloco" style="--vl_cor:${cor.fundo === '#ffffff' ? '#d9d9d9' : cor.fundo}">Bloco ${esc_pdf(l.bloco || '—')}${l.titulo && l.titulo !== '-' ? ' · ' + esc_pdf(l.titulo) : ''}</div>`;
           }
+          if (l.g !== g_ant) {
+            g_ant = l.g;
+            const cg = vl_conta_grupo(l.g);
+            h += `<div class="vl_grp${cg.passou ? ' vl_passou' : ''}" data-g="${l.g}">
+              <span class="c_grp"><b>${esc_pdf(l.cod || '—')}</b> · ${esc_pdf(l.descricao || '—')}<small>${esc_pdf(l.unidade || '—')} · ${l.preco === null ? 'sem preço' : vl_rs(l.preco) + ' por ' + esc_pdf(l.unidade || 'unidade')}</small></span>
+              <span class="c_total">${vl_q(cg.total)}</span>
+              <span class="c_antes">${vl_q(cg.antes)}</span>
+              <span class="c_esta">${cg.ok ? vl_q(cg.esta) : '—'}</span>
+              <span class="c_acum">${vl_q(cg.acum)}</span>
+              <span class="c_saldo">${vl_q(cg.saldo)}</span>
+              <span class="c_pct">${vl_n(cg.pct, 1)}%</span>
+              <span class="c_rs">${cg.rs ? vl_rs(cg.rs) : '—'}</span>
+            </div>`;
+          }
           const c = vl_conta(l);
           const raw = vl_formula_semana(l.chave);
           const mostra = VL.edit[l.chave] !== undefined ? (isNaN(c.esta) ? raw : vl_q(c.esta)) : raw && !isNaN(c.esta) ? vl_q(c.esta) : '';
           const sems = vl_semanas_de(l.chave);
-          const itens = VL.itens
-            ? `<div class="vl_itens"><div class="vl_it vl_it_cab"><span>Item</span><span>Qtd</span><span>Qtd/unid.</span><span>Dias</span><span>Total</span></div>${l.itens
-                .map(it => `<div class="vl_it"><span title="${esc_pdf(it.item)}">${esc_pdf(it.item || '—')}</span><span>${esc_pdf(it.qtd || '—')}</span><span>${esc_pdf(it.qpu || '—')}</span><span>${esc_pdf(it.dias || '—')}</span><span>${esc_pdf(it.total || '—')}</span></div>`)
-                .join('')}</div>`
-            : '';
-          h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
-            <span class="c_bloco">${esc_pdf(l.bloco || '—')}</span>
-            <span class="c_qqp">${esc_pdf(l.cod || '—')}</span>
-            <span class="c_desc"><span class="vl_desc_txt">${esc_pdf(l.descricao || '—')}</span>${itens}</span>
-            <span class="c_unid">${esc_pdf(l.unidade || '—')}</span>
-            <span class="c_total">${vl_q(c.total)}</span>
-            <span class="c_unit">${l.preco === null ? '—' : vl_rs(l.preco)}</span>
+          h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}" data-g="${l.g}">
+            <span class="c_item" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
+            <span class="c_qtd">${esc_pdf(l.it_qtd || '—')}</span>
+            <span class="c_qpu">${esc_pdf(l.it_qpu || '—')}</span>
+            <span class="c_dias">${esc_pdf(l.it_dias || '—')}</span>
+            <span class="c_total">${vl_q(c.total)}<small>${esc_pdf(l.unidade || '')}</small></span>
             <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
-            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
+            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
             <span class="c_acum">${vl_q(c.acum)}</span>
             <span class="c_saldo">${vl_q(c.saldo)}</span>
             <span class="c_pct">${vl_n(c.pct, 1)}%</span>
             <span class="c_rs">${c.rs ? vl_rs(c.rs) : '—'}</span>
           </div>`;
         });
+        const t = vl_totais();
+        h += `<div class="vl_rod"><span class="c_grp">Total do orçamento (R$)<small>Orçado ${vl_rs(t.tot)}</small></span><span class="c_total">${vl_rs(t.tot)}</span><span class="c_antes">${vl_rs(t.antes)}</span><span class="c_esta">${vl_rs(t.esta)}</span><span class="c_acum">${vl_rs(t.acum)}</span><span class="c_saldo">${vl_rs(t.saldo)}</span><span class="c_pct">${vl_n(t.pct, 1)}%</span><span class="c_rs">${vl_rs(t.esta)}</span></div>`;
         h += '</div>';
-        // lançamentos que não acharam linha na versão válida
+        // lançamentos que não acharam item na versão válida (ou de antes da 5.28.0, quando era por linha da QQP)
         const chaves = new Set(VL.linhas.map(l => l.chave));
         const orf = {};
         VL.lanc.forEach(x => {
           if (chaves.has(x.chave)) return;
-          const o = (orf[x.chave] = orf[x.chave] || { chave: x.chave, qqp: x.qqp, desc: x.desc, unid: x.unid, rev: x.rev, qtd: 0, sem: new Set() });
+          const o = (orf[x.chave] = orf[x.chave] || { chave: x.chave, qqp: x.qqp, desc: x.desc, item: x.item, unid: x.unid, rev: x.rev, qtd: 0, sem: new Set() });
           o.qtd += x.qtd;
           o.sem.add(x.ini);
         });
         const L = Object.values(orf);
         if (L.length) {
-          h += `<div class="vl_orf"><h3>Lançamentos sem linha na versão válida</h3><p class="ajuda">Eram de linhas da QQP que não existem mais (ou aparecem menos vezes) nesta versão. Aponte para qual linha eles passam a contar; vale para todas as semanas ao salvar.</p>`;
+          h += `<div class="vl_orf"><h3>Lançamentos sem item na versão válida</h3><p class="ajuda">São de itens que não existem mais nesta versão, ou foram lançados por linha da QQP (antes da versão 5.28.0). Aponte para qual item eles passam a contar; vale para todas as semanas ao salvar.</p>`;
           L.forEach(o => {
             const para = VL.reat[o.chave];
             const alvo = para !== undefined ? VL.linhas.find(l => l.chave === para) : null;
-            h += `<div class="vl_orf_lin"><span><b>${esc_pdf(o.qqp || '—')}</b> · ${esc_pdf(o.desc || '—')}<small>${vl_q(o.qtd)} ${esc_pdf(o.unid || '')} em ${o.sem.size} semana(s) · lançado na ${esc_pdf(o.rev || '-')}</small></span>${
+            h += `<div class="vl_orf_lin"><span><b>${esc_pdf(o.qqp || '—')}</b> · ${esc_pdf(o.item || o.desc || '—')}<small>${vl_q(o.qtd)} ${esc_pdf(o.unid || '')} em ${o.sem.size} semana(s) · lançado na ${esc_pdf(o.rev || '-')}</small></span>${
               alvo
-                ? `<span class="vl_orf_para">→ ${esc_pdf(alvo.cod)} · ${esc_pdf(alvo.descricao)} <button type="button" class="btn orc_btn_cinza" data-desfazer="${esc_pdf(o.chave)}">Desfazer</button></span>`
-                : `<button type="button" class="btn orc_btn_cinza" data-apontar="${esc_pdf(o.chave)}">Apontar para a linha…</button>`
+                ? `<span class="vl_orf_para">→ ${esc_pdf(alvo.cod)} · ${esc_pdf(alvo.item)} <button type="button" class="btn orc_btn_cinza" data-desfazer="${esc_pdf(o.chave)}">Desfazer</button></span>`
+                : `<button type="button" class="btn orc_btn_cinza" data-apontar="${esc_pdf(o.chave)}">Apontar para o item…</button>`
             }</div>`;
           });
           h += '</div>';
@@ -18768,14 +19020,14 @@
         m.dataset.de = bt.dataset.apontar;
         m.setAttribute('role', 'listbox');
         const de = bt.dataset.apontar;
-        const cod_de = de.split('#')[0];
+        const cod_de = de.split(/[|#]/)[0];
         // a mesma QQP primeiro
         const L = VL.linhas.slice().sort((a, b) => (vl_cod(b.cod) === cod_de) - (vl_cod(a.cod) === cod_de));
         L.forEach(l => {
           const b = document.createElement('button');
           b.type = 'button';
           b.setAttribute('role', 'option');
-          b.textContent = `Bloco ${l.bloco || '—'} · ${l.cod} · ${l.descricao}`;
+          b.textContent = `Bloco ${l.bloco || '—'} · ${l.cod} · ${l.item || l.descricao}`;
           b.addEventListener('click', () => {
             VL.reat[de] = l.chave;
             VL.sujo = true;
@@ -18799,7 +19051,7 @@
       async function vl_salvar() {
         if (!VL.sujo || VL.carregando) return;
         const ruins = VL.linhas.filter(l => isNaN(vl_qtd_semana(l.chave)));
-        if (ruins.length) return alert('Corrija a conta da linha ' + ruins[0].cod + ' (' + ruins[0].descricao + ') antes de salvar.');
+        if (ruins.length) return alert('Corrija a conta do item ' + ruins[0].item + ' (QQP ' + ruins[0].cod + ') antes de salvar.');
         if (!navigator.onLine) return alert('Sem internet agora. Conecte-se para salvar os lançamentos.');
         // linhas desta semana: as da versão válida + as que continuam sem linha (para não serem apagadas)
         const chaves = new Set(VL.linhas.map(l => l.chave));
@@ -18807,15 +19059,15 @@
           .map(l => {
             const q = vl_qtd_semana(l.chave);
             const raw = String(vl_formula_semana(l.chave) || '').trim();
-            return { chave: l.chave, qqp: l.cod, desc: l.descricao, unid: l.unidade, bloco: l.bloco, qtd: q, formula: /[+*/()xX×÷^]|\d\s*-\s*\d/.test(raw) ? (raw[0] === '=' ? raw : '=' + raw) : '', preco: l.preco || 0 };
+            return { chave: l.chave, qqp: l.cod, desc: l.descricao, item: l.item, unid: l.unidade, bloco: l.bloco, qtd: q, formula: /[+*/()xX×÷^]|\d\s*-\s*\d/.test(raw) ? (raw[0] === '=' ? raw : '=' + raw) : '', preco: l.preco || 0 };
           })
           .filter(x => x.qtd);
         VL.lanc
           .filter(x => x.ini === vl_ini() && !chaves.has(vl_chave_de(x)))
-          .forEach(x => linhas.push({ chave: x.chave, qqp: x.qqp, desc: x.desc, unid: x.unid, bloco: x.bloco, qtd: x.qtd, formula: x.formula, preco: x.preco }));
+          .forEach(x => linhas.push({ chave: x.chave, qqp: x.qqp, desc: x.desc, item: x.item, unid: x.unid, bloco: x.bloco, qtd: x.qtd, formula: x.formula, preco: x.preco }));
         const reatribuir = Object.keys(VL.reat).map(de => {
           const l = VL.linhas.find(z => z.chave === VL.reat[de]);
-          return { de, para: VL.reat[de], qqp: l.cod, desc: l.descricao, unid: l.unidade, bloco: l.bloco };
+          return { de, para: VL.reat[de], qqp: l.cod, desc: l.descricao, item: l.item, unid: l.unidade, bloco: l.bloco };
         });
         const r = vl_rotulo(VL.seg);
         const P = prog_abrir('Salvando os lançamentos', [['salvar', `${r.curto} · ${r.datas}`]]);
@@ -18829,6 +19081,7 @@
           lc_mem = {};
           PM.em = 0;
           P.ok('salvar');
+          if ($('#sw_janela') && !$('#sw_janela').classList.contains('oculto')) pm_carregar(true).then(sw_render);
           P.fim('Lançamentos salvos.');
           vl_render();
         } catch (e) {
@@ -18839,7 +19092,7 @@
       /* ===== Tela "Lançamentos por semana": tudo o que foi lançado numa semana, em todos os orçamentos ===== */
       const LC = { seg: vl_seg(new Date()), orc: null, area: null, qqp: '', ordem: { col: '', dir: 0 }, buscando: false, erro: '' };
       let lc_mem = {}; // semana → { lista, em }
-      const CHAVE_LC_COLS = 'kw_lc_cols_v1';
+      const CHAVE_LC_COLS = 'kw_lc_cols_v2';
       const LC_COLS = () => [
         ['Orçamento', 'orc', 'minmax(130px,1fr)', ''],
         ['Revisão', 'rev', '80px', 'c'],
@@ -18847,6 +19100,7 @@
         ['Área', 'area', 'minmax(90px,0.8fr)', ''],
         ['QQP', 'qqp', '70px', 'c'],
         ['Descrição da QQP', 'desc', 'minmax(180px,2fr)', ''],
+        ['Item', 'item', 'minmax(150px,1.6fr)', ''],
         ['Unid.', 'unid', '60px', 'c'],
         ['Quantidade', 'qtd', '100px', 'd'],
         ['Conta', 'formula', 'minmax(90px,0.8fr)', ''],
@@ -18854,7 +19108,7 @@
         ['Valor', 'valor', '120px', 'd'],
         ['Lançado em', 'em', '130px', 'c']
       ];
-      const LC_PADRAO = ['orc', 'orc_desc', 'area', 'qqp', 'desc', 'unid', 'qtd', 'preco', 'valor'];
+      const LC_PADRAO = ['orc', 'orc_desc', 'area', 'qqp', 'desc', 'item', 'unid', 'qtd', 'preco', 'valor'];
       const lc_orc_de = id => ((orc_guardados() || {}).lista || []).filter(o => base_orc(o.id) === base_orc(id)).sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0] || null;
       function lc_lista() {
         const g = lc_mem[vl_iso(LC.seg)];
@@ -19013,7 +19267,7 @@
        * Cobrado = lançamentos marcados num boletim de medição; A cobrar = Executado − Cobrado; A executar = Orçado − Executado.
        * Fechar boletim marca tudo o que está a cobrar até a semana de corte (nos orçamentos escolhidos). */
       const PM = { lanc: [], bms: [], em: 0, buscando: false, erro: '', status: null, area: null, id: '', ordem: { col: 'acobrar', dir: -1 }, sel: '', fim_graf: null };
-      const CHAVE_PM = 'kw_pm_filtros_v1';
+      const CHAVE_PM = 'kw_pm_filtros_v2'; // v2: status passa a vir com todos marcados
       const PM_STATUS_PADRAO = /andamento|aprovado|pendente iniciar/i; // contratados (não inclui Feito: esses foram medidos fora do sistema)
       try {
         const g = JSON.parse(armazenar.get(CHAVE_PM) || 'null');
@@ -19074,13 +19328,13 @@
       }
       const pm_ops = k => [...new Set(pm_orcamentos().map(o => String(o[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
       // status marcados: o que o usuário escolheu, ou os contratados (+ os que têm lançamento)
-      const pm_status_sel = () => PM.status || new Set(pm_ops('status').filter(s => PM_STATUS_PADRAO.test(s)));
+      const pm_status_sel = () => PM.status || new Set(pm_ops('status'));
       function pm_filtradas() {
         const st = pm_status_sel(),
           busca = sem_acento(PM.id);
         return pm_orcamentos().filter(
           o =>
-            (st.has(String(o.status || '').trim()) || (!PM.status && o.tem_lanc)) &&
+            (!PM.status || st.has(String(o.status || '').trim())) &&
             (!PM.area || PM.area.has(String(o.setor || '').trim())) &&
             (!busca || sem_acento(o.id + ' ' + o.descricao).includes(busca))
         );
@@ -19139,7 +19393,6 @@
         if (!tela || tela.classList.contains('oculto')) return;
         const st_sel = pm_status_sel();
         pg_pintar_msel($('#pm_f_status'), PM.status ? PM.status : st_sel, pm_ops('status'), '(todos)');
-        if (!PM.status) $('#pm_f_status .msel_txt').textContent = 'Contratados';
         pg_pintar_msel($('#pm_f_area'), PM.area, pm_ops('setor'), '(todas)');
         $('#pm_f_id').classList.toggle('filtro_ativo', !!PM.id);
         $('#btn_pm_limpar').disabled = !pm_filtrado();
@@ -19191,7 +19444,7 @@
           .sort((a, b) => b[1] - a[1])
           .slice(0, 6);
         gr.innerHTML = `
-          <div class="pm_graf_topo"><h3>Executado por semana</h3><span class="pm_leg"><i class="pm_b_cob"></i>Cobrado <i class="pm_b_acob"></i>A cobrar</span>
+          <div class="pm_graf_topo"><h3>Executado por semana</h3><span class="pm_dica_g">Clique numa semana para escolher; dois cliques abrem a semana</span><span class="pm_leg"><i class="pm_b_cob"></i>Cobrado <i class="pm_b_acob"></i>A cobrar</span>
             <span class="pm_graf_nav"><button type="button" class="btn orc_btn_cinza" data-pm-g="-28" title="Semanas anteriores">‹</button><button type="button" class="btn orc_btn_cinza" data-pm-g="0" title="Até a semana atual">Hoje</button><button type="button" class="btn orc_btn_cinza" data-pm-g="28" title="Semanas seguintes">›</button></span></div>
           <div class="pm_graf_corpo">
             <div class="pm_barras">${S.map(x => {
@@ -19205,6 +19458,8 @@
               <div class="pm_det_l"><span>Cobrado${w.bms.size ? ' (' + [...w.bms].join(', ') + ')' : ''}</span><b>${vl_rs(w.cobrado)}</b></div>
               <div class="pm_det_l pm_det_ac"><span>A cobrar</span><b>${vl_rs(w.exec - w.cobrado)}</b></div>
               ${top.length ? `<div class="pm_det_orc">${top.map(([k, v]) => `<div><span>${esc_pdf(k)}</span><b>${vl_rs(v)}</b></div>`).join('')}</div>` : '<p class="ajuda">Nada lançado nesta semana.</p>'}
+              <button type="button" class="btn prim" data-pm-abrir-sem="${w.ini}">Ver a semana</button>
+              <p class="ajuda pm_det_dica">O $ da tabela abaixo lança nesta semana.</p>
             </div>
           </div>`;
         // boletins
@@ -19259,7 +19514,7 @@
             return o[c];
           },
           valor: (o, c) => (['orcado', 'exec', 'cobrado', 'acobrar', 'aexec', 'pct'].includes(c) ? Number(o[c]) || 0 : String(o[c] || '')),
-          acoes: [{ rot: 'Valores do orçamento', d: ORC_ACOES.find(a => a[0] === 'Valores do orçamento')[2], fazer: o => vl_abrir(o) }],
+          acoes: [{ rot: 'Lançar na semana selecionada no gráfico', d: ORC_ACOES.find(a => a[0] === 'Valores do orçamento')[2], fazer: o => vl_abrir(o, PM.sel) }],
           redesenhar: pm_render
         });
       }
@@ -19354,6 +19609,118 @@
         desenhar();
         cx.querySelector('#pm_fbm_num').focus();
       }
+      /* ---- Tela da semana (Medição): quanto cada orçamento tem na semana, % do orçado, itens e total ---- */
+      const SW = { seg: null };
+      function sw_montar() {
+        if ($('#sw_janela')) return;
+        const fundo = document.createElement('div');
+        fundo.id = 'sw_fundo';
+        fundo.className = 'orc_visual_fundo pv_fundo oculto';
+        fundo.addEventListener('click', sw_fechar);
+        const j = document.createElement('aside');
+        j.id = 'sw_janela';
+        j.className = 'orc_visual pv_janela vl_janela sw_janela oculto';
+        j.setAttribute('aria-label', 'Executado na semana');
+        j.innerHTML = `
+          <div class="orc_visual_topo">
+            <span class="orc_visual_nome"><span class="pv_titulo">Executado na semana</span></span>
+            <span class="pdf_ferr">
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="sw_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
+              <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="sw_sem" title="Voltar para a semana atual"><b id="sw_sem_n"></b><span id="sw_sem_d"></span></button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="sw_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="sw_fechar">Fechar</button>
+            </span>
+          </div>
+          <div class="vl_info" id="sw_info"></div>
+          <div class="vl_corpo sw_corpo" id="sw_corpo"></div>`;
+        document.body.append(fundo, j);
+        $('#sw_fechar').addEventListener('click', sw_fechar);
+        const ir = d => {
+          SW.seg = d ? new Date(SW.seg.getFullYear(), SW.seg.getMonth(), SW.seg.getDate() + d) : vl_seg(new Date());
+          sw_render();
+        };
+        $('#sw_ant').addEventListener('click', () => ir(-7));
+        $('#sw_prox').addEventListener('click', () => ir(7));
+        $('#sw_sem').addEventListener('click', () => ir(0));
+        $('#sw_corpo').addEventListener('click', ev => {
+          const b = ev.target.closest('[data-sw-orc]');
+          if (!b) return;
+          const o = pm_orcamentos().find(x => x.base === b.dataset.swOrc);
+          if (o) vl_abrir(o, vl_iso(SW.seg));
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !$('#sw_janela').classList.contains('oculto') && $('#vl_janela') && $('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) sw_fechar();
+        });
+      }
+      function sw_abrir(ini) {
+        sw_montar();
+        SW.seg = vl_seg(vl_de_iso(ini) || new Date());
+        $('#sw_janela').classList.remove('oculto');
+        $('#sw_fundo').classList.remove('oculto');
+        document.body.style.overflow = 'hidden';
+        sw_render();
+      }
+      function sw_fechar() {
+        const j = $('#sw_janela');
+        if (!j || j.classList.contains('oculto')) return;
+        j.classList.add('oculto');
+        $('#sw_fundo').classList.add('oculto');
+        document.body.style.overflow = '';
+        PM.sel = vl_iso(SW.seg);
+        pm_render();
+      }
+      function sw_render() {
+        const corpo = $('#sw_corpo');
+        if (!corpo || !SW.seg) return;
+        const r = vl_rotulo(SW.seg),
+          ini = vl_iso(SW.seg);
+        $('#sw_sem_n').textContent = r.curto;
+        $('#sw_sem_d').textContent = r.datas;
+        $('#sw_sem').classList.toggle('vl_sem_atual', ini === vl_iso(vl_seg(new Date())));
+        const orcs = pm_filtradas();
+        const por_base = {};
+        orcs.forEach(o => (por_base[o.base] = o));
+        const L = PM.lanc.filter(x => x.ini === ini && por_base[base_orc(x.orc)]);
+        const ate = PM.lanc.filter(x => x.ini <= ini && por_base[base_orc(x.orc)]);
+        const ag = {};
+        L.forEach(x => {
+          const k = base_orc(x.orc);
+          const a = (ag[k] = ag[k] || { valor: 0, cobrado: 0, bms: new Set(), n: 0 });
+          a.valor += Number(x.valor) || 0;
+          a.n++;
+          if (x.bm) (a.cobrado += Number(x.valor) || 0), a.bms.add(x.bm);
+        });
+        const acum = {};
+        ate.forEach(x => (acum[base_orc(x.orc)] = (acum[base_orc(x.orc)] || 0) + (Number(x.valor) || 0)));
+        const ks = Object.keys(ag).sort((a, b) => ag[b].valor - ag[a].valor);
+        const tot = ks.reduce((s, k) => s + ag[k].valor, 0),
+          cob = ks.reduce((s, k) => s + ag[k].cobrado, 0);
+        const info = $('#sw_info');
+        info.innerHTML = `Total da semana: <b class="orc_destaque">${vl_rs(tot)}</b> em ${ks.length} orçamento(s) · cobrado <span class="orc_destaque">${vl_rs(cob)}</span> · a cobrar <b class="orc_destaque">${vl_rs(tot - cob)}</b>${pm_filtrado() ? ' · com os filtros da tela Medição' : ''}`;
+        if (!ks.length) return (corpo.innerHTML = `<div class="card vazio">Nada lançado na ${r.curto} (${r.datas}).</div>`);
+        let h = `<h3 class="sw_tit">Por orçamento</h3><div class="sw_tab sw_tab_orc"><div class="sw_cab"><span>Orçamento</span><span>Descrição</span><span>Área</span><span>Orçado</span><span>Nesta semana</span><span>% do orçado</span><span>Acumulado até a semana</span><span>% acumulado</span><span>Boletim</span><span></span></div>`;
+        ks.forEach(k => {
+          const o = por_base[k],
+            a = ag[k];
+          const pct = o.orcado ? (a.valor / o.orcado) * 100 : 0,
+            pa = o.orcado ? ((acum[k] || 0) / o.orcado) * 100 : 0;
+          h += `<div class="sw_lin ${classe_status(o.status)}"><span class="orc_id" title="${esc_pdf(o.id)}">${esc_pdf(o.id)}</span><span class="sw_desc" title="${esc_pdf(o.descricao)}">${esc_pdf(o.descricao || '—')}</span><span>${esc_pdf(o.setor || '—')}</span><span>${vl_rs(o.orcado)}</span><b>${vl_rs(a.valor)}</b><span class="pm_pct" style="--pm_p:${Math.min(100, pct)}%">${vl_n(pct, 1)}%</span><span>${vl_rs(acum[k] || 0)}</span><span>${vl_n(pa, 1)}%</span><span>${a.bms.size ? [...a.bms].join(', ') : '<i class="sw_acob">A cobrar</i>'}</span><span><button type="button" class="orc_acao" data-sw-orc="${esc_pdf(k)}" title="Lançar nesta semana" aria-label="Lançar nesta semana"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${ORC_ACOES.find(x => x[0] === 'Valores do orçamento')[2]}"></path></svg></button></span></div>`;
+        });
+        h += `<div class="sw_rod"><span>Total da semana</span><span></span><span></span><span></span><b>${vl_rs(tot)}</b><span></span><span></span><span></span><span></span><span></span></div></div>`;
+        // itens lançados na semana
+        const itens = L.slice().sort((a, b) => base_orc(a.orc).localeCompare(base_orc(b.orc), 'pt-BR', { numeric: true }) || Number(vl_cod(a.qqp)) - Number(vl_cod(b.qqp)));
+        h += `<h3 class="sw_tit">Itens lançados</h3><div class="sw_tab sw_tab_it"><div class="sw_cab"><span>Orçamento</span><span>QQP</span><span>Descrição da QQP</span><span>Item</span><span>Unid.</span><span>Quantidade</span><span>R$ unit.</span><span>Valor</span><span>Boletim</span></div>`;
+        let ant = '';
+        itens.forEach(x => {
+          const k = base_orc(x.orc);
+          if (k !== ant && ant) h += `<div class="sw_sub"><span>Subtotal ${esc_pdf(ant)}</span><b>${vl_rs(ag[ant].valor)}</b></div>`;
+          ant = k;
+          h += `<div class="sw_lin"><span class="orc_id">${esc_pdf(k)}</span><span>${esc_pdf(x.qqp || '—')}</span><span title="${esc_pdf(x.desc)}">${esc_pdf(x.desc || '—')}</span><span title="${esc_pdf(x.item)}">${esc_pdf(x.item || '—')}</span><span>${esc_pdf(x.unid || '—')}</span><span>${vl_q(x.qtd)}</span><span>${vl_rs(x.preco)}</span><b>${vl_rs(x.valor)}</b><span>${esc_pdf(x.bm || '—')}</span></div>`;
+        });
+        if (ant) h += `<div class="sw_sub"><span>Subtotal ${esc_pdf(ant)}</span><b>${vl_rs(ag[ant].valor)}</b></div>`;
+        h += `<div class="sw_rod"><span>Total da semana</span><span></span><span></span><span></span><span></span><span></span><span></span><b>${vl_rs(tot)}</b><span></span></div></div>`;
+        corpo.innerHTML = h;
+      }
       async function pm_reabrir(num) {
         if (!(await modal_confirmar({ titulo: 'Reabrir o ' + num + '?', texto: 'Os lançamentos desse boletim voltam a ficar "a cobrar" e o boletim sai da lista.', sim: 'Reabrir', nao: 'Voltar' }))) return;
         const P = prog_abrir('Reabrindo o ' + num, [['bm', 'Tirando a marca dos lançamentos']]);
@@ -19388,13 +19755,19 @@
         });
         $('#pm_f_status').addEventListener('click', ev => {
           ev.stopPropagation();
-          pg_msel($('#pm_f_status'), { ops: pm_ops('status'), get: () => pm_status_sel(), set: v => ((PM.status = v || new Set(pm_ops('status'))), pm_salvar_filtros()), depois: pm_render });
+          pg_msel($('#pm_f_status'), { ops: pm_ops('status'), get: () => pm_status_sel(), set: v => ((PM.status = v), pm_salvar_filtros()), depois: pm_render });
         });
         $('#pm_f_area').addEventListener('click', ev => {
           ev.stopPropagation();
           pg_msel($('#pm_f_area'), { ops: pm_ops('setor'), get: () => PM.area, set: v => ((PM.area = v), pm_salvar_filtros()), depois: pm_render });
         });
+        t.addEventListener('dblclick', ev => {
+          const s = ev.target.closest('[data-pm-s]');
+          if (s) sw_abrir(s.dataset.pmS);
+        });
         t.addEventListener('click', ev => {
+          const ab = ev.target.closest('[data-pm-abrir-sem]');
+          if (ab) return sw_abrir(ab.dataset.pmAbrirSem);
           const s = ev.target.closest('[data-pm-s]');
           if (s) return (PM.sel = s.dataset.pmS), pm_render();
           const g = ev.target.closest('[data-pm-g]');
