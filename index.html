@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.26.0</title>
+    <title>Gerência de campo | PHCode - 5.27.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5007,6 +5007,366 @@
         max-height: calc(100vh - 300px);
         min-height: 240px;
       }
+      /* ===== Planejamento › Medição ===== */
+      #tela_plan_med {
+        --pm_cob: #6aa84f;
+        --pm_acob: #f0a030;
+      }
+      .pm_kpis {
+        display: grid;
+        grid-template-columns: 1.35fr repeat(4, 1fr);
+        gap: 12px;
+      }
+      .pm_kpis:empty {
+        display: none;
+      }
+      .pm_kpi {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .pm_kpi > span {
+        font-size: 13px;
+        color: var(--sub);
+        font-weight: 600;
+      }
+      .pm_kpi > b {
+        font-size: 22px;
+        color: var(--titulo);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pm_kpi small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .pm_kpi_forte {
+        border: 2px solid var(--pm_acob);
+        background: color-mix(in srgb, var(--pm_acob) 8%, var(--card));
+      }
+      .pm_kpi_forte > b {
+        font-size: 28px;
+        color: #c77a10;
+      }
+      html .pm_kpi_forte .btn.prim {
+        margin-top: 6px;
+        height: 36px;
+        min-height: 0;
+        border-radius: 999px;
+        font-size: 14px;
+      }
+      .pm_kpi_forte .btn.prim:disabled {
+        opacity: 0.45;
+      }
+      .pm_sobe {
+        color: #2e7d32;
+        font-style: normal;
+        font-weight: 700;
+      }
+      .pm_desce {
+        color: #c62828;
+        font-style: normal;
+        font-weight: 700;
+      }
+      .pm_barra {
+        display: flex;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--borda);
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      i.pm_b_cob,
+      .pm_leg i.pm_b_cob {
+        background: var(--pm_cob);
+      }
+      i.pm_b_acob,
+      .pm_leg i.pm_b_acob {
+        background: var(--pm_acob);
+      }
+      .pm_barra i {
+        display: block;
+        height: 100%;
+      }
+      .pm_dupla {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        gap: 12px;
+      }
+      .pm_dupla .card {
+        margin: 0;
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      .pm_graf_topo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .pm_graf_topo h3 {
+        margin: 0;
+        font-size: 15px;
+        color: var(--titulo);
+      }
+      .pm_leg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .pm_leg i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-left: 6px;
+      }
+      .pm_graf_nav {
+        margin-left: auto;
+        display: inline-flex;
+        gap: 6px;
+      }
+      html .pm_graf_nav .btn.orc_btn_cinza,
+      html .pm_bm .btn.orc_btn_cinza {
+        width: auto;
+        height: 30px;
+        min-height: 0;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--titulo);
+        flex: 0 0 auto;
+      }
+      .pm_graf_corpo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 14px;
+      }
+      .pm_barras {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 6px;
+        height: 220px;
+        align-items: end;
+      }
+      .pm_col {
+        all: unset;
+        box-sizing: border-box;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 4px 2px 0;
+        min-width: 0;
+      }
+      .pm_col:hover {
+        background: rgba(0, 0, 0, 0.04);
+      }
+      .pm_col.sel {
+        background: var(--cor_suave);
+        box-shadow: inset 0 0 0 2px var(--cor);
+      }
+      .pm_val {
+        font-size: 10.5px;
+        text-align: center;
+        color: var(--sub);
+        min-height: 14px;
+        white-space: nowrap;
+      }
+      .pm_pilha {
+        display: flex;
+        flex-direction: column;
+        margin: 2px 4px 0;
+        border-radius: 5px 5px 0 0;
+        overflow: hidden;
+        min-height: 0;
+        flex: 0 0 auto;
+      }
+      .pm_pilha i {
+        display: block;
+        width: 100%;
+      }
+      .pm_rot {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--titulo);
+        padding: 4px 0 2px;
+        border-top: 1px solid var(--borda);
+      }
+      .pm_rot small {
+        display: block;
+        font-weight: 500;
+        color: var(--sub);
+        font-size: 10px;
+      }
+      .pm_col.hoje .pm_rot {
+        color: var(--cor);
+      }
+      .pm_det {
+        border-left: 1px solid var(--borda);
+        padding-left: 14px;
+        font-size: 13px;
+        color: var(--titulo);
+        min-width: 0;
+      }
+      .pm_det > small {
+        display: block;
+        color: var(--sub);
+        margin-bottom: 8px;
+      }
+      .pm_det_l {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--borda);
+      }
+      .pm_det_l span {
+        color: var(--sub);
+      }
+      .pm_det_ac b {
+        color: #c77a10;
+      }
+      .pm_det_orc {
+        margin-top: 8px;
+        font-size: 12px;
+      }
+      .pm_det_orc div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 2px 0;
+      }
+      .pm_det_orc span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pm_bm_lista {
+        max-height: 250px;
+        overflow-y: auto;
+      }
+      .pm_bm {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr) auto auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px solid var(--borda);
+        font-size: 13px;
+        color: var(--titulo);
+      }
+      .pm_bm small {
+        display: block;
+        color: var(--sub);
+        font-size: 11.5px;
+      }
+      .pm_bm_v {
+        font-variant-numeric: tabular-nums;
+      }
+      .pm_bm_vazio {
+        margin: 0;
+      }
+      .pg_lista .pm_acob {
+        color: #c77a10;
+      }
+      .pg_lista .pm_neg {
+        color: #c62828;
+      }
+      .pg_lista .pm_pct {
+        background: linear-gradient(90deg, color-mix(in srgb, var(--pm_cob) 22%, transparent) var(--pm_p), transparent var(--pm_p));
+        border-radius: 6px;
+        padding-right: 6px;
+      }
+      #tela_plan_med .pg_lista {
+        max-height: 70vh;
+        min-height: 200px;
+      }
+      .pm_fbm .box {
+        width: min(640px, 94vw);
+        max-width: none !important;
+      }
+      .pm_fbm_topo {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 12px;
+        align-items: end;
+      }
+      .pm_fbm_lista {
+        margin: 12px 0;
+        max-height: 40vh;
+        overflow-y: auto;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+      }
+      .pm_fbm_lista .ajuda {
+        margin: 12px;
+      }
+      .pm_fbm_l {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .pm_fbm_l + .pm_fbm_l {
+        border-top: 1px solid var(--borda);
+      }
+      .pm_fbm_l small {
+        display: block;
+        color: var(--sub);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pm_fbm .on_ced_botoes {
+        align-items: center;
+      }
+      .pm_fbm_total {
+        margin-right: auto;
+        font-size: 14px;
+        color: var(--titulo);
+      }
+      .vl_bm_nota {
+        display: block;
+        font-size: 11px;
+        color: #2e7d32;
+        font-weight: 600;
+      }
+      @media (max-width: 1100px) {
+        .pm_kpis {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .pm_kpi_forte {
+          grid-column: 1 / -1;
+        }
+        .pm_dupla,
+        .pm_graf_corpo {
+          grid-template-columns: 1fr;
+        }
+        .pm_det {
+          border-left: 0;
+          padding-left: 0;
+        }
+      }
       /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
       .pg_tela {
         display: flex;
@@ -7332,7 +7692,7 @@
             <small>Lista de materiais: calculadora de peso e área e itens cadastrados</small>
           </button>
 
-          <button type="button" class="mod_card breve bloqueado" data-ir="planejamento">
+          <button type="button" class="mod_card bloqueado" data-ir="planejamento">
             <span class="cadeado" title="Acesso com senha" aria-label="Acesso com senha">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM5 12V20H19V12H5ZM11 14H13V18H11V14ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17Z"></path></svg>
             </span>
@@ -7340,8 +7700,7 @@
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 1V3H15V1H17V3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H7V1H9ZM20 11H4V19H20V11ZM8 13V15H6V13H8ZM13 13V15H11V13H13ZM18 13V15H16V13H18ZM7 5H4V9H20V5H17V7H15V5H9V7H7V5Z"></path></svg>
             </span>
             <strong>Planejamento</strong>
-            <small>Planejamento da semana, do mês e do ano, cronogramas e acompanhamento</small>
-            <span class="em_breve">Em desenvolvimento</span>
+            <small>Medição (o que cobrar no boletim), planejamento e cronogramas</small>
           </button>
 
           <button type="button" class="mod_card bloqueado" data-ir="fotos">
@@ -8125,17 +8484,50 @@
 
       <!-- ===== PLANEJAMENTO (em desenvolvimento) ===== -->
       <div class="tela oculto" id="tela_planejamento">
-        <div class="secao_head">Planejamento<small>Em desenvolvimento.</small></div>
+        <div class="menu">
+          <button type="button" class="menu_item" data-ir="planMed">
+            <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2M19.5 8.5l-3-3-3 3M16.5 5.5V11"></path></svg></span>
+            <span><strong>Medição</strong><small>O que já foi cobrado, o que foi feito e falta cobrar, e o que falta fazer</small></span>
+            <span class="seta">›</span>
+          </button>
+        </div>
         <div class="card">
-          <p style="margin: 0 0 6px"><b>Esta área está em desenvolvimento.</b></p>
-          <p class="ajuda" style="margin: 0">Aqui vão ficar:</p>
+          <p class="ajuda" style="margin: 0 0 6px">Em desenvolvimento nesta área:</p>
           <ul class="lista_escopo">
-            <li>O planejamento da semana</li>
-            <li>O planejamento do mês</li>
-            <li>O planejamento do ano</li>
+            <li>O planejamento da semana, do mês e do ano</li>
             <li>Os cronogramas</li>
           </ul>
         </div>
+      </div>
+
+      <div class="tela oculto pg_tela" id="tela_plan_med">
+        <div class="pm_kpis" id="pm_kpis"></div>
+        <div class="pm_dupla">
+          <div class="card pm_graf" id="pm_graf"></div>
+          <div class="card pm_bms" id="pm_bms"></div>
+        </div>
+        <div class="card orc_filtros">
+          <div class="orc_filtros_grade">
+            <div class="orc_f_largo"><label class="q" for="pm_f_id">Orçamento</label><input type="search" id="pm_f_id" placeholder="Parte do ID ou da descrição" autocomplete="off" /></div>
+            <div><label class="q" for="pm_f_status">Status</label><button type="button" class="orc_msel" id="pm_f_status" aria-haspopup="listbox"><span class="msel_txt">Contratados</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="pm_f_area">Área</label><button type="button" class="orc_msel" id="pm_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+          </div>
+          <div class="orc_filtros_rodape">
+            <span class="ajuda" id="pm_info"></span>
+            <button type="button" class="btn_redondo orc_engrenagem" id="btn_pm_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+            <button type="button" class="btn orc_btn_cinza" id="btn_pm_atualizar">Atualizar</button>
+            <button type="button" class="btn prim pg_limpar" id="btn_pm_limpar">Limpar filtros</button>
+          </div>
+          <div class="orc_colunas oculto" id="pm_colunas">
+            <div class="orc_colunas_titulo">
+              <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+              <button type="button" class="btn orc_btn_cinza" id="btn_pm_col_padrao">Voltar ao padrão</button>
+            </div>
+            <div class="orc_colunas_grade" id="pm_colunas_grade"></div>
+          </div>
+        </div>
+        <div class="orc_lista pg_lista" id="pm_tabela"></div>
+      </div>
       </div>
 
       <!-- ===== FOTOS NO MAPA ===== -->
@@ -8775,7 +9167,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.26.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.27.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -18014,7 +18406,7 @@
       function vl_versao_valida(o) {
         const base = base_orc(o.id);
         const L = ((orc_guardados() || {}).lista || []).filter(x => base_orc(x.id) === base);
-        const ok = L.filter(x => !/rascunho/i.test(String(x.status || '')));
+        const ok = L.filter(x => !/rascunho|obsolet/i.test(String(x.status || '')));
         const v = (ok.length ? ok : L).slice().sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0];
         return v || o;
       }
@@ -18058,6 +18450,13 @@
             return `${r.curto} (${r.datas}): ${vl_q(m[k])}`;
           });
       };
+      // quanto desta semana já foi cobrado em boletim de medição (não some ao mudar o número: o servidor grava só a diferença)
+      function vl_bm_nota(ch) {
+        const m = {};
+        VL.lanc.filter(x => x.bm && vl_chave_de(x) === ch && x.ini === vl_ini()).forEach(x => (m[x.bm] = (m[x.bm] || 0) + x.qtd));
+        const ks = Object.keys(m);
+        return ks.length ? `<small class="vl_bm_nota" title="Já cobrado. Se mudar o número, a diferença fica a cobrar (ou é descontada no próximo boletim).">${ks.map(k => `${esc_pdf(k)}: ${vl_q(m[k])} cobrado`).join(' · ')}</small>` : '';
+      }
       function vl_montar() {
         if ($('#vl_janela')) return;
         const fundo = document.createElement('div');
@@ -18219,6 +18618,7 @@
         const m = $('#vl_menu');
         if (m) m.remove();
         if (tela_atual === 'orcLanc') lc_carregar(false);
+        if (tela_atual === 'planMed') pm_carregar(false);
       }
       // conta de uma linha (antes, esta semana, acumulado, saldo, %, R$)
       function vl_conta(l) {
@@ -18315,7 +18715,7 @@
             <span class="c_total">${vl_q(c.total)}</span>
             <span class="c_unit">${l.preco === null ? '—' : vl_rs(l.preco)}</span>
             <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
-            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small></span>
+            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
             <span class="c_acum">${vl_q(c.acum)}</span>
             <span class="c_saldo">${vl_q(c.saldo)}</span>
             <span class="c_pct">${vl_n(c.pct, 1)}%</span>
@@ -18427,6 +18827,7 @@
           VL.reat = {};
           VL.sujo = false;
           lc_mem = {};
+          PM.em = 0;
           P.ok('salvar');
           P.fim('Lançamentos salvos.');
           vl_render();
@@ -18607,6 +19008,419 @@
           lc_render();
         });
       })();
+      /* ===== PLANEJAMENTO › MEDIÇÃO: o que já foi cobrado, o que foi feito e não cobrado, e o que falta fazer =====
+       * Orçado = valor da versão válida do orçamento; Executado = soma dos lançamentos (Quantidade × R$ unit.);
+       * Cobrado = lançamentos marcados num boletim de medição; A cobrar = Executado − Cobrado; A executar = Orçado − Executado.
+       * Fechar boletim marca tudo o que está a cobrar até a semana de corte (nos orçamentos escolhidos). */
+      const PM = { lanc: [], bms: [], em: 0, buscando: false, erro: '', status: null, area: null, id: '', ordem: { col: 'acobrar', dir: -1 }, sel: '', fim_graf: null };
+      const CHAVE_PM = 'kw_pm_filtros_v1';
+      const PM_STATUS_PADRAO = /andamento|aprovado|pendente iniciar/i; // contratados (não inclui Feito: esses foram medidos fora do sistema)
+      try {
+        const g = JSON.parse(armazenar.get(CHAVE_PM) || 'null');
+        if (g && Array.isArray(g.status)) PM.status = new Set(g.status);
+        if (g && Array.isArray(g.area)) PM.area = new Set(g.area);
+      } catch (e) {}
+      const pm_salvar_filtros = () => {
+        try {
+          armazenar.set(CHAVE_PM, JSON.stringify({ status: PM.status ? [...PM.status] : null, area: PM.area ? [...PM.area] : null }));
+        } catch (e) {}
+      };
+      const CHAVE_PM_COLS = 'kw_pm_cols_v1';
+      const PM_COLS = () => [
+        ['Orçamento', 'id', 'minmax(140px,1fr)', ''],
+        ['Versão', 'versao', '64px', 'c'],
+        ['Descrição', 'descricao', 'minmax(180px,2fr)', ''],
+        ['Área', 'setor', 'minmax(90px,0.8fr)', ''],
+        ['Status', 'status', 'minmax(120px,1fr)', ''],
+        ['Orçado', 'orcado', '124px', 'd'],
+        ['Executado', 'exec', '124px', 'd'],
+        ['Cobrado', 'cobrado', '124px', 'd'],
+        ['A cobrar', 'acobrar', '124px', 'd'],
+        ['A executar', 'aexec', '124px', 'd'],
+        ['% executado', 'pct', '96px', 'd'],
+        ['Último lançamento', 'ult', '120px', 'c']
+      ];
+      const PM_PADRAO = ['id', 'descricao', 'setor', 'status', 'orcado', 'exec', 'cobrado', 'acobrar', 'aexec', 'pct'];
+      // orçamentos (versão válida de cada um) com os números da medição
+      function pm_orcamentos() {
+        const lista = (orc_guardados() || {}).lista || [];
+        const bases = {};
+        lista.forEach(o => (bases[base_orc(o.id)] = bases[base_orc(o.id)] || o));
+        const por = {};
+        PM.lanc.forEach(x => {
+          const k = base_orc(x.orc);
+          const a = (por[k] = por[k] || { exec: 0, cobrado: 0, ult: '' });
+          a.exec += Number(x.valor) || 0;
+          if (x.bm) a.cobrado += Number(x.valor) || 0;
+          if (x.ini > a.ult) a.ult = x.ini;
+        });
+        Object.keys(por).forEach(k => bases[k] || (bases[k] = { id: k, versao: '1', status: '', descricao: '', setor: '', valor: '' }));
+        return Object.keys(bases).map(k => {
+          const v = vl_versao_valida(bases[k]);
+          const a = por[k] || { exec: 0, cobrado: 0, ult: '' };
+          const orcado = /\d/.test(String(v.valor || '')) ? valor_num(v.valor) : 0;
+          return Object.assign({}, v, {
+            base: k,
+            orcado,
+            exec: a.exec,
+            cobrado: a.cobrado,
+            acobrar: a.exec - a.cobrado,
+            aexec: orcado - a.exec,
+            pct: orcado ? (a.exec / orcado) * 100 : 0,
+            ult: a.ult,
+            tem_lanc: !!por[k]
+          });
+        });
+      }
+      const pm_ops = k => [...new Set(pm_orcamentos().map(o => String(o[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      // status marcados: o que o usuário escolheu, ou os contratados (+ os que têm lançamento)
+      const pm_status_sel = () => PM.status || new Set(pm_ops('status').filter(s => PM_STATUS_PADRAO.test(s)));
+      function pm_filtradas() {
+        const st = pm_status_sel(),
+          busca = sem_acento(PM.id);
+        return pm_orcamentos().filter(
+          o =>
+            (st.has(String(o.status || '').trim()) || (!PM.status && o.tem_lanc)) &&
+            (!PM.area || PM.area.has(String(o.setor || '').trim())) &&
+            (!busca || sem_acento(o.id + ' ' + o.descricao).includes(busca))
+        );
+      }
+      const pm_filtrado = () => !!(PM.status || PM.area || PM.id);
+      async function pm_carregar(forcar) {
+        if (!forcar && PM.em && Date.now() - PM.em < 120000) return pm_render();
+        if (PM.buscando) return;
+        PM.buscando = true;
+        PM.erro = '';
+        const b = $('#btn_pm_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        pm_render();
+        try {
+          const so = !orc_guardados() || forcar ? buscar_orcamentos(true) : null;
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=painelMedicao&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          PM.lanc = d.lancamentos || [];
+          PM.bms = d.boletins || [];
+          PM.em = Date.now();
+          if (so) await so;
+        } catch (e) {
+          PM.erro = navigator.onLine ? 'Não foi possível buscar a medição agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver a medição.';
+        } finally {
+          PM.buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          pm_render();
+        }
+      }
+      // semanas do gráfico: 12 semanas terminando em PM.fim_graf (padrão: a semana atual)
+      function pm_semanas(orcs) {
+        const bases = new Set(orcs.map(o => o.base));
+        const fim = PM.fim_graf || vl_seg(new Date());
+        const out = [];
+        for (let i = 11; i >= 0; i--) {
+          const s = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() - 7 * i);
+          out.push({ seg: s, ini: vl_iso(s), exec: 0, cobrado: 0, bms: new Set(), orcs: {} });
+        }
+        const m = {};
+        out.forEach(w => (m[w.ini] = w));
+        PM.lanc.forEach(x => {
+          const w = m[x.ini];
+          if (!w || !bases.has(base_orc(x.orc))) return;
+          const v = Number(x.valor) || 0;
+          w.exec += v;
+          if (x.bm) (w.cobrado += v), w.bms.add(x.bm);
+          w.orcs[base_orc(x.orc)] = (w.orcs[base_orc(x.orc)] || 0) + v;
+        });
+        return out;
+      }
+      function pm_render() {
+        const tela = $('#tela_plan_med');
+        if (!tela || tela.classList.contains('oculto')) return;
+        const st_sel = pm_status_sel();
+        pg_pintar_msel($('#pm_f_status'), PM.status ? PM.status : st_sel, pm_ops('status'), '(todos)');
+        if (!PM.status) $('#pm_f_status .msel_txt').textContent = 'Contratados';
+        pg_pintar_msel($('#pm_f_area'), PM.area, pm_ops('setor'), '(todas)');
+        $('#pm_f_id').classList.toggle('filtro_ativo', !!PM.id);
+        $('#btn_pm_limpar').disabled = !pm_filtrado();
+        const info = $('#pm_info');
+        info.textContent = '';
+        const box = $('#pm_tabela');
+        const kp = $('#pm_kpis'),
+          gr = $('#pm_graf'),
+          bl = $('#pm_bms');
+        if (PM.erro && !PM.em) {
+          [kp, gr, bl].forEach(e => (e.innerHTML = ''));
+          return (box.innerHTML = `<div class="card vazio">${esc_pdf(PM.erro)}</div>`);
+        }
+        if (!PM.em) {
+          [kp, gr, bl].forEach(e => (e.innerHTML = ''));
+          info.textContent = PM.buscando ? 'Buscando a medição…' : '';
+          return (box.innerHTML = `<div class="card vazio">${PM.buscando ? 'Buscando a medição…' : 'Toque em Atualizar com internet.'}</div>`);
+        }
+        const L = pm_filtradas();
+        const soma = k => L.reduce((s, o) => s + (Number(o[k]) || 0), 0);
+        const orcado = soma('orcado'),
+          exec = soma('exec'),
+          cobrado = soma('cobrado'),
+          acobrar = soma('acobrar');
+        const hoje = vl_seg(new Date()),
+          ant = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 7);
+        const bases = new Set(L.map(o => o.base));
+        const da_semana = s => PM.lanc.filter(x => x.ini === vl_iso(s) && bases.has(base_orc(x.orc))).reduce((t, x) => t + (Number(x.valor) || 0), 0);
+        const e_hoje = da_semana(hoje),
+          e_ant = da_semana(ant);
+        const n_acobrar = L.filter(o => o.acobrar > 0.005).length;
+        const rh = vl_rotulo(hoje),
+          ra = vl_rotulo(ant);
+        const delta = e_ant ? ((e_hoje - e_ant) / e_ant) * 100 : 0;
+        kp.innerHTML = `
+          <div class="pm_kpi pm_kpi_forte"><span>Pode cobrar hoje</span><b>${vl_rs(acobrar)}</b><small>Feito e ainda não cobrado · ${n_acobrar} orçamento(s)</small><button type="button" class="btn prim" id="btn_pm_fechar_bm"${acobrar > 0.005 ? '' : ' disabled'}>Fechar boletim de medição</button></div>
+          <div class="pm_kpi"><span>Executado nesta semana</span><b>${vl_rs(e_hoje)}</b><small>${rh.curto} · ${rh.datas}${e_ant ? ` · <i class="${delta >= 0 ? 'pm_sobe' : 'pm_desce'}">${delta >= 0 ? '▲' : '▼'} ${vl_n(Math.abs(delta), 0)}%</i>` : ''}</small></div>
+          <div class="pm_kpi"><span>Executado na semana passada</span><b>${vl_rs(e_ant)}</b><small>${ra.curto} · ${ra.datas}</small></div>
+          <div class="pm_kpi"><span>Já cobrado</span><b>${vl_rs(cobrado)}</b><small>${PM.bms.length} boletim(ns) fechado(s) no sistema</small></div>
+          <div class="pm_kpi"><span>Falta executar</span><b>${vl_rs(orcado - exec)}</b><small>Executado ${vl_n(orcado ? (exec / orcado) * 100 : 0, 1)}% de ${vl_rs(orcado)}</small><span class="pm_barra"><i class="pm_b_cob" style="width:${orcado ? Math.min(100, (cobrado / orcado) * 100) : 0}%"></i><i class="pm_b_acob" style="width:${orcado ? Math.max(0, Math.min(100 - (cobrado / orcado) * 100, (acobrar / orcado) * 100)) : 0}%"></i></span></div>`;
+        $('#btn_pm_fechar_bm').addEventListener('click', pm_abrir_fechar);
+        // gráfico semanal
+        const S = pm_semanas(L);
+        const mx = Math.max(1, ...S.map(w => w.exec));
+        if (!PM.sel || !S.some(w => w.ini === PM.sel)) PM.sel = S[S.length - 1].ini;
+        const w = S.find(x => x.ini === PM.sel);
+        const rw = vl_rotulo(w.seg);
+        const top = Object.entries(w.orcs)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6);
+        gr.innerHTML = `
+          <div class="pm_graf_topo"><h3>Executado por semana</h3><span class="pm_leg"><i class="pm_b_cob"></i>Cobrado <i class="pm_b_acob"></i>A cobrar</span>
+            <span class="pm_graf_nav"><button type="button" class="btn orc_btn_cinza" data-pm-g="-28" title="Semanas anteriores">‹</button><button type="button" class="btn orc_btn_cinza" data-pm-g="0" title="Até a semana atual">Hoje</button><button type="button" class="btn orc_btn_cinza" data-pm-g="28" title="Semanas seguintes">›</button></span></div>
+          <div class="pm_graf_corpo">
+            <div class="pm_barras">${S.map(x => {
+              const r = vl_rotulo(x.seg);
+              const h = (x.exec / mx) * 78,
+                hc = x.exec ? (x.cobrado / x.exec) * h : 0;
+              return `<button type="button" class="pm_col${x.ini === PM.sel ? ' sel' : ''}${x.ini === vl_iso(hoje) ? ' hoje' : ''}" data-pm-s="${x.ini}" title="${r.curto} · ${r.datas}\nExecutado ${vl_rs(x.exec)}\nCobrado ${vl_rs(x.cobrado)}\nA cobrar ${vl_rs(x.exec - x.cobrado)}"><span class="pm_val">${x.exec ? vl_n(x.exec / 1000, x.exec < 10000 ? 1 : 0) + ' mil' : ''}</span><span class="pm_pilha" style="height:${h}%"><i class="pm_b_acob" style="height:${h ? ((h - hc) / h) * 100 : 0}%"></i><i class="pm_b_cob" style="height:${h ? (hc / h) * 100 : 0}%"></i></span><span class="pm_rot">${r.curto.replace('Semana ', 'S')}<small>${vl_br(x.seg)}</small></span></button>`;
+            }).join('')}</div>
+            <div class="pm_det"><b>${rw.curto}</b><small>${rw.datas}</small>
+              <div class="pm_det_l"><span>Executado</span><b>${vl_rs(w.exec)}</b></div>
+              <div class="pm_det_l"><span>Cobrado${w.bms.size ? ' (' + [...w.bms].join(', ') + ')' : ''}</span><b>${vl_rs(w.cobrado)}</b></div>
+              <div class="pm_det_l pm_det_ac"><span>A cobrar</span><b>${vl_rs(w.exec - w.cobrado)}</b></div>
+              ${top.length ? `<div class="pm_det_orc">${top.map(([k, v]) => `<div><span>${esc_pdf(k)}</span><b>${vl_rs(v)}</b></div>`).join('')}</div>` : '<p class="ajuda">Nada lançado nesta semana.</p>'}
+            </div>
+          </div>`;
+        // boletins
+        bl.innerHTML = `<div class="pm_graf_topo"><h3>Boletins de medição</h3></div>${
+          PM.bms.length
+            ? `<div class="pm_bm_lista">${PM.bms
+                .slice()
+                .reverse()
+                .map(
+                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>Até ${esc_pdf(b.semana)}${b.fim ? ' · ' + esc_pdf(vl_br(vl_de_iso(b.fim), true)) : ''}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
+                )
+                .join('')}</div>`
+            : '<p class="ajuda pm_bm_vazio">Nenhum boletim fechado no sistema ainda. Os boletins feitos antes (fora do sistema) não aparecem aqui.</p>'
+        }`;
+        // tabela por orçamento
+        const dest = (t, f) => {
+          const e = document.createElement(f ? 'b' : 'span');
+          e.className = 'orc_destaque';
+          e.textContent = t;
+          return e;
+        };
+        info.append(dest(L.length + ' orçamento(s)'), ' · orçado ', dest(vl_rs(orcado)), ' · executado ', dest(vl_rs(exec)), ' · a cobrar ', dest(vl_rs(acobrar), true), ' · atualizado em ' + new Date(PM.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        pg_tabela(box, {
+          chave: CHAVE_PM_COLS,
+          todas: PM_COLS(),
+          padrao: PM_PADRAO,
+          ordem: PM.ordem,
+          linhas: L,
+          vazio: 'Nenhum orçamento nesses filtros.',
+          classe: o => classe_status(o.status),
+          celula: (o, c) => {
+            const el = (cls, t) => {
+              const e = document.createElement('span');
+              e.className = cls;
+              e.textContent = t;
+              e.title = t;
+              return e;
+            };
+            if (c === 'id') return el('orc_id', o.id);
+            if (c === 'versao') return el('orc_v', 'V.' + (o.versao || '1'));
+            if (c === 'descricao') return el('orc_desc', o.descricao || '—');
+            if (c === 'status') return el('orc_st ' + classe_status(o.status), o.status || 'Sem status');
+            if (c === 'acobrar') return el('pg_num ' + (o.acobrar > 0.005 ? 'pm_acob' : o.acobrar < -0.005 ? 'pm_neg' : ''), vl_rs(o.acobrar));
+            if (c === 'aexec') return el('pg_num' + (o.aexec < -0.005 ? ' pm_neg' : ''), vl_rs(o.aexec));
+            if (['orcado', 'exec', 'cobrado'].includes(c)) return el('pg_num', vl_rs(o[c]));
+            if (c === 'pct') {
+              const e = el('pg_num pm_pct' + (o.pct > 100.005 ? ' pm_neg' : ''), vl_n(o.pct, 1) + '%');
+              e.style.setProperty('--pm_p', Math.min(100, o.pct) + '%');
+              return e;
+            }
+            if (c === 'ult') return o.ult ? vl_rotulo(vl_de_iso(o.ult)).curto : '—';
+            return o[c];
+          },
+          valor: (o, c) => (['orcado', 'exec', 'cobrado', 'acobrar', 'aexec', 'pct'].includes(c) ? Number(o[c]) || 0 : String(o[c] || '')),
+          acoes: [{ rot: 'Valores do orçamento', d: ORC_ACOES.find(a => a[0] === 'Valores do orçamento')[2], fazer: o => vl_abrir(o) }],
+          redesenhar: pm_render
+        });
+      }
+      // ---- Fechar boletim de medição ----
+      function pm_prox_numero() {
+        const ns = PM.bms.map(b => Number((/(\d+)\s*$/.exec(b.numero) || [])[1]) || 0);
+        return 'BM' + String((ns.length ? Math.max(...ns) : 3) + 1).padStart(2, '0'); // BM01 a BM03 foram feitos fora do sistema
+      }
+      function pm_abrir_fechar() {
+        const L = pm_filtradas();
+        const bases = new Set(L.map(o => o.base));
+        const F = { seg: vl_seg(new Date()), fora: new Set() };
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed pm_fbm';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>Fechar boletim de medição</h2>
+          <div class="pm_fbm_topo">
+            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
+            <div class="on_campo"><span>Cobrar o que foi feito até a</span><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-f="-7" aria-label="Semana anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-f="0"><b id="pm_fbm_sn"></b><span id="pm_fbm_sd"></span></button><button type="button" class="btn orc_btn_cinza" data-f="7" aria-label="Próxima semana">›</button></span></div>
+          </div>
+          <div class="pm_fbm_lista" id="pm_fbm_lista"></div>
+          <label class="on_campo"><span>Observação</span><input type="text" id="pm_fbm_obs" placeholder="Opcional" autocomplete="off" /></label>
+          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">Fechar boletim</button></div></div>`;
+        document.body.append(cx);
+        const desenhar = () => {
+          const r = vl_rotulo(F.seg);
+          cx.querySelector('#pm_fbm_sn').textContent = r.curto;
+          cx.querySelector('#pm_fbm_sd').textContent = r.datas;
+          const ate = vl_iso(F.seg);
+          const por = {};
+          PM.lanc.forEach(x => {
+            const k = base_orc(x.orc);
+            if (x.bm || x.ini > ate || !bases.has(k)) return;
+            por[k] = (por[k] || 0) + (Number(x.valor) || 0);
+          });
+          const ks = Object.keys(por)
+            .filter(k => Math.abs(por[k]) > 0.005)
+            .sort();
+          const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
+          cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
+            ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
+            : '<p class="ajuda">Nada a cobrar até essa semana nos orçamentos da tela.</p>';
+          const tot = ks.filter(k => !F.fora.has(k)).reduce((s, k) => s + por[k], 0);
+          const n = ks.filter(k => !F.fora.has(k)).length;
+          cx.querySelector('#pm_fbm_total').innerHTML = `${n} orçamento(s) · <b>${vl_rs(tot)}</b>`;
+          cx.querySelector('#pm_fbm_ok').disabled = !n;
+          F.ks = ks.filter(k => !F.fora.has(k));
+          F.tot = tot;
+        };
+        cx.addEventListener('click', async ev => {
+          if (ev.target === cx) return cx.remove();
+          const b = ev.target.closest('[data-f]');
+          if (b) {
+            const d = +b.dataset.f;
+            F.seg = d ? new Date(F.seg.getFullYear(), F.seg.getMonth(), F.seg.getDate() + d) : vl_seg(new Date());
+            return desenhar();
+          }
+          if (ev.target.closest('#pm_fbm_ok')) {
+            const num = cx.querySelector('#pm_fbm_num').value.trim().toUpperCase();
+            if (!num) return cx.querySelector('#pm_fbm_num').focus();
+            if (PM.bms.some(x => x.numero.toUpperCase() === num)) return alert('Já existe o boletim ' + num + '.');
+            const obs = cx.querySelector('#pm_fbm_obs').value.trim();
+            const r = vl_rotulo(F.seg);
+            cx.remove();
+            const P = prog_abrir('Fechando o ' + num, [['bm', `${F.ks.length} orçamento(s) · até a ${r.curto} · ${vl_rs(F.tot)}`]]);
+            P.rodar('bm');
+            try {
+              const j = await on_post({ acao: 'fecharBoletim', numero: num, ate: vl_iso(F.seg), orcs: F.ks, obs });
+              PM.lanc = j.lancamentos || [];
+              PM.bms = j.boletins || [];
+              PM.em = Date.now();
+              P.ok('bm');
+              P.fim(num + ' fechado.');
+              pm_render();
+            } catch (e) {
+              P.erro('Não foi possível fechar o boletim agora (' + e.message + ').');
+            }
+          }
+        });
+        cx.addEventListener('change', ev => {
+          const k = ev.target.dataset && ev.target.dataset.k;
+          if (!k) return;
+          ev.target.checked ? F.fora.delete(k) : F.fora.add(k);
+          desenhar();
+        });
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape') cx.remove();
+        };
+        document.addEventListener('keydown', tecla);
+        desenhar();
+        cx.querySelector('#pm_fbm_num').focus();
+      }
+      async function pm_reabrir(num) {
+        if (!(await modal_confirmar({ titulo: 'Reabrir o ' + num + '?', texto: 'Os lançamentos desse boletim voltam a ficar "a cobrar" e o boletim sai da lista.', sim: 'Reabrir', nao: 'Voltar' }))) return;
+        const P = prog_abrir('Reabrindo o ' + num, [['bm', 'Tirando a marca dos lançamentos']]);
+        P.rodar('bm');
+        try {
+          const j = await on_post({ acao: 'reabrirBoletim', numero: num });
+          PM.lanc = j.lancamentos || [];
+          PM.bms = j.boletins || [];
+          PM.em = Date.now();
+          P.ok('bm');
+          P.fim(num + ' reaberto.');
+          pm_render();
+        } catch (e) {
+          P.erro('Não foi possível reabrir agora (' + e.message + ').');
+        }
+      }
+      (() => {
+        const t = $('#tela_plan_med');
+        if (!t) return;
+        $('#btn_pm_atualizar').addEventListener('click', () => pm_carregar(true));
+        $('#btn_pm_limpar').addEventListener('click', () => {
+          PM.status = null;
+          PM.area = null;
+          PM.id = '';
+          $('#pm_f_id').value = '';
+          pm_salvar_filtros();
+          pm_render();
+        });
+        $('#pm_f_id').addEventListener('input', e => {
+          PM.id = e.target.value.trim();
+          pm_render();
+        });
+        $('#pm_f_status').addEventListener('click', ev => {
+          ev.stopPropagation();
+          pg_msel($('#pm_f_status'), { ops: pm_ops('status'), get: () => pm_status_sel(), set: v => ((PM.status = v || new Set(pm_ops('status'))), pm_salvar_filtros()), depois: pm_render });
+        });
+        $('#pm_f_area').addEventListener('click', ev => {
+          ev.stopPropagation();
+          pg_msel($('#pm_f_area'), { ops: pm_ops('setor'), get: () => PM.area, set: v => ((PM.area = v), pm_salvar_filtros()), depois: pm_render });
+        });
+        t.addEventListener('click', ev => {
+          const s = ev.target.closest('[data-pm-s]');
+          if (s) return (PM.sel = s.dataset.pmS), pm_render();
+          const g = ev.target.closest('[data-pm-g]');
+          if (g) {
+            const d = +g.dataset.pmG;
+            const base = PM.fim_graf || vl_seg(new Date());
+            PM.fim_graf = d ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + d) : null;
+            return pm_render();
+          }
+          const r = ev.target.closest('[data-pm-reabrir]');
+          if (r) pm_reabrir(r.dataset.pmReabrir);
+        });
+        const cols = $('#btn_pm_cols');
+        cols.addEventListener('click', () => {
+          const p = $('#pm_colunas'),
+            abrir = p.classList.contains('oculto');
+          if (abrir) pg_painel_colunas($('#pm_colunas_grade'), CHAVE_PM_COLS, PM_COLS(), PM_PADRAO, pm_render);
+          p.classList.toggle('oculto', !abrir);
+          cols.setAttribute('aria-expanded', abrir);
+        });
+        $('#btn_pm_col_padrao').addEventListener('click', () => {
+          armazenar.set(CHAVE_PM_COLS, JSON.stringify(PM_PADRAO));
+          pg_painel_colunas($('#pm_colunas_grade'), CHAVE_PM_COLS, PM_COLS(), PM_PADRAO, pm_render);
+          pm_render();
+        });
+      })();
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
@@ -18623,6 +19437,7 @@
         pendentes: '#tela_pendentes',
         escopo: '#tela_escopo',
         planejamento: '#tela_planejamento',
+        planMed: '#tela_plan_med',
         fotos: '#tela_fotos',
         orcamentos: '#tela_orcamentos',
         orcNovo: '#tela_orc_novo',
@@ -18648,6 +19463,7 @@
         pendentes: 'Pendentes',
         escopo: 'Projetos',
         planejamento: 'Planejamento',
+        planMed: 'Medição',
         fotos: 'Fotos',
         orcamentos: 'Orçamentos',
         orcNovo: 'Novo orçamento',
@@ -18672,6 +19488,7 @@
         visitas: 'inicio',
         escopo: 'inicio',
         planejamento: 'inicio',
+        planMed: 'planejamento',
         fotos: 'inicio',
         orcamentos: 'inicio',
         orcNovo: 'orcamentos',
@@ -18698,7 +19515,7 @@
       const acesso_valido = () => Number(armazenar.get(CHAVE_ACESSO_ATE) || 0) > Date.now();
       const eh_orcamento = t => t === 'orcamentos' || /^orc[A-Z]/.test(t);
       const eh_material = t => t === 'materiais' || /^mat[A-Z]/.test(t);
-      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'planejamento' || t === 'fotos' || t === 'lote' || eh_orcamento(t) || eh_material(t);
+      const eh_restrita = t => eh_visita(t) || t === 'escopo' || t === 'planejamento' || t === 'planMed' || t === 'fotos' || t === 'lote' || eh_orcamento(t) || eh_material(t);
       const nome_restrita = t =>
         eh_visita(t) ? 'Visitas' : t === 'lote' ? 'Visualizar RDOs' : eh_orcamento(t) ? 'Orçamentos' : eh_material(t) ? 'Materiais' : 'Projetos';
       let senha_destino = null;
@@ -18798,7 +19615,7 @@
         tela_atual = tela;
         document.body.classList.toggle('tela_inicio', tela === 'inicio');
         document.body.classList.toggle('tela_lote_ativa', tela === 'lote');
-        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcQqp' || tela === 'matLista' || tela === 'orcLanc');
+        document.body.classList.toggle('tela_larga_ativa', tela === 'orcFeitos' || tela === 'orcNovo' || tela === 'orcQqp' || tela === 'matLista' || tela === 'orcLanc' || tela === 'planMed');
         document.body.classList.toggle('tela_cm_ativa', tela === 'matLista');
         document.body.classList.toggle('tela_on_ativa', tela === 'orcNovo' || tela === 'orcQqp');
         if (tela !== 'orcNovo' && tela !== 'orcQqp') on_fechar_sug(), on_fechar_menu_num();
@@ -18809,7 +19626,7 @@
         $('#barra_titulo').textContent = TITULOS[tela] || '';
         // Cabeçalho: na tela inicial (e em Visitas) mostra "Projetos"; dentro do RDO, o nome do relatório
         $('#topo_tag').innerHTML =
-          tela === 'inicio' || tela === 'escopo' || tela === 'planejamento' || tela === 'fotos' || eh_orcamento(tela) || eh_material(tela)
+          tela === 'inicio' || tela === 'escopo' || tela === 'planejamento' || tela === 'planMed' || tela === 'fotos' || eh_orcamento(tela) || eh_material(tela)
             ? 'Sistema de coleta de campo'
             : eh_visita(tela)
               ? 'Visitas'
@@ -18835,6 +19652,7 @@
         if (tela === 'orcFeitos') render_orc_feitos();
         if (tela === 'orcQqp') abrir_orc_novo('sim');
         if (tela === 'orcLanc') lc_carregar(false);
+        if (tela === 'planMed') pm_carregar(false);
         document.body.classList.toggle('tela_fotos_ativa', tela === 'fotos');
         if (tela === 'fotos') abrir_fotos_mapa();
         if (tela === 'orcNovo') abrir_orc_novo(), navigator.onLine && Date.now() - cm_lista_t > 300000 && cm_carregar_lista();
