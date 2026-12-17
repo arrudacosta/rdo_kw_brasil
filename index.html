@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.30.3</title>
+    <title>Gerência de campo | PHCode - 5.31.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6583,6 +6583,97 @@
         color: #8c1d18;
         font-size: 13px;
       }
+      /* Calendário do sistema (campos de data) */
+      input[type='date']::-webkit-calendar-picker-indicator {
+        display: none;
+      }
+      input[type='date'],
+      input[data-datas] {
+        cursor: pointer;
+      }
+      .dp_pop {
+        position: fixed;
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        background: var(--card, #fff);
+        color: var(--titulo, #34393d);
+        border: 1px solid var(--borda, #ddd);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+        overflow: hidden;
+        user-select: none;
+      }
+      .dp_sem {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        padding: 8px 10px 6px;
+        border-bottom: 1px solid var(--borda, #ddd);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--sub, #6b7280);
+        text-align: center;
+        flex: none;
+      }
+      .dp_rolo {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 10px 10px;
+      }
+      .dp_mes_tit {
+        position: sticky;
+        top: 0;
+        background: var(--card, #fff);
+        padding: 10px 2px 6px;
+        font-weight: 700;
+        font-size: 14px;
+        z-index: 1;
+      }
+      .dp_mes_tit small {
+        font-weight: 400;
+        color: var(--sub, #6b7280);
+        font-size: 13px;
+      }
+      .dp_grade {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+      }
+      .dp_dia {
+        height: 34px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        font: inherit;
+        font-size: 13.5px;
+        color: var(--titulo, #34393d);
+        cursor: pointer;
+        padding: 0;
+        aspect-ratio: 1;
+        max-width: 36px;
+        justify-self: center;
+        width: 100%;
+      }
+      .dp_dia.dp_fds {
+        color: var(--sub, #8b949e);
+      }
+      .dp_dia:hover {
+        background: var(--cor_suave);
+      }
+      .dp_dia.dp_hoje {
+        box-shadow: inset 0 0 0 2px var(--cor);
+        font-weight: 700;
+        color: var(--cor);
+      }
+      .dp_dia.dp_sel {
+        background: var(--cor);
+        color: #fff;
+        font-weight: 600;
+      }
+      input.dp_aberto {
+        border-color: var(--cor) !important;
+      }
       /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
       .pg_tela {
         display: flex;
@@ -10262,7 +10353,7 @@
             <div class="orc_filtros_grade">
             <div><label class="q" for="lt_f_verif">Verificação</label><button type="button" class="orc_msel" id="lt_f_verif" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="lt_f_mes">Mês da atividade</label><button type="button" class="orc_msel" id="lt_f_mes" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
-            <div><label class="q" for="lt_f_dia">Dia da atividade</label><input type="search" id="lt_f_dia" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" /></div>
+            <div><label class="q" for="lt_f_dia">Dia da atividade</label><input type="text" id="lt_f_dia" data-datas="multi" placeholder="Escolher datas" autocomplete="off" /></div>
             <div><label class="q" for="lt_f_sup">Supervisor</label><button type="button" class="orc_msel" id="lt_f_sup" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="lt_f_area">Área</label><button type="button" class="orc_msel" id="lt_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="lt_f_sub">Subárea</label><button type="button" class="orc_msel" id="lt_f_sub" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -10314,7 +10405,7 @@
                 </div>
                 <div>
                   <label class="q" for="lote_f_dia">Dia da atividade</label>
-                  <input type="date" id="lote_f_dia" disabled />
+                  <input type="text" id="lote_f_dia" data-datas="multi" placeholder="Escolher datas" autocomplete="off" disabled />
                 </div>
                 <div>
                   <label class="q" for="lote_f_sup">Supervisor</label>
@@ -10424,7 +10515,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.31.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17806,6 +17897,179 @@
       }
       /* ---------- Janela de progresso (etapas com barra; laranja carregando, "Concluído" quando termina) ----------
        * Ao terminar tudo mostra a mensagem de sucesso e fecha sozinha em 3 s (com aviso, espera o OK). */
+      /* ===== Calendário do sistema (todo campo de data) =====
+       * Abre ao clicar no campo: meses em uma página vertical (rolando mostra os anteriores e os próximos), hoje destacado.
+       * Preenchimento: um clique escolhe a data e fecha. Filtro (input com data-datas="multi"): cada clique marca/desmarca
+       * e já aplica; fecha só clicando fora. As datas do filtro ficam em input.dataset.sel ("aaaa-mm-dd,aaaa-mm-dd"). */
+      const DP_SELETOR = 'input[type="date"], input[data-tipo="data"], input[data-mask="data"], input[data-datas]';
+      const DP = { el: null, inp: null };
+      const dp_p2 = n => String(n).padStart(2, '0');
+      const dp_iso = d => d.getFullYear() + '-' + dp_p2(d.getMonth() + 1) + '-' + dp_p2(d.getDate());
+      const dp_br = iso => (iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '');
+      const DP_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      function dp_valor_iso(inp) {
+        const v = String(inp.value || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+        return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+      }
+      const dp_multi = inp => inp.dataset.datas === 'multi';
+      const dp_sel = inp =>
+        String(inp.dataset.sel || '')
+          .split(',')
+          .filter(Boolean);
+      // texto que aparece no campo de filtro
+      function dp_resumo(lista) {
+        if (!lista.length) return '';
+        if (lista.length === 1) return dp_br(lista[0]);
+        if (lista.length <= 3) return lista.map(x => dp_br(x).slice(0, 5)).join(', ');
+        return lista.length + ' datas';
+      }
+      function dp_fechar() {
+        if (!DP.el) return;
+        DP.el.remove();
+        DP.el = null;
+        if (DP.inp) DP.inp.classList.remove('dp_aberto');
+        DP.inp = null;
+        document.removeEventListener('pointerdown', dp_fora, true);
+        window.removeEventListener('keydown', dp_tecla, true);
+        window.removeEventListener('resize', dp_fechar);
+      }
+      function dp_fora(ev) {
+        if (!DP.el) return;
+        if (DP.el.contains(ev.target) || ev.target === DP.inp) return;
+        dp_fechar();
+      }
+      function dp_tecla(ev) {
+        if (ev.key === 'Escape' && DP.el) {
+          ev.stopImmediatePropagation();
+          ev.preventDefault();
+          dp_fechar();
+        }
+        if (ev.key === 'Tab') dp_fechar();
+      }
+      function dp_mes_html(ano, mes, sel, hoje) {
+        const ini = new Date(ano, mes, 1);
+        const dias = new Date(ano, mes + 1, 0).getDate();
+        let h = `<div class="dp_mes" data-dp-mes="${ano}-${dp_p2(mes + 1)}"><div class="dp_mes_tit">${DP_MESES[mes]} <small>${ano}</small></div><div class="dp_grade">`;
+        for (let i = 0; i < ini.getDay(); i++) h += '<span></span>';
+        for (let d = 1; d <= dias; d++) {
+          const k = ano + '-' + dp_p2(mes + 1) + '-' + dp_p2(d);
+          const dw = new Date(ano, mes, d).getDay();
+          const cls = ['dp_dia'];
+          if (k === hoje) cls.push('dp_hoje');
+          if (sel.has(k)) cls.push('dp_sel');
+          if (dw === 0 || dw === 6) cls.push('dp_fds');
+          h += `<button type="button" class="${cls.join(' ')}" data-dp="${k}">${d}</button>`;
+        }
+        return h + '</div></div>';
+      }
+      function dp_abrir(inp) {
+        if (DP.inp === inp && DP.el) return;
+        dp_fechar();
+        const multi = dp_multi(inp);
+        const sel = new Set(multi ? dp_sel(inp) : [dp_valor_iso(inp)].filter(Boolean));
+        const hoje = dp_iso(new Date());
+        const foco = [...sel].sort().slice(-1)[0] || hoje;
+        const fa = Number(foco.slice(0, 4)),
+          fm = Number(foco.slice(5, 7)) - 1;
+        let ini = new Date(fa, fm - 12, 1),
+          fim = new Date(fa, fm + 12, 1);
+        const el = document.createElement('div');
+        el.className = 'dp_pop' + (multi ? ' dp_multi' : '');
+        el.setAttribute('role', 'dialog');
+        el.innerHTML = `<div class="dp_sem">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="dp_rolo"></div>`;
+        const rolo = el.querySelector('.dp_rolo');
+        const faixa = (a, b) => {
+          let h = '';
+          for (let d = new Date(a); d < b; d.setMonth(d.getMonth() + 1)) h += dp_mes_html(d.getFullYear(), d.getMonth(), sel, hoje);
+          return h;
+        };
+        rolo.innerHTML = faixa(ini, fim);
+        document.body.append(el);
+        DP.el = el;
+        DP.inp = inp;
+        inp.classList.add('dp_aberto');
+        // posição: embaixo do campo (ou em cima, se não couber)
+        const r = inp.getBoundingClientRect();
+        const W = Math.min(300, window.innerWidth - 16);
+        el.style.width = W + 'px';
+        const H = Math.min(360, window.innerHeight - 16);
+        el.style.height = H + 'px';
+        el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - W - 8)) + 'px';
+        const abaixo = window.innerHeight - r.bottom - 8;
+        el.style.top = (abaixo >= H || abaixo >= r.top ? Math.min(r.bottom + 4, window.innerHeight - H - 8) : Math.max(8, r.top - H - 4)) + 'px';
+        const alvo = rolo.querySelector(`[data-dp-mes="${foco.slice(0, 7)}"]`);
+        if (alvo) rolo.scrollTop = alvo.getBoundingClientRect().top - rolo.getBoundingClientRect().top + rolo.scrollTop;
+        // rolando perto do começo ou do fim, carrega mais meses
+        rolo.addEventListener('scroll', () => {
+          if (rolo.scrollTop < 200) {
+            const novo = new Date(ini.getFullYear(), ini.getMonth() - 12, 1);
+            const antes = rolo.scrollHeight;
+            rolo.insertAdjacentHTML('afterbegin', faixa(novo, ini));
+            ini = novo;
+            rolo.scrollTop += rolo.scrollHeight - antes;
+          } else if (rolo.scrollTop + rolo.clientHeight > rolo.scrollHeight - 200) {
+            const novo = new Date(fim.getFullYear(), fim.getMonth() + 12, 1);
+            rolo.insertAdjacentHTML('beforeend', faixa(fim, novo));
+            fim = novo;
+          }
+        });
+        // não tira o foco do campo
+        el.addEventListener('pointerdown', ev => ev.preventDefault());
+        el.addEventListener('click', ev => {
+          const b = ev.target.closest('[data-dp]');
+          if (!b) return;
+          const k = b.dataset.dp;
+          if (multi) {
+            sel.has(k) ? sel.delete(k) : sel.add(k);
+            b.classList.toggle('dp_sel', sel.has(k));
+            const l = [...sel].sort();
+            inp.dataset.sel = l.join(',');
+            inp.value = dp_resumo(l);
+            inp.title = l.map(dp_br).join(', ');
+          } else {
+            inp.value = inp.type === 'date' ? k : dp_br(k);
+            dp_fechar();
+          }
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        setTimeout(() => {
+          document.addEventListener('pointerdown', dp_fora, true);
+          window.addEventListener('keydown', dp_tecla, true);
+          window.addEventListener('resize', dp_fechar);
+        }, 0);
+      }
+      // campos de filtro: o texto limpo (ex.: "Limpar filtros") zera as datas marcadas
+      document.addEventListener(
+        'input',
+        ev => {
+          const i = ev.target;
+          if (i && i.matches && i.matches('input[data-datas="multi"]') && !i.value) {
+            i.dataset.sel = '';
+            i.title = '';
+          }
+        },
+        true
+      );
+      // abre o calendário em qualquer campo de data
+      const dp_eh = t => t && t.matches && t.matches(DP_SELETOR) && !t.disabled;
+      document.addEventListener(
+        'pointerdown',
+        ev => {
+          const t = ev.target;
+          if (!dp_eh(t)) return;
+          if (t.type === 'date' || dp_multi(t)) t.readOnly = true; // sem o calendário do navegador
+          if (t.type === 'date') ev.preventDefault();
+          dp_abrir(t);
+        },
+        true
+      );
+      document.addEventListener('focusin', ev => {
+        if (dp_eh(ev.target) && !DP.el) dp_abrir(ev.target);
+      });
+      document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('input[type="date"], input[data-datas="multi"]').forEach(i => (i.readOnly = true)));
       function prog_abrir(titulo, etapas) {
         const velho = $('#prog_modal');
         if (velho) velho.remove();
@@ -26322,6 +26586,7 @@
         $('lote_f_pend').addEventListener('change', atualizar_sel);
         $('btn_lote_limpar').addEventListener('click', () => {
           FILTROS.forEach(i => ($(i).value = ''));
+          $('lote_f_dia').dataset.sel = '';
           montar_subareas();
           atualizar_sel();
         });
@@ -26360,7 +26625,7 @@
               sub = v('lote_f_sub'),
               mes = v('lote_f_mes'),
               sup = v('lote_f_sup');
-            const dia = v('lote_f_dia') ? v('lote_f_dia').split('-').reverse().join('/') : '';
+            const dias = v('lote_f_dia') ? ($('lote_f_dia').dataset.sel || '').split(',').filter(Boolean).map(x => x.split('-').reverse().join('/')) : [];
             const pessoa = norm(v('lote_f_pessoa')),
               os = norm(v('lote_f_os')),
               txt = norm(v('lote_f_texto'));
@@ -26373,7 +26638,7 @@
               if (area && r['Área'] !== area) return false;
               if (sub && r['Subárea'] !== sub) return false;
               if (mes && r['Data da atividade'].slice(3) !== mes) return false;
-              if (dia && r['Data da atividade'] !== dia) return false;
+              if (dias.length && !dias.includes(r['Data da atividade'])) return false;
               if (sup && r['Supervisor'] !== sup) return false;
               if (
                 pessoa &&
@@ -26779,8 +27044,9 @@
             const a = document.createElement('a');
             a.href = URL.createObjectURL(z.blob());
             const par = [$('lote_f_area').value, $('lote_f_sub').value].filter(Boolean).join(' - '),
-              mes = $('lote_f_dia').value
-                ? $('lote_f_dia').value.split('-').reverse().join('.')
+              dias_z = ($('lote_f_dia').value && $('lote_f_dia').dataset.sel ? $('lote_f_dia').dataset.sel.split(',') : []).filter(Boolean),
+              mes = dias_z.length === 1
+                ? dias_z[0].split('-').reverse().join('.')
                 : $('lote_f_mes').value.replace('/', '.');
             a.download =
               ('RDOs ' + (par || 'todas as áreas') + (mes ? ' - ' + mes : '')).replace(/[\\/:*?"<>|]/g, '') + '.zip';
@@ -27120,7 +27386,7 @@
           else if (k === 'verif') return VERIF.slice();
           return [...new Set(v.map(x => String(x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
         }
-        const lt_filtrado = () => ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].some(k => LT[k]) || !!LT.dia || !!LT.busca;
+        const lt_filtrado = () => ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].some(k => LT[k]) || !!(LT.dia && LT.dia.length) || !!LT.busca;
         function lt_filtrar() {
           const busca = nrm(LT.busca).toLowerCase();
           const dia = LT.dia;
@@ -27133,7 +27399,7 @@
             if (LT.interf && !LT.interf.has(campo(r, 'Houve interferência?') || 'Não')) return false;
             if (LT.caus && !causadores_de(r).some(p => LT.caus.has(p))) return false;
             if (LT.verif && !LT.verif.has(status_de(r))) return false;
-            if (dia && campo(r, 'Data da atividade') !== dia) return false;
+            if (dia && dia.length && !dia.includes(campo(r, 'Data da atividade'))) return false;
             if (busca) {
               const t = nrm([campo(r, 'ID'), campo(r, 'Número da OS'), campo(r, 'Título da atividade'), campo(r, 'Descrição geral'), campo(r, 'Subárea'), campo(r, 'Área'), sup_nome(r)].join(' ')).toLowerCase();
               if (!t.includes(busca)) return false;
@@ -27163,7 +27429,7 @@
             ['lt_f_verif', 'verif', '(todas)']
           ];
           filtros.forEach(([id, k, t]) => pg_pintar_msel(document.getElementById(id), LT[k], lt_ops(k), t));
-          document.getElementById('lt_f_dia').classList.toggle('filtro_ativo', !!LT.dia);
+          document.getElementById('lt_f_dia').classList.toggle('filtro_ativo', !!(LT.dia && LT.dia.length));
           document.getElementById('lt_f_busca').classList.toggle('filtro_ativo', !!LT.busca);
           document.getElementById('btn_lt_limpar').disabled = !lt_filtrado();
           const info = document.getElementById('lt_info');
@@ -28513,14 +28779,8 @@
           );
           const dia = document.getElementById('lt_f_dia');
           dia.addEventListener('input', () => {
-            const n = dia.value.replace(/\D/g, '').slice(0, 8);
-            const v = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
-            if (v !== dia.value) dia.value = v;
-            const novo = /^\d{2}\/\d{2}\/\d{4}$/.test(v) ? v : '';
-            if (novo !== LT.dia) {
-              LT.dia = novo;
-              lt_render();
-            }
+            LT.dia = dia.value ? (dia.dataset.sel || '').split(',').filter(Boolean).map(br_de_iso) : [];
+            lt_render();
           });
           document.getElementById('lt_f_busca').addEventListener('input', ev => {
             LT.busca = ev.target.value.trim();
@@ -28528,9 +28788,11 @@
           });
           document.getElementById('btn_lt_limpar').addEventListener('click', () => {
             ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].forEach(k => (LT[k] = null));
-            LT.dia = '';
+            LT.dia = [];
             LT.busca = '';
             dia.value = '';
+            dia.dataset.sel = '';
+            dia.title = '';
             document.getElementById('lt_f_busca').value = '';
             lt_render();
           });
