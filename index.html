@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.30.0</title>
+    <title>Gerência de campo | PHCode - 5.30.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2649,6 +2649,9 @@
         font-size: 13px;
         line-height: 1.4;
         color: var(--texto);
+      }
+      .orc_msel_pop > * {
+        flex-shrink: 0;
       }
       .orc_msel_pop {
         overflow-y: auto;
@@ -6237,6 +6240,12 @@
         width: auto;
         min-width: 150px;
       }
+      .cal_card .on_ced_botoes {
+        align-items: center;
+      }
+      .cal_card .on_ced_botoes .ajuda {
+        margin: 0 auto 0 0;
+      }
       .cal_dia small.cal_pend {
         color: #b3261e;
         font-weight: 600;
@@ -6318,6 +6327,38 @@
       .pd_botoes .btn {
         width: auto;
       }
+      .pd_link {
+        border: 0;
+        background: none;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--sub);
+        cursor: pointer;
+      }
+      .pd_link:hover {
+        color: var(--titulo);
+        text-decoration: underline;
+      }
+      .pd_link:disabled {
+        cursor: default;
+        text-decoration: none;
+      }
+      .barra #btn_lote_datas {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .lote_seta {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       .pd_esp {
         flex: 1 1 auto;
       }
@@ -6349,6 +6390,16 @@
         color: #34393d;
         cursor: pointer;
         text-align: left;
+      }
+      .cal_sups .cal_todos {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--card);
+        border-bottom: 1px solid var(--borda);
+        border-radius: 8px 8px 0 0;
+        margin-bottom: 4px;
+        font-weight: 700;
       }
       .cal_sups button small {
         color: var(--sub);
@@ -6458,6 +6509,69 @@
           flex-wrap: wrap;
           max-height: none;
         }
+      }
+      .rec_card {
+        border-left: 4px solid #e5534b;
+      }
+      .rec_tit {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: #b3261e;
+      }
+      #lista_recusa {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .rec_item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border: 1.5px solid #f0b3ae;
+        border-radius: 10px;
+        background: #fdecea;
+        font: inherit;
+        color: var(--texto);
+        cursor: pointer;
+      }
+      .rec_data {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 70px;
+        line-height: 1.15;
+      }
+      .rec_data b {
+        font-size: 18px;
+      }
+      .rec_data small {
+        font-size: 12px;
+        color: #b3261e;
+      }
+      .rec_txt {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .rec_txt b {
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .rec_txt small {
+        font-size: 13px;
+        color: #8c1d18;
+      }
+      .rec_ir {
+        flex: none;
+        font-weight: 700;
+        color: #b3261e;
       }
       /* Recusa visível para o supervisor (Já enviados) */
       .tag_recusa {
@@ -8727,11 +8841,12 @@
       <button type="button" id="btn_menu">Voltar</button>
       <span id="barra_titulo"></span>
       <div class="lote_barra" id="lote_barra">
+        <button type="button" id="btn_lote_datas" aria-haspopup="menu">Editar datas<svg class="lote_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <button type="button" id="btn_lote_pend" title="RDOs pendentes por supervisor">Pendências</button>
         <div class="lote_modos" role="group" aria-label="Forma de ver os RDOs">
           <button type="button" data-lote-modo="cards" title="Ver em cards"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect></svg><span>Cards</span></button>
           <button type="button" data-lote-modo="tabela" title="Ver em tabela"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9.5h18M3 14.5h18M9 4v16"></path></svg><span>Tabela</span></button>
         </div>
-        <button type="button" id="btn_lote_pend" title="RDOs pendentes por supervisor">Pendências</button>
       </div>
     </div>
     <div class="wrap">
@@ -9569,6 +9684,10 @@
           <span id="aviso_guardados_txt"></span>
           <button type="button" id="btn_ir_nao_env">Abrir Não enviados</button>
         </div>
+        <div class="card rec_card oculto" id="pend_recusa_card">
+          <h3 class="rec_tit">Recusados · modificação pendente</h3>
+          <div id="lista_recusa"></div>
+        </div>
         <div class="card">
           <div class="chips" id="lista_pend"></div>
           <p class="ajuda" id="pend_info" style="margin: 12px 0 0"></p>
@@ -10305,7 +10424,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14413,6 +14532,11 @@
           b.disabled = false;
           b.textContent = 'Atualizar';
           if (tela_atual === 'enviados') desenhar_enviados();
+          if (abrir_recusado_id && tela_atual === 'enviados') {
+            const alvo = ((env_cache()[sup] || {}).rdos || []).find(x => x.id === abrir_recusado_id);
+            abrir_recusado_id = '';
+            if (alvo && !alvo.verificado) editar_rdo_enviado(alvo);
+          }
         }
       }
       async function render_enviados() {
@@ -14929,6 +15053,18 @@
         return [...set].sort();
       }
 
+      // RDOs recusados na verificação (modificação pendente) do supervisor
+      function rdos_recusados_de(sup) {
+        const cache = pendentes_guardados();
+        if (!cache || !sup) return [];
+        const alvo = base_pessoa(sup);
+        let out = [];
+        Object.entries(cache.recusados || {}).forEach(([nome, l]) => {
+          if (base_pessoa(nome) === alvo) out = out.concat(l || []);
+        });
+        return out.sort((a, b) => (a.data < b.data ? -1 : 1));
+      }
+      let abrir_recusado_id = '';
       async function buscar_pendentes() {
         if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0 || !navigator.onLine) return false;
         try {
@@ -14940,7 +15076,7 @@
             console.warn('Pendentes:', d.erro);
             return false;
           }
-          armazenar.set(CHAVE_PEND, JSON.stringify({ pendentes: d.pendentes || {}, atualizadoEm: Date.now() }));
+          armazenar.set(CHAVE_PEND, JSON.stringify({ pendentes: d.pendentes || {}, recusados: d.recusados || {}, atualizadoEm: Date.now() }));
           return true;
         } catch (e) {
           console.warn('Não foi possível buscar as pendências:', e);
@@ -14949,7 +15085,7 @@
       }
 
       function atualizar_badge_pend() {
-        const n = datas_pendentes(supervisor_do_aparelho()).length;
+        const n = datas_pendentes(supervisor_do_aparelho()).length + rdos_recusados_de(supervisor_do_aparelho()).length;
         const b = $('#badge_pend');
         b.textContent = n;
         b.classList.toggle('oculto', !n);
@@ -15003,9 +15139,26 @@
             (com_guardado.length === 1 ? ' já tem RDO preenchido' : ' já têm RDO preenchido') +
             ', guardado em "Não enviados" neste aparelho. Envie de lá para não duplicar.';
         box.innerHTML = '';
+        const rec = rdos_recusados_de(sup);
+        const rbox = $('#lista_recusa');
+        $('#pend_recusa_card').classList.toggle('oculto', !rec.length);
+        rbox.innerHTML = '';
+        rec.forEach(x => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rec_item';
+          const [a, m, d] = String(x.data || '').split('-');
+          b.innerHTML = `<span class="rec_data"><b>${d ? d + '/' + m : '—'}</b><small>Recusado</small></span><span class="rec_txt"><b>${esc_pdf((x.os ? 'OS ' + x.os + ' · ' : '') + (x.titulo || x.id))}</b><small>${esc_pdf(x.motivo ? 'O que corrigir: ' + x.motivo : 'Confira os dados e edite.')}</small></span><span class="rec_ir">Editar</span>`;
+          b.addEventListener('click', () => {
+            armazenar.set(CHAVE_SUP_ENV, sup);
+            abrir_recusado_id = x.id;
+            ir_para('enviados');
+          });
+          rbox.append(b);
+        });
         if (!datas.length) {
           box.innerHTML =
-            '<div class="vazio" style="padding: 10px">Nenhuma data pendente para ' +
+            '<div class="vazio" style="padding: 10px">' + (rec.length ? 'Nenhuma data sem envio para ' : 'Nenhuma data pendente para ') +
             sup.replace(/[<>&]/g, '') +
             '.</div>';
         } else {
@@ -15049,6 +15202,7 @@
           ? new Date(cache.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
           : '';
         info.textContent =
+          (rec.length ? `${rec.length} RDO(s) recusado(s) para corrigir. ` : '') +
           (datas.length ? `${datas.length} data(s) pendente(s). Toque em uma para preencher o formulário dela. ` : '') +
           (com_guardado.length ? `${com_guardado.length} ${com_guardado.length === 1 ? 'delas já tem' : 'delas já têm'} RDO em Não enviados. ` : '') +
           (quando ? `Atualizado em ${quando}.` : '');
@@ -27760,11 +27914,13 @@
           ontem.setDate(ontem.getDate() - 1);
           const fim = ult < ontem ? ult : ontem;
           const enviados = {},
-            juntos = {};
+            juntos = {},
+            recusados = {};
           ((b && b.rows) || []).forEach(r => {
             const k = iso_br(campo(r, 'Data da atividade'));
             if (!k) return;
             const quem = nome_curto(campo(r, 'Supervisor'));
+            if (status_de(r) === 'Recusado') (recusados[quem] = recusados[quem] || []).push({ data: k, id: campo(r, 'ID'), motivo: campo(r, 'Motivo da recusa') });
             (enviados[quem] = enviados[quem] || new Set()).add(k);
             integrantes_de(r)
               .map(nome_curto)
@@ -27790,9 +27946,10 @@
               }
               pend.push(k);
             }
-            return { nome: s.nome, completo: s.completo, pend, conj };
+            const rec = (recusados[kn] || []).sort((x, y) => (x.data < y.data ? -1 : 1));
+            return { nome: s.nome, completo: s.completo, pend, conj, rec };
           });
-          lista.sort((a, b) => b.pend.length - a.pend.length || a.nome.localeCompare(b.nome, 'pt-BR'));
+          lista.sort((a, b) => b.pend.length + b.rec.length - (a.pend.length + a.rec.length) || a.nome.localeCompare(b.nome, 'pt-BR'));
           return { ini, fim, lista, vazio: fim < ini };
         }
         const dm = k => k.slice(8, 10) + '/' + k.slice(5, 7);
@@ -27807,13 +27964,12 @@
           const ctx = cv.getContext('2d');
           const fonte = (peso, tam, ital) => `${ital ? 'italic ' : ''}${peso} ${tam}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
           // mede um bloco: nome + linha + pílulas
-          const pilulas = s => s.pend.map(k => ({ t: dm(k), tipo: 'p' })).concat(s.conj.map(c => ({ t: dm(c.data) + ' · enviado por ' + c.com + ' em conjunto', tipo: 'c' })));
+          const pilulas = s => s.rec.map(x => ({ t: dm(x.data) + ' · recusado', tipo: 'r' })).concat(s.pend.map(k => ({ t: dm(k), tipo: 'p' }))).concat(s.conj.map(c => ({ t: dm(c.data) + ' · enviado por ' + c.com + ' em conjunto', tipo: 'c' })));
           const medir = s => {
             ctx.font = fonte(600, 13);
             let x = 0,
               linhas = 1;
             const ps = pilulas(s);
-            if (!ps.length) return 92;
             ps.forEach(p => {
               const w = ctx.measureText(p.t).width + 22;
               if (x && x + w > cw - 28) {
@@ -27822,7 +27978,7 @@
               }
               x += w + 6;
             });
-            return 70 + linhas * 30 + 8;
+            return 76 + linhas * 30; // mesma folga embaixo que em cima
           };
           const alturas = calc.lista.map(medir);
           const linhas_y = [];
@@ -27847,8 +28003,9 @@
           ctx.font = fonte(400, 15);
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
           const total = calc.lista.reduce((s, x) => s + x.pend.length, 0);
+          const total_rec = calc.lista.reduce((s, x) => s + x.rec.length, 0);
           ctx.fillText(
-            `${MESES[mes.getMonth()]}/${mes.getFullYear()} · ${calc.vazio ? 'nenhum dia a cobrar ainda' : 'de ' + br_de_iso(iso_de(calc.ini)).slice(0, 5) + ' até ' + br_de_iso(iso_de(calc.fim))} · ${total} pendente(s)`,
+            `${MESES[mes.getMonth()]}/${mes.getFullYear()} · ${calc.vazio ? 'nenhum dia a cobrar ainda' : 'de ' + br_de_iso(iso_de(calc.ini)).slice(0, 5) + ' até ' + br_de_iso(iso_de(calc.fim))} · ${total} pendente(s)${total_rec ? ' · ' + total_rec + ' recusado(s)' : ''}`,
             PAD,
             66
           );
@@ -27867,15 +28024,19 @@
             ctx.fillStyle = '#fff';
             rr(x0, y0, cw, h, 12);
             ctx.fill();
-            ctx.fillStyle = s.pend.length ? '#e5534b' : '#6aa84f';
+            const tem = s.pend.length + s.rec.length;
+            ctx.fillStyle = tem ? '#e5534b' : '#6aa84f';
             rr(x0, y0, 5, h, 2);
             ctx.fill();
             ctx.fillStyle = '#1f2328';
             ctx.font = fonte(700, 18);
             ctx.fillText(s.nome, x0 + 18, y0 + 30);
             ctx.font = fonte(400, 14, true);
-            ctx.fillStyle = s.pend.length ? '#b3261e' : '#3c7a2a';
-            ctx.fillText(s.pend.length ? `${s.pend.length} RDO${s.pend.length > 1 ? 's' : ''} pendente${s.pend.length > 1 ? 's' : ''}` : 'Tudo em dia', x0 + 18, y0 + 52);
+            ctx.fillStyle = tem ? '#b3261e' : '#3c7a2a';
+            const partes = [];
+            if (s.pend.length) partes.push(`${s.pend.length} RDO${s.pend.length > 1 ? 's' : ''} pendente${s.pend.length > 1 ? 's' : ''}`);
+            if (s.rec.length) partes.push(`${s.rec.length} recusado${s.rec.length > 1 ? 's' : ''}`);
+            ctx.fillText(tem ? partes.join(' · ') : 'Tudo em dia', x0 + 18, y0 + 52);
             let x = 0,
               ly = y0 + 64;
             const ps = pilulas(s);
@@ -27896,10 +28057,10 @@
                 x = 0;
                 ly += 30;
               }
-              ctx.fillStyle = p.tipo === 'p' ? '#fde7d4' : '#e9ecef';
+              ctx.fillStyle = p.tipo === 'p' ? '#fde7d4' : p.tipo === 'r' ? '#fbd5d1' : '#e9ecef';
               rr(x0 + 18 + x, ly, w, 24, 12);
               ctx.fill();
-              ctx.fillStyle = p.tipo === 'p' ? '#9a4a0b' : '#57606a';
+              ctx.fillStyle = p.tipo === 'p' ? '#9a4a0b' : p.tipo === 'r' ? '#a3231b' : '#57606a';
               ctx.fillText(p.t, x0 + 29 + x, ly + 17);
               x += w + 6;
             });
@@ -27914,8 +28075,12 @@
           const L = [`*RDOs pendentes · ${MESES[mes.getMonth()]}/${mes.getFullYear()}*`];
           calc.lista.forEach(s => {
             L.push('');
-            L.push(`📌 *${s.nome}* – ${s.pend.length ? `_${s.pend.length} pendente${s.pend.length > 1 ? 's' : ''}_` : '_Tudo em dia_'}`);
+            const ps = [];
+            if (s.pend.length) ps.push(`${s.pend.length} pendente${s.pend.length > 1 ? 's' : ''}`);
+            if (s.rec.length) ps.push(`${s.rec.length} recusado${s.rec.length > 1 ? 's' : ''}`);
+            L.push(`📌 *${s.nome}* – _${ps.length ? ps.join(' · ') : 'Tudo em dia'}_`);
             if (s.pend.length) L.push(s.pend.map(dm).join(', '));
+            s.rec.forEach(x => L.push(`${dm(x.data)}: recusado${x.motivo ? ' (' + x.motivo + ')' : ''}`));
             s.conj.forEach(c => L.push(`${dm(c.data)}: enviado por ${c.com} em conjunto`));
           });
           return L.join('\n');
@@ -27935,7 +28100,7 @@
           cx.id = 'pd_janela';
           cx.setAttribute('role', 'dialog');
           cx.setAttribute('aria-modal', 'true');
-          cx.innerHTML = `<div class="box"><div class="pd_topo"><h2>Pendências de RDO</h2><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-pd="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-pd="atual" title="Voltar para o mês atual"><b id="pd_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-pd="prox" aria-label="Próximo mês">›</button></span></div><div class="pd_img" id="pd_img"></div><div class="on_ced_botoes pd_botoes"><button type="button" class="btn" data-pd="datas">Datas a considerar</button><span class="pd_esp"></span><button type="button" class="btn" data-pd="texto">Copiar texto</button><button type="button" class="btn" data-pd="baixar">Baixar imagem</button><button type="button" class="btn prim" data-pd="copiar">Copiar imagem</button></div></div>`;
+          cx.innerHTML = `<div class="box"><div class="pd_topo"><h2>Pendências de RDO</h2><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-pd="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-pd="atual" title="Voltar para o mês atual"><b id="pd_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-pd="prox" aria-label="Próximo mês">›</button></span></div><div class="pd_img" id="pd_img"></div><div class="on_ced_botoes pd_botoes"><span class="pd_esp"></span><button type="button" class="pd_link" data-pd="texto">Copiar texto</button><button type="button" class="pd_link" data-pd="baixar">Baixar imagem</button><button type="button" class="btn prim" data-pd="copiar">Copiar imagem</button></div></div>`;
           document.body.append(cx);
           let fora = false;
           cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
@@ -28003,7 +28168,7 @@
           try {
             if (!navigator.clipboard || !window.ClipboardItem) throw new Error('sem suporte');
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(res => PD.canvas.toBlob(res, 'image/png')) })]);
-            aviso_btn(b, 'Copiada! Cole no WhatsApp');
+            aviso_btn(b, 'Copiado!');
           } catch (e) {
             baixar_img();
             aviso_btn(b, 'Imagem baixada');
@@ -28012,41 +28177,96 @@
         async function copiar_texto(b) {
           try {
             await navigator.clipboard.writeText(pd_texto(PD.calc, PD.mes));
-            aviso_btn(b, 'Texto copiado!');
+            aviso_btn(b, 'Copiado!');
           } catch (e) {
             aviso_btn(b, 'Não foi possível copiar');
           }
         }
 
         /* ===================== DATAS A CONSIDERAR / DESCONSIDERAR ===================== */
+        function datas_menu(bt) {
+          const velho = document.getElementById('lote_datas_menu');
+          if (velho) return velho.remove();
+          if (!B()) {
+            if (api()) api().carregar();
+            return alert('Os RDOs ainda estão sendo buscados. Tente de novo em instantes.');
+          }
+          const m = document.createElement('div');
+          m.id = 'lote_datas_menu';
+          m.className = 'orc_menu_ctx vl_menu dg_menu';
+          m.setAttribute('role', 'menu');
+          [
+            ['cons', 'Datas a adicionar'],
+            ['des', 'Datas a desconsiderar']
+          ].forEach(([k, t]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = t;
+            b.addEventListener('click', () => {
+              m.remove();
+              cal_abrir(k);
+            });
+            m.append(b);
+          });
+          document.body.append(m);
+          posicionar(m, bt);
+          setTimeout(() => {
+            const fora = ev => {
+              if (!m.isConnected) return document.removeEventListener('pointerdown', fora, true);
+              if (m.contains(ev.target) || ev.target.closest('#btn_lote_datas')) return;
+              m.remove();
+              document.removeEventListener('pointerdown', fora, true);
+            };
+            document.addEventListener('pointerdown', fora, true);
+          }, 0);
+        }
         const CAL = { sup: null, mes: null, cons: new Set(), des: new Set(), orig: '' };
         const cal_sujo = () => JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]) !== CAL.orig;
+        const TODOS = '__todos__';
+        const cal_nome = () => (CAL.sup === TODOS ? 'todos os supervisores' : CAL.sup);
         function cal_carregar_sup(nome) {
           const D = dados();
+          const ano = (CAL.mes || new Date()).getFullYear();
+          if (nome === TODOS) {
+            // datas que já estão em todos os supervisores
+            CAL.sup = TODOS;
+            const comum = k =>
+              D.env.reduce((acc, s, i) => {
+                const st = new Set(lista_datas(s[k], ano));
+                return i === 0 ? st : new Set([...acc].filter(x => st.has(x)));
+              }, new Set());
+            CAL.cons = comum('add');
+            CAL.des = comum('des');
+            CAL.base = { cons: new Set(CAL.cons), des: new Set(CAL.des) };
+            CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
+            return;
+          }
           const s = D.env.find(x => x.nome === nome) || D.env[0];
           if (!s) return;
           CAL.sup = s.nome;
-          const ano = (CAL.mes || new Date()).getFullYear();
           CAL.cons = new Set(lista_datas(s.add, ano));
           CAL.des = new Set(lista_datas(s.des, ano));
           CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
         }
-        function cal_abrir() {
-          CAL.mes = new Date((PD.mes || new Date()).getFullYear(), (PD.mes || new Date()).getMonth(), 1);
+        function cal_abrir(modo) {
+          CAL.modo = modo === 'des' ? 'des' : 'cons';
+          const ref = new Date();
+          ref.setDate(ref.getDate() - 1);
+          CAL.mes = new Date(ref.getFullYear(), ref.getMonth(), 1);
           const D = dados();
           if (!D.env.length) return alert('Nenhum supervisor que envia RDO na tabela Dados.');
-          cal_carregar_sup(CAL.sup && D.env.some(x => x.nome === CAL.sup) ? CAL.sup : D.env[0].nome);
+          cal_carregar_sup(CAL.sup && (CAL.sup === TODOS || D.env.some(x => x.nome === CAL.sup)) ? CAL.sup : TODOS);
           const cx = document.createElement('div');
           cx.className = 'overlay on_card_ed cal_card';
           cx.id = 'cal_janela';
           cx.setAttribute('role', 'dialog');
           cx.setAttribute('aria-modal', 'true');
-          cx.innerHTML = `<div class="box"><h2>Datas a considerar e a desconsiderar</h2><p class="on_ced_sub">Toque no dia: <b class="cal_leg cal_cons">considerar</b> (cobra mesmo em fim de semana ou feriado) → <b class="cal_leg cal_des">desconsiderar</b> (não cobra) → normal.</p><div class="cal_corpo"><div class="cal_sups" id="cal_sups"></div><div class="cal_dir"><div class="pd_topo"><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-cal="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-cal="atual"><b id="cal_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-cal="prox" aria-label="Próximo mês">›</button></span></div><div class="cal_grade" id="cal_grade"></div><div class="cal_listas" id="cal_listas"></div></div></div><div class="on_ced_botoes"><span class="ajuda" id="cal_info"></span><button type="button" class="btn prim" data-cal="salvar" disabled>Salvar</button></div></div>`;
+          cx.innerHTML = `<div class="box"><h2>${CAL.modo === 'cons' ? 'Datas a adicionar' : 'Datas a desconsiderar'}</h2><p class="on_ced_sub">${CAL.modo === 'cons' ? 'Dias que contam como pendência mesmo em fim de semana ou feriado.' : 'Dias que não contam como pendência.'}</p><div class="cal_corpo"><div class="cal_sups" id="cal_sups"></div><div class="cal_dir"><div class="pd_topo"><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-cal="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-cal="atual"><b id="cal_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-cal="prox" aria-label="Próximo mês">›</button></span></div><div class="cal_grade" id="cal_grade"></div><div class="cal_listas" id="cal_listas"></div></div></div><div class="on_ced_botoes"><span class="ajuda" id="cal_info"></span><button type="button" class="btn prim" data-cal="salvar" disabled>Salvar</button></div></div>`;
           document.body.append(cx);
           let fora = false;
           const fechar = async () => {
             if (cal_sujo()) {
-              const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${CAL.sup} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
+              const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${cal_nome()} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
               if (!ok) return;
             }
             cx.remove();
@@ -28061,7 +28281,7 @@
             if (s) {
               if (s.dataset.calSup === CAL.sup) return;
               if (cal_sujo()) {
-                const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${CAL.sup} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
+                const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${cal_nome()} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
                 if (!ok) return;
               }
               cal_carregar_sup(s.dataset.calSup);
@@ -28070,11 +28290,13 @@
             const d = ev.target.closest('[data-cal-dia]');
             if (d) {
               const k = d.dataset.calDia;
-              if (CAL.cons.has(k)) {
-                CAL.cons.delete(k);
-                CAL.des.add(k);
-              } else if (CAL.des.has(k)) CAL.des.delete(k);
-              else CAL.cons.add(k);
+              const alvo = CAL.modo === 'cons' ? CAL.cons : CAL.des,
+                outro = CAL.modo === 'cons' ? CAL.des : CAL.cons;
+              if (alvo.has(k)) alvo.delete(k);
+              else {
+                alvo.add(k);
+                outro.delete(k);
+              }
               return cal_render();
             }
             const t = ev.target.closest('[data-cal-tira]');
@@ -28098,7 +28320,10 @@
           if (!cx) return;
           const D = dados();
           const calc = PD.mes && PD.mes.getMonth() === CAL.mes.getMonth() && PD.mes.getFullYear() === CAL.mes.getFullYear() ? PD.calc : pd_calcular(CAL.mes);
-          cx.querySelector('#cal_sups').innerHTML = D.env
+          const tot = calc ? calc.lista.reduce((n, x) => n + x.pend.length, 0) : 0;
+          cx.querySelector('#cal_sups').innerHTML =
+            `<button type="button" data-cal-sup="${TODOS}" class="cal_todos${CAL.sup === TODOS ? ' ativo' : ''}"><span>Todos</span><small>${D.env.length} supervisores · ${tot ? tot + ' pendente(s)' : 'em dia'}</small></button>` +
+            D.env
             .map(s => {
               const c = calc && calc.lista.find(x => x.nome === s.nome);
               const n = c ? c.pend.length : 0;
@@ -28110,6 +28335,9 @@
           const dias = new Date(CAL.mes.getFullYear(), CAL.mes.getMonth() + 1, 0).getDate();
           const b = B();
           const kn = nome_curto(CAL.sup);
+          const todos = CAL.sup === TODOS;
+          const pend_dia = {};
+          if (todos && calc) calc.lista.forEach(x => x.pend.forEach(k => (pend_dia[k] = (pend_dia[k] || 0) + 1)));
           const env = new Set(),
             junto = {};
           ((b && b.rows) || []).forEach(r => {
@@ -28133,7 +28361,13 @@
             if (CAL.des.has(k)) cls.push('cal_des');
             if (k === hj) cls.push('cal_hoje');
             let sub = '';
-            if (env.has(k)) sub = '<small class="cal_ok">enviado</small>';
+            if (todos) {
+              if (pend_dia[k]) {
+                sub = `<small class="cal_pend">${pend_dia[k]} pendente${pend_dia[k] > 1 ? 's' : ''}</small>`;
+                cls.push('cal_falta');
+              } else if (D.fer.has(k)) sub = '<small>feriado</small>';
+              else if (dt <= ontem && !folga) sub = '<small class="cal_ok">em dia</small>';
+            } else if (env.has(k)) sub = '<small class="cal_ok">enviado</small>';
             else if (junto[k]) sub = `<small class="cal_ok" title="Enviado por ${esc_pdf(junto[k])} em conjunto">em conjunto</small>`;
             else if (dt <= ontem && !CAL.des.has(k) && (!folga || CAL.cons.has(k))) {
               sub = '<small class="cal_pend">pendente</small>';
@@ -28143,14 +28377,15 @@
           }
           cx.querySelector('#cal_grade').innerHTML = h;
           const ch = (s, cls) => [...s].sort().map(k => `<span class="ed_chip ${cls}">${br_de_iso(k)}<button type="button" data-cal-tira="${k}" aria-label="Tirar">×</button></span>`).join('') || '<span class="ajuda">nenhuma</span>';
-          cx.querySelector('#cal_listas').innerHTML = `<div><b>A considerar</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div><div><b>A desconsiderar</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>`;
+          cx.querySelector('#cal_listas').innerHTML = CAL.modo === 'cons' ? `<div><b>Datas a adicionar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div>` : `<div><b>Datas a desconsiderar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>`;
           const suj = cal_sujo();
           cx.querySelector('[data-cal="salvar"]').disabled = !suj;
-          cx.querySelector('[data-cal="salvar"]').textContent = 'Salvar datas de ' + CAL.sup;
+          cx.querySelector('[data-cal="salvar"]').textContent = 'Salvar';
           cx.querySelector('#cal_info').textContent = suj ? 'Alterações não salvas' : '';
         }
         async function cal_salvar() {
           const br = s => [...s].sort().map(br_de_iso);
+          if (CAL.sup === TODOS) return cal_salvar_todos();
           const nome = CAL.sup;
           const P = prog_abrir('Salvando as datas', [['d', nome]]);
           P.rodar('d');
@@ -28167,6 +28402,46 @@
             CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
             P.ok('d');
             P.fim('Datas de ' + nome + ' salvas.');
+            pd_render();
+            cal_render();
+          } catch (e) {
+            P.erro('Não foi possível salvar agora (' + e.message + ').');
+          }
+        }
+
+        // "Todos": aplica a diferença (datas incluídas e tiradas) em cada supervisor, mantendo as datas próprias dele
+        async function cal_salvar_todos() {
+          const br = s => [...s].sort().map(br_de_iso);
+          const D = dados();
+          const ano = CAL.mes.getFullYear();
+          const menos = (a, b) => new Set([...a].filter(x => !b.has(x)));
+          const add_c = menos(CAL.cons, CAL.base.cons),
+            tira_c = menos(CAL.base.cons, CAL.cons),
+            add_d = menos(CAL.des, CAL.base.des),
+            tira_d = menos(CAL.base.des, CAL.des);
+          const lista = D.env.map(s => {
+            const cons = new Set(lista_datas(s.add, ano)),
+              des = new Set(lista_datas(s.des, ano));
+            [...tira_c, ...add_d].forEach(k => cons.delete(k));
+            [...tira_d, ...add_c].forEach(k => des.delete(k));
+            add_c.forEach(k => cons.add(k));
+            add_d.forEach(k => des.add(k));
+            return { nome: s.nome, considerar: br(cons), desconsiderar: br(des), linha: s.linha };
+          });
+          const P = prog_abrir('Salvando as datas', [['d', 'Todos os supervisores (' + lista.length + ')']]);
+          P.rodar('d');
+          try {
+            await on_post({ acao: 'datasSupervisores', lista: lista.map(({ nome, considerar, desconsiderar }) => ({ nome, considerar, desconsiderar })) });
+            const b = B();
+            lista.forEach(x => {
+              const linha = b && b.dados && b.dados[x.linha];
+              if (!linha) return;
+              if (D.c.add >= 0) linha[D.c.add] = x.considerar.join(', ');
+              if (D.c.des >= 0) linha[D.c.des] = x.desconsiderar.join(', ');
+            });
+            cal_carregar_sup(TODOS);
+            P.ok('d');
+            P.fim('Datas salvas para todos os supervisores.');
             pd_render();
             cal_render();
           } catch (e) {
@@ -28195,6 +28470,8 @@
               return;
             }
             if (ev.target.closest('#btn_lote_pend')) pd_abrir();
+            const bd = ev.target.closest('#btn_lote_datas');
+            if (bd) datas_menu(bd);
           });
           const filtros = [
             ['lt_f_area', 'area'],
