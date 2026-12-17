@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.28.1</title>
+    <title>Gerência de campo | PHCode - 5.29.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5539,6 +5539,216 @@
           padding-left: 0;
         }
       }
+      /* ===== Dados gerais do orçamento ===== */
+      .dg_card .box {
+        width: min(1180px, 96vw);
+      }
+      #dg_corpo {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .dg_ver {
+        border: 1px solid var(--borda);
+        border-left: 4px solid var(--borda);
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .dg_ver.st_ok {
+        border-left-color: #4caf50;
+      }
+      .dg_ver.st_pend {
+        border-left-color: #f0a030;
+      }
+      .dg_ver.st_aprov {
+        border-left-color: #3b82f6;
+      }
+      .dg_ver.st_cinza {
+        border-left-color: #9e9e9e;
+      }
+      .dg_ver.st_erro {
+        border-left-color: #e5534b;
+      }
+      .dg_ver.dg_ultima {
+        box-shadow: 0 0 0 2px var(--cor_suave);
+      }
+      .dg_ver_topo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: var(--titulo);
+      }
+      .dg_ver_info {
+        margin-left: auto;
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .dg_grade {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+      .dg_campo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .dg_campo.dg_largo {
+        grid-column: span 2;
+      }
+      html .dg_campo input {
+        width: 100%;
+        height: 32px;
+        min-height: 0;
+        margin: 0;
+        box-sizing: border-box;
+        padding: 2px 8px;
+        border: 1px solid var(--campo);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--titulo);
+        font: inherit;
+        font-size: 14px;
+      }
+      html[data-tema='escuro'] .dg_campo input {
+        background: var(--sup);
+        color: var(--texto);
+      }
+      .dg_ctl {
+        display: flex;
+        gap: 4px;
+      }
+      html .dg_hoje {
+        flex: none;
+        height: 32px;
+        min-height: 0;
+        padding: 0 8px;
+        border: 1px solid var(--borda);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--sub);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .dg_hoje:hover {
+        color: var(--titulo);
+        border-color: var(--cor);
+      }
+      .dg_campo .orc_msel {
+        height: 32px;
+        color: var(--titulo);
+      }
+      .dg_campo.dg_mudou input,
+      .dg_campo.dg_mudou .orc_msel {
+        border-color: #f0a030;
+        box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.25);
+      }
+      .dg_campo.dg_mudou > span:first-child::after {
+        content: ' · alterado';
+        color: #c77a10;
+        font-weight: 600;
+      }
+      .dg_campo input.dg_erro {
+        border-color: #d93b3b;
+        box-shadow: 0 0 0 2px rgba(217, 59, 59, 0.18);
+      }
+      .dg_auto {
+        color: #c77a10;
+        font-size: 11px;
+      }
+      .dg_hist_btn {
+        margin-top: 10px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--cor);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .dg_hist_btn:disabled {
+        color: var(--sub);
+        font-weight: 400;
+        cursor: default;
+      }
+      .dg_hist {
+        margin-top: 6px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        max-height: 200px;
+        overflow-y: auto;
+        font-size: 12.5px;
+      }
+      .dg_hist div {
+        display: grid;
+        grid-template-columns: 120px 190px minmax(0, 1fr);
+        gap: 10px;
+        padding: 5px 10px;
+        color: var(--titulo);
+      }
+      .dg_hist div + div {
+        border-top: 1px solid var(--borda);
+      }
+      .dg_hist div > span:first-child {
+        color: var(--sub);
+      }
+      .dg_botoes {
+        position: sticky;
+        bottom: -1px;
+        background: var(--card);
+        padding-top: 10px;
+        margin-top: 14px;
+        align-items: center;
+      }
+      html .dg_botoes .btn.prim {
+        flex: 0 0 auto;
+        width: auto;
+        min-width: 180px;
+        height: 42px;
+        min-height: 0;
+        padding: 0 28px;
+      }
+      .dg_conta {
+        margin-right: auto;
+        color: #c77a10;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .dg_menu {
+        z-index: 120;
+      }
+      .dg_menu button.ativo {
+        background: var(--cor);
+        color: #fff;
+      }
+      .orc_item .orc_st {
+        cursor: pointer;
+      }
+      @media (max-width: 900px) {
+        .dg_grade {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .dg_grade {
+          grid-template-columns: 1fr;
+        }
+        .dg_campo.dg_largo {
+          grid-column: auto;
+        }
+        .dg_hist div {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+      }
       /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
       .pg_tela {
         display: flex;
@@ -9338,7 +9548,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.28.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.29.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -11216,6 +11426,7 @@
       // Opções do orçamento: [nome na coluna, nome no menu do botão direito, ícone, já funciona?]
       const ORC_ACOES = [
         ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', 'editar'],
+        ['Dados gerais (status, datas e dados de todas as versões)', 'Dados gerais', 'M4 6h10M4 12h7M4 18h10M17 4v4M15 6h4M14 10v4M12 12h4M17 16v4M15 18h4', 'dados'],
         ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'visualizar'],
         ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5', 'planilha'],
         ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
@@ -11224,6 +11435,7 @@
       ];
       function executar_acao_orc(acao, o) {
         if (acao === 'editar') abrir_edicao_orc(o);
+        else if (acao === 'dados') dg_abrir(o);
         else if (acao === 'isolar') isolar_orc(base_orc(o.id));
         else if (acao === 'visualizar') abrir_visual_orc(o, 'pdf');
         else if (acao === 'planilha') abrir_visual_orc(o, 'planilha');
@@ -13118,7 +13330,7 @@
         const cab = document.createElement('div');
         cab.className = 'orc_cab';
         const ativas = ORC_COLUNAS_ATIVAS();
-        box.style.setProperty('--orc_cols', ativas.map(c => c[2]).concat('166px').join(' '));
+        box.style.setProperty('--orc_cols', ativas.map(c => c[2]).concat('194px').join(' '));
         ativas.forEach(([t, col]) => {
           const sp = document.createElement('span');
           const txt = document.createElement('span');
@@ -13203,7 +13415,14 @@
           if (col === 'id') return el('span', 'orc_id', o.id);
           if (col === 'versao') return el('span', 'orc_v', 'V.' + (o.versao || '1'));
           if (col === 'descricao') return el('span', 'orc_desc', vazio ? '—' : t);
-          if (col === 'status') return el('span', 'orc_st ' + cls, vazio ? 'Sem status' : t);
+          if (col === 'status') {
+            const e = el('span', 'orc_st ' + cls, vazio ? 'Sem status' : t);
+            e.addEventListener('click', ev => {
+              ev.stopPropagation();
+              dg_abrir(o);
+            });
+            return e;
+          }
           if (col === 'valor') return el('span', 'orc_valor', /\d/.test(t) ? reais(valor_num(t)) : '—');
           if (col === 'variacao') {
             if (!o._var) return el('span', 'orc_var orc_cinza', '-');
@@ -19793,6 +20012,274 @@
           pm_render();
         });
       })();
+      /* ===== DADOS GERAIS DO ORÇAMENTO: status, datas e dados gerais de todas as versões (sem mexer nas linhas) =====
+       * Abre pelo botão "Dados gerais" das Opções ou clicando no status da linha. As versões vêm em ordem (V.1 em
+       * cima, a última embaixo), cada uma editável. Ao mudar o status, preenche a data de envio / aprovação com
+       * hoje se estiver vazia. O servidor grava a data da última atualização e o histórico de cada mudança. */
+      const DG = { base: '', versoes: [], opcoes: {}, hist: [], ed: {}, aberto: null, vez: 0 };
+      const DG_CAMPOS = [
+        ['status', 'Status do orçamento', 'lista'],
+        ['data_elaboracao', 'Data de elaboração', 'data'],
+        ['data_envio', 'Data de envio', 'data'],
+        ['data_aprovacao', 'Data de aprovação', 'data'],
+        ['descricao', 'Descrição', 'texto', 'dg_largo'],
+        ['setor', 'Área', 'lista'],
+        ['centro_custo', 'Centro de custo AMP', 'lista'],
+        ['supervisor', 'Supervisor', 'lista'],
+        ['rateio', 'Rateio (%)', 'pct'],
+        ['tipo_servico', 'Tipo de serviço', 'lista'],
+        ['tipo_atendimento', 'Tipo de atendimento', 'lista'],
+        ['status_cronograma', 'Status do cronograma', 'lista'],
+        ['limite_cronograma', 'Data limite do cronograma', 'data'],
+        ['status_documentacao', 'Status da documentação', 'lista'],
+        ['limite_documentacao', 'Data limite da documentação', 'data']
+      ];
+      const DG_ENVIADO = /pendente aprova[cç][aã]o amp/i;
+      const DG_APROVADO = /^aprovado|em andamento|^feito/i;
+      const dg_hoje = () => new Date().toLocaleDateString('pt-BR');
+      const dg_vazio = t => !String(t || '').trim() || String(t).trim() === '-';
+      const dg_data_ok = t => dg_vazio(t) || (/^(\d{2})\/(\d{2})\/(\d{4})$/.test(String(t).trim()) && !isNaN(new Date(String(t).trim().split('/').reverse().join('-'))));
+      const dg_valor = (v, k) => (DG.ed[v.id] && DG.ed[v.id][k] !== undefined ? DG.ed[v.id][k] : v[k] || '');
+      const dg_mudou = (v, k) => !!(DG.ed[v.id] && DG.ed[v.id][k] !== undefined && String(DG.ed[v.id][k]).trim() !== String(v[k] || '').trim());
+      const dg_n_alt = () => DG.versoes.reduce((s, v) => s + DG_CAMPOS.filter(c => dg_mudou(v, c[0])).length, 0);
+      function dg_set(id, k, val) {
+        const v = DG.versoes.find(x => x.id === id);
+        if (!v) return;
+        (DG.ed[id] = DG.ed[id] || {})[k] = val;
+        // status novo: data de envio / aprovação com hoje, se estiverem vazias
+        if (k === 'status') {
+          DG.auto = DG.auto || {};
+          if (DG_ENVIADO.test(val) && dg_vazio(dg_valor(v, 'data_envio'))) (DG.ed[id].data_envio = dg_hoje()), ((DG.auto[id] = DG.auto[id] || {}).data_envio = 1);
+          if (DG_APROVADO.test(val) && dg_vazio(dg_valor(v, 'data_aprovacao'))) {
+            DG.ed[id].data_aprovacao = dg_hoje();
+            (DG.auto[id] = DG.auto[id] || {}).data_aprovacao = 1;
+            if (dg_vazio(dg_valor(v, 'data_envio'))) (DG.ed[id].data_envio = dg_hoje()), (DG.auto[id].data_envio = 1);
+          }
+        } else if (DG.auto && DG.auto[id]) delete DG.auto[id][k];
+      }
+      async function dg_abrir(o) {
+        if (!o) return;
+        fechar_menu_orc();
+        DG.base = base_orc(o.id);
+        DG.versoes = [];
+        DG.ed = {};
+        DG.auto = {};
+        DG.erro = '';
+        DG.hist_aberto = {};
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed dg_card';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>Dados gerais · ${esc_pdf(DG.base)}</h2><p class="on_ced_sub" id="dg_sub">Buscando as versões…</p><div id="dg_corpo"><div class="pdf_vazio"><div class="spin"></div>Buscando as versões…</div></div><div class="on_ced_botoes dg_botoes"><span class="dg_conta" id="dg_conta"></span><button type="button" class="btn prim" id="dg_salvar" disabled>Salvar</button></div></div>`;
+        document.body.append(cx);
+        DG.aberto = cx;
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape' && !$('#dg_menu') && !document.querySelector('.modal_conf, #prog_modal')) dg_fechar();
+        };
+        document.addEventListener('keydown', tecla);
+        cx.addEventListener('pointerdown', ev => (DG.fora = ev.target === cx));
+        cx.addEventListener('click', ev => {
+          if (ev.target === cx && DG.fora) return dg_fechar();
+          const s = ev.target.closest('[data-dg-lista]');
+          if (s) return dg_menu(s);
+          const h = ev.target.closest('[data-dg-hist]');
+          if (h) {
+            DG.hist_aberto[h.dataset.dgHist] = !DG.hist_aberto[h.dataset.dgHist];
+            return dg_render();
+          }
+          const hj = ev.target.closest('[data-dg-hoje]');
+          if (hj) {
+            const [id, k] = hj.dataset.dgHoje.split('|');
+            dg_set(id, k, dg_hoje());
+            return dg_render();
+          }
+          if (ev.target.closest('#dg_salvar')) dg_salvar();
+        });
+        cx.addEventListener('input', ev => {
+          const i = ev.target.closest('[data-dg-campo]');
+          if (!i) return;
+          const [id, k] = i.dataset.dgCampo.split('|');
+          let val = i.value;
+          if (i.dataset.tipo === 'data') {
+            // máscara dd/mm/aaaa
+            if (/\d/.test(val)) {
+              const n = val.replace(/\D/g, '').slice(0, 8);
+              val = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
+              if (val !== i.value) i.value = val;
+            }
+          }
+          dg_set(id, k, val);
+          dg_pintar_campo(i, id, k);
+          dg_info();
+        });
+        cx.addEventListener('focusin', ev => {
+          const i = ev.target.closest('[data-dg-campo]');
+          if (i) setTimeout(() => document.activeElement === i && i.select());
+        });
+        cx.addEventListener('focusout', ev => {
+          const i = ev.target.closest('[data-dg-campo]');
+          if (i) setTimeout(() => !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.dgCampo) && dg_render());
+        });
+        try {
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=dadosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(DG.base) + '&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          dg_receber(d);
+        } catch (e) {
+          DG.erro = navigator.onLine ? 'Não foi possível buscar os dados agora (' + e.message + ').' : 'Sem internet. Conecte-se para editar os dados do orçamento.';
+        }
+        if (cx.isConnected) dg_render();
+      }
+      function dg_receber(d) {
+        DG.versoes = d.versoes || [];
+        DG.opcoes = d.opcoes || {};
+        DG.hist = d.historico || [];
+      }
+      async function dg_fechar() {
+        const cx = DG.aberto;
+        if (!cx || !cx.isConnected) return;
+        if (dg_n_alt() && !(await modal_confirmar({ titulo: 'Fechar sem salvar?', texto: 'As alterações nos dados gerais serão perdidas.', sim: 'Fechar sem salvar', nao: 'Voltar' }))) return;
+        const m = $('#dg_menu');
+        if (m) m.remove();
+        cx.remove();
+        DG.aberto = null;
+      }
+      function dg_pintar_campo(i, id, k) {
+        const v = DG.versoes.find(x => x.id === id);
+        const val = dg_valor(v, k);
+        i.closest('.dg_campo').classList.toggle('dg_mudou', dg_mudou(v, k));
+        const ruim = (i.dataset.tipo === 'data' && !dg_data_ok(val)) || (i.dataset.tipo === 'pct' && !dg_vazio(val) && !isFinite(Number(String(val).replace('%', '').replace(',', '.'))));
+        i.classList.toggle('dg_erro', ruim);
+        i.title = ruim ? (i.dataset.tipo === 'data' ? 'Use dd/mm/aaaa, ou - para vazio' : 'Use um número, ex.: 30') : '';
+      }
+      function dg_info() {
+        const n = dg_n_alt();
+        const ruins = document.querySelectorAll('.dg_card .dg_erro').length;
+        const c = $('#dg_conta');
+        if (c) c.textContent = ruins ? 'Corrija os campos em vermelho' : n ? `${n} alteração(ões) não salva(s)` : '';
+        const b = $('#dg_salvar');
+        if (b) b.disabled = !n || !!ruins;
+      }
+      function dg_render() {
+        const corpo = $('#dg_corpo');
+        if (!corpo) return;
+        const sub = $('#dg_sub');
+        if (DG.erro) {
+          sub.textContent = '';
+          corpo.innerHTML = `<div class="card vazio">${esc_pdf(DG.erro)}</div>`;
+          return dg_info();
+        }
+        if (!DG.versoes.length) return;
+        sub.textContent = `${DG.versoes.length} ${DG.versoes.length === 1 ? 'versão' : 'versões'}, da primeira à última. Clique fora para fechar.`;
+        const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.dgCampo : '';
+        corpo.innerHTML = DG.versoes
+          .map((v, ix) => {
+            const st = dg_valor(v, 'status');
+            const hist = DG.hist.filter(h => String(h.id).trim() === v.id).reverse();
+            const ultima = ix === DG.versoes.length - 1;
+            return `<section class="dg_ver${ultima ? ' dg_ultima' : ''} ${classe_status(st)}">
+              <header class="dg_ver_topo"><b>V.${esc_pdf(v.versao || 1)}</b><span class="orc_id">${esc_pdf(v.id)}</span><span class="orc_st ${classe_status(st)}">${esc_pdf(sem_traco(st) || 'Sem status')}</span>${ultima ? '<span class="on_ced_tag">mais recente</span>' : ''}<span class="dg_ver_info">Valor ${esc_pdf(v.valor || '—')} · Última atualização ${esc_pdf(sem_traco(v.atualizacao) || '—')}</span></header>
+              <div class="dg_grade">${DG_CAMPOS.map(([k, rot, tipo, cls]) => {
+                const val = dg_valor(v, k);
+                const auto = DG.auto[v.id] && DG.auto[v.id][k];
+                const nome = `${v.id}|${k}`;
+                let ctl;
+                if (tipo === 'lista')
+                  ctl = `<button type="button" class="orc_msel" data-dg-lista="${esc_pdf(nome)}"><span class="msel_txt">${esc_pdf(sem_traco(val) || '—')}</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>`;
+                else
+                  ctl = `<span class="dg_ctl"><input type="text" ${tipo === 'data' ? 'inputmode="numeric" placeholder="dd/mm/aaaa"' : tipo === 'pct' ? 'inputmode="decimal"' : ''} data-tipo="${tipo}" data-dg-campo="${esc_pdf(nome)}" value="${esc_pdf(tipo === 'pct' ? String(val).replace('%', '') : val)}" autocomplete="off" />${tipo === 'data' ? `<button type="button" class="dg_hoje" data-dg-hoje="${esc_pdf(nome)}" title="Hoje">Hoje</button>` : ''}</span>`;
+                return `<label class="dg_campo ${cls || ''}${dg_mudou(v, k) ? ' dg_mudou' : ''}"><span>${rot}</span>${ctl}${auto ? '<small class="dg_auto">Preenchida com hoje pelo novo status</small>' : ''}</label>`;
+              }).join('')}</div>
+              <button type="button" class="dg_hist_btn" data-dg-hist="${esc_pdf(v.id)}"${hist.length ? '' : ' disabled'}>${hist.length ? `${DG.hist_aberto[v.id] ? '▾' : '▸'} Histórico (${hist.length})` : 'Sem alterações registradas'}</button>
+              ${DG.hist_aberto[v.id] && hist.length ? `<div class="dg_hist">${hist.map(h => `<div><span>${esc_pdf(h.quando)}</span><b>${esc_pdf(h.campo)}</b><span>${esc_pdf(h.antes)} → <b>${esc_pdf(h.depois)}</b></span></div>`).join('')}</div>` : ''}
+            </section>`;
+          })
+          .join('');
+        corpo.querySelectorAll('[data-dg-campo]').forEach(i => {
+          const [id, k] = i.dataset.dgCampo.split('|');
+          dg_pintar_campo(i, id, k);
+        });
+        if (foco) {
+          const i = corpo.querySelector(`[data-dg-campo="${CSS.escape(foco)}"]`);
+          if (i) i.focus();
+        }
+        dg_info();
+      }
+      // lista de opções feita pelo app (mesmas opções da lista suspensa do banco de dados)
+      function dg_menu(bt) {
+        const velho = $('#dg_menu');
+        if (velho) {
+          velho.remove();
+          if (velho.dataset.de === bt.dataset.dgLista) return;
+        }
+        const [id, k] = bt.dataset.dgLista.split('|');
+        const v = DG.versoes.find(x => x.id === id);
+        const atual = dg_valor(v, k);
+        const ops = (DG.opcoes[k] || []).slice();
+        if (atual && !ops.includes(atual)) ops.unshift(atual);
+        const m = document.createElement('div');
+        m.id = 'dg_menu';
+        m.className = 'orc_menu_ctx vl_menu dg_menu';
+        m.dataset.de = bt.dataset.dgLista;
+        m.setAttribute('role', 'listbox');
+        ops.forEach(op => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'option');
+          b.textContent = op;
+          if (op === atual) b.classList.add('ativo');
+          b.addEventListener('click', () => {
+            m.remove();
+            if (op === atual) return;
+            dg_set(id, k, op);
+            dg_render();
+          });
+          m.append(b);
+        });
+        if (!ops.length) m.innerHTML = '<p class="ajuda" style="margin:8px">Sem opções cadastradas.</p>';
+        document.body.append(m);
+        const r = bt.getBoundingClientRect(),
+          rm = m.getBoundingClientRect();
+        m.style.minWidth = r.width + 'px';
+        m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - rm.width - 8)) + 'px';
+        m.style.top = (r.bottom + rm.height + 8 > window.innerHeight ? Math.max(8, r.top - rm.height - 4) : r.bottom + 4) + 'px';
+        const at = m.querySelector('.ativo');
+        if (at) at.scrollIntoView({ block: 'nearest' });
+        setTimeout(() => {
+          const fora = ev => {
+            if (!m.contains(ev.target)) m.remove(), document.removeEventListener('pointerdown', fora, true);
+          };
+          document.addEventListener('pointerdown', fora, true);
+        });
+      }
+      async function dg_salvar() {
+        const n = dg_n_alt();
+        if (!n) return;
+        const alteracoes = DG.versoes
+          .map(v => {
+            const campos = {};
+            DG_CAMPOS.forEach(([k]) => dg_mudou(v, k) && (campos[k] = String(dg_valor(v, k)).trim() || '-'));
+            return { id: v.id, campos };
+          })
+          .filter(a => Object.keys(a.campos).length);
+        const P = prog_abrir('Salvando os dados gerais', [['dg', `${DG.base} · ${n} alteração(ões) em ${alteracoes.length} versão(ões)`]]);
+        P.rodar('dg');
+        try {
+          const j = await on_post({ acao: 'salvarDadosOrcamento', base: DG.base, alteracoes });
+          dg_receber(j);
+          DG.ed = {};
+          DG.auto = {};
+          P.ok('dg');
+          P.fim('Dados gerais salvos.');
+          dg_render();
+          // a lista de Orçamentos feitos busca os dados novos
+          buscar_orcamentos(true);
+          PM.em = 0;
+        } catch (e) {
+          P.erro('Não foi possível salvar agora (' + e.message + '). As alterações continuam na tela; tente de novo.');
+        }
+      }
       const TELAS = {
         inicio: '#tela_inicio',
         visitas: '#tela_visitas',
