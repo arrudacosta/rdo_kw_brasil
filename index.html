@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.29.0</title>
+    <title>Gerência de campo | PHCode - 5.30.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5749,6 +5749,726 @@
           gap: 0;
         }
       }
+      /* ===== Visualizar RDOs: barra (cards × tabela, pendências), tabela, edição, pendências e datas ===== */
+      .lote_barra {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+      }
+      body.tela_lote_ativa .lote_barra {
+        display: flex;
+      }
+      .lote_modos {
+        display: inline-flex;
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 9px;
+        padding: 3px;
+        gap: 3px;
+      }
+      .barra .lote_modos button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: none;
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .barra .lote_modos button.ativo {
+        background: #fff;
+        color: var(--cor_esc, #34393d);
+      }
+      .lote_modos svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
+      @media (max-width: 640px) {
+        .lote_modos button span {
+          display: none;
+        }
+      }
+      #tela_lote .lt_box {
+        display: none;
+      }
+      #tela_lote.lote_modo_tabela .lt_box {
+        display: flex;
+      }
+      #tela_lote.lote_modo_tabela .lote_grade {
+        display: none;
+      }
+      #lt_box {
+        height: calc(var(--alt_tela, 100vh) - 112px);
+        min-height: 420px;
+      }
+      #lt_tabela {
+        overflow: auto;
+      }
+      #lt_tabela .orc_cab,
+      #lt_tabela .orc_item {
+        width: max-content;
+        min-width: 100%;
+      }
+      #lt_tabela .orc_linha > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .pg_lista .orc_item.pg_clicavel {
+        cursor: pointer;
+      }
+      .lt_recusa .box {
+        width: min(520px, 94vw);
+      }
+      .lt_rot {
+        display: block;
+        font-size: 13px;
+        color: var(--sub);
+        margin-bottom: 4px;
+      }
+      .lt_recusa textarea,
+      .ed_dados textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid var(--campo);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font: inherit;
+        font-size: 14px;
+        color: var(--titulo);
+        background: #fff;
+        resize: vertical;
+      }
+      html[data-tema='escuro'] .lt_recusa textarea,
+      html[data-tema='escuro'] .ed_dados textarea {
+        background: var(--sup);
+        color: var(--texto);
+      }
+      /* Edição completa: janela quase do tamanho da tela */
+      .overlay.ed_rdo {
+        padding: 24px;
+      }
+      .ed_box {
+        width: 100%;
+        height: 100%;
+        max-width: 1700px;
+        background: var(--card);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        text-align: left;
+      }
+      .ed_topo {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px 20px 10px;
+        border-bottom: 1px solid var(--borda);
+      }
+      .ed_topo h2 {
+        margin: 0 0 2px;
+      }
+      .ed_topo .on_ced_sub {
+        margin: 0;
+      }
+      .ed_st {
+        margin-left: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+        max-width: 45%;
+      }
+      .ed_st .orc_st {
+        font-size: 12.5px;
+        padding: 3px 10px;
+      }
+      .ed_st small {
+        color: var(--sub);
+        font-size: 12px;
+        text-align: right;
+      }
+      .ed_st .ed_mot {
+        color: #b3261e;
+        font-weight: 600;
+      }
+      .ed_corpo {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(380px, 44%) 1fr;
+      }
+      .ed_dados {
+        overflow-y: auto;
+        padding: 6px 20px 20px;
+        border-right: 1px solid var(--borda);
+      }
+      .ed_sec {
+        margin: 14px 0 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--cor);
+      }
+      .ed_grade {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+      .ed_grade .ed_largo {
+        grid-column: 1 / -1;
+      }
+      .ed_grade .ed_largo3 {
+        grid-column: span 2;
+      }
+      .ed_dados .dg_campo.ed_erro input,
+      .ed_dados .dg_campo.ed_erro textarea,
+      .ed_dados .dg_campo.ed_erro .orc_msel {
+        border-color: #d93b3b;
+        box-shadow: 0 0 0 2px rgba(217, 59, 59, 0.18);
+      }
+      .ed_ctl {
+        display: flex;
+        gap: 4px;
+      }
+      .ed_ctl input {
+        flex: 1 1 auto;
+      }
+      .ed_mini_btn {
+        flex: none;
+        width: 34px;
+        padding: 0;
+        justify-content: center;
+      }
+      .ed_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .ed_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 4px 3px 10px;
+        border-radius: 999px;
+        background: var(--cor_suave);
+        color: var(--titulo);
+        font-size: 13px;
+      }
+      .ed_chip button {
+        border: 0;
+        background: none;
+        color: var(--sub);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 5px;
+        border-radius: 50%;
+      }
+      .ed_chip button:hover {
+        color: #d93b3b;
+      }
+      .ed_chip_add {
+        border: 1px dashed var(--borda);
+        background: none;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font: inherit;
+        font-size: 13px;
+        color: var(--cor);
+        cursor: pointer;
+      }
+      .ed_sn {
+        display: inline-flex;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        overflow: hidden;
+        width: max-content;
+      }
+      .ed_sn button {
+        border: 0;
+        background: var(--card);
+        color: var(--sub);
+        padding: 6px 16px;
+        font: inherit;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+      .ed_sn button.ativo {
+        background: var(--cor);
+        color: #fff;
+      }
+      .ed_padrao {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        color: var(--sub);
+        font-size: 13.5px;
+      }
+      .ed_menu {
+        max-height: 320px;
+        overflow-y: auto;
+      }
+      .ed_menu_busca {
+        width: calc(100% - 12px);
+        margin: 6px;
+        box-sizing: border-box;
+        height: 32px;
+        border: 1px solid var(--campo);
+        border-radius: 6px;
+        padding: 0 8px;
+        font: inherit;
+        font-size: 13.5px;
+      }
+      .ed_fotos {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .ed_abas {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ed_abas button {
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--sub);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .ed_abas button.ativo {
+        background: var(--cor);
+        border-color: var(--cor);
+        color: #fff;
+      }
+      .ed_abas small {
+        opacity: 0.8;
+        margin-left: 3px;
+      }
+      .ed_visor {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 200px;
+        background: #1d1f21;
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+      }
+      .ed_visor img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transform-origin: center center;
+        user-select: none;
+      }
+      .ed_vazio {
+        color: #c9d1d9;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .ed_seta {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .ed_seta:hover {
+        background: rgba(0, 0, 0, 0.75);
+      }
+      .ed_seta_esq {
+        left: 10px;
+      }
+      .ed_seta_dir {
+        right: 10px;
+      }
+      .ed_pos {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 12px;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
+      .ed_ferr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .ed_ferr .btn {
+        flex: none;
+        font-size: 14px;
+        white-space: nowrap;
+        width: auto;
+        min-height: 0;
+        height: 34px;
+        padding: 0 12px;
+        margin: 0;
+      }
+      .ed_sep {
+        width: 1px;
+        height: 22px;
+        background: var(--borda);
+        margin: 0 4px;
+      }
+      .ed_zoom {
+        min-width: 46px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .ed_add {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+      }
+      .ed_mini {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 2px 2px 6px;
+        flex: none;
+      }
+      .ed_m {
+        position: relative;
+        flex: none;
+        width: 92px;
+        height: 70px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        cursor: pointer;
+        background: #ddd;
+      }
+      .ed_m img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .ed_m.atual {
+        border-color: var(--cor);
+      }
+      .ed_m.alvo {
+        box-shadow: -4px 0 0 #f6a73b;
+      }
+      .ed_m.arrastando {
+        opacity: 0.4;
+      }
+      .ed_x {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 0;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+      }
+      .ed_x:hover {
+        background: #d93b3b;
+      }
+      .ed_novo {
+        position: absolute;
+        left: 3px;
+        bottom: 3px;
+        background: #f0a030;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 0 5px;
+        border-radius: 4px;
+      }
+      .ed_rodape {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-top: 1px solid var(--borda);
+      }
+      .ed_rodape .ajuda {
+        margin: 0 auto 0 0;
+      }
+      .ed_rodape .btn {
+        flex: none;
+        width: auto;
+        min-width: 170px;
+        margin: 0;
+      }
+      .cal_card .on_ced_botoes .btn,
+      .pd_botoes .btn {
+        flex: none;
+        width: auto;
+        min-width: 150px;
+      }
+      .cal_dia small.cal_pend {
+        color: #b3261e;
+        font-weight: 600;
+      }
+      .cal_dia.cal_falta {
+        border-color: #f0b3ae;
+      }
+      .cal_dia small {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      @media (max-width: 900px) {
+        .ed_rodape {
+          flex-wrap: wrap;
+        }
+        .ed_rodape .ajuda {
+          flex: 1 1 100%;
+        }
+        .ed_rodape .btn {
+          flex: 1 1 0;
+          min-width: 0;
+          padding-left: 6px;
+          padding-right: 6px;
+        }
+        .overlay.ed_rdo {
+          padding: 8px;
+        }
+        .ed_corpo {
+          grid-template-columns: 1fr;
+          overflow-y: auto;
+        }
+        .ed_dados {
+          border-right: 0;
+          overflow: visible;
+        }
+        .ed_fotos {
+          min-height: 520px;
+        }
+        .ed_grade {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      /* Pendências */
+      .pd_card .box {
+        width: min(980px, 96vw);
+      }
+      .pd_topo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .pd_topo h2 {
+        margin: 0;
+      }
+      .pd_topo .lc_semana {
+        margin-left: auto;
+      }
+      .pd_img {
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .pd_canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .pd_botoes {
+        position: sticky;
+        bottom: -1px;
+        background: var(--card);
+        padding-top: 10px;
+        flex-wrap: wrap;
+      }
+      .pd_botoes .btn {
+        width: auto;
+      }
+      .pd_esp {
+        flex: 1 1 auto;
+      }
+      /* Datas a considerar / desconsiderar */
+      .cal_card .box {
+        width: min(1000px, 96vw);
+      }
+      .cal_corpo {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 16px;
+      }
+      .cal_sups {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-height: 60vh;
+        overflow-y: auto;
+      }
+      .cal_sups button {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        border: 0;
+        background: none;
+        border-radius: 8px;
+        padding: 7px 10px;
+        font: inherit;
+        color: #34393d;
+        cursor: pointer;
+        text-align: left;
+      }
+      .cal_sups button small {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .cal_sups button:hover {
+        background: var(--cor_suave);
+      }
+      .cal_sups button.ativo {
+        background: var(--cor);
+        color: #fff;
+      }
+      .cal_sups button.ativo small {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .cal_dir .pd_topo .lc_semana {
+        margin-left: 0;
+      }
+      .cal_grade {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .cal_sem {
+        text-align: center;
+        font-size: 12px;
+        color: var(--sub);
+        font-weight: 600;
+      }
+      .cal_dia {
+        min-height: 56px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--titulo);
+        font: inherit;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 4px;
+      }
+      .cal_dia b {
+        font-size: 15px;
+      }
+      .cal_dia small {
+        font-size: 10.5px;
+        color: var(--sub);
+      }
+      .cal_dia small.cal_ok {
+        color: #3c7a2a;
+      }
+      .cal_dia.cal_folga {
+        background: #f1f2f4;
+        color: #8b949e;
+      }
+      .cal_dia.cal_hoje {
+        box-shadow: inset 0 0 0 2px var(--cor);
+      }
+      .cal_dia.cal_cons,
+      .ed_chip.cal_cons {
+        background: #e3f1e3;
+        color: #2e6b2e;
+        border-color: #6aa84f;
+      }
+      .cal_dia.cal_des,
+      .ed_chip.cal_des {
+        background: #fde4e2;
+        color: #a3231b;
+        border-color: #e5534b;
+      }
+      .cal_dia.cal_des b {
+        text-decoration: line-through;
+      }
+      .cal_leg {
+        padding: 0 6px;
+        border-radius: 4px;
+      }
+      .cal_leg.cal_cons {
+        background: #e3f1e3;
+        color: #2e6b2e;
+      }
+      .cal_leg.cal_des {
+        background: #fde4e2;
+        color: #a3231b;
+      }
+      .cal_listas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .cal_listas b {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--titulo);
+      }
+      @media (max-width: 720px) {
+        .cal_corpo {
+          grid-template-columns: 1fr;
+        }
+        .cal_sups {
+          flex-direction: row;
+          flex-wrap: wrap;
+          max-height: none;
+        }
+      }
+      /* Recusa visível para o supervisor (Já enviados) */
+      .tag_recusa {
+        display: block;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #fde4e2;
+        color: #8c1d18;
+        font-size: 13px;
+      }
       /* Padrão de planilha do sistema (o mesmo de Orçamentos feitos): filtros no card, lista com cabeçalho escuro */
       .pg_tela {
         display: flex;
@@ -8006,6 +8726,13 @@
     <div class="barra oculto" id="barra">
       <button type="button" id="btn_menu">Voltar</button>
       <span id="barra_titulo"></span>
+      <div class="lote_barra" id="lote_barra">
+        <div class="lote_modos" role="group" aria-label="Forma de ver os RDOs">
+          <button type="button" data-lote-modo="cards" title="Ver em cards"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect></svg><span>Cards</span></button>
+          <button type="button" data-lote-modo="tabela" title="Ver em tabela"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9.5h18M3 14.5h18M9 4v16"></path></svg><span>Tabela</span></button>
+        </div>
+        <button type="button" id="btn_lote_pend" title="RDOs pendentes por supervisor">Pendências</button>
+      </div>
     </div>
     <div class="wrap">
       <div class="card topo">
@@ -9411,6 +10138,36 @@
       </div>
 
       <div class="tela oculto" id="tela_lote">
+        <div class="lt_box pg_tela" id="lt_box">
+          <div class="card orc_filtros">
+            <div class="orc_filtros_grade">
+            <div><label class="q" for="lt_f_verif">Verificação</label><button type="button" class="orc_msel" id="lt_f_verif" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_mes">Mês da atividade</label><button type="button" class="orc_msel" id="lt_f_mes" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_dia">Dia da atividade</label><input type="search" id="lt_f_dia" placeholder="dd/mm/aaaa" inputmode="numeric" autocomplete="off" /></div>
+            <div><label class="q" for="lt_f_sup">Supervisor</label><button type="button" class="orc_msel" id="lt_f_sup" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_area">Área</label><button type="button" class="orc_msel" id="lt_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_sub">Subárea</label><button type="button" class="orc_msel" id="lt_f_sub" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_pessoa">Colaborador</label><button type="button" class="orc_msel" id="lt_f_pessoa" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_interf">Houve interferência?</label><button type="button" class="orc_msel" id="lt_f_interf" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div><label class="q" for="lt_f_caus">Causador</label><button type="button" class="orc_msel" id="lt_f_caus" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div class="orc_f_largo"><label class="q" for="lt_f_busca">Procurar</label><input type="search" id="lt_f_busca" placeholder="ID, OS, título ou descrição" autocomplete="off" /></div>
+            </div>
+            <div class="orc_filtros_rodape">
+              <span class="ajuda" id="lt_info"></span>
+              <button type="button" class="btn_redondo orc_engrenagem" id="btn_lt_cols" title="Escolher as colunas" aria-label="Escolher as colunas" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+              <button type="button" class="btn orc_btn_cinza" id="btn_lt_atualizar">Atualizar</button>
+              <button type="button" class="btn prim pg_limpar" id="btn_lt_limpar">Limpar filtros</button>
+            </div>
+            <div class="orc_colunas oculto" id="lt_colunas">
+              <div class="orc_colunas_titulo">
+                <span>Colunas que aparecem na lista (arraste o cabeçalho para mudar a ordem)</span>
+                <button type="button" class="btn orc_btn_cinza" id="btn_lt_col_padrao">Voltar ao padrão</button>
+              </div>
+              <div class="orc_colunas_grade" id="lt_colunas_grade"></div>
+            </div>
+          </div>
+          <div class="orc_lista pg_lista" id="lt_tabela"></div>
+        </div>
         <div class="lote_grade">
           <div class="lote_col lote_esq">
             <div class="card lote_cx">
@@ -9548,7 +10305,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.29.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13757,8 +14514,15 @@
         c.append(h, m1, m2, m3, tag);
         const vs = document.createElement('span');
         vs.className = 'tag_verif';
-        vs.textContent = (r.verificado ? 'Verificado · ' : '') + (r.versao || 'V.1');
+        const recusado = /^recusad/i.test(String(r.status_verif || ''));
+        vs.textContent = (r.verificado ? 'Verificado · ' : recusado ? 'Recusado · ' : '') + (r.versao || 'V.1');
         c.append(vs);
+        if (recusado && !r.verificado) {
+          const rc = document.createElement('p');
+          rc.className = 'tag_recusa';
+          rc.innerHTML = '<b>Modificação pendente.</b> ' + esc_pdf(r.motivo_recusa ? 'O que corrigir: ' + r.motivo_recusa : 'Este RDO foi recusado: confira os dados e edite.');
+          c.append(rc);
+        }
         if (!r.local) {
           const acoes = document.createElement('div');
           acoes.className = 'env_acoes';
@@ -17978,6 +18742,13 @@
         linhas.forEach(o => {
           const item = document.createElement('div');
           item.className = 'orc_item ' + (cfg.classe ? cfg.classe(o) : '');
+          if (cfg.clicar) {
+            item.classList.add('pg_clicavel');
+            item.addEventListener('click', ev => {
+              if (ev.target.closest('.orc_acoes')) return;
+              cfg.clicar(o);
+            });
+          }
           const linha = document.createElement('div');
           linha.className = 'orc_linha';
           ativas.forEach(c => {
@@ -25958,6 +26729,8 @@
               if (resp.abas[k]) sh[k] = resp.abas[k];
             });
             BASE = preparar_base(sh);
+            BASE.H = ((sh.RDO || [])[0] || []).map(h => String(h || '').trim());
+            BASE.dados = sh.Dados || [];
             MONTADOS = BASE.rows.map(r => ({ r, d: montar(r) }));
             montar_filtros();
             let info = `✔ ${BASE.rows.length} RDOs na aba RDO · ${Object.keys(BASE.curto).length} colaboradores na aba Dados · `;
@@ -25969,6 +26742,7 @@
             info += `\nAtualizado em ${pad2(agora.getDate())}/${pad2(agora.getMonth() + 1)}/${agora.getFullYear()}, ${pad2(agora.getHours())}:${pad2(agora.getMinutes())}`;
             $('lote_info').textContent = info;
             atualizar_sel();
+            if (window.lote_pos_carga) window.lote_pos_carga();
           } catch (e) {
             $('lote_info').textContent =
               '❌ Não foi possível buscar os dados: ' +
@@ -25981,6 +26755,7 @@
             carregando = false;
             b.disabled = false;
             b.textContent = 'Atualizar dados';
+            if (window.lote_lt_render) window.lote_lt_render();
           }
         }
         $('btn_lote_atualizar').addEventListener('click', () => carregar_banco(true));
@@ -25995,7 +26770,1505 @@
           if (item) mostrar_rdo(+item.dataset.i);
         });
         // Abre a tela: busca os dados na primeira vez
-        window.abrir_gerador_lote = () => carregar_banco(false);
+        window.lote_api = { base: () => BASE, recarregar: () => carregar_banco(true), carregar: () => carregar_banco(false), carregando: () => carregando };
+        window.abrir_gerador_lote = () => {
+          if (window.lote_aplicar_modo) window.lote_aplicar_modo();
+          return carregar_banco(false);
+        };
+      })();
+    </script>
+    <script>
+      /* ===== Visualizar RDOs: tabela, verificação, edição completa, pendências e datas dos supervisores ===== */
+      (() => {
+        const api = () => window.lote_api;
+        const B = () => (api() ? api().base() : null);
+        const nrm = s => sem_acento(String(s == null ? '' : s)).replace(/\s+/g, ' ').trim();
+        const nome_curto = s => nrm(String(s || '').replace(/\s+-\s+\S+$/, ''));
+        const p2 = n => String(n).padStart(2, '0');
+        const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+        const iso_de = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+        const br_de_iso = s => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '');
+        const hoje0 = () => {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          return d;
+        };
+        // "dd/mm/aaaa" ou "dd/mm" (ano padrão) → "aaaa-mm-dd"
+        function iso_br(t, ano) {
+          const m = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*$/.exec(String(t || ''));
+          if (!m) return '';
+          let a = m[3] ? Number(m[3]) : ano || new Date().getFullYear();
+          if (a < 100) a += 2000;
+          const d = new Date(a, Number(m[2]) - 1, Number(m[1]));
+          if (d.getMonth() !== Number(m[2]) - 1) return '';
+          return iso_de(d);
+        }
+        const lista_datas = (t, ano) =>
+          String(t || '')
+            .split(/[,;\n]+/)
+            .map(x => iso_br(x, ano))
+            .filter(Boolean);
+        // campo da linha da aba RDO pelo nome (maiúsculas, acentos e variações não importam)
+        function campo(r, ...nomes) {
+          for (const n of nomes) if (r[n] !== undefined) return String(r[n] || '');
+          const ks = Object.keys(r);
+          for (const n of nomes) {
+            const k = ks.find(x => nrm(x).toLowerCase() === nrm(n).toLowerCase());
+            if (k) return String(r[k] || '');
+          }
+          return '';
+        }
+        const urls_de = t => String(t || '').match(/https?:\/\/[^\s,]+/g) || [];
+        const fid_de = u => {
+          const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+          return m ? m[1] : '';
+        };
+
+        /* ---------- Aba Dados: quem envia, colaboradores, áreas, causadores, feriados, datas ---------- */
+        function dados() {
+          const b = B();
+          const g = (b && b.dados) || [];
+          const cab = (g[0] || []).map(h => nrm(h).toLowerCase());
+          const col = (...ps) => {
+            for (const p of ps) {
+              const i = cab.findIndex(h => h.indexOf(p) === 0);
+              if (i >= 0) return i;
+            }
+            return -1;
+          };
+          const c = {
+            dem: col('demitido'),
+            perm: col('permite'),
+            nome: col('colaborador', 'apelido'),
+            completo: col('nome completo'),
+            classe: col('classifica'),
+            des: col('desconciderar', 'desconsiderar'),
+            add: col('adicionar'),
+            areas: col('areas', 'área', 'area'),
+            caus: col('causador'),
+            fer: col('feriados')
+          };
+          const sim = v => /^(true|verdadeiro|sim|1)$/i.test(String(v || '').trim());
+          const colab = [],
+            env = [],
+            areas = [],
+            caus = [],
+            fer = new Set();
+          g.slice(1).forEach((r, i) => {
+            const v = k => (c[k] >= 0 ? String(r[c[k]] || '').trim() : '');
+            if (v('areas')) areas.push(v('areas'));
+            if (v('caus')) caus.push(v('caus'));
+            if (v('fer')) lista_datas(v('fer')).forEach(x => fer.add(x));
+            const n = v('nome');
+            if (!n || /^colaborador$/i.test(n)) return;
+            if (sim(v('dem'))) return;
+            const o = { nome: n, completo: v('completo') || n, classe: v('classe'), linha: i + 1, des: v('des'), add: v('add') };
+            colab.push(o);
+            if (sim(v('perm'))) env.push(o);
+          });
+          const un = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'pt-BR'));
+          return { c, colab, env: env.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), areas: un(areas), caus: un(caus), fer };
+        }
+
+        /* ---------- Status da verificação ---------- */
+        const VERIF = ['Pendente verificação', 'Verificado', 'Recusado'];
+        function status_de(r) {
+          const s = campo(r, 'Status da verificação').trim();
+          if (/^verificado/i.test(s)) return 'Verificado';
+          if (/^recusad/i.test(s)) return 'Recusado';
+          if (/^(true|verdadeiro)$/i.test(campo(r, 'Verificado').trim())) return 'Verificado';
+          return 'Pendente verificação';
+        }
+        const classe_verif = s => (s === 'Verificado' ? 'st_ok' : s === 'Recusado' ? 'st_erro' : 'st_pend');
+
+        /* ===================== MODO: cards × tabela ===================== */
+        const CHAVE_MODO = 'kw_lote_modo_v1';
+        let modo = armazenar.get(CHAVE_MODO) === 'tabela' ? 'tabela' : 'cards';
+        function aplicar_modo() {
+          const t = document.getElementById('tela_lote');
+          if (!t) return;
+          t.classList.toggle('lote_modo_tabela', modo === 'tabela');
+          document.querySelectorAll('#lote_barra [data-lote-modo]').forEach(b => {
+            const at = b.dataset.loteModo === modo;
+            b.classList.toggle('ativo', at);
+            b.setAttribute('aria-pressed', at);
+          });
+          if (modo === 'tabela') lt_render();
+        }
+
+        /* ===================== TABELA ===================== */
+        const LT = { area: null, sub: null, mes: null, sup: null, pessoa: null, interf: null, caus: null, verif: null, dia: '', busca: '', ordem: { col: '', dir: 0 } };
+        const CHAVE_LT_COLS = 'kw_lt_cols_v1';
+        const slug = h => 'k_' + nrm(h).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+        const FOTO_COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'];
+        const LARGO = /descri|titulo|título|integrantes|nome do efetivo|funcao|função|motivo|causador|descritivo|horario/i;
+        const ESCONDER = ['Verificado', 'Status da verificação'];
+        function lt_todas() {
+          const b = B();
+          const H = ((b && b.H) || []).filter(h => h && !ESCONDER.some(x => nrm(x).toLowerCase() === nrm(h).toLowerCase()));
+          const vistos = new Set();
+          const cols = [['Verificação', 'verif', '170px', '']];
+          H.forEach(h => {
+            const k = slug(h);
+            if (vistos.has(k)) return;
+            vistos.add(k);
+            let w = '150px',
+              al = '';
+            if (/^id$/i.test(h)) w = '190px';
+            else if (/^data|carimbo|verifica[cç][aã]o em/i.test(nrm(h))) (w = '130px'), (al = 'c');
+            else if (/^(chegada|hora|inicio|início)/i.test(nrm(h)) || /^houve|^qtd|^versao|^versão|^num|semana/i.test(nrm(h))) (w = '110px'), (al = 'c');
+            else if (LARGO.test(nrm(h))) w = '280px';
+            if (FOTO_COLS.includes(h)) (w = '110px'), (al = 'c');
+            cols.push([h, k, w, al]);
+          });
+          return cols;
+        }
+        // padrão: colunas do formulário (até "Versão") + motivo da recusa
+        function lt_padrao() {
+          const t = lt_todas();
+          const fim = t.findIndex(c => /^vers[aã]o$/i.test(c[0]));
+          const base = (fim > 0 ? t.slice(0, fim + 1) : t.slice(0, 30)).filter(c => !/^(pasta de fotos|clima do dia|url da imagem do clima|nuvens|ponto orvalho|precipita|umidade|temperatura|velocidade)/i.test(nrm(c[0])));
+          const mot = t.find(c => /^motivo da recusa$/i.test(c[0]));
+          return base.map(c => c[1]).concat(mot ? [mot[1]] : []);
+        }
+        const lt_linhas_base = () => ((B() && B().rows) || []).filter(r => campo(r, 'ID'));
+        const integrantes_de = r =>
+          campo(r, 'Integrantes presentes', 'Integrantes')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+        const causadores_de = r =>
+          campo(r, 'Causador das interferências')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+        const mes_de = r => {
+          const d = campo(r, 'Data da atividade');
+          return /^\d{2}\/\d{2}\/\d{4}$/.test(d) ? MESES[Number(d.slice(3, 5)) - 1] + '/' + d.slice(6) : '';
+        };
+        const sup_nome = r => {
+          const b = B();
+          const s = campo(r, 'Supervisor');
+          return (b && b.curto && b.curto[s]) || s;
+        };
+        function lt_ops(k) {
+          const L = lt_linhas_base();
+          let v = [];
+          if (k === 'area') v = L.map(r => campo(r, 'Área'));
+          else if (k === 'sub') v = L.filter(r => !LT.area || LT.area.has(campo(r, 'Área'))).map(r => campo(r, 'Subárea'));
+          else if (k === 'mes') {
+            const ms = [...new Set(L.map(r => campo(r, 'Data da atividade')).filter(d => /^\d{2}\/\d{2}\/\d{4}$/.test(d)).map(d => d.slice(6) + d.slice(3, 5)))].sort().reverse();
+            return ms.map(x => MESES[Number(x.slice(4)) - 1] + '/' + x.slice(0, 4));
+          } else if (k === 'sup') v = L.map(sup_nome);
+          else if (k === 'pessoa') v = L.flatMap(integrantes_de);
+          else if (k === 'interf') v = L.map(r => campo(r, 'Houve interferência?') || 'Não');
+          else if (k === 'caus') v = L.flatMap(causadores_de);
+          else if (k === 'verif') return VERIF.slice();
+          return [...new Set(v.map(x => String(x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+        }
+        const lt_filtrado = () => ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].some(k => LT[k]) || !!LT.dia || !!LT.busca;
+        function lt_filtrar() {
+          const busca = nrm(LT.busca).toLowerCase();
+          const dia = LT.dia;
+          return lt_linhas_base().filter(r => {
+            if (LT.area && !LT.area.has(campo(r, 'Área'))) return false;
+            if (LT.sub && !LT.sub.has(campo(r, 'Subárea'))) return false;
+            if (LT.mes && !LT.mes.has(mes_de(r))) return false;
+            if (LT.sup && !LT.sup.has(sup_nome(r))) return false;
+            if (LT.pessoa && !integrantes_de(r).some(p => LT.pessoa.has(p))) return false;
+            if (LT.interf && !LT.interf.has(campo(r, 'Houve interferência?') || 'Não')) return false;
+            if (LT.caus && !causadores_de(r).some(p => LT.caus.has(p))) return false;
+            if (LT.verif && !LT.verif.has(status_de(r))) return false;
+            if (dia && campo(r, 'Data da atividade') !== dia) return false;
+            if (busca) {
+              const t = nrm([campo(r, 'ID'), campo(r, 'Número da OS'), campo(r, 'Título da atividade'), campo(r, 'Descrição geral'), campo(r, 'Subárea'), campo(r, 'Área'), sup_nome(r)].join(' ')).toLowerCase();
+              if (!t.includes(busca)) return false;
+            }
+            return true;
+          });
+        }
+        const ICO_VERIF = 'M4.5 12.5l4.5 4.5L19.5 6.5';
+        const ICO_RECUSA = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM5.7 5.7l12.6 12.6';
+        let lt_em = 0;
+        function lt_render() {
+          const box = document.getElementById('lt_tabela');
+          if (!box || modo !== 'tabela') return;
+          const b = B();
+          const at = document.getElementById('btn_lt_atualizar');
+          const car = api() && api().carregando();
+          at.disabled = !!car;
+          at.textContent = car ? 'Atualizando…' : 'Atualizar';
+          const filtros = [
+            ['lt_f_area', 'area', '(todas)'],
+            ['lt_f_sub', 'sub', '(todas)'],
+            ['lt_f_mes', 'mes', '(todos)'],
+            ['lt_f_sup', 'sup', '(todos)'],
+            ['lt_f_pessoa', 'pessoa', '(todos)'],
+            ['lt_f_interf', 'interf', '(todas)'],
+            ['lt_f_caus', 'caus', '(todos)'],
+            ['lt_f_verif', 'verif', '(todas)']
+          ];
+          filtros.forEach(([id, k, t]) => pg_pintar_msel(document.getElementById(id), LT[k], lt_ops(k), t));
+          document.getElementById('lt_f_dia').classList.toggle('filtro_ativo', !!LT.dia);
+          document.getElementById('lt_f_busca').classList.toggle('filtro_ativo', !!LT.busca);
+          document.getElementById('btn_lt_limpar').disabled = !lt_filtrado();
+          const info = document.getElementById('lt_info');
+          info.textContent = '';
+          if (!b) {
+            box.innerHTML = `<div class="card vazio">${car ? 'Buscando os RDOs no banco de dados…' : 'Toque em Atualizar com internet.'}</div>`;
+            return;
+          }
+          const L = lt_filtrar();
+          const cont = { 'Pendente verificação': 0, Verificado: 0, Recusado: 0 };
+          L.forEach(r => cont[status_de(r)]++);
+          const dest = (t, f) => {
+            const e = document.createElement(f ? 'b' : 'span');
+            e.className = 'orc_destaque';
+            e.textContent = t;
+            return e;
+          };
+          info.append(
+            dest(L.length + ' RDO(s)', true),
+            ' · ',
+            dest(cont['Pendente verificação'] + ' pendente(s) de verificação'),
+            ' · ',
+            dest(cont.Verificado + ' verificado(s)'),
+            ' · ',
+            dest(cont.Recusado + ' recusado(s)'),
+            ' · atualizado em ' + new Date(lt_em || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          );
+          const todas = lt_todas();
+          pg_tabela(box, {
+            chave: CHAVE_LT_COLS,
+            todas,
+            padrao: lt_padrao(),
+            ordem: LT.ordem,
+            linhas: L,
+            vazio: lt_linhas_base().length ? 'Nenhum RDO nesses filtros.' : 'Nenhum RDO no banco de dados.',
+            classe: r => classe_verif(status_de(r)),
+            clicar: r => ed_abrir(r),
+            celula: (r, c) => {
+              if (c === 'verif') {
+                const s = status_de(r);
+                const e = document.createElement('span');
+                const p = document.createElement('span');
+                p.className = 'orc_st ' + classe_verif(s);
+                p.textContent = s;
+                e.append(p);
+                const mot = campo(r, 'Motivo da recusa');
+                e.title = s + (s === 'Recusado' && mot ? ': ' + mot : '');
+                return e;
+              }
+              const col = todas.find(t => t[1] === c);
+              const v = col ? campo(r, col[0]) : '';
+              if (col && FOTO_COLS.includes(col[0])) {
+                const n = urls_de(v).length;
+                return n ? n + ' foto' + (n > 1 ? 's' : '') : '—';
+              }
+              if (/^https?:\/\//.test(v.trim())) {
+                const n = urls_de(v).length;
+                return n > 1 ? n + ' links' : 'link';
+              }
+              return v.replace(/\s*\n\s*/g, ' · ');
+            },
+            valor: (r, c) => {
+              if (c === 'verif') return VERIF.indexOf(status_de(r));
+              const col = todas.find(t => t[1] === c);
+              const v = col ? campo(r, col[0]).trim() : '';
+              const d = /^(\d{2})\/(\d{2})\/(\d{4})(.*)$/.exec(v);
+              if (d) return d[3] + d[2] + d[1] + d[4];
+              if (/^-?\d+([.,]\d+)?$/.test(v)) return Number(v.replace(',', '.'));
+              return v;
+            },
+            acoes: [
+              { rot: 'Editar o RDO', d: PG_ICO_EDITAR, fazer: r => ed_abrir(r) },
+              {
+                rot: 'Marcar como verificado',
+                rot_ligada: 'Verificado · clique para voltar a pendente',
+                d: ICO_VERIF,
+                ligada: r => status_de(r) === 'Verificado',
+                fazer: r => alternar_verificado(r)
+              },
+              {
+                rot: 'Recusar o RDO (dados inválidos)',
+                rot_ligada: 'Recusado · clique para ver ou mudar o motivo',
+                d: ICO_RECUSA,
+                ligada: r => status_de(r) === 'Recusado',
+                fazer: r => recusar(r)
+              }
+            ],
+            redesenhar: lt_render
+          });
+        }
+
+        /* ---------- Verificar / recusar ---------- */
+        async function gravar_status(r, status, motivo) {
+          const rot = { Verificado: 'Marcando como verificado', Recusado: 'Recusando o RDO', 'Pendente verificação': 'Voltando para pendente de verificação' }[status];
+          const P = prog_abrir('Verificação do RDO', [['v', rot + ' · ' + campo(r, 'ID')]]);
+          P.rodar('v');
+          try {
+            const j = await on_post({ acao: 'verificarRdo', ids: [campo(r, 'ID')], status, motivo: motivo || '' });
+            const f = (j.feitos || [])[0] || {};
+            r['Status da verificação'] = status;
+            r['Motivo da recusa'] = status === 'Recusado' ? motivo : '';
+            r['Verificação em'] = f.quando || '';
+            r['Verificado'] = status === 'Verificado' ? 'TRUE' : 'FALSE';
+            P.ok('v');
+            P.fim(status === 'Verificado' ? 'RDO verificado.' : status === 'Recusado' ? 'RDO recusado. O supervisor vai ver o motivo no app.' : 'RDO voltou para pendente de verificação.');
+            lt_render();
+            if (ED.r === r) ed_render_topo();
+            return true;
+          } catch (e) {
+            P.erro('Não foi possível gravar agora (' + e.message + ').');
+            return false;
+          }
+        }
+        async function alternar_verificado(r) {
+          if (status_de(r) === 'Verificado') {
+            const ok = await modal_confirmar({ titulo: 'Tirar a verificação?', texto: `O RDO ${campo(r, 'ID')} volta para pendente de verificação e o supervisor pode editar de novo.`, sim: 'Voltar para pendente', nao: 'Manter verificado' });
+            if (ok) return gravar_status(r, 'Pendente verificação');
+            return false;
+          }
+          return gravar_status(r, 'Verificado');
+        }
+        function recusar(r) {
+          return new Promise(res => {
+            const ja = status_de(r) === 'Recusado';
+            const cx = document.createElement('div');
+            cx.className = 'overlay on_card_ed lt_recusa';
+            cx.setAttribute('role', 'dialog');
+            cx.setAttribute('aria-modal', 'true');
+            cx.innerHTML = `<div class="box"><h2>${ja ? 'RDO recusado' : 'Recusar RDO'}</h2><p class="on_ced_sub">${esc_pdf(campo(r, 'ID'))} · ${esc_pdf(campo(r, 'Data da atividade'))} · ${esc_pdf(sup_nome(r))}</p><label class="lt_rot">O que precisa ser corrigido</label><textarea id="lt_motivo" rows="4" placeholder="Ex.: horário de chegada errado, faltou a foto do formulário…"></textarea><div class="on_ced_botoes">${ja ? '<button type="button" class="btn" data-r="desfazer">Desfazer a recusa</button>' : ''}<button type="button" class="btn prim" data-r="ok" disabled>${ja ? 'Salvar o motivo' : 'Recusar RDO'}</button></div></div>`;
+            document.body.append(cx);
+            const ta = cx.querySelector('#lt_motivo');
+            ta.value = ja ? campo(r, 'Motivo da recusa') : '';
+            const ok = cx.querySelector('[data-r="ok"]');
+            const conf = () => (ok.disabled = !ta.value.trim() || (ja && ta.value.trim() === campo(r, 'Motivo da recusa').trim()));
+            ta.addEventListener('input', conf);
+            conf();
+            const fim = v => {
+              cx.remove();
+              document.removeEventListener('keydown', tecla);
+              res(v);
+            };
+            const tecla = ev => ev.key === 'Escape' && !document.querySelector('#prog_modal') && fim(false);
+            document.addEventListener('keydown', tecla);
+            let fora = false;
+            cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
+            cx.addEventListener('click', async ev => {
+              if (ev.target === cx && fora) return fim(false);
+              const b = ev.target.closest('[data-r]');
+              if (!b) return;
+              if (b.dataset.r === 'desfazer') {
+                fim(false);
+                return gravar_status(r, 'Pendente verificação');
+              }
+              const m = ta.value.trim();
+              if (!m) return;
+              fim(true);
+              gravar_status(r, 'Recusado', m);
+            });
+            setTimeout(() => ta.focus(), 30);
+          });
+        }
+
+        /* ===================== EDIÇÃO COMPLETA DO RDO ===================== */
+        const ED = { r: null, cx: null, f: {}, fotos: {}, grupo: 'atividade', idx: 0, z: 1, px: 0, py: 0, sujo: false };
+        const GRUPOS = [
+          ['atividade', 'Fotos da atividade', 'Atividade'],
+          ['outras', 'Outras fotos', 'Outras'],
+          ['interferencia', 'Foto do formulário de interferências', 'Formulário de interferência']
+        ];
+        const hora_ok = t => !t || /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+        const hora_txt = t => {
+          const m = /(\d{1,2}):(\d{2})/.exec(String(t || ''));
+          return m ? p2(m[1]) + ':' + m[2] : '';
+        };
+        function ed_abrir(r) {
+          if (!r) return;
+          if (ED.cx) ED.cx.remove();
+          ED.r = r;
+          ED.sujo = false;
+          ED.grupo = 'atividade';
+          ED.idx = 0;
+          ED.erros = {};
+          const sim = v => /^sim/i.test(String(v || '').trim());
+          const saida = campo(r, 'Hora de saída');
+          ED.f = {
+            data: campo(r, 'Data da atividade'),
+            supervisor: campo(r, 'Supervisor'),
+            integrantes: integrantes_de(r),
+            area: campo(r, 'Área'),
+            subarea: campo(r, 'Subárea'),
+            os: campo(r, 'Número da OS'),
+            titulo: campo(r, 'Título da atividade'),
+            chegada: hora_txt(campo(r, 'Chegada na área')),
+            sala: hora_txt(campo(r, 'Chegada na sala do liberador')),
+            liberacao: hora_txt(campo(r, 'Hora da liberação')),
+            almoco: hora_txt(campo(r, 'Início do almoço')),
+            extra: sim(campo(r, 'Houve extra')),
+            saida: hora_txt(saida),
+            interf: sim(campo(r, 'Houve interferência?')),
+            causadores: causadores_de(r),
+            desc_interf: campo(r, 'Descritivo das interferências'),
+            descricao: campo(r, 'Descrição geral')
+          };
+          ED.orig = JSON.stringify(ED.f);
+          ED.fotos = {};
+          GRUPOS.forEach(([k, col]) => {
+            const vistos = new Set();
+            ED.fotos[k] = urls_de(campo(r, col))
+              .map(u => ({ fid: fid_de(u), url: u }))
+              .filter(x => {
+                const c = x.fid || x.url;
+                if (vistos.has(c)) return false;
+                vistos.add(c);
+                return true;
+              });
+          });
+          ED.fotos_orig = ed_assinatura_fotos();
+          const primeira = GRUPOS.find(([k]) => ED.fotos[k].length);
+          if (primeira) ED.grupo = primeira[0];
+          const cx = document.createElement('div');
+          cx.className = 'overlay ed_rdo';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          cx.innerHTML = `<div class="ed_box">
+            <div class="ed_topo" id="ed_topo"></div>
+            <div class="ed_corpo">
+              <div class="ed_dados" id="ed_dados"></div>
+              <div class="ed_fotos">
+                <div class="ed_abas" id="ed_abas"></div>
+                <div class="ed_visor" id="ed_visor"></div>
+                <div class="ed_ferr">
+                  <button type="button" class="btn orc_btn_cinza" data-ed="esq" title="Mover a foto para a esquerda">‹ Mover</button>
+                  <button type="button" class="btn orc_btn_cinza" data-ed="dir" title="Mover a foto para a direita">Mover ›</button>
+                  <button type="button" class="btn orc_btn_cinza" data-ed="remover">Remover</button>
+                  <span class="ed_sep"></span>
+                  <button type="button" class="btn orc_btn_cinza" data-ed="menos" title="Diminuir o zoom">−</button>
+                  <span class="ed_zoom" id="ed_zoom">100%</span>
+                  <button type="button" class="btn orc_btn_cinza" data-ed="mais" title="Aumentar o zoom">+</button>
+                  <button type="button" class="btn orc_btn_cinza" data-ed="ajustar">Ajustar</button>
+                  <span class="ed_sep"></span>
+                  <label class="btn prim ed_add">Adicionar fotos<input type="file" accept="image/*" multiple id="ed_arq" hidden /></label>
+                </div>
+                <div class="ed_mini" id="ed_mini"></div>
+              </div>
+            </div>
+            <div class="ed_rodape">
+              <span class="ajuda" id="ed_conta"></span>
+              <button type="button" class="btn" data-ed="recusar">Recusar</button>
+              <button type="button" class="btn" data-ed="verificar">Marcar como verificado</button>
+              <button type="button" class="btn prim" data-ed="salvar" disabled>Salvar alterações</button>
+            </div>
+          </div>`;
+          document.body.append(cx);
+          ED.cx = cx;
+          let fora = false;
+          cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
+          cx.addEventListener('click', ev => {
+            if (ev.target === cx && fora) return ed_fechar();
+            const a = ev.target.closest('[data-ed]');
+            if (a) return ed_acao(a.dataset.ed, a);
+            const g = ev.target.closest('[data-ed-grupo]');
+            if (g) {
+              ED.grupo = g.dataset.edGrupo;
+              ED.idx = 0;
+              return ed_render_fotos();
+            }
+            const m = ev.target.closest('[data-ed-mini]');
+            if (m && !ev.target.closest('.ed_x')) {
+              ED.idx = Number(m.dataset.edMini);
+              return ed_render_fotos();
+            }
+            const x = ev.target.closest('.ed_x');
+            if (x) return ed_remover(Number(x.dataset.i));
+            const l = ev.target.closest('[data-ed-lista]');
+            if (l) return ed_menu(l);
+            const tira = ev.target.closest('[data-ed-tira]');
+            if (tira) {
+              const [k, v] = tira.dataset.edTira.split('|');
+              ED.f[k] = ED.f[k].filter(z => z !== v);
+              return ed_mudou(true);
+            }
+            const sn = ev.target.closest('[data-ed-sn]');
+            if (sn) {
+              const [k, v] = sn.dataset.edSn.split('|');
+              ED.f[k] = v === '1';
+              return ed_mudou(true);
+            }
+          });
+          cx.addEventListener('input', ev => {
+            const i = ev.target.closest('[data-ed-campo]');
+            if (!i) return;
+            const k = i.dataset.edCampo;
+            let v = i.value;
+            if (i.dataset.mask === 'hora') {
+              const n = v.replace(/\D/g, '').slice(0, 4);
+              v = n.length > 2 ? n.slice(0, 2) + ':' + n.slice(2) : n;
+              if (v !== i.value) i.value = v;
+            } else if (i.dataset.mask === 'data') {
+              const n = v.replace(/\D/g, '').slice(0, 8);
+              v = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
+              if (v !== i.value) i.value = v;
+            }
+            ED.f[k] = v;
+            ed_mudou(false);
+          });
+          cx.querySelector('#ed_arq').addEventListener('change', ev => {
+            const fs = [...ev.target.files];
+            ev.target.value = '';
+            ed_adicionar(fs);
+          });
+          const visor = cx.querySelector('#ed_visor');
+          visor.addEventListener(
+            'wheel',
+            ev => {
+              if (!visor.querySelector('img')) return;
+              ev.preventDefault();
+              ed_zoom(ev.deltaY < 0 ? 1.15 : 1 / 1.15);
+            },
+            { passive: false }
+          );
+          let arr = null;
+          visor.addEventListener('pointerdown', ev => {
+            if (ev.target.closest('button') || ED.z <= 1) return;
+            arr = { x: ev.clientX - ED.px, y: ev.clientY - ED.py };
+            visor.setPointerCapture(ev.pointerId);
+          });
+          visor.addEventListener('pointermove', ev => {
+            if (!arr) return;
+            ED.px = ev.clientX - arr.x;
+            ED.py = ev.clientY - arr.y;
+            ed_transform();
+          });
+          visor.addEventListener('pointerup', () => (arr = null));
+          ED.tecla = ev => {
+            if (!ED.cx || document.querySelector('.modal_conf, #prog_modal, .lt_recusa, #ed_menu')) return;
+            if (ev.key === 'Escape') ed_fechar();
+            else if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+              if (ev.key === 'ArrowRight') ed_ir(1);
+              if (ev.key === 'ArrowLeft') ed_ir(-1);
+            }
+          };
+          document.addEventListener('keydown', ED.tecla);
+          ed_render_topo();
+          ed_render_dados();
+          ed_render_fotos();
+        }
+        function ed_assinatura_fotos() {
+          return JSON.stringify(GRUPOS.map(([k]) => (ED.fotos[k] || []).map(x => x.fid || x.url || x.tmp)));
+        }
+        function ed_sujo() {
+          return JSON.stringify(ED.f) !== ED.orig || ed_assinatura_fotos() !== ED.fotos_orig;
+        }
+        function ed_mudou(redesenhar) {
+          ED.sujo = ed_sujo();
+          ED.cx.querySelector('[data-ed="salvar"]').disabled = !ED.sujo;
+          const v = ED.cx.querySelector('[data-ed="verificar"]');
+          v.disabled = ED.sujo;
+          v.title = ED.sujo ? 'Salve as alterações antes de verificar' : '';
+          const n = GRUPOS.reduce((s, [k]) => s + ED.fotos[k].length, 0);
+          ED.cx.querySelector('#ed_conta').textContent = (ED.sujo ? 'Alterações não salvas · ' : '') + n + ' foto(s)';
+          if (redesenhar) ed_render_dados();
+        }
+        async function ed_fechar(forcar) {
+          if (!ED.cx) return;
+          if (!forcar && ED.sujo) {
+            const ok = await modal_confirmar({ titulo: 'Descartar as alterações?', texto: 'As alterações deste RDO ainda não foram salvas.', sim: 'Descartar', nao: 'Continuar editando' });
+            if (!ok) return;
+          }
+          document.removeEventListener('keydown', ED.tecla);
+          const m = document.getElementById('ed_menu');
+          if (m) m.remove();
+          ED.cx.remove();
+          ED.cx = null;
+          ED.r = null;
+        }
+        function ed_render_topo() {
+          if (!ED.cx || !ED.r) return;
+          const r = ED.r;
+          const s = status_de(r);
+          const mot = campo(r, 'Motivo da recusa');
+          const quando = campo(r, 'Verificação em');
+          ED.cx.querySelector('#ed_topo').innerHTML = `<div><h2>RDO ${esc_pdf(campo(r, 'ID'))}</h2><p class="on_ced_sub">${esc_pdf(sup_nome(r))} · enviado em ${esc_pdf(campo(r, 'Carimbo de data/hora') || '—')} · ${esc_pdf(campo(r, 'Versão') || 'V.1')}</p></div><div class="ed_st"><span class="orc_st ${classe_verif(s)}">${esc_pdf(s)}</span>${quando ? `<small>${esc_pdf(quando)}</small>` : ''}${s === 'Recusado' && mot ? `<small class="ed_mot">Motivo: ${esc_pdf(mot)}</small>` : ''}</div>`;
+          const v = ED.cx.querySelector('[data-ed="verificar"]');
+          v.textContent = s === 'Verificado' ? 'Tirar verificação' : 'Marcar como verificado';
+          ED.cx.querySelector('[data-ed="recusar"]').textContent = s === 'Recusado' ? 'Motivo da recusa' : 'Recusar';
+          ed_mudou(false);
+        }
+        function ed_render_dados() {
+          const f = ED.f;
+          const e = ED.erros || {};
+          const inp = (rot, k, extra = '', cls = '') => `<label class="dg_campo ${cls}${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><input type="text" data-ed-campo="${k}" value="${esc_pdf(f[k] || '')}" ${extra} autocomplete="off" /></label>`;
+          const lista = (rot, k, cls = '') => `<div class="dg_campo ${cls}${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><button type="button" class="orc_msel" data-ed-lista="${k}"><span class="msel_txt">${esc_pdf(k === 'supervisor' ? nome_sup(f[k]) : f[k] || 'Escolher')}</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>`;
+          const chips = (rot, k, cls = '') => `<div class="dg_campo ${cls}"><span>${rot}</span><div class="ed_chips">${f[k].map(v => `<span class="ed_chip">${esc_pdf(v)}<button type="button" data-ed-tira="${k}|${esc_pdf(v)}" title="Tirar" aria-label="Tirar ${esc_pdf(v)}">×</button></span>`).join('')}<button type="button" class="ed_chip_add" data-ed-lista="${k}">+ Adicionar</button></div></div>`;
+          const sn = (rot, k) => `<div class="dg_campo"><span>${rot}</span><div class="ed_sn"><button type="button" data-ed-sn="${k}|1" class="${f[k] ? 'ativo' : ''}">Sim</button><button type="button" data-ed-sn="${k}|0" class="${!f[k] ? 'ativo' : ''}">Não</button></div></div>`;
+          const area = (rot, k) => `<label class="dg_campo ed_largo${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><textarea data-ed-campo="${k}" rows="${k === 'descricao' ? 6 : 3}">${esc_pdf(f[k] || '')}</textarea></label>`;
+          ED.cx.querySelector('#ed_dados').innerHTML = `
+            <div class="ed_sec">Atividade</div>
+            <div class="ed_grade">
+              ${inp('Data da atividade', 'data', 'data-mask="data" placeholder="dd/mm/aaaa" inputmode="numeric"')}
+              ${lista('Supervisor', 'supervisor')}
+              ${lista('Área', 'area')}
+              <div class="dg_campo${e.subarea ? ' ed_erro' : ''}"><span>Subárea</span><div class="ed_ctl"><input type="text" data-ed-campo="subarea" value="${esc_pdf(f.subarea || '')}" autocomplete="off" /><button type="button" class="orc_msel ed_mini_btn" data-ed-lista="subarea" title="Subáreas já usadas"><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div></div>
+              ${inp('Número da OS', 'os')}
+              ${inp('Título da atividade', 'titulo', '', 'ed_largo3')}
+              ${chips('Integrantes presentes (' + f.integrantes.length + ')', 'integrantes', 'ed_largo')}
+            </div>
+            <div class="ed_sec">Horários</div>
+            <div class="ed_grade">
+              ${inp('Chegada na área', 'chegada', 'data-mask="hora" placeholder="hh:mm" inputmode="numeric"')}
+              ${inp('Chegada na sala do liberador', 'sala', 'data-mask="hora" placeholder="hh:mm" inputmode="numeric"')}
+              ${inp('Hora da liberação', 'liberacao', 'data-mask="hora" placeholder="hh:mm" inputmode="numeric"')}
+              ${inp('Início do almoço', 'almoco', 'data-mask="hora" placeholder="hh:mm" inputmode="numeric"')}
+              ${sn('Houve hora extra?', 'extra')}
+              ${f.extra ? inp('Hora de saída', 'saida', 'data-mask="hora" placeholder="hh:mm" inputmode="numeric"') : '<div class="dg_campo"><span>Hora de saída</span><div class="ed_padrao">Horário padrão</div></div>'}
+            </div>
+            <div class="ed_sec">Interferência</div>
+            <div class="ed_grade">
+              ${sn('Houve interferência?', 'interf')}
+              ${f.interf ? chips('Causador das interferências', 'causadores', 'ed_largo3') : ''}
+              ${f.interf ? area('Descritivo das interferências', 'desc_interf') : ''}
+            </div>
+            <div class="ed_sec">Descrição</div>
+            <div class="ed_grade">${area('Descrição geral', 'descricao')}</div>`;
+        }
+        const nome_sup = s => {
+          const b = B();
+          return (b && b.curto && b.curto[s]) || s || 'Escolher';
+        };
+        function ed_menu(bt) {
+          const velho = document.getElementById('ed_menu');
+          if (velho) {
+            velho.remove();
+            if (velho.dataset.de === bt.dataset.edLista) return;
+          }
+          const k = bt.dataset.edLista;
+          const D = dados();
+          let ops = [];
+          if (k === 'supervisor') ops = D.env.map(x => x.nome);
+          else if (k === 'area') ops = [...new Set(D.areas.concat(lt_linhas_base().map(r => campo(r, 'Área')).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+          else if (k === 'subarea')
+            ops = [...new Set(lt_linhas_base().filter(r => !ED.f.area || campo(r, 'Área') === ED.f.area).map(r => campo(r, 'Subárea')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+          else if (k === 'integrantes') ops = D.colab.map(x => x.nome).filter(n => !ED.f.integrantes.includes(n));
+          else if (k === 'causadores') ops = D.caus.filter(n => !ED.f.causadores.includes(n));
+          const atual = Array.isArray(ED.f[k]) ? null : ED.f[k];
+          if (atual && !ops.includes(atual) && k !== 'subarea') ops.unshift(atual);
+          const m = document.createElement('div');
+          m.id = 'ed_menu';
+          m.className = 'orc_menu_ctx vl_menu dg_menu ed_menu';
+          m.dataset.de = k;
+          m.setAttribute('role', 'listbox');
+          const multi = k === 'integrantes' || k === 'causadores';
+          let busca = null;
+          if (ops.length > 10) {
+            busca = document.createElement('input');
+            busca.type = 'search';
+            busca.placeholder = 'Procurar';
+            busca.className = 'ed_menu_busca';
+            busca.autocomplete = 'off';
+            m.append(busca);
+          }
+          const caixa = document.createElement('div');
+          m.append(caixa);
+          const desenhar = () => {
+            const q = busca ? nrm(busca.value).toLowerCase() : '';
+            caixa.innerHTML = '';
+            ops
+              .filter(o => !q || nrm(o).toLowerCase().includes(q))
+              .forEach(op => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('role', 'option');
+                b.textContent = k === 'supervisor' ? nome_sup(op) + (nome_sup(op) !== op ? ' (' + op + ')' : '') : op;
+                if (op === atual) b.classList.add('ativo');
+                b.addEventListener('click', () => {
+                  if (multi) {
+                    ED.f[k] = ED.f[k].concat(op);
+                    ops = ops.filter(x => x !== op);
+                    desenhar();
+                    ed_mudou(true);
+                    const nb = ED.cx.querySelector(`[data-ed-lista="${k}"]`);
+                    if (nb) posicionar(m, nb);
+                    return;
+                  }
+                  m.remove();
+                  ED.f[k] = op;
+                  ed_mudou(true);
+                });
+                caixa.append(b);
+              });
+            if (!caixa.children.length) caixa.innerHTML = '<p class="ajuda" style="margin:8px">Nada para escolher.</p>';
+          };
+          desenhar();
+          if (busca) busca.addEventListener('input', desenhar);
+          document.body.append(m);
+          posicionar(m, bt);
+          const at = m.querySelector('.ativo');
+          if (at) at.scrollIntoView({ block: 'nearest' });
+          if (busca) busca.focus();
+          setTimeout(() => {
+            const fora = ev => {
+              if (!m.isConnected) return document.removeEventListener('pointerdown', fora, true);
+              if (m.contains(ev.target) || ev.target.closest('[data-ed-lista]')) return;
+              m.remove();
+              document.removeEventListener('pointerdown', fora, true);
+            };
+            document.addEventListener('pointerdown', fora, true);
+            m.addEventListener('keydown', ev => ev.key === 'Escape' && (ev.stopPropagation(), m.remove()));
+          }, 0);
+        }
+        function posicionar(m, bt) {
+          const r = bt.getBoundingClientRect();
+          m.style.minWidth = Math.max(220, r.width) + 'px';
+          m.style.maxHeight = '';
+          const rm = m.getBoundingClientRect();
+          m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - rm.width - 8)) + 'px';
+          const abaixo = window.innerHeight - r.bottom - 12;
+          if (rm.height > abaixo && r.top > abaixo) {
+            m.style.maxHeight = Math.min(rm.height, r.top - 12) + 'px';
+            m.style.top = r.top - 4 - Math.min(rm.height, r.top - 12) + 'px';
+          } else {
+            m.style.maxHeight = abaixo + 'px';
+            m.style.top = r.bottom + 4 + 'px';
+          }
+        }
+        /* ---------- Fotos ---------- */
+        const src_foto = (x, lado) => (x.novo ? x.novo : x.fid ? 'https://lh3.googleusercontent.com/d/' + x.fid + '=w' + lado : x.url);
+        function ed_render_fotos() {
+          if (!ED.cx) return;
+          const L = ED.fotos[ED.grupo];
+          ED.idx = Math.max(0, Math.min(ED.idx, L.length - 1));
+          ED.cx.querySelector('#ed_abas').innerHTML = GRUPOS.map(([k, , rot]) => `<button type="button" data-ed-grupo="${k}" class="${k === ED.grupo ? 'ativo' : ''}">${rot} <small>${ED.fotos[k].length}</small></button>`).join('');
+          const visor = ED.cx.querySelector('#ed_visor');
+          ED.z = 1;
+          ED.px = ED.py = 0;
+          if (!L.length) visor.innerHTML = '<div class="ed_vazio">Nenhuma foto neste grupo.<br />Use “Adicionar fotos”.</div>';
+          else {
+            const x = L[ED.idx];
+            visor.innerHTML = `<img alt="" draggable="false" src="${esc_pdf(src_foto(x, 2000))}" /><button type="button" class="ed_seta ed_seta_esq" aria-label="Foto anterior" title="Foto anterior">‹</button><button type="button" class="ed_seta ed_seta_dir" aria-label="Próxima foto" title="Próxima foto">›</button><span class="ed_pos">${ED.idx + 1} / ${L.length}${x.novo ? ' · nova' : ''}</span>`;
+            visor.querySelector('.ed_seta_esq').addEventListener('click', () => ed_ir(-1));
+            visor.querySelector('.ed_seta_dir').addEventListener('click', () => ed_ir(1));
+            visor.querySelector('img').addEventListener('error', function () {
+              if (x.fid && !this.dataset.tentou) {
+                this.dataset.tentou = 1;
+                this.src = 'https://drive.google.com/thumbnail?id=' + x.fid + '&sz=w2000';
+              }
+            });
+          }
+          ed_transform();
+          const mini = ED.cx.querySelector('#ed_mini');
+          mini.innerHTML = L.map((x, i) => `<div class="ed_m${i === ED.idx ? ' atual' : ''}" draggable="true" data-ed-mini="${i}" title="Arraste para mudar a ordem"><img alt="" loading="lazy" draggable="false" src="${esc_pdf(src_foto(x, 200))}" />${x.novo ? '<span class="ed_novo">nova</span>' : ''}<button type="button" class="ed_x" data-i="${i}" title="Remover esta foto" aria-label="Remover esta foto">×</button></div>`).join('');
+          mini.querySelectorAll('.ed_m').forEach(el => {
+            el.addEventListener('dragstart', ev => {
+              ev.dataTransfer.setData('text/plain', el.dataset.edMini);
+              ev.dataTransfer.effectAllowed = 'move';
+              el.classList.add('arrastando');
+            });
+            el.addEventListener('dragend', () => el.classList.remove('arrastando'));
+            el.addEventListener('dragover', ev => {
+              ev.preventDefault();
+              mini.querySelectorAll('.alvo').forEach(z => z.classList.remove('alvo'));
+              el.classList.add('alvo');
+            });
+            el.addEventListener('drop', ev => {
+              ev.preventDefault();
+              const de = Number(ev.dataTransfer.getData('text/plain')),
+                para = Number(el.dataset.edMini);
+              if (isNaN(de) || de === para) return ed_render_fotos();
+              const [x] = L.splice(de, 1);
+              L.splice(para, 0, x);
+              ED.idx = para;
+              ed_render_fotos();
+              ed_mudou(false);
+            });
+          });
+          const at = mini.querySelector('.atual');
+          if (at) at.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          ['esq', 'dir', 'remover', 'menos', 'mais', 'ajustar'].forEach(a => (ED.cx.querySelector(`[data-ed="${a}"]`).disabled = !L.length));
+          ED.cx.querySelector('[data-ed="esq"]').disabled = !L.length || ED.idx === 0;
+          ED.cx.querySelector('[data-ed="dir"]').disabled = !L.length || ED.idx === L.length - 1;
+          ed_mudou(false);
+        }
+        function ed_transform() {
+          const img = ED.cx && ED.cx.querySelector('#ed_visor img');
+          if (img) {
+            img.style.transform = `translate(${ED.px}px, ${ED.py}px) scale(${ED.z})`;
+            img.style.cursor = ED.z > 1 ? 'grab' : '';
+          }
+          const z = ED.cx && ED.cx.querySelector('#ed_zoom');
+          if (z) z.textContent = Math.round(ED.z * 100) + '%';
+        }
+        function ed_zoom(k) {
+          ED.z = Math.max(1, Math.min(6, ED.z * k));
+          if (ED.z === 1) ED.px = ED.py = 0;
+          ed_transform();
+        }
+        function ed_ir(n) {
+          const L = ED.fotos[ED.grupo];
+          if (!L.length) return;
+          ED.idx = (ED.idx + n + L.length) % L.length;
+          ed_render_fotos();
+        }
+        function ed_remover(i) {
+          const L = ED.fotos[ED.grupo];
+          if (!L[i]) return;
+          L.splice(i, 1);
+          if (ED.idx >= L.length) ED.idx = L.length - 1;
+          ed_render_fotos();
+        }
+        let tmp_n = 0;
+        async function ed_adicionar(files) {
+          const lista = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+          if (!lista.length) return;
+          const g = ED.grupo;
+          const P = prog_abrir('Preparando as fotos', [['f', lista.length + ' foto(s)']]);
+          P.rodar('f');
+          const falhas = [];
+          for (const f of lista) {
+            try {
+              let geo = null;
+              try {
+                geo = await ler_geo_arquivo(f);
+              } catch (e) {}
+              let u = await comprimir(f);
+              if (tem_geo(geo)) {
+                try {
+                  u = jpeg_com_gps(u, geo);
+                } catch (e) {}
+              }
+              ED.fotos[g].push({ novo: u, geo: tem_geo(geo) ? geo : null, nome: f.name, tmp: 'n' + ++tmp_n });
+            } catch (e) {
+              falhas.push(f.name);
+            }
+          }
+          if (!ED.cx) return;
+          ED.grupo = g;
+          ED.idx = ED.fotos[g].length - 1;
+          ed_render_fotos();
+          if (falhas.length) P.erro('Não foi possível ler: ' + falhas.join(', '));
+          else {
+            P.ok('f');
+            P.fim(lista.length + ' foto(s) adicionada(s). Salve para gravar no banco de dados.');
+          }
+        }
+        function ed_validar() {
+          const f = ED.f,
+            e = {};
+          if (!iso_br(f.data) || !/^\d{2}\/\d{2}\/\d{4}$/.test(f.data)) e.data = 1;
+          ['supervisor', 'area', 'subarea', 'os', 'titulo', 'descricao'].forEach(k => !String(f[k] || '').trim() && (e[k] = 1));
+          ['chegada', 'sala', 'liberacao', 'almoco'].concat(f.extra ? ['saida'] : []).forEach(k => !hora_ok(f[k]) && (e[k] = 1));
+          if (f.extra && !f.saida) e.saida = 1;
+          ED.erros = e;
+          return !Object.keys(e).length;
+        }
+        async function ed_salvar() {
+          if (!ed_validar()) {
+            ed_render_dados();
+            const p = ED.cx.querySelector('.ed_erro');
+            if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            return;
+          }
+          ED.erros = {};
+          const f = ED.f,
+            r = ED.r;
+          const manter = {},
+            fotos = {},
+            ordem = {};
+          let n_novas = 0;
+          GRUPOS.forEach(([k]) => {
+            manter[k] = [];
+            fotos[k] = [];
+            ordem[k] = [];
+            ED.fotos[k].forEach(x => {
+              if (x.novo) {
+                const o = { base64: x.novo.split(',')[1], mime: 'image/jpeg', nome: k + '_' + Date.now() + '_' + fotos[k].length + '.jpg' };
+                if (x.geo) Object.assign(o, { lat: x.geo.lat, lng: x.geo.lng, tirada_em: x.geo.tirada_em, tipo: 'Foto' });
+                ordem[k].push('novo:' + fotos[k].length);
+                fotos[k].push(o);
+                n_novas++;
+              } else if (x.fid) {
+                ordem[k].push('fid:' + x.fid);
+                manter[k].push(x.fid);
+              }
+            });
+          });
+          const corpo = {
+            acao: 'editarRdoAdmin',
+            id: campo(r, 'ID'),
+            data: iso_br(f.data),
+            supervisor: f.supervisor,
+            integrantes: f.integrantes,
+            area: f.area.trim(),
+            subarea: f.subarea.trim(),
+            os: f.os.trim(),
+            titulo: f.titulo.trim(),
+            horarios: { chegadaArea: f.chegada, salaLiberador: f.sala, liberacao: f.liberacao, inicioAlmoco: f.almoco, horaExtra: !!f.extra, fimHoraExtra: f.extra ? f.saida : '' },
+            interferencia: f.interf ? 'Sim' : 'Não',
+            causadores: f.interf ? f.causadores : [],
+            descInterferencia: f.interf ? f.desc_interf : '',
+            descricao: f.descricao,
+            manter,
+            fotos,
+            ordem
+          };
+          const etapas = n_novas ? [['f', 'Enviando ' + n_novas + ' foto(s) nova(s)'], ['s', 'Salvando o RDO']] : [['s', 'Salvando o RDO']];
+          const P = prog_abrir('Salvando o RDO ' + corpo.id, etapas);
+          P.rodar(n_novas ? 'f' : 's');
+          try {
+            const j = await on_post(corpo);
+            if (n_novas) P.ok('f');
+            P.ok('s');
+            P.fim('RDO salvo' + (j.versao ? ' (' + j.versao + ')' : '') + '.');
+            ed_fechar(true);
+            if (api()) api().recarregar();
+          } catch (e) {
+            P.erro('Não foi possível salvar agora (' + e.message + '). As alterações continuam nesta janela; tente de novo.');
+          }
+        }
+        async function ed_acao(a) {
+          const L = ED.fotos[ED.grupo];
+          if (a === 'esq' || a === 'dir') {
+            const j = ED.idx + (a === 'esq' ? -1 : 1);
+            if (j < 0 || j >= L.length) return;
+            [L[ED.idx], L[j]] = [L[j], L[ED.idx]];
+            ED.idx = j;
+            return ed_render_fotos();
+          }
+          if (a === 'remover') return ed_remover(ED.idx);
+          if (a === 'mais') return ed_zoom(1.25);
+          if (a === 'menos') return ed_zoom(1 / 1.25);
+          if (a === 'ajustar') {
+            ED.z = 1;
+            ED.px = ED.py = 0;
+            return ed_transform();
+          }
+          if (a === 'salvar') return ed_salvar();
+          if (a === 'verificar') return alternar_verificado(ED.r);
+          if (a === 'recusar') return recusar(ED.r);
+        }
+
+        /* ===================== PENDÊNCIAS ===================== */
+        const PD = { mes: null, canvas: null, calc: null };
+        function pd_calcular(mes) {
+          const b = B();
+          const D = dados();
+          const ini = new Date(mes.getFullYear(), mes.getMonth(), 1);
+          const ult = new Date(mes.getFullYear(), mes.getMonth() + 1, 0);
+          const ontem = hoje0();
+          ontem.setDate(ontem.getDate() - 1);
+          const fim = ult < ontem ? ult : ontem;
+          const enviados = {},
+            juntos = {};
+          ((b && b.rows) || []).forEach(r => {
+            const k = iso_br(campo(r, 'Data da atividade'));
+            if (!k) return;
+            const quem = nome_curto(campo(r, 'Supervisor'));
+            (enviados[quem] = enviados[quem] || new Set()).add(k);
+            integrantes_de(r)
+              .map(nome_curto)
+              .forEach(n => {
+                if (n && n !== quem) (juntos[n] = juntos[n] || {})[k] = campo(r, 'Supervisor');
+              });
+          });
+          const lista = D.env.map(s => {
+            const ano = mes.getFullYear();
+            const des = new Set(lista_datas(s.des, ano)),
+              add = new Set(lista_datas(s.add, ano));
+            const kn = nome_curto(s.nome);
+            const pend = [],
+              conj = [];
+            for (let d = new Date(ini); d <= fim; d.setDate(d.getDate() + 1)) {
+              const k = iso_de(d);
+              const util = d.getDay() > 0 && d.getDay() < 6 && !D.fer.has(k) && !des.has(k);
+              if (!util && !add.has(k)) continue;
+              if (enviados[kn] && enviados[kn].has(k)) continue;
+              if (juntos[kn] && juntos[kn][k]) {
+                conj.push({ data: k, com: juntos[kn][k] });
+                continue;
+              }
+              pend.push(k);
+            }
+            return { nome: s.nome, completo: s.completo, pend, conj };
+          });
+          lista.sort((a, b) => b.pend.length - a.pend.length || a.nome.localeCompare(b.nome, 'pt-BR'));
+          return { ini, fim, lista, vazio: fim < ini };
+        }
+        const dm = k => k.slice(8, 10) + '/' + k.slice(5, 7);
+        function pd_desenhar(calc, mes) {
+          const W = 920,
+            S = 2,
+            PAD = 24,
+            GAP = 14,
+            COLS = 2;
+          const cw = (W - PAD * 2 - GAP * (COLS - 1)) / COLS;
+          const cv = document.createElement('canvas');
+          const ctx = cv.getContext('2d');
+          const fonte = (peso, tam, ital) => `${ital ? 'italic ' : ''}${peso} ${tam}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+          // mede um bloco: nome + linha + pílulas
+          const pilulas = s => s.pend.map(k => ({ t: dm(k), tipo: 'p' })).concat(s.conj.map(c => ({ t: dm(c.data) + ' · enviado por ' + c.com + ' em conjunto', tipo: 'c' })));
+          const medir = s => {
+            ctx.font = fonte(600, 13);
+            let x = 0,
+              linhas = 1;
+            const ps = pilulas(s);
+            if (!ps.length) return 92;
+            ps.forEach(p => {
+              const w = ctx.measureText(p.t).width + 22;
+              if (x && x + w > cw - 28) {
+                linhas++;
+                x = 0;
+              }
+              x += w + 6;
+            });
+            return 70 + linhas * 30 + 8;
+          };
+          const alturas = calc.lista.map(medir);
+          const linhas_y = [];
+          let y = 112;
+          for (let i = 0; i < calc.lista.length; i += COLS) {
+            const h = Math.max(...alturas.slice(i, i + COLS));
+            linhas_y.push([y, h]);
+            y += h + GAP;
+          }
+          const H = y + 40;
+          cv.width = W * S;
+          cv.height = H * S;
+          ctx.scale(S, S);
+          ctx.fillStyle = '#f4f5f7';
+          ctx.fillRect(0, 0, W, H);
+          // cabeçalho
+          ctx.fillStyle = '#434343';
+          ctx.fillRect(0, 0, W, 88);
+          ctx.fillStyle = '#fff';
+          ctx.font = fonte(700, 24);
+          ctx.fillText('RDOs pendentes', PAD, 40);
+          ctx.font = fonte(400, 15);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          const total = calc.lista.reduce((s, x) => s + x.pend.length, 0);
+          ctx.fillText(
+            `${MESES[mes.getMonth()]}/${mes.getFullYear()} · ${calc.vazio ? 'nenhum dia a cobrar ainda' : 'de ' + br_de_iso(iso_de(calc.ini)).slice(0, 5) + ' até ' + br_de_iso(iso_de(calc.fim))} · ${total} pendente(s)`,
+            PAD,
+            66
+          );
+          const rr = (x, y, w, h, r) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          };
+          calc.lista.forEach((s, i) => {
+            const [y0, h] = linhas_y[Math.floor(i / COLS)];
+            const x0 = PAD + (i % COLS) * (cw + GAP);
+            ctx.fillStyle = '#fff';
+            rr(x0, y0, cw, h, 12);
+            ctx.fill();
+            ctx.fillStyle = s.pend.length ? '#e5534b' : '#6aa84f';
+            rr(x0, y0, 5, h, 2);
+            ctx.fill();
+            ctx.fillStyle = '#1f2328';
+            ctx.font = fonte(700, 18);
+            ctx.fillText(s.nome, x0 + 18, y0 + 30);
+            ctx.font = fonte(400, 14, true);
+            ctx.fillStyle = s.pend.length ? '#b3261e' : '#3c7a2a';
+            ctx.fillText(s.pend.length ? `${s.pend.length} RDO${s.pend.length > 1 ? 's' : ''} pendente${s.pend.length > 1 ? 's' : ''}` : 'Tudo em dia', x0 + 18, y0 + 52);
+            let x = 0,
+              ly = y0 + 64;
+            const ps = pilulas(s);
+            ctx.font = fonte(600, 13);
+            if (!ps.length) {
+              ctx.fillStyle = '#e8f3e3';
+              const t = '✔ nenhum dia pendente';
+              const w = ctx.measureText(t).width + 22;
+              rr(x0 + 18, ly, w, 24, 12);
+              ctx.fill();
+              ctx.fillStyle = '#3c7a2a';
+              ctx.fillText(t, x0 + 29, ly + 17);
+              return;
+            }
+            ps.forEach(p => {
+              const w = ctx.measureText(p.t).width + 22;
+              if (x && x + w > cw - 28) {
+                x = 0;
+                ly += 30;
+              }
+              ctx.fillStyle = p.tipo === 'p' ? '#fde7d4' : '#e9ecef';
+              rr(x0 + 18 + x, ly, w, 24, 12);
+              ctx.fill();
+              ctx.fillStyle = p.tipo === 'p' ? '#9a4a0b' : '#57606a';
+              ctx.fillText(p.t, x0 + 29 + x, ly + 17);
+              x += w + 6;
+            });
+          });
+          ctx.fillStyle = '#8b949e';
+          ctx.font = fonte(400, 12);
+          const ag = new Date();
+          ctx.fillText(`Gerado em ${p2(ag.getDate())}/${p2(ag.getMonth() + 1)}/${ag.getFullYear()} às ${p2(ag.getHours())}:${p2(ag.getMinutes())} · Gerência de campo`, PAD, H - 16);
+          return cv;
+        }
+        function pd_texto(calc, mes) {
+          const L = [`*RDOs pendentes · ${MESES[mes.getMonth()]}/${mes.getFullYear()}*`];
+          calc.lista.forEach(s => {
+            L.push('');
+            L.push(`📌 *${s.nome}* – ${s.pend.length ? `_${s.pend.length} pendente${s.pend.length > 1 ? 's' : ''}_` : '_Tudo em dia_'}`);
+            if (s.pend.length) L.push(s.pend.map(dm).join(', '));
+            s.conj.forEach(c => L.push(`${dm(c.data)}: enviado por ${c.com} em conjunto`));
+          });
+          return L.join('\n');
+        }
+        function pd_abrir() {
+          if (!B()) {
+            if (api()) api().carregar();
+            return alert('Os RDOs ainda estão sendo buscados. Tente de novo em instantes.');
+          }
+          if (!PD.mes) {
+            const ontem = hoje0();
+            ontem.setDate(ontem.getDate() - 1);
+            PD.mes = new Date(ontem.getFullYear(), ontem.getMonth(), 1);
+          }
+          const cx = document.createElement('div');
+          cx.className = 'overlay on_card_ed pd_card';
+          cx.id = 'pd_janela';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          cx.innerHTML = `<div class="box"><div class="pd_topo"><h2>Pendências de RDO</h2><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-pd="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-pd="atual" title="Voltar para o mês atual"><b id="pd_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-pd="prox" aria-label="Próximo mês">›</button></span></div><div class="pd_img" id="pd_img"></div><div class="on_ced_botoes pd_botoes"><button type="button" class="btn" data-pd="datas">Datas a considerar</button><span class="pd_esp"></span><button type="button" class="btn" data-pd="texto">Copiar texto</button><button type="button" class="btn" data-pd="baixar">Baixar imagem</button><button type="button" class="btn prim" data-pd="copiar">Copiar imagem</button></div></div>`;
+          document.body.append(cx);
+          let fora = false;
+          cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
+          const tecla = ev => {
+            if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+            if (ev.key === 'Escape' && !document.querySelector('.modal_conf, #prog_modal, #cal_janela')) cx.remove();
+          };
+          document.addEventListener('keydown', tecla);
+          cx.addEventListener('click', ev => {
+            if (ev.target === cx && fora) return cx.remove();
+            const b = ev.target.closest('[data-pd]');
+            if (!b) return;
+            const a = b.dataset.pd;
+            if (a === 'ant' || a === 'prox') {
+              PD.mes = new Date(PD.mes.getFullYear(), PD.mes.getMonth() + (a === 'ant' ? -1 : 1), 1);
+              return pd_render();
+            }
+            if (a === 'atual') {
+              PD.mes = null;
+              const o = hoje0();
+              o.setDate(o.getDate() - 1);
+              PD.mes = new Date(o.getFullYear(), o.getMonth(), 1);
+              return pd_render();
+            }
+            if (a === 'datas') return cal_abrir();
+            if (a === 'texto') return copiar_texto(b);
+            if (a === 'baixar') return baixar_img();
+            if (a === 'copiar') return copiar_img(b);
+          });
+          pd_render();
+        }
+        function pd_render() {
+          const cx = document.getElementById('pd_janela');
+          if (!cx) return;
+          cx.querySelector('#pd_mes').textContent = MESES[PD.mes.getMonth()] + '/' + PD.mes.getFullYear();
+          PD.calc = pd_calcular(PD.mes);
+          PD.canvas = pd_desenhar(PD.calc, PD.mes);
+          const box = cx.querySelector('#pd_img');
+          box.innerHTML = '';
+          PD.canvas.className = 'pd_canvas';
+          box.append(PD.canvas);
+        }
+        const aviso_btn = (b, t) => {
+          const v = b.textContent;
+          b.textContent = t;
+          b.disabled = true;
+          setTimeout(() => {
+            b.textContent = v;
+            b.disabled = false;
+          }, 2000);
+        };
+        const nome_img = () => `RDOs pendentes - ${MESES[PD.mes.getMonth()]} ${PD.mes.getFullYear()}.png`;
+        function baixar_img() {
+          PD.canvas.toBlob(bl => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(bl);
+            a.download = nome_img();
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          }, 'image/png');
+        }
+        async function copiar_img(b) {
+          try {
+            if (!navigator.clipboard || !window.ClipboardItem) throw new Error('sem suporte');
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(res => PD.canvas.toBlob(res, 'image/png')) })]);
+            aviso_btn(b, 'Copiada! Cole no WhatsApp');
+          } catch (e) {
+            baixar_img();
+            aviso_btn(b, 'Imagem baixada');
+          }
+        }
+        async function copiar_texto(b) {
+          try {
+            await navigator.clipboard.writeText(pd_texto(PD.calc, PD.mes));
+            aviso_btn(b, 'Texto copiado!');
+          } catch (e) {
+            aviso_btn(b, 'Não foi possível copiar');
+          }
+        }
+
+        /* ===================== DATAS A CONSIDERAR / DESCONSIDERAR ===================== */
+        const CAL = { sup: null, mes: null, cons: new Set(), des: new Set(), orig: '' };
+        const cal_sujo = () => JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]) !== CAL.orig;
+        function cal_carregar_sup(nome) {
+          const D = dados();
+          const s = D.env.find(x => x.nome === nome) || D.env[0];
+          if (!s) return;
+          CAL.sup = s.nome;
+          const ano = (CAL.mes || new Date()).getFullYear();
+          CAL.cons = new Set(lista_datas(s.add, ano));
+          CAL.des = new Set(lista_datas(s.des, ano));
+          CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
+        }
+        function cal_abrir() {
+          CAL.mes = new Date((PD.mes || new Date()).getFullYear(), (PD.mes || new Date()).getMonth(), 1);
+          const D = dados();
+          if (!D.env.length) return alert('Nenhum supervisor que envia RDO na tabela Dados.');
+          cal_carregar_sup(CAL.sup && D.env.some(x => x.nome === CAL.sup) ? CAL.sup : D.env[0].nome);
+          const cx = document.createElement('div');
+          cx.className = 'overlay on_card_ed cal_card';
+          cx.id = 'cal_janela';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          cx.innerHTML = `<div class="box"><h2>Datas a considerar e a desconsiderar</h2><p class="on_ced_sub">Toque no dia: <b class="cal_leg cal_cons">considerar</b> (cobra mesmo em fim de semana ou feriado) → <b class="cal_leg cal_des">desconsiderar</b> (não cobra) → normal.</p><div class="cal_corpo"><div class="cal_sups" id="cal_sups"></div><div class="cal_dir"><div class="pd_topo"><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-cal="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-cal="atual"><b id="cal_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-cal="prox" aria-label="Próximo mês">›</button></span></div><div class="cal_grade" id="cal_grade"></div><div class="cal_listas" id="cal_listas"></div></div></div><div class="on_ced_botoes"><span class="ajuda" id="cal_info"></span><button type="button" class="btn prim" data-cal="salvar" disabled>Salvar</button></div></div>`;
+          document.body.append(cx);
+          let fora = false;
+          const fechar = async () => {
+            if (cal_sujo()) {
+              const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${CAL.sup} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
+              if (!ok) return;
+            }
+            cx.remove();
+            document.removeEventListener('keydown', tecla);
+          };
+          const tecla = ev => ev.key === 'Escape' && !document.querySelector('.modal_conf, #prog_modal') && (ev.stopPropagation(), fechar());
+          document.addEventListener('keydown', tecla, true);
+          cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
+          cx.addEventListener('click', async ev => {
+            if (ev.target === cx && fora) return fechar();
+            const s = ev.target.closest('[data-cal-sup]');
+            if (s) {
+              if (s.dataset.calSup === CAL.sup) return;
+              if (cal_sujo()) {
+                const ok = await modal_confirmar({ titulo: 'Descartar as datas?', texto: `As datas de ${CAL.sup} não foram salvas.`, sim: 'Descartar', nao: 'Continuar' });
+                if (!ok) return;
+              }
+              cal_carregar_sup(s.dataset.calSup);
+              return cal_render();
+            }
+            const d = ev.target.closest('[data-cal-dia]');
+            if (d) {
+              const k = d.dataset.calDia;
+              if (CAL.cons.has(k)) {
+                CAL.cons.delete(k);
+                CAL.des.add(k);
+              } else if (CAL.des.has(k)) CAL.des.delete(k);
+              else CAL.cons.add(k);
+              return cal_render();
+            }
+            const t = ev.target.closest('[data-cal-tira]');
+            if (t) {
+              CAL.cons.delete(t.dataset.calTira);
+              CAL.des.delete(t.dataset.calTira);
+              return cal_render();
+            }
+            const b = ev.target.closest('[data-cal]');
+            if (!b) return;
+            const a = b.dataset.cal;
+            if (a === 'ant' || a === 'prox') CAL.mes = new Date(CAL.mes.getFullYear(), CAL.mes.getMonth() + (a === 'ant' ? -1 : 1), 1);
+            if (a === 'atual') CAL.mes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            if (a === 'salvar') return cal_salvar();
+            cal_render();
+          });
+          cal_render();
+        }
+        function cal_render() {
+          const cx = document.getElementById('cal_janela');
+          if (!cx) return;
+          const D = dados();
+          const calc = PD.mes && PD.mes.getMonth() === CAL.mes.getMonth() && PD.mes.getFullYear() === CAL.mes.getFullYear() ? PD.calc : pd_calcular(CAL.mes);
+          cx.querySelector('#cal_sups').innerHTML = D.env
+            .map(s => {
+              const c = calc && calc.lista.find(x => x.nome === s.nome);
+              const n = c ? c.pend.length : 0;
+              return `<button type="button" data-cal-sup="${esc_pdf(s.nome)}" class="${s.nome === CAL.sup ? 'ativo' : ''}"><span>${esc_pdf(s.nome)}</span><small>${n ? n + ' pendente(s)' : 'em dia'}</small></button>`;
+            })
+            .join('');
+          cx.querySelector('#cal_mes').textContent = MESES[CAL.mes.getMonth()] + '/' + CAL.mes.getFullYear();
+          const ini = new Date(CAL.mes);
+          const dias = new Date(CAL.mes.getFullYear(), CAL.mes.getMonth() + 1, 0).getDate();
+          const b = B();
+          const kn = nome_curto(CAL.sup);
+          const env = new Set(),
+            junto = {};
+          ((b && b.rows) || []).forEach(r => {
+            const k = iso_br(campo(r, 'Data da atividade'));
+            if (!k) return;
+            if (nome_curto(campo(r, 'Supervisor')) === kn) env.add(k);
+            else if (integrantes_de(r).map(nome_curto).includes(kn)) junto[k] = campo(r, 'Supervisor');
+          });
+          const hj = iso_de(hoje0());
+          const ontem = hoje0();
+          ontem.setDate(ontem.getDate() - 1);
+          let h = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(x => `<span class="cal_sem">${x}</span>`).join('');
+          for (let i = 0; i < ini.getDay(); i++) h += '<span></span>';
+          for (let d = 1; d <= dias; d++) {
+            const dt = new Date(CAL.mes.getFullYear(), CAL.mes.getMonth(), d);
+            const k = iso_de(dt);
+            const folga = dt.getDay() === 0 || dt.getDay() === 6 || D.fer.has(k);
+            const cls = ['cal_dia'];
+            if (folga) cls.push('cal_folga');
+            if (CAL.cons.has(k)) cls.push('cal_cons');
+            if (CAL.des.has(k)) cls.push('cal_des');
+            if (k === hj) cls.push('cal_hoje');
+            let sub = '';
+            if (env.has(k)) sub = '<small class="cal_ok">enviado</small>';
+            else if (junto[k]) sub = `<small class="cal_ok" title="Enviado por ${esc_pdf(junto[k])} em conjunto">em conjunto</small>`;
+            else if (dt <= ontem && !CAL.des.has(k) && (!folga || CAL.cons.has(k))) {
+              sub = '<small class="cal_pend">pendente</small>';
+              cls.push('cal_falta');
+            } else if (D.fer.has(k)) sub = '<small>feriado</small>';
+            h += `<button type="button" class="${cls.join(' ')}" data-cal-dia="${k}" title="${br_de_iso(k)}"><b>${d}</b>${sub}</button>`;
+          }
+          cx.querySelector('#cal_grade').innerHTML = h;
+          const ch = (s, cls) => [...s].sort().map(k => `<span class="ed_chip ${cls}">${br_de_iso(k)}<button type="button" data-cal-tira="${k}" aria-label="Tirar">×</button></span>`).join('') || '<span class="ajuda">nenhuma</span>';
+          cx.querySelector('#cal_listas').innerHTML = `<div><b>A considerar</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div><div><b>A desconsiderar</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>`;
+          const suj = cal_sujo();
+          cx.querySelector('[data-cal="salvar"]').disabled = !suj;
+          cx.querySelector('[data-cal="salvar"]').textContent = 'Salvar datas de ' + CAL.sup;
+          cx.querySelector('#cal_info').textContent = suj ? 'Alterações não salvas' : '';
+        }
+        async function cal_salvar() {
+          const br = s => [...s].sort().map(br_de_iso);
+          const nome = CAL.sup;
+          const P = prog_abrir('Salvando as datas', [['d', nome]]);
+          P.rodar('d');
+          try {
+            await on_post({ acao: 'datasSupervisor', nome, considerar: br(CAL.cons), desconsiderar: br(CAL.des) });
+            const b = B();
+            const D = dados();
+            const s = D.env.find(x => x.nome === nome);
+            if (b && b.dados && s) {
+              const linha = b.dados[s.linha];
+              if (D.c.add >= 0) linha[D.c.add] = br(CAL.cons).join(', ');
+              if (D.c.des >= 0) linha[D.c.des] = br(CAL.des).join(', ');
+            }
+            CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
+            P.ok('d');
+            P.fim('Datas de ' + nome + ' salvas.');
+            pd_render();
+            cal_render();
+          } catch (e) {
+            P.erro('Não foi possível salvar agora (' + e.message + ').');
+          }
+        }
+
+        /* ===================== LIGAÇÕES ===================== */
+        window.lote_pos_carga = () => {
+          lt_em = Date.now();
+          lt_render();
+          if (document.getElementById('pd_janela')) pd_render();
+        };
+        window.lote_aplicar_modo = aplicar_modo;
+        window.lote_lt_render = () => lt_render();
+        const ligar = () => {
+          const barra = document.getElementById('lote_barra');
+          if (!barra) return;
+          barra.addEventListener('click', ev => {
+            const m = ev.target.closest('[data-lote-modo]');
+            if (m) {
+              modo = m.dataset.loteModo;
+              armazenar.set(CHAVE_MODO, modo);
+              aplicar_modo();
+              if (api()) api().carregar();
+              return;
+            }
+            if (ev.target.closest('#btn_lote_pend')) pd_abrir();
+          });
+          const filtros = [
+            ['lt_f_area', 'area'],
+            ['lt_f_sub', 'sub'],
+            ['lt_f_mes', 'mes'],
+            ['lt_f_sup', 'sup'],
+            ['lt_f_pessoa', 'pessoa'],
+            ['lt_f_interf', 'interf'],
+            ['lt_f_caus', 'caus'],
+            ['lt_f_verif', 'verif']
+          ];
+          filtros.forEach(([id, k]) =>
+            document.getElementById(id).addEventListener('click', ev => {
+              ev.stopPropagation();
+              pg_msel(document.getElementById(id), {
+                ops: lt_ops(k),
+                get: () => LT[k],
+                set: v => {
+                  LT[k] = v;
+                  if (k === 'area') LT.sub = null;
+                },
+                depois: lt_render
+              });
+            })
+          );
+          const dia = document.getElementById('lt_f_dia');
+          dia.addEventListener('input', () => {
+            const n = dia.value.replace(/\D/g, '').slice(0, 8);
+            const v = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
+            if (v !== dia.value) dia.value = v;
+            const novo = /^\d{2}\/\d{2}\/\d{4}$/.test(v) ? v : '';
+            if (novo !== LT.dia) {
+              LT.dia = novo;
+              lt_render();
+            }
+          });
+          document.getElementById('lt_f_busca').addEventListener('input', ev => {
+            LT.busca = ev.target.value.trim();
+            lt_render();
+          });
+          document.getElementById('btn_lt_limpar').addEventListener('click', () => {
+            ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].forEach(k => (LT[k] = null));
+            LT.dia = '';
+            LT.busca = '';
+            dia.value = '';
+            document.getElementById('lt_f_busca').value = '';
+            lt_render();
+          });
+          document.getElementById('btn_lt_atualizar').addEventListener('click', async () => {
+            if (!api()) return;
+            const p = api().recarregar();
+            lt_render();
+            await p;
+            lt_render();
+          });
+          const cols = document.getElementById('btn_lt_cols');
+          const painel = () => pg_painel_colunas(document.getElementById('lt_colunas_grade'), CHAVE_LT_COLS, lt_todas(), lt_padrao(), () => (painel(), lt_render()));
+          cols.addEventListener('click', () => {
+            const p = document.getElementById('lt_colunas');
+            const abrir = p.classList.contains('oculto');
+            p.classList.toggle('oculto', !abrir);
+            cols.setAttribute('aria-expanded', abrir);
+            cols.classList.toggle('ativo', abrir);
+            if (abrir) painel();
+          });
+          document.getElementById('btn_lt_col_padrao').addEventListener('click', () => {
+            armazenar.set(CHAVE_LT_COLS, JSON.stringify(lt_padrao()));
+            painel();
+            lt_render();
+          });
+          aplicar_modo();
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar);
+        else ligar();
       })();
     </script>
   </body>
