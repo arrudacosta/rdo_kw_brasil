@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.30.2</title>
+    <title>Gerência de campo | PHCode - 5.30.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8841,7 +8841,7 @@
       <button type="button" id="btn_menu">Voltar</button>
       <span id="barra_titulo"></span>
       <div class="lote_barra" id="lote_barra">
-        <button type="button" id="btn_lote_datas" aria-haspopup="menu">Editar datas<svg class="lote_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <button type="button" id="btn_lote_datas" title="Datas a adicionar ou desconsiderar nas pendências">Editar datas</button>
         <button type="button" id="btn_lote_pend" title="RDOs pendentes por supervisor">Pendências</button>
         <div class="lote_modos" role="group" aria-label="Forma de ver os RDOs">
           <button type="button" data-lote-modo="cards" title="Ver em cards"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect></svg><span>Cards</span></button>
@@ -10424,7 +10424,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.30.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -28249,7 +28249,7 @@
           CAL.orig = JSON.stringify([[...CAL.cons].sort(), [...CAL.des].sort()]);
         }
         function cal_abrir(modo) {
-          CAL.modo = modo === 'des' ? 'des' : 'cons';
+          CAL.modo = modo === 'des' || modo === 'cons' ? modo : 'ambos';
           const ref = new Date();
           ref.setDate(ref.getDate() - 1);
           CAL.mes = new Date(ref.getFullYear(), ref.getMonth(), 1);
@@ -28261,7 +28261,7 @@
           cx.id = 'cal_janela';
           cx.setAttribute('role', 'dialog');
           cx.setAttribute('aria-modal', 'true');
-          cx.innerHTML = `<div class="box"><h2>${CAL.modo === 'cons' ? 'Datas a adicionar' : 'Datas a desconsiderar'}</h2><p class="on_ced_sub">${CAL.modo === 'cons' ? 'Dias que contam como pendência mesmo em fim de semana ou feriado.' : 'Dias que não contam como pendência.'}</p><div class="cal_corpo"><div class="cal_sups" id="cal_sups"></div><div class="cal_dir"><div class="pd_topo"><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-cal="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-cal="atual"><b id="cal_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-cal="prox" aria-label="Próximo mês">›</button></span></div><div class="cal_grade" id="cal_grade"></div><div class="cal_listas" id="cal_listas"></div></div></div><div class="on_ced_botoes"><span class="ajuda" id="cal_info"></span><button type="button" class="btn prim" data-cal="salvar" disabled>Salvar</button></div></div>`;
+          cx.innerHTML = `<div class="box"><h2>Editar datas</h2><p class="on_ced_sub">Toque no dia: <b class="cal_leg cal_cons">adicionar</b> (cobra mesmo em fim de semana ou feriado) → <b class="cal_leg cal_des">desconsiderar</b> (não cobra) → normal.</p><div class="cal_corpo"><div class="cal_sups" id="cal_sups"></div><div class="cal_dir"><div class="pd_topo"><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-cal="ant" aria-label="Mês anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-cal="atual"><b id="cal_mes"></b></button><button type="button" class="btn orc_btn_cinza" data-cal="prox" aria-label="Próximo mês">›</button></span></div><div class="cal_grade" id="cal_grade"></div><div class="cal_listas" id="cal_listas"></div></div></div><div class="on_ced_botoes"><span class="ajuda" id="cal_info"></span><button type="button" class="btn prim" data-cal="salvar" disabled>Salvar</button></div></div>`;
           document.body.append(cx);
           let fora = false;
           const fechar = async () => {
@@ -28290,6 +28290,14 @@
             const d = ev.target.closest('[data-cal-dia]');
             if (d) {
               const k = d.dataset.calDia;
+              if (CAL.modo === 'ambos') {
+                if (CAL.cons.has(k)) {
+                  CAL.cons.delete(k);
+                  CAL.des.add(k);
+                } else if (CAL.des.has(k)) CAL.des.delete(k);
+                else CAL.cons.add(k);
+                return cal_render();
+              }
               const alvo = CAL.modo === 'cons' ? CAL.cons : CAL.des,
                 outro = CAL.modo === 'cons' ? CAL.des : CAL.cons;
               if (alvo.has(k)) alvo.delete(k);
@@ -28377,7 +28385,7 @@
           }
           cx.querySelector('#cal_grade').innerHTML = h;
           const ch = (s, cls) => [...s].sort().map(k => `<span class="ed_chip ${cls}">${br_de_iso(k)}<button type="button" data-cal-tira="${k}" aria-label="Tirar">×</button></span>`).join('') || '<span class="ajuda">nenhuma</span>';
-          cx.querySelector('#cal_listas').innerHTML = CAL.modo === 'cons' ? `<div><b>Datas a adicionar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div>` : `<div><b>Datas a desconsiderar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>`;
+          cx.querySelector('#cal_listas').innerHTML = CAL.modo === 'ambos' ? `<div><b>Datas a adicionar</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div><div><b>Datas a desconsiderar</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>` : CAL.modo === 'cons' ? `<div><b>Datas a adicionar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.cons, 'cal_cons')}</div></div>` : `<div><b>Datas a desconsiderar de ${esc_pdf(cal_nome())}</b><div class="ed_chips">${ch(CAL.des, 'cal_des')}</div></div>`;
           const suj = cal_sujo();
           cx.querySelector('[data-cal="salvar"]').disabled = !suj;
           cx.querySelector('[data-cal="salvar"]').textContent = 'Salvar';
@@ -28471,7 +28479,13 @@
             }
             if (ev.target.closest('#btn_lote_pend')) pd_abrir();
             const bd = ev.target.closest('#btn_lote_datas');
-            if (bd) datas_menu(bd);
+            if (bd) {
+              if (!B()) {
+                if (api()) api().carregar();
+                return alert('Os RDOs ainda estão sendo buscados. Tente de novo em instantes.');
+              }
+              cal_abrir();
+            }
           });
           const filtros = [
             ['lt_f_area', 'area'],
