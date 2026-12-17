@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.31.0</title>
+    <title>Gerência de campo | PHCode - 5.31.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -10515,7 +10515,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.31.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.31.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14735,7 +14735,7 @@
         if (recusado && !r.verificado) {
           const rc = document.createElement('p');
           rc.className = 'tag_recusa';
-          rc.innerHTML = '<b>Modificação pendente.</b> ' + esc_pdf(r.motivo_recusa ? 'O que corrigir: ' + r.motivo_recusa : 'Este RDO foi recusado: confira os dados e edite.');
+          rc.innerHTML = '<b>Modificação pendente:</b> ' + esc_pdf(r.motivo_recusa || 'confira os dados e edite.');
           c.append(rc);
         }
         if (!r.local) {
@@ -15239,7 +15239,7 @@
           b.type = 'button';
           b.className = 'rec_item';
           const [a, m, d] = String(x.data || '').split('-');
-          b.innerHTML = `<span class="rec_data"><b>${d ? d + '/' + m : '—'}</b><small>Recusado</small></span><span class="rec_txt"><b>${esc_pdf((x.os ? 'OS ' + x.os + ' · ' : '') + (x.titulo || x.id))}</b><small>${esc_pdf(x.motivo ? 'O que corrigir: ' + x.motivo : 'Confira os dados e edite.')}</small></span><span class="rec_ir">Editar</span>`;
+          b.innerHTML = `<span class="rec_data"><b>${d ? d + '/' + m : '—'}</b><small>Recusado</small></span><span class="rec_txt"><b>${esc_pdf((x.os ? 'OS ' + x.os + ' · ' : '') + (x.titulo || x.id))}</b><small>${esc_pdf(x.motivo ? 'Motivo: ' + x.motivo : 'Confira os dados e edite.')}</small></span><span class="rec_ir">Editar</span>`;
           b.addEventListener('click', () => {
             armazenar.set(CHAVE_SUP_ENV, sup);
             abrir_recusado_id = x.id;
