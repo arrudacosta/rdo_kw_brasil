@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.34.0</title>
+    <title>Gerência de campo | PHCode - 5.34.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6070,6 +6070,117 @@
         color: var(--sub);
         margin-left: 6px;
       }
+      .lg_destaque {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: #eef5ec;
+        border-left: 5px solid var(--cor);
+        margin-bottom: 12px;
+      }
+      .lg_destaque span {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .lg_destaque b {
+        font-size: 34px;
+        line-height: 1.1;
+        color: var(--titulo);
+      }
+      .lg_destaque small {
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .lg_destaque.lg_k_ruim {
+        background: #fdecea;
+        border-left-color: #e5534b;
+      }
+      .lg_destaque.lg_k_ruim b {
+        color: #b3261e;
+      }
+      html[data-tema='escuro'] .lg_destaque {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .lg_barras_dest .lg_bl {
+        grid-template-columns: minmax(140px, 28%) 1fr minmax(150px, auto);
+        font-size: 14px;
+      }
+      .lg_barras_dest .lg_bt {
+        height: 24px;
+      }
+      .lg_barras_dest .lg_bv {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .lg_tab {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .lg_tab th {
+        text-align: left;
+        background: #434343;
+        color: #fff;
+        font-weight: 600;
+        padding: 7px 10px;
+      }
+      .lg_tab td {
+        padding: 6px 10px;
+        border-bottom: 1px solid #eceef1;
+        color: var(--titulo);
+      }
+      .lg_tab tbody tr:nth-child(even) td {
+        background: #f7f8f9;
+      }
+      .lg_td_ruim {
+        color: #b3261e !important;
+        font-weight: 700;
+      }
+      .lg_clic {
+        cursor: pointer;
+      }
+      rect.lg_clic:hover,
+      circle.lg_clic:hover {
+        opacity: 0.8;
+        stroke: #34393d;
+        stroke-width: 1.5;
+      }
+      .lg_bl.lg_clic {
+        border-radius: 6px;
+        padding: 2px 4px;
+        margin: 0 -4px;
+      }
+      .lg_bl.lg_clic:hover {
+        background: var(--cor_suave);
+      }
+      tr.lg_clic:hover td {
+        background: var(--cor_suave) !important;
+      }
+      .lg_pop {
+        z-index: 140;
+      }
+      .lg_pop_tit {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--sub);
+        padding: 6px 8px 8px;
+      }
+      .lg_pop b {
+        color: var(--laranja_esc);
+      }
+      .lg_pdf_corpo {
+        font-size: 13px;
+      }
+      .lg_pdf_filtros {
+        margin: 0 0 3mm;
+        font-size: 11px;
+        color: #6b7280;
+      }
+      .lg_pdf_corpo .lg_lims b {
+        color: #c96f12;
+      }
       .lg_vazio {
         padding: 18px;
         text-align: center;
@@ -11022,6 +11133,7 @@
               </div>
               <div class="orc_filtros_rodape">
                 <span class="ajuda" id="lg_info"></span>
+                <button type="button" class="btn orc_btn_cinza" id="btn_lg_pdf" title="Todos os gráficos com os filtros escolhidos, um por página">Baixar PDF</button>
                 <button type="button" class="btn orc_btn_cinza" id="btn_lg_atualizar">Atualizar</button>
                 <button type="button" class="btn prim pg_limpar" id="btn_lg_limpar">Limpar filtros</button>
               </div>
@@ -11166,7 +11278,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14458,7 +14570,7 @@
             return;
           }
           [...lista].forEach(r => {
-            if (r.selectorText && /\.op_|\.pdf_pag/.test(r.selectorText) && !/pdf_giro|orc_folha/.test(r.selectorText)) regras.push(r.cssText);
+            if (r.selectorText && /\.op_|\.pdf_pag|\.lg_/.test(r.selectorText) && !/pdf_giro|orc_folha|tema/.test(r.selectorText)) regras.push(r.cssText);
           });
         });
         const fontes = Object.entries(PDF_FONTES)
@@ -29896,19 +30008,21 @@
         const CHAVE_LG = 'kw_lg_v1';
         const LG_CFG = (() => {
           try {
-            return Object.assign({ graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, grupo: 'sup' }, JSON.parse(armazenar.get(CHAVE_LG) || '{}'));
+            return Object.assign({ graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, lim_desl: 30, lim_envio: '10:00', grupo: 'sup' }, JSON.parse(armazenar.get(CHAVE_LG) || '{}'));
           } catch (e) {
-            return { graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, grupo: 'sup' };
+            return { graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, lim_desl: 30, lim_envio: '10:00', grupo: 'sup' };
           }
         })();
         const lg_guardar = () => armazenar.set(CHAVE_LG, JSON.stringify(LG_CFG));
         const LG_GRAFS = [
           ['chegada', 'Chegada na área e na sala do liberador', 'Horário médio por dia e atrasos'],
+          ['deslocamento', 'Tempo até a sala do liberador', 'Da chegada na área até a chegada na sala do liberador'],
           ['liberacao', 'Tempo de liberação', 'Da chegada na sala do liberador até a liberação'],
           ['interferencias', 'Interferências', 'Por causador e por dia'],
           ['equipe', 'Pessoas nas equipes', 'Total por dia e média por supervisor'],
           ['recusas', 'Verificação e recusas', 'Situação dos RDOs e recusas por supervisor'],
-          ['envios', 'RDOs enviados', 'Quantidade por dia e por supervisor']
+          ['envios', 'RDOs enviados', 'Quantidade por dia e por supervisor'],
+          ['atraso_envio', 'Envio fora do prazo', 'RDOs enviados depois das 10h do dia seguinte']
         ];
         const hm = t => {
           const m = /(\d{1,2}):(\d{2})/.exec(String(t || ''));
@@ -29926,7 +30040,7 @@
             const k = iso_br(campo(r, 'Data da atividade'));
             if (k) (m[k] = m[k] || []).push(r);
           });
-          return lg_dias(L).map(k => ({ k, rot: dm(k), v: f(m[k] || []) }));
+          return lg_dias(L).map(k => ({ k, rot: dm(k), v: f(m[k] || []), rs: m[k] || [] }));
         };
         const agrupar = (L, chave) => {
           const m = new Map();
@@ -29935,6 +30049,60 @@
         };
 
         /* ---------- desenho: colunas/linhas por dia (SVG) e barras horizontais (HTML) ---------- */
+        // cada barra/ponto clicável guarda os RDOs dela; o clique abre o RDO (ou a lista, se forem vários)
+        let LG_REG = [];
+        const lg_reg = (tit, rows, det) => (LG_REG.push({ tit, rows: rows || [], det }), LG_REG.length - 1);
+        function lg_escolher(i, ev) {
+          const e = LG_REG[i];
+          if (!e || !e.rows.length) return;
+          const velho = document.getElementById('lg_pop');
+          if (velho) velho.remove();
+          if (e.rows.length === 1) return ed_abrir(e.rows[0]);
+          const m = document.createElement('div');
+          m.id = 'lg_pop';
+          m.className = 'orc_menu_ctx vl_menu dg_menu ed_menu ed_menu_largo lg_pop';
+          m.setAttribute('role', 'menu');
+          const cab = document.createElement('div');
+          cab.className = 'lg_pop_tit';
+          cab.textContent = `${e.tit} · ${e.rows.length} RDOs`;
+          m.append(cab);
+          const caixa = document.createElement('div');
+          e.rows
+            .slice()
+            .sort((a, b) => (iso_br(campo(b, 'Data da atividade')) > iso_br(campo(a, 'Data da atividade')) ? 1 : -1))
+            .forEach(r => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              const det = e.det ? e.det(r) : '';
+              b.innerHTML = `<span class="ed_op_t">${lg_esc(campo(r, 'Data da atividade'))} · ${lg_esc(sup_nome(r))}${det ? ` · <b>${lg_esc(det)}</b>` : ''}</span><small class="ed_op_sub">${lg_esc((campo(r, 'Número da OS') ? 'OS ' + campo(r, 'Número da OS') + ' · ' : '') + campo(r, 'Título da atividade'))}</small>`;
+              b.addEventListener('click', () => {
+                m.remove();
+                ed_abrir(r);
+              });
+              caixa.append(b);
+            });
+          m.append(caixa);
+          document.body.append(m);
+          const W = Math.min(460, window.innerWidth - 16);
+          m.style.width = W + 'px';
+          const H = Math.min(m.getBoundingClientRect().height, window.innerHeight * 0.6);
+          m.style.maxHeight = H + 'px';
+          m.style.left = Math.max(8, Math.min(ev.clientX - 20, window.innerWidth - W - 8)) + 'px';
+          m.style.top = (ev.clientY + 8 + H < window.innerHeight ? ev.clientY + 8 : Math.max(8, ev.clientY - H - 8)) + 'px';
+          setTimeout(() => {
+            const fora = x => {
+              if (!m.isConnected) return document.removeEventListener('pointerdown', fora, true);
+              if (m.contains(x.target)) return;
+              m.remove();
+              document.removeEventListener('pointerdown', fora, true);
+            };
+            document.addEventListener('pointerdown', fora, true);
+            document.addEventListener('keydown', function esc(k) {
+              if (k.key === 'Escape') m.remove();
+              if (!m.isConnected) document.removeEventListener('keydown', esc);
+            });
+          }, 0);
+        }
         function g_tempo(cfg) {
           // cfg: { pontos: [{rot, k, vals: {serie: valor}}], series: [{k, nome, cor, tipo: 'linha'|'coluna'}], refs: [{v, rot, cor}], fmt, min0 }
           const W = 900,
@@ -29976,7 +30144,9 @@
               if (v === null || v === undefined || isNaN(v)) return;
               const x0 = x(i) - (larg * cols.length) / 2 + j * larg;
               const top = y(Math.max(v, lo));
-              s += `<rect x="${x0 + 1}" y="${top}" width="${Math.max(2, larg - 2)}" height="${Math.max(0, y(lo) - top)}" rx="3" fill="${z.cor}"><title>${lg_esc(p.k ? br_de_iso(p.k) : p.rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></rect>`;
+              const rows = (p.rs || []).filter(z.filtro || (() => true));
+              const ri = rows.length ? lg_reg(`${p.k ? br_de_iso(p.k) : p.rot} · ${z.nome}`, rows, z.det) : -1;
+              s += `<rect ${ri >= 0 ? `class="lg_clic" data-lg-i="${ri}"` : ''} x="${x0 + 1}" y="${top}" width="${Math.max(2, larg - 2)}" height="${Math.max(0, y(lo) - top)}" rx="3" fill="${z.cor}"><title>${lg_esc(p.k ? br_de_iso(p.k) : p.rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></rect>`;
             });
           });
           cfg.series
@@ -29984,7 +30154,11 @@
             .forEach(z => {
               const pts = P.map((p, i) => [i, p.vals[z.k]]).filter(([, v]) => v !== null && v !== undefined && !isNaN(v));
               if (pts.length > 1) s += `<polyline fill="none" stroke="${z.cor}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(([i, v]) => x(i) + ',' + y(v)).join(' ')}"/>`;
-              pts.forEach(([i, v]) => (s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${z.cor}"><title>${lg_esc(P[i].k ? br_de_iso(P[i].k) : P[i].rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></circle>`));
+              pts.forEach(([i, v]) => {
+                const rows = (P[i].rs || []).filter(z.filtro || (() => true));
+                const ri = rows.length ? lg_reg(`${P[i].k ? br_de_iso(P[i].k) : P[i].rot} · ${z.nome}`, rows, z.det) : -1;
+                s += `<circle ${ri >= 0 ? `class="lg_clic" data-lg-i="${ri}"` : ''} cx="${x(i)}" cy="${y(v)}" r="5" fill="${z.cor}"><title>${lg_esc(P[i].k ? br_de_iso(P[i].k) : P[i].rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></circle>`;
+              });
             });
           // rótulos das linhas de referência: o segundo vai para a esquerda (não sobrepõe quando as linhas ficam juntas)
           (cfg.refs || []).forEach(
@@ -29996,6 +30170,7 @@
           return leg + s;
         }
         function g_barras(itens, cfg = {}) {
+          const dest = cfg.destaque ? ' lg_barras_dest' : '';
           // itens: [{rot, v, txt?, cor?, sub?}] — barras horizontais, maior primeiro
           const L = itens.filter(i => i.v !== null && !isNaN(i.v)).sort((a, b) => b.v - a.v || String(a.rot).localeCompare(String(b.rot), 'pt-BR'));
           if (!L.length) return '<div class="lg_vazio">Sem dados nesses filtros.</div>';
@@ -30003,11 +30178,11 @@
           const lim = cfg.limite || 20;
           const mostra = L.slice(0, lim);
           return (
-            `<div class="lg_barras">` +
+            `<div class="lg_barras${dest}">` +
             mostra
               .map(
                 i =>
-                  `<div class="lg_bl" title="${lg_esc(i.rot)}: ${lg_esc(i.txt || String(i.v))}"><span class="lg_br">${lg_esc(i.rot)}</span><span class="lg_bt"><i style="width:${Math.max(1.5, (i.v / max) * 100)}%;background:${i.cor || 'var(--cor)'}"></i></span><span class="lg_bv">${lg_esc(i.txt || String(i.v))}${i.sub ? `<small>${lg_esc(i.sub)}</small>` : ''}</span></div>`
+                  `<div class="lg_bl${i.rs && i.rs.length ? ' lg_clic' : ''}" ${i.rs && i.rs.length ? `data-lg-i="${lg_reg(i.rot, i.rs, i.det)}"` : ''} title="${lg_esc(i.rot)}: ${lg_esc(i.txt || String(i.v))}${i.rs && i.rs.length ? ' · clique para ver os RDOs' : ''}"><span class="lg_br">${lg_esc(i.rot)}</span><span class="lg_bt"><i style="width:${Math.max(1.5, (i.v / max) * 100)}%;background:${i.cor || 'var(--cor)'}"></i></span><span class="lg_bv">${lg_esc(i.txt || String(i.v))}${i.sub ? `<small>${lg_esc(i.sub)}</small>` : ''}</span></div>`
               )
               .join('') +
             (L.length > lim ? `<p class="ajuda lg_mais">+${L.length - lim} com valores menores</p>` : '') +
@@ -30042,6 +30217,7 @@
             const pontos = por_dia(L, rs => rs).map(p => ({
               k: p.k,
               rot: p.rot,
+              rs: p.rs,
               vals: { area: media(p.v.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null)), sala: media(p.v.map(r => hm(campo(r, 'Chegada na sala do liberador'))).filter(v => v !== null)) }
             }));
             const g = agrupar(L, chave_grupo);
@@ -30049,7 +30225,7 @@
               const com = rs.filter(r => hm(campo(r, 'Chegada na sala do liberador')) !== null);
               const atr = com.filter(r => hm(campo(r, 'Chegada na sala do liberador')) > ls).length;
               const med = media(com.map(r => hm(campo(r, 'Chegada na sala do liberador'))));
-              return { rot: nome, v: atr, txt: `${atr} de ${com.length}`, sub: 'média ' + hm_txt(med), cor: atr ? COR.ruim : COR.bom };
+              return { rot: nome, v: atr, txt: `${atr} de ${com.length}`, sub: 'média ' + hm_txt(med), cor: atr ? COR.ruim : COR.bom, rs: atr ? com.filter(r => hm(campo(r, 'Chegada na sala do liberador')) > ls) : com, det: r => 'sala ' + hm_txt(hm(campo(r, 'Chegada na sala do liberador'))) };
             });
             return (
               `<div class="lg_lims">${lim_inp('lim_area', 'Limite na área', 'hora')}${lim_inp('lim_sala', 'Limite na sala do liberador', 'hora')}</div>` +
@@ -30064,8 +30240,8 @@
                 g_tempo({
                   pontos,
                   series: [
-                    { k: 'area', nome: 'Chegada na área', cor: COR.a },
-                    { k: 'sala', nome: 'Chegada na sala do liberador', cor: COR.b }
+                    { k: 'area', nome: 'Chegada na área', cor: COR.a, filtro: r => hm(campo(r, 'Chegada na área')) !== null },
+                    { k: 'sala', nome: 'Chegada na sala do liberador', cor: COR.b, filtro: r => hm(campo(r, 'Chegada na sala do liberador')) !== null }
                   ],
                   refs: [la !== null && { v: la, rot: 'Limite área ' + LG_CFG.lim_area, cor: COR.a }, ls !== null && { v: ls, rot: 'Limite sala ' + LG_CFG.lim_sala, cor: COR.ruim }].filter(Boolean),
                   fmt: hm_txt
@@ -30074,42 +30250,33 @@
               bloco('Atrasos na sala do liberador por ' + nome_grupo(), g_barras(itens), grupo_sel())
             );
           },
-          liberacao(L) {
-            const lim = Number(LG_CFG.lim_lib) || 0;
-            const tempo = r => {
-              const a = hm(campo(r, 'Chegada na sala do liberador')),
-                b = hm(campo(r, 'Hora da liberação'));
-              return a !== null && b !== null && b >= a ? b - a : null;
-            };
-            const T = L.map(tempo).filter(v => v !== null);
-            const acima = T.filter(v => v > lim).length;
-            const pontos = por_dia(L, rs => media(rs.map(tempo).filter(v => v !== null))).map(p => ({ k: p.k, rot: p.rot, vals: { t: p.v } }));
-            const g = agrupar(L, chave_grupo);
-            const itens = [...g.entries()].map(([nome, rs]) => {
-              const t = rs.map(tempo).filter(v => v !== null);
-              const m = media(t);
-              return { rot: nome, v: m, txt: min_txt(m), sub: t.length + ' registro(s)', cor: m > lim ? COR.ruim : COR.a };
+          deslocamento(L) {
+            return lg_intervalo(L, {
+              lim_k: 'lim_desl',
+              de: 'Chegada na área',
+              ate: 'Chegada na sala do liberador',
+              nome: 'Tempo até a sala do liberador',
+              sem: 'Sem chegada na sala',
+              sem_txt: 'RDOs sem o horário'
             });
-            const sem = L.filter(r => !hm(campo(r, 'Hora da liberação'))).length;
-            return (
-              `<div class="lg_lims">${lim_inp('lim_lib', 'Tempo aceitável', 'min')}</div>` +
-              kpis([
-                ['Tempo médio de liberação', min_txt(media(T)), T.length + ' registro(s)'],
-                ['Maior tempo', T.length ? min_txt(Math.max(...T)) : '—', ''],
-                ['Acima de ' + lim + ' min', acima + ' de ' + T.length, T.length ? Math.round((acima / T.length) * 100) + '%' : '', acima ? 'ruim' : ''],
-                ['Sem hora de liberação', String(sem), 'RDOs sem o horário']
-              ]) +
-              bloco('Tempo médio de liberação por dia', g_tempo({ pontos, series: [{ k: 't', nome: 'Tempo de liberação', cor: COR.b, tipo: 'coluna' }], refs: [{ v: lim, rot: 'Aceitável ' + lim + ' min', cor: COR.ruim }], fmt: min_txt, min0: true })) +
-              bloco('Tempo médio de liberação por ' + nome_grupo(), g_barras(itens), grupo_sel())
-            );
+          },
+          liberacao(L) {
+            return lg_intervalo(L, {
+              lim_k: 'lim_lib',
+              de: 'Chegada na sala do liberador',
+              ate: 'Hora da liberação',
+              nome: 'Tempo de liberação',
+              sem: 'Sem hora de liberação',
+              sem_txt: 'RDOs sem o horário'
+            });
           },
           interferencias(L) {
             const com = L.filter(r => /^sim/i.test(campo(r, 'Houve interferência?')));
             const g = agrupar(com, r => (causadores_de(r).length ? causadores_de(r) : ['Sem causador informado']));
-            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.ruim }));
-            const pontos = por_dia(L, rs => rs.filter(r => /^sim/i.test(campo(r, 'Houve interferência?'))).length).map(p => ({ k: p.k, rot: p.rot, vals: { n: p.v } }));
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.ruim, rs }));
+            const pontos = por_dia(L, rs => rs.filter(r => /^sim/i.test(campo(r, 'Houve interferência?'))).length).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { n: p.v } }));
             const g2 = agrupar(com, chave_grupo);
-            const itens2 = [...g2.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.b }));
+            const itens2 = [...g2.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.b, rs }));
             const top = itens.sort((a, b) => b.v - a.v)[0];
             return (
               kpis([
@@ -30118,17 +30285,17 @@
                 ['Dias com interferência', String(pontos.filter(p => p.vals.n).length), 'de ' + pontos.length + ' dia(s)']
               ]) +
               bloco('Interferências por causador', g_barras(itens)) +
-              bloco('Interferências por dia', g_tempo({ pontos, series: [{ k: 'n', nome: 'RDOs com interferência', cor: COR.ruim, tipo: 'coluna' }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
+              bloco('Interferências por dia', g_tempo({ pontos, series: [{ k: 'n', nome: 'RDOs com interferência', cor: COR.ruim, tipo: 'coluna', filtro: r => /^sim/i.test(campo(r, 'Houve interferência?')) }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
               bloco('Interferências por ' + nome_grupo(), g_barras(itens2), grupo_sel())
             );
           },
           equipe(L) {
             const n = r => integrantes_de(r).length || Number(campo(r, 'Qtd. integrantes')) || 0;
-            const pontos = por_dia(L, rs => rs.reduce((s, r) => s + n(r), 0)).map(p => ({ k: p.k, rot: p.rot, vals: { p: p.v } }));
+            const pontos = por_dia(L, rs => rs.reduce((s, r) => s + n(r), 0)).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { p: p.v } }));
             const g = agrupar(L, r => (LG_CFG.grupo === 'pessoa' ? sup_nome(r) : chave_grupo(r)));
             const itens = [...g.entries()].map(([nome, rs]) => {
               const m = media(rs.map(n));
-              return { rot: nome, v: m, txt: m.toFixed(1).replace('.', ',') + ' pessoas', sub: rs.length + ' RDO(s)', cor: COR.a };
+              return { rot: nome, v: m, txt: m.toFixed(1).replace('.', ',') + ' pessoas', sub: rs.length + ' RDO(s)', cor: COR.a, rs, det: r => n(r) + ' pessoa(s)' };
             });
             const pessoas = new Set(L.flatMap(integrantes_de));
             const tot = pontos.map(p => p.vals.p);
@@ -30150,13 +30317,13 @@
               L.filter(r => status_de(r) === 'Recusado'),
               chave_grupo
             );
-            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' recusado(s)', cor: COR.ruim }));
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' recusado(s)', cor: COR.ruim, rs, det: r => campo(r, 'Motivo da recusa') }));
             const g2 = agrupar(L, chave_grupo);
             const itens2 = [...g2.entries()].map(([nome, rs]) => {
               const p = rs.filter(r => status_de(r) === 'Pendente verificação').length;
-              return { rot: nome, v: p, txt: p + ' de ' + rs.length, cor: COR.b };
+              return { rot: nome, v: p, txt: p + ' de ' + rs.length, cor: COR.b, rs: rs.filter(r => status_de(r) === 'Pendente verificação') };
             });
-            const pontos = por_dia(L, rs => rs).map(p => ({ k: p.k, rot: p.rot, vals: { v: p.v.filter(r => status_de(r) === 'Verificado').length, r: p.v.filter(r => status_de(r) === 'Recusado').length, p: p.v.filter(r => status_de(r) === 'Pendente verificação').length } }));
+            const pontos = por_dia(L, rs => rs).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { v: p.v.filter(r => status_de(r) === 'Verificado').length, r: p.v.filter(r => status_de(r) === 'Recusado').length, p: p.v.filter(r => status_de(r) === 'Pendente verificação').length } }));
             return (
               kpis([
                 ['Verificados', String(st.Verificado), L.length ? Math.round((st.Verificado / L.length) * 100) + '%' : '', 'bom'],
@@ -30168,9 +30335,9 @@
                 g_tempo({
                   pontos,
                   series: [
-                    { k: 'v', nome: 'Verificado', cor: COR.bom, tipo: 'coluna' },
-                    { k: 'p', nome: 'Pendente', cor: COR.b, tipo: 'coluna' },
-                    { k: 'r', nome: 'Recusado', cor: COR.ruim, tipo: 'coluna' }
+                    { k: 'v', nome: 'Verificado', cor: COR.bom, tipo: 'coluna', filtro: r => status_de(r) === 'Verificado' },
+                    { k: 'p', nome: 'Pendente', cor: COR.b, tipo: 'coluna', filtro: r => status_de(r) === 'Pendente verificação' },
+                    { k: 'r', nome: 'Recusado', cor: COR.ruim, tipo: 'coluna', filtro: r => status_de(r) === 'Recusado' }
                   ],
                   fmt: v => String(Math.round(v)),
                   min0: true,
@@ -30181,10 +30348,56 @@
               bloco('Pendentes de verificação por ' + nome_grupo(), g_barras(itens2))
             );
           },
+          atraso_envio(L) {
+            // prazo: dia seguinte à data da atividade, até o horário limite (padrão 10:00); envio = Carimbo de data/hora
+            const lim = hm(LG_CFG.lim_envio) ?? 600;
+            const ts = t => {
+              const m = /(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(t || ''));
+              return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : null;
+            };
+            const atraso = r => {
+              const d = ts(campo(r, 'Data da atividade')),
+                e = ts(campo(r, 'Carimbo de data/hora'));
+              if (d === null || e === null) return null;
+              const prazo = d + 24 * 3600 * 1000 + lim * 60000;
+              return (e - prazo) / 60000; // minutos depois do prazo (negativo = dentro)
+            };
+            const dur = m => (m >= 1440 ? Math.floor(m / 1440) + 'd ' + Math.floor((m % 1440) / 60) + 'h' : m >= 60 ? Math.floor(m / 60) + 'h' + p2(Math.round(m % 60)) : Math.round(m) + ' min');
+            const A = L.map(r => ({ r, a: atraso(r) })).filter(x => x.a !== null);
+            const fora = A.filter(x => x.a > 0);
+            const g = agrupar(A.map(x => x.r), chave_grupo);
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const at = rs.map(atraso).filter(a => a !== null && a > 0);
+              return { rot: nome, v: at.length, txt: at.length + ' de ' + rs.length, sub: at.length ? 'média ' + dur(media(at)) + ' depois' : 'tudo no prazo', cor: at.length ? COR.ruim : COR.bom, rs: at.length ? rs.filter(r => atraso(r) > 0) : rs, det: r => (atraso(r) > 0 ? dur(atraso(r)) + ' depois do prazo' : 'no prazo') };
+            });
+            const pontos = por_dia(
+              A.map(x => x.r),
+              rs => rs.filter(r => atraso(r) > 0).length
+            ).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { n: p.v } }));
+            const pior = fora.sort((x, y) => y.a - x.a)[0];
+            const lista = fora
+              .slice(0, 12)
+              .map(x => `<tr class="lg_clic" data-lg-i="${lg_reg('Atraso de envio', [x.r])}" title="Abrir o RDO"><td>${lg_esc(campo(x.r, 'Data da atividade'))}</td><td>${lg_esc(sup_nome(x.r))}</td><td>${lg_esc(campo(x.r, 'Carimbo de data/hora'))}</td><td class="lg_td_ruim">${dur(x.a)}</td></tr>`)
+              .join('');
+            return (
+              `<div class="lg_lims">${lim_inp('lim_envio', 'Prazo: dia seguinte até', 'hora')}</div>` +
+              `<div class="lg_destaque${fora.length ? ' lg_k_ruim' : ''}"><span>Enviados fora do prazo</span><b>${fora.length} de ${A.length}</b><small>${A.length ? Math.round((fora.length / A.length) * 100) + '% dos RDOs' : ''} · prazo: até ${lg_esc(LG_CFG.lim_envio)} do dia seguinte à atividade</small></div>` +
+              kpis([
+                ['Atraso médio', fora.length ? dur(media(fora.map(x => x.a))) : '—', 'dos enviados fora do prazo'],
+                ['Maior atraso', pior ? dur(pior.a) : '—', pior ? sup_nome(pior.r) + ' · ' + campo(pior.r, 'Data da atividade') : ''],
+                ['No prazo', String(A.length - fora.length), A.length ? Math.round(((A.length - fora.length) / A.length) * 100) + '%' : '', 'bom']
+              ]) +
+              bloco('Envios fora do prazo por ' + nome_grupo(), g_barras(itens, { destaque: 1 }), grupo_sel()) +
+              bloco('Envios fora do prazo por dia da atividade', g_tempo({ pontos, series: [{ k: 'n', nome: 'Fora do prazo', cor: COR.ruim, tipo: 'coluna', filtro: r => atraso(r) > 0, det: r => dur(atraso(r)) + ' depois do prazo' }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
+              (fora.length
+                ? bloco('Maiores atrasos', `<table class="lg_tab"><thead><tr><th>Atividade</th><th>Supervisor</th><th>Enviado em</th><th>Depois do prazo</th></tr></thead><tbody>${lista}</tbody></table>`)
+                : '')
+            );
+          },
           envios(L) {
-            const pontos = por_dia(L, rs => rs.length).map(p => ({ k: p.k, rot: p.rot, vals: { n: p.v } }));
+            const pontos = por_dia(L, rs => rs.length).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { n: p.v } }));
             const g = agrupar(L, chave_grupo);
-            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.a }));
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.a, rs }));
             return (
               kpis([
                 ['RDOs', String(L.length), pontos.length + ' dia(s)'],
@@ -30196,6 +30409,39 @@
             );
           }
         };
+        // tempo entre dois horários do RDO (de → até): indicadores, colunas por dia e média por supervisor/colaborador/área
+        function lg_intervalo(L, o) {
+          const lim = Number(LG_CFG[o.lim_k]) || 0;
+          const tempo = r => {
+            const a = hm(campo(r, o.de)),
+              b = hm(campo(r, o.ate));
+            return a !== null && b !== null && b >= a ? b - a : null;
+          };
+          const T = L.map(tempo).filter(v => v !== null);
+          const acima = T.filter(v => v > lim).length;
+          const pontos = por_dia(L, rs => media(rs.map(tempo).filter(v => v !== null))).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { t: p.v } }));
+          const g = agrupar(L, chave_grupo);
+          const itens = [...g.entries()].map(([nome, rs]) => {
+            const t = rs.map(tempo).filter(v => v !== null);
+            const m = media(t);
+            const ac = t.filter(v => v > lim).length;
+            return { rot: nome, v: m, txt: min_txt(m), sub: `${t.length} registro(s)${ac ? ' · ' + ac + ' acima' : ''}`, cor: m > lim ? COR.ruim : COR.a, rs: rs.filter(r => tempo(r) !== null).sort((a, b) => tempo(b) - tempo(a)), det: r => min_txt(tempo(r)) };
+          });
+          const sem = L.filter(r => hm(campo(r, o.ate)) === null).length;
+          const med = media(T);
+          return (
+            `<div class="lg_lims">${lim_inp(o.lim_k, 'Tempo aceitável', 'min')}</div>` +
+            `<div class="lg_destaque${med > lim ? ' lg_k_ruim' : ''}"><span>${lg_esc(o.nome)} · média</span><b>${min_txt(med)}</b><small>${T.length} registro(s) · de “${lg_esc(o.de)}” até “${lg_esc(o.ate)}”</small></div>` +
+            kpis([
+              ['Maior tempo', T.length ? min_txt(Math.max(...T)) : '—', ''],
+              ['Menor tempo', T.length ? min_txt(Math.min(...T)) : '—', ''],
+              ['Acima de ' + lim + ' min', acima + ' de ' + T.length, T.length ? Math.round((acima / T.length) * 100) + '%' : '', acima ? 'ruim' : ''],
+              [o.sem, String(sem), o.sem_txt]
+            ]) +
+            bloco(o.nome + ' · média por ' + nome_grupo(), g_barras(itens, { destaque: 1 }), grupo_sel()) +
+            bloco(o.nome + ' · média por dia', g_tempo({ pontos, series: [{ k: 't', nome: o.nome, cor: COR.b, tipo: 'coluna', filtro: r => tempo(r) !== null, det: r => min_txt(tempo(r)) }], refs: [{ v: lim, rot: 'Aceitável ' + lim + ' min', cor: COR.ruim }], fmt: min_txt, min0: true }))
+          );
+        }
         function lg_render() {
           const box = document.getElementById('lg_box');
           if (!box || modo !== 'graficos') return;
@@ -30231,6 +30477,7 @@
           const dias = lg_dias(L);
           info.textContent = `${L.length} RDO(s)${dias.length ? ' · ' + br_de_iso(dias[0]) + ' a ' + br_de_iso(dias[dias.length - 1]) : ''} · atualizado em ${new Date(lt_em || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`;
           const g = LG_GRAFS.find(x => x[0] === LG_CFG.graf) || LG_GRAFS[0];
+          LG_REG = [];
           let html = '';
           try {
             html = L.length ? LG_DESENHA[g[0]](L) : '<div class="card vazio">Nenhum RDO nesses filtros.</div>';
@@ -30238,6 +30485,122 @@
             html = '<div class="card vazio">Não foi possível montar o gráfico (' + lg_esc(e.message) + ').</div>';
           }
           area.innerHTML = `<h3 class="lg_tit">${lg_esc(g[1])}</h3>` + html;
+        }
+        // texto dos filtros escolhidos (vai no PDF)
+        function lg_resumo(L) {
+          const dias = lg_dias(L);
+          const partes = [dias.length ? br_de_iso(dias[0]) + ' a ' + br_de_iso(dias[dias.length - 1]) : 'sem datas', L.length + ' RDO(s)'];
+          [
+            ['sup', 'Supervisor'],
+            ['area', 'Área'],
+            ['sub', 'Subárea'],
+            ['pessoa', 'Colaborador'],
+            ['mes', 'Mês'],
+            ['interf', 'Interferência'],
+            ['caus', 'Causador'],
+            ['verif', 'Verificação']
+          ].forEach(([k, t]) => LG[k] && LG[k].size && partes.push(t + ': ' + [...LG[k]].slice(0, 3).join(', ') + (LG[k].size > 3 ? ' +' + (LG[k].size - 3) : '')));
+          if (LG.dia && LG.dia.length) partes.push('Dias: ' + LG.dia.map(d => d.slice(0, 5)).join(', '));
+          if (LG.busca) partes.push('Procurar: ' + LG.busca);
+          return partes.join(' · ');
+        }
+        /* PDF com todos os gráficos (um por página), no layout das folhas do sistema:
+         * logos KW e ArcelorMittal, título do gráfico, filtros no lugar do código, linha verde e rodapé. */
+        async function lg_pdf() {
+          const b = B();
+          if (!b) return alert('Os RDOs ainda estão sendo buscados. Tente de novo em instantes.');
+          const L = lt_filtrar(LG);
+          if (!L.length) return alert('Nenhum RDO nesses filtros.');
+          const P = prog_abrir('PDF dos gráficos', [
+            ['m', 'Montando as páginas (' + LG_GRAFS.length + ')'],
+            ['g', 'Gerando o PDF']
+          ]);
+          P.rodar('m');
+          const med = medidor_op();
+          try {
+            await carregar_fontes_pdf();
+            const [lkw, lam] = await carregar_logos_op();
+            const resumo = lg_resumo(L);
+            const cor = getComputedStyle(document.documentElement).getPropertyValue('--cor').trim() || '#2f6b3a';
+            const folhas = [];
+            for (const [k, tit] of LG_GRAFS) {
+              const el = document.createElement('div');
+              el.className = 'pdf_pag op_pag';
+              const h_l = 14.1;
+              let fim_kw = OP.x0,
+                ini_am = OP.x1,
+                h = '';
+              if (lkw) {
+                const w = lkw.r * h_l;
+                h += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+                fim_kw = OP.x0 + w;
+              }
+              if (lam) {
+                const w = lam.r * h_l;
+                h += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+                ini_am = OP.x1 - w;
+              }
+              const meio = (fim_kw + ini_am) / 2;
+              const sub = resumo.length > 95 ? resumo.slice(0, 94) + '…' : resumo;
+              h += txt_base(tit.toUpperCase(), meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+              h += txt_base(sub, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+              h += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+              h += `<div class="op_corpo lg_pdf_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm;--cor:${cor};--titulo:#34393d;--sub:#6b7280;--cor_suave:#eef1ee;--laranja_esc:#c96f12;--borda:#e3e5e8"></div>`;
+              el.innerHTML = h;
+              med.append(el);
+              const corpo = el.querySelector('.op_corpo');
+              LG_REG = [];
+              corpo.innerHTML = LG_DESENHA[k](L);
+              // no PDF: sem os botões de agrupamento; os limites viram texto
+              corpo.querySelectorAll('.lg_seg').forEach(x => x.remove());
+              corpo.querySelectorAll('.lg_lims input').forEach(i => {
+                const s = document.createElement('b');
+                s.textContent = i.value;
+                i.replaceWith(s);
+              });
+              if (resumo.length > 95) corpo.insertAdjacentHTML('afterbegin', `<p class="lg_pdf_filtros">${lg_esc(resumo)}</p>`);
+              // não cabe na folha: reduz tudo proporcionalmente
+              const alt = altura_mm(corpo);
+              if (alt > OP_AREA) {
+                const s = OP_AREA / alt;
+                corpo.style.transformOrigin = 'top left';
+                corpo.style.transform = `scale(${s.toFixed(4)})`;
+                corpo.style.width = (OP_W / s).toFixed(2) + 'mm';
+              }
+              folhas.push(el);
+            }
+            LG_REG = [];
+            const ag = new Date();
+            const gerado = `Gerado em ${p2(ag.getDate())}/${p2(ag.getMonth() + 1)}/${ag.getFullYear()}, ${p2(ag.getHours())}:${p2(ag.getMinutes())} por PHCode`;
+            folhas.forEach((el, i) =>
+              el.insertAdjacentHTML(
+                'beforeend',
+                `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+                  txt_base('KW Brasil · Gráficos de RDO', OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
+                  txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+              )
+            );
+            P.ok('m');
+            P.rodar('g');
+            const pags = [];
+            for (const el of folhas) pags.push(await folha_em_imagem(el, 2.5));
+            med.innerHTML = '';
+            const blob = folhas_para_pdf(pags);
+            const dias = lg_dias(L);
+            const nome = limpar_nome_arquivo('Graficos de RDO' + (dias.length ? ' ' + br_de_iso(dias[0]).replace(/\//g, '.') + ' a ' + br_de_iso(dias[dias.length - 1]).replace(/\//g, '.') : '')) + '.pdf';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = nome;
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            P.ok('g');
+            P.fim('PDF baixado (' + folhas.length + ' páginas).');
+          } catch (e) {
+            med.innerHTML = '';
+            P.erro('Não foi possível gerar o PDF agora (' + e.message + ').');
+          }
         }
         function lg_ligar() {
           const box = document.getElementById('lg_box');
@@ -30284,6 +30647,7 @@
             document.getElementById('lg_f_busca').value = '';
             lg_render();
           });
+          document.getElementById('btn_lg_pdf').addEventListener('click', lg_pdf);
           document.getElementById('btn_lg_atualizar').addEventListener('click', async () => {
             if (!api()) return;
             const p = api().recarregar();
@@ -30292,6 +30656,8 @@
             lg_render();
           });
           box.addEventListener('click', ev => {
+            const ck = ev.target.closest('[data-lg-i]');
+            if (ck) return lg_escolher(Number(ck.dataset.lgI), ev);
             const gb = ev.target.closest('[data-lg-graf]');
             if (gb) {
               LG_CFG.graf = gb.dataset.lgGraf;
@@ -30309,7 +30675,7 @@
             const i = ev.target.closest('[data-lg-lim]');
             if (!i) return;
             const k = i.dataset.lgLim;
-            if (k === 'lim_lib') {
+            if (k === 'lim_lib' || k === 'lim_desl') {
               const n = Number(i.value.replace(/\D/g, ''));
               if (n > 0) LG_CFG[k] = n;
             } else {
