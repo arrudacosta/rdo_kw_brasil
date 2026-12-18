@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.34.4</title>
+    <title>Gerência de campo | PHCode - 5.34.5</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11278,7 +11278,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.5</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -28079,7 +28079,9 @@
             env = [],
             areas = [],
             caus = [],
-            fer = new Set();
+            fer = new Set(),
+            dem = new Set(),
+            perm = new Set();
           g.slice(1).forEach((r, i) => {
             const v = k => (c[k] >= 0 ? String(r[c[k]] || '').trim() : '');
             if (v('areas')) areas.push(v('areas'));
@@ -28087,13 +28089,23 @@
             if (v('fer')) lista_datas(v('fer')).forEach(x => fer.add(x));
             const n = v('nome');
             if (!n || /^colaborador$/i.test(n)) return;
-            if (sim(v('dem'))) return;
+            const chave = x => nrm(x).toLowerCase();
+            if (sim(v('dem'))) {
+              // demitidos: nome curto e completo, para não aparecerem nos gráficos
+              dem.add(chave(n));
+              if (v('completo')) dem.add(chave(v('completo')));
+              return;
+            }
+            if (sim(v('perm'))) {
+              perm.add(chave(n));
+              if (v('completo')) perm.add(chave(v('completo')));
+            }
             const o = { nome: n, completo: v('completo') || n, classe: v('classe'), linha: i + 1, des: v('des'), add: v('add') };
             colab.push(o);
             if (sim(v('perm'))) env.push(o);
           });
           const un = a => [...new Set(a)].sort((x, y) => x.localeCompare(y, 'pt-BR'));
-          return { c, colab, env: env.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), areas: un(areas), caus: un(caus), fer };
+          return { c, colab, env: env.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), areas: un(areas), caus: un(caus), fer, dem, perm };
         }
 
         /* ---------- Status da verificação ---------- */
@@ -30200,7 +30212,27 @@
           ]
             .map(([k, t]) => `<button type="button" data-lg-grupo="${k}" class="${LG_CFG.grupo === k ? 'ativo' : ''}">${t}</button>`)
             .join('')}</span>`;
-        const chave_grupo = r => (LG_CFG.grupo === 'pessoa' ? integrantes_de(r) : LG_CFG.grupo === 'area' ? campo(r, 'Área') || '—' : sup_nome(r));
+        /* Gráficos sem os demitidos (aba Dados, coluna Demitido): RDOs de supervisor demitido saem da conta,
+         * colaboradores demitidos saem das equipes; por supervisor, só quem tem "Permite enviar". */
+        let LG_DEM = new Set(),
+          LG_PERM = new Set();
+        const lg_k = x => nrm(x).toLowerCase();
+        const lg_atualiza_dem = () => {
+          const D = dados();
+          LG_DEM = D.dem;
+          LG_PERM = D.perm;
+        };
+        const lg_demitido = nome => LG_DEM.has(lg_k(nome));
+        const lg_integ = r => integrantes_de(r).filter(p => !lg_demitido(p));
+        const lg_linhas = () => lt_filtrar(LG).filter(r => !lg_demitido(campo(r, 'Supervisor')) && !lg_demitido(sup_nome(r)));
+        const lg_ops = k => {
+          const o = lt_ops(k, LG);
+          if (k === 'pessoa') return o.filter(p => !lg_demitido(p));
+          if (k === 'sup') return o.filter(p => !lg_demitido(p));
+          return o;
+        };
+        const lg_sup_ok = r => !LG_PERM.size || LG_PERM.has(lg_k(campo(r, 'Supervisor'))) || LG_PERM.has(lg_k(sup_nome(r)));
+        const chave_grupo = r => (LG_CFG.grupo === 'pessoa' ? lg_integ(r) : LG_CFG.grupo === 'area' ? campo(r, 'Área') || '—' : lg_sup_ok(r) ? sup_nome(r) : null);
         const nome_grupo = () => ({ sup: 'supervisor', pessoa: 'colaborador', area: 'área' }[LG_CFG.grupo]);
         const lim_inp = (k, rot, tipo) =>
           `<label class="lg_lim">${rot}<input type="text" data-lg-lim="${k}" value="${lg_esc(String(LG_CFG[k]))}" ${tipo === 'hora' ? 'placeholder="hh:mm" inputmode="numeric" maxlength="5"' : 'inputmode="numeric" maxlength="3"'} />${tipo === 'min' ? ' min' : ''}</label>`;
@@ -30290,14 +30322,14 @@
             );
           },
           equipe(L) {
-            const n = r => integrantes_de(r).length || Number(campo(r, 'Qtd. integrantes')) || 0;
+            const n = r => lg_integ(r).length;
             const pontos = por_dia(L, rs => rs.reduce((s, r) => s + n(r), 0)).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { p: p.v } }));
             const g = agrupar(L, r => (LG_CFG.grupo === 'pessoa' ? sup_nome(r) : chave_grupo(r)));
             const itens = [...g.entries()].map(([nome, rs]) => {
               const m = media(rs.map(n));
               return { rot: nome, v: m, txt: m.toFixed(1).replace('.', ',') + ' pessoas', sub: rs.length + ' RDO(s)', cor: COR.a, rs, det: r => n(r) + ' pessoa(s)' };
             });
-            const pessoas = new Set(L.flatMap(integrantes_de));
+            const pessoas = new Set(L.flatMap(lg_integ));
             const tot = pontos.map(p => p.vals.p);
             return (
               kpis([
@@ -30446,6 +30478,7 @@
           const box = document.getElementById('lg_box');
           if (!box || modo !== 'graficos') return;
           const b = B();
+          if (b) lg_atualiza_dem();
           const at = document.getElementById('btn_lg_atualizar');
           const car = api() && api().carregando();
           at.disabled = !!car;
@@ -30462,7 +30495,7 @@
             ['lg_f_interf', 'interf', '(todas)'],
             ['lg_f_caus', 'caus', '(todos)'],
             ['lg_f_verif', 'verif', '(todas)']
-          ].forEach(([id, k, t]) => pg_pintar_msel(document.getElementById(id), LG[k], lt_ops(k, LG), t));
+          ].forEach(([id, k, t]) => pg_pintar_msel(document.getElementById(id), LG[k], lg_ops(k), t));
           document.getElementById('lg_f_dia').classList.toggle('filtro_ativo', !!(LG.dia && LG.dia.length));
           document.getElementById('lg_f_busca').classList.toggle('filtro_ativo', !!LG.busca);
           document.getElementById('btn_lg_limpar').disabled = !lt_filtrado(LG);
@@ -30473,7 +30506,7 @@
             area.innerHTML = `<div class="card vazio">${car ? 'Buscando os RDOs no banco de dados…' : 'Toque em Atualizar com internet.'}</div>`;
             return;
           }
-          const L = lt_filtrar(LG);
+          const L = lg_linhas();
           const dias = lg_dias(L);
           info.textContent = `${L.length} RDO(s)${dias.length ? ' · ' + br_de_iso(dias[0]) + ' a ' + br_de_iso(dias[dias.length - 1]) : ''} · atualizado em ${new Date(lt_em || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`;
           const g = LG_GRAFS.find(x => x[0] === LG_CFG.graf) || LG_GRAFS[0];
@@ -30509,7 +30542,8 @@
         async function lg_pdf() {
           const b = B();
           if (!b) return alert('Os RDOs ainda estão sendo buscados. Tente de novo em instantes.');
-          const L = lt_filtrar(LG);
+          lg_atualiza_dem();
+          const L = lg_linhas();
           if (!L.length) return alert('Nenhum RDO nesses filtros.');
           const P = prog_abrir('PDF dos gráficos', [
             ['m', 'Montando as páginas (' + LG_GRAFS.length + ')'],
@@ -30618,7 +30652,7 @@
             document.getElementById(id).addEventListener('click', ev => {
               ev.stopPropagation();
               pg_msel(document.getElementById(id), {
-                ops: lt_ops(k, LG),
+                ops: lg_ops(k),
                 get: () => LG[k],
                 set: v => {
                   LG[k] = v;
