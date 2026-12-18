@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.32.1</title>
+    <title>Gerência de campo | PHCode - 5.32.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -10634,7 +10634,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12805,7 +12805,25 @@
       const mm_px = 96 / 25.4;
       const altura_mm = el => el.getBoundingClientRect().height / mm_px;
 
+      // data de envio vazia na Base de dados de orçamentos: usa a dos Dados gerais (aba Orçamentos)
+      function completar_datas_orc(o, det) {
+        const p = det && det.itens && det.itens[0];
+        if (!p) return;
+        const vazio = t => !String(t || '').trim() || String(t).trim() === '-';
+        if (vazio(p.envio) && o && !vazio(o.data_envio)) p.envio = String(o.data_envio).trim();
+      }
+      // dados enviados ao gerar: sem a data da visita preenchida, usa a data do relatório de visita escolhido
+      function on_dados_envio() {
+        const d = Object.assign({}, on.dados);
+        const v = on.visita && on.visita.data ? String(on.visita.data).trim() : '';
+        if (!String(d.visita || '').trim() && v) {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(v);
+          d.visita = m ? m[3] + '-' + m[2] + '-' + m[1] : /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : '';
+        }
+        return d;
+      }
       async function montar_pdf_orc(o, det, midias, inc) {
+        completar_datas_orc(o, det);
         inc = inc || { orcamento: 1, fotos: 1, projeto: 1, visita: 1 };
         await carregar_fontes_pdf();
         const [lkw, lam] = await carregar_logos_op();
@@ -13328,6 +13346,7 @@
 
       // Modelo das abas da planilha a partir dos dados do orçamento
       async function montar_modelo_plan(o, det, midias) {
+        completar_datas_orc(o, det);
         const p = Object.assign({}, det.itens[0], { id: det.itens[0].id || o.id });
         // blocos na ordem em que foram lançados na planilha
         const blocos = montar_blocos_orc(det.itens, det.qqp || {}).sort((a, b) => a.ordem - b.ordem);
@@ -17942,7 +17961,7 @@
               modo: modo_ed,
               codigo: ed.codigo,
               versao: ed.versao,
-              dados: on.dados,
+              dados: on_dados_envio(),
               itens: on_itens_para_gerar(),
               valor: on_total_geral(),
               remover: modo_ed === 'substituir' ? ed.remover || [] : [],
@@ -17960,7 +17979,7 @@
           if (!on.gerado) {
             P.rodar('dados');
             const c = on_codigo();
-            const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on.dados, itens: on_itens_para_gerar(), valor: on_total_geral(), rascunho });
+            const j = await on_post({ acao: 'gerarOrcamento', codigo: c ? c.id : '', dados: on_dados_envio(), itens: on_itens_para_gerar(), valor: on_total_geral(), rascunho });
             on.gerado = { codigo: j.codigo, rascunho };
             on_salvar(1);
             on_atualizar_totais();
@@ -21336,6 +21355,7 @@
       const DG_CAMPOS = [
         ['status', 'Status do orçamento', 'lista'],
         ['data_elaboracao', 'Data de elaboração', 'data'],
+        ['data_visita', 'Data da visita', 'data'],
         ['data_envio', 'Data de envio', 'data'],
         ['data_aprovacao', 'Data de aprovação', 'data'],
         ['descricao', 'Descrição', 'texto', 'dg_largo'],
@@ -22218,6 +22238,7 @@
         );
 
         window.addEventListener('beforeunload', e => {
+          if (window.sair_sem_perguntar) return;
           if (!$('#tela_sucesso').classList.contains('oculto')) return;
           if (Object.values(fotos).some(a => a.length)) {
             e.preventDefault();
@@ -25158,6 +25179,7 @@
           if (document.activeElement === $('#v_subarea')) mostrar_sugestoes('v_subarea');
         });
         window.addEventListener('beforeunload', e => {
+          if (window.sair_sem_perguntar) return;
           if (arquivos_vis.length && tela_atual === 'visNova' && !$('#form_vis').classList.contains('oculto')) {
             e.preventDefault();
             e.returnValue = '';
@@ -25214,6 +25236,7 @@
           // não recarrega no meio de um envio
           if (!$('#overlay').classList.contains('oculto') || $('#prog_modal')) return;
           recarregou = true;
+          window.sair_sem_perguntar = true;
           location.reload();
         });
         window.addEventListener('load', () => {
@@ -25284,6 +25307,7 @@
       /* O servidor de páginas guarda uma cópia do endereço por alguns minutos: recarregar o mesmo endereço pode trazer a
        * versão antiga. Para abrir a nova, usa um endereço único (?v=versão_hora); ao abrir, esse ?v sai da barra. */
       function abrir_versao_nova(nova) {
+        window.sair_sem_perguntar = true;
         const base = location.href.split('#')[0].split('?')[0];
         location.replace(base + '?v=' + encodeURIComponent((nova || '') + '_' + Date.now()) + location.hash);
       }
@@ -25309,6 +25333,8 @@
             if (reg) await reg.update().catch(() => {});
           }
         } catch (e) {}
+        // o botão Atualizar recarrega direto, sem o aviso do navegador
+        window.sair_sem_perguntar = true;
         if (nova && nova !== versao_atual_app()) abrir_versao_nova(nova);
         else location.reload();
       }
