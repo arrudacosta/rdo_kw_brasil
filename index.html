@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.32.4</title>
+    <title>Gerência de campo | PHCode - 5.33.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6014,12 +6014,77 @@
         height: 32px;
         display: flex;
         align-items: center;
-        color: var(--sub);
+        color: var(--titulo);
+        font-weight: 700;
         font-size: 13.5px;
+      }
+      .ed_rev_lin {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .ed_rev_btn {
+        border: 1px solid var(--borda);
+        background: var(--card);
+        color: var(--cor);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ed_rev_btn:hover {
+        background: var(--cor_suave);
+      }
+      .ed_rev_msg {
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .ed_rev_msg button {
+        border: 0;
+        background: none;
+        color: var(--cor);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 0;
       }
       .ed_menu {
         max-height: 320px;
         overflow-y: auto;
+      }
+      .ed_menu_largo {
+        max-width: min(560px, calc(100vw - 16px));
+      }
+      .ed_menu_largo button {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        white-space: normal;
+        text-align: left;
+      }
+      .ed_op_sub {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .ed_menu button.ativo .ed_op_sub {
+        color: inherit;
+        opacity: 0.85;
+      }
+      .ed_op_bate .ed_op_t::after {
+        content: ' ✓ mesmo título';
+        font-size: 11.5px;
+        color: #3c7a2a;
+        font-weight: 600;
+      }
+      .ed_par {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 12px;
       }
       .ed_menu_busca {
         width: calc(100% - 12px);
@@ -6227,6 +6292,41 @@
       }
       .ed_rodape .ajuda {
         margin: 0 auto 0 0;
+      }
+      .ed_rodape [data-ed='verificar'] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .ed_chk_cx {
+        width: 18px;
+        height: 18px;
+        border: 2px solid currentColor;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .ed_chk_cx svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ed_rodape .btn.ed_chk_on {
+        background: #e3f1e3;
+        border-color: #6aa84f;
+        color: #2e6b2e;
+      }
+      .ed_rodape .btn.ed_rec_on {
+        background: #fde4e2;
+        border-color: #e5534b;
+        color: #a3231b;
       }
       .ed_rodape .btn {
         flex: none;
@@ -10699,7 +10799,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.33.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -27778,9 +27878,11 @@
           }
           return gravar_status(r, 'Verificado');
         }
-        function recusar(r) {
+        // adiado: na janela de edição só marca (grava ao Salvar alterações); devolve { acao, motivo }
+        function recusar(r, adiado) {
           return new Promise(res => {
-            const ja = status_de(r) === 'Recusado';
+            const ja = adiado ? adiado.ja : status_de(r) === 'Recusado';
+            const mot0 = adiado ? adiado.motivo || '' : campo(r, 'Motivo da recusa');
             const cx = document.createElement('div');
             cx.className = 'overlay on_card_ed lt_recusa';
             cx.setAttribute('role', 'dialog');
@@ -27788,9 +27890,9 @@
             cx.innerHTML = `<div class="box"><h2>${ja ? 'RDO recusado' : 'Recusar RDO'}</h2><p class="on_ced_sub">${esc_pdf(campo(r, 'ID'))} · ${esc_pdf(campo(r, 'Data da atividade'))} · ${esc_pdf(sup_nome(r))}</p><label class="lt_rot">O que precisa ser corrigido</label><textarea id="lt_motivo" rows="4" placeholder="Ex.: horário de chegada errado, faltou a foto do formulário…"></textarea><div class="on_ced_botoes">${ja ? '<button type="button" class="btn" data-r="desfazer">Desfazer a recusa</button>' : ''}<button type="button" class="btn prim" data-r="ok" disabled>${ja ? 'Salvar o motivo' : 'Recusar RDO'}</button></div></div>`;
             document.body.append(cx);
             const ta = cx.querySelector('#lt_motivo');
-            ta.value = ja ? campo(r, 'Motivo da recusa') : '';
+            ta.value = ja ? mot0 : '';
             const ok = cx.querySelector('[data-r="ok"]');
-            const conf = () => (ok.disabled = !ta.value.trim() || (ja && ta.value.trim() === campo(r, 'Motivo da recusa').trim()));
+            const conf = () => (ok.disabled = !ta.value.trim() || (ja && ta.value.trim() === mot0.trim()));
             ta.addEventListener('input', conf);
             conf();
             const fim = v => {
@@ -27798,20 +27900,22 @@
               document.removeEventListener('keydown', tecla);
               res(v);
             };
-            const tecla = ev => ev.key === 'Escape' && !document.querySelector('#prog_modal') && fim(false);
+            const tecla = ev => ev.key === 'Escape' && !document.querySelector('#prog_modal') && (ev.stopImmediatePropagation(), fim(adiado ? null : false));
             document.addEventListener('keydown', tecla);
             let fora = false;
             cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
             cx.addEventListener('click', async ev => {
-              if (ev.target === cx && fora) return fim(false);
+              if (ev.target === cx && fora) return fim(adiado ? null : false);
               const b = ev.target.closest('[data-r]');
               if (!b) return;
               if (b.dataset.r === 'desfazer') {
+                if (adiado) return fim({ acao: 'desfazer' });
                 fim(false);
                 return gravar_status(r, 'Pendente verificação');
               }
               const m = ta.value.trim();
               if (!m) return;
+              if (adiado) return fim({ acao: 'recusar', motivo: m });
               fim(true);
               gravar_status(r, 'Recusado', m);
             });
@@ -27839,6 +27943,7 @@
           ED.grupo = 'atividade';
           ED.idx = 0;
           ED.erros = {};
+          ED.rev = null;
           const sim = v => /^sim/i.test(String(v || '').trim());
           const saida = campo(r, 'Hora de saída');
           ED.f = {
@@ -27861,6 +27966,11 @@
             descricao: campo(r, 'Descrição geral')
           };
           ED.orig = JSON.stringify(ED.f);
+          // situação da verificação: marcada aqui, gravada só ao Salvar alterações
+          ED.st0 = status_de(r);
+          ED.mot0 = campo(r, 'Motivo da recusa');
+          ED.st = ED.st0;
+          ED.mot = ED.mot0;
           ED.fotos = {};
           GRUPOS.forEach(([k, col]) => {
             const vistos = new Set();
@@ -27940,6 +28050,14 @@
               ED.f[k] = ED.f[k].filter(z => z !== v);
               return ed_mudou(true);
             }
+            const rv = ev.target.closest('[data-ed-rev]');
+            if (rv) return ed_revisar(rv.dataset.edRev);
+            const dz = ev.target.closest('[data-ed-desfaz]');
+            if (dz && ED.rev) {
+              ED.f[ED.rev.k] = ED.rev.antes;
+              ED.rev = null;
+              return ed_mudou(true);
+            }
             const sn = ev.target.closest('[data-ed-sn]');
             if (sn) {
               const [k, v] = sn.dataset.edSn.split('|');
@@ -27962,6 +28080,11 @@
               if (v !== i.value) i.value = v;
             }
             ED.f[k] = v;
+            if (ED.rev && ED.rev.k === k) {
+              ED.rev = null;
+              const msg = ED.cx.querySelector(`[data-ed-rev-msg="${k}"]`);
+              if (msg) msg.textContent = '';
+            }
             ed_mudou(false);
           });
           cx.querySelector('#ed_arq').addEventListener('change', ev => {
@@ -28009,15 +28132,24 @@
         function ed_assinatura_fotos() {
           return JSON.stringify(GRUPOS.map(([k]) => (ED.fotos[k] || []).map(x => x.fid || x.url || x.tmp)));
         }
+        const ed_dados_sujos = () => JSON.stringify(ED.f) !== ED.orig || ed_assinatura_fotos() !== ED.fotos_orig;
+        const ed_st_mudou = () => ED.st !== ED.st0 || (ED.st === 'Recusado' && ED.mot !== ED.mot0);
         function ed_sujo() {
-          return JSON.stringify(ED.f) !== ED.orig || ed_assinatura_fotos() !== ED.fotos_orig;
+          return ed_dados_sujos() || ed_st_mudou();
         }
         function ed_mudou(redesenhar) {
           ED.sujo = ed_sujo();
           ED.cx.querySelector('[data-ed="salvar"]').disabled = !ED.sujo;
           const v = ED.cx.querySelector('[data-ed="verificar"]');
-          v.disabled = ED.sujo;
-          v.title = ED.sujo ? 'Salve as alterações antes de verificar' : '';
+          const chk = ED.st === 'Verificado';
+          v.classList.toggle('ed_chk_on', chk);
+          v.setAttribute('aria-pressed', chk);
+          v.innerHTML = `<span class="ed_chk_cx">${chk ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>' : ''}</span>Verificado`;
+          v.title = 'Marca ou desmarca; vale ao clicar em Salvar alterações';
+          const rc = ED.cx.querySelector('[data-ed="recusar"]');
+          rc.classList.toggle('ed_rec_on', ED.st === 'Recusado');
+          rc.textContent = ED.st === 'Recusado' ? 'Recusado · motivo' : 'Recusar';
+          rc.title = ED.st === 'Recusado' ? ED.mot : 'Vale ao clicar em Salvar alterações';
           const n = GRUPOS.reduce((s, [k]) => s + ED.fotos[k].length, 0);
           ED.cx.querySelector('#ed_conta').textContent = (ED.sujo ? 'Alterações não salvas · ' : '') + n + ' foto(s)';
           if (redesenhar) ed_render_dados();
@@ -28043,8 +28175,7 @@
           const quando = campo(r, 'Verificação em');
           ED.cx.querySelector('#ed_topo').innerHTML = `<div><h2>RDO ${esc_pdf(campo(r, 'ID'))}</h2><p class="on_ced_sub">${esc_pdf(sup_nome(r))} · enviado em ${esc_pdf(campo(r, 'Carimbo de data/hora') || '—')} · ${esc_pdf(campo(r, 'Versão') || 'V.1')}</p></div><div class="ed_st"><span class="orc_st ${classe_verif(s)}">${esc_pdf(s)}</span>${quando ? `<small>${esc_pdf(quando)}</small>` : ''}${s === 'Recusado' && mot ? `<small class="ed_mot">Motivo: ${esc_pdf(mot)}</small>` : ''}</div>`;
           const v = ED.cx.querySelector('[data-ed="verificar"]');
-          v.textContent = s === 'Verificado' ? 'Tirar verificação' : 'Marcar como verificado';
-          ED.cx.querySelector('[data-ed="recusar"]').textContent = s === 'Recusado' ? 'Motivo da recusa' : 'Recusar';
+          void v;
           ed_mudou(false);
         }
         function ed_render_dados() {
@@ -28053,17 +28184,22 @@
           const inp = (rot, k, extra = '', cls = '') => `<label class="dg_campo ${cls}${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><input type="text" data-ed-campo="${k}" value="${esc_pdf(f[k] || '')}" ${extra} autocomplete="off" /></label>`;
           const lista = (rot, k, cls = '') => `<div class="dg_campo ${cls}${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><button type="button" class="orc_msel" data-ed-lista="${k}"><span class="msel_txt">${esc_pdf(k === 'supervisor' ? nome_sup(f[k]) : f[k] || 'Escolher')}</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>`;
           const chips = (rot, k, cls = '') => `<div class="dg_campo ${cls}"><span>${rot}</span><div class="ed_chips">${f[k].map(v => `<span class="ed_chip">${esc_pdf(v)}<button type="button" data-ed-tira="${k}|${esc_pdf(v)}" title="Tirar" aria-label="Tirar ${esc_pdf(v)}">×</button></span>`).join('')}<button type="button" class="ed_chip_add" data-ed-lista="${k}">+ Adicionar</button></div></div>`;
+          const ctl = (rot, k, dica, cls = '') =>
+            `<div class="dg_campo ${cls}${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><div class="ed_ctl"><input type="text" data-ed-campo="${k}" value="${esc_pdf(f[k] || '')}" autocomplete="off" /><button type="button" class="orc_msel ed_mini_btn" data-ed-lista="${k}" title="${dica}" aria-label="${dica}"><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div></div>`;
           const sn = (rot, k) => `<div class="dg_campo"><span>${rot}</span><div class="ed_sn"><button type="button" data-ed-sn="${k}|1" class="${f[k] ? 'ativo' : ''}">Sim</button><button type="button" data-ed-sn="${k}|0" class="${!f[k] ? 'ativo' : ''}">Não</button></div></div>`;
-          const area = (rot, k) => `<label class="dg_campo ed_largo${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><textarea data-ed-campo="${k}" rows="${k === 'descricao' ? 6 : 3}">${esc_pdf(f[k] || '')}</textarea></label>`;
+          const area = (rot, k) =>
+            `<div class="dg_campo ed_largo${e[k] ? ' ed_erro' : ''}"><span>${rot}</span><textarea data-ed-campo="${k}" rows="${k === 'descricao' ? 6 : 3}">${esc_pdf(f[k] || '')}</textarea><div class="ed_rev_lin"><button type="button" class="ed_rev_btn" data-ed-rev="${k}" title="Tira espaços e quebras de linha a mais, ajusta pontuação e maiúsculas e corrige palavras comuns sem acento">Revisar texto</button><span class="ed_rev_msg" data-ed-rev-msg="${k}">${ED.rev && ED.rev.k === k ? ED.rev.msg : ''}</span></div></div>`;
           ED.cx.querySelector('#ed_dados').innerHTML = `
             <div class="ed_sec">Atividade</div>
             <div class="ed_grade">
               ${inp('Data da atividade', 'data', 'data-mask="data" placeholder="dd/mm/aaaa" inputmode="numeric"')}
               ${lista('Supervisor', 'supervisor')}
               ${lista('Área', 'area')}
-              <div class="dg_campo${e.subarea ? ' ed_erro' : ''}"><span>Subárea</span><div class="ed_ctl"><input type="text" data-ed-campo="subarea" value="${esc_pdf(f.subarea || '')}" autocomplete="off" /><button type="button" class="orc_msel ed_mini_btn" data-ed-lista="subarea" title="Subáreas já usadas"><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div></div>
-              ${inp('Número da OS', 'os')}
-              ${inp('Título da atividade', 'titulo', '', 'ed_largo3')}
+              <div class="ed_par ed_largo">
+                ${ctl('Subárea', 'subarea', 'Subáreas já usadas nesta área')}
+                ${ctl('Número da OS', 'os', 'OS já usadas nesta subárea')}
+              </div>
+              ${ctl('Título da atividade', 'titulo', 'Títulos já usados nesta área', 'ed_largo')}
               ${chips('Integrantes presentes (' + f.integrantes.length + ')', 'integrantes', 'ed_largo')}
             </div>
             <div class="ed_sec">Horários</div>
@@ -28101,18 +28237,34 @@
           else if (k === 'area') ops = [...new Set(D.areas.concat(lt_linhas_base().map(r => campo(r, 'Área')).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
           else if (k === 'subarea')
             ops = [...new Set(lt_linhas_base().filter(r => !ED.f.area || campo(r, 'Área') === ED.f.area).map(r => campo(r, 'Subárea')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-          else if (k === 'integrantes') ops = D.colab.map(x => x.nome).filter(n => !ED.f.integrantes.includes(n));
+          else if (k === 'titulo' || k === 'os') {
+            // títulos usados na área; OS usadas na subárea (com o título, para conferir se a OS bate)
+            const L = lt_linhas_base()
+              .filter(r => r !== ED.r && (!ED.f.area || campo(r, 'Área') === ED.f.area) && (k === 'titulo' || !ED.f.subarea || nrm(campo(r, 'Subárea')).toLowerCase() === nrm(ED.f.subarea).toLowerCase()))
+              .sort((a, b) => (iso_br(campo(b, 'Data da atividade')) > iso_br(campo(a, 'Data da atividade')) ? 1 : -1));
+            const vistos = new Map();
+            L.forEach(r => {
+              const v = (k === 'titulo' ? campo(r, 'Título da atividade') : campo(r, 'Número da OS')).trim();
+              if (!v) return;
+              const det = k === 'titulo' ? ['OS ' + (campo(r, 'Número da OS') || '—'), campo(r, 'Subárea')] : [campo(r, 'Título da atividade'), campo(r, 'Subárea')];
+              const chave = k === 'titulo' ? v : v + '|' + det[0];
+              if (vistos.has(chave)) return vistos.get(chave).n++;
+              vistos.set(chave, { v, t: v, sub: det.filter(Boolean).join(' · ') + ' · ' + campo(r, 'Data da atividade').slice(0, 5), n: 1 });
+            });
+            ops = [...vistos.values()];
+          } else if (k === 'integrantes') ops = D.colab.map(x => x.nome).filter(n => !ED.f.integrantes.includes(n));
           else if (k === 'causadores') ops = D.caus.filter(n => !ED.f.causadores.includes(n));
           const atual = Array.isArray(ED.f[k]) ? null : ED.f[k];
-          if (atual && !ops.includes(atual) && k !== 'subarea') ops.unshift(atual);
+          if (atual && !ops.includes(atual) && !['subarea', 'titulo', 'os'].includes(k)) ops.unshift(atual);
+          const val = op => (typeof op === 'object' ? op.v : op);
           const m = document.createElement('div');
           m.id = 'ed_menu';
-          m.className = 'orc_menu_ctx vl_menu dg_menu ed_menu';
+          m.className = 'orc_menu_ctx vl_menu dg_menu ed_menu' + (k === 'titulo' || k === 'os' ? ' ed_menu_largo' : '');
           m.dataset.de = k;
           m.setAttribute('role', 'listbox');
           const multi = k === 'integrantes' || k === 'causadores';
           let busca = null;
-          if (ops.length > 10) {
+          if (ops.length > 10 || k === 'titulo' || k === 'os') {
             busca = document.createElement('input');
             busca.type = 'search';
             busca.placeholder = 'Procurar';
@@ -28126,13 +28278,16 @@
             const q = busca ? nrm(busca.value).toLowerCase() : '';
             caixa.innerHTML = '';
             ops
-              .filter(o => !q || nrm(o).toLowerCase().includes(q))
+              .filter(o => !q || nrm(typeof o === 'object' ? o.t + ' ' + o.sub : o).toLowerCase().includes(q))
               .forEach(op => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.setAttribute('role', 'option');
-                b.textContent = k === 'supervisor' ? nome_sup(op) + (nome_sup(op) !== op ? ' (' + op + ')' : '') : op;
-                if (op === atual) b.classList.add('ativo');
+                if (typeof op === 'object') {
+                  b.innerHTML = `<span class="ed_op_t">${esc_pdf(op.t)}</span><small class="ed_op_sub">${esc_pdf(op.sub)}</small>`;
+                  if (k === 'os' && ED.f.titulo && nrm(op.sub).toLowerCase().indexOf(nrm(ED.f.titulo).toLowerCase()) === 0) b.classList.add('ed_op_bate');
+                } else b.textContent = k === 'supervisor' ? nome_sup(op) + (nome_sup(op) !== op ? ' (' + op + ')' : '') : op;
+                if (val(op) === atual) b.classList.add('ativo');
                 b.addEventListener('click', () => {
                   if (multi) {
                     ED.f[k] = ED.f[k].concat(op);
@@ -28144,12 +28299,12 @@
                     return;
                   }
                   m.remove();
-                  ED.f[k] = op;
+                  ED.f[k] = val(op);
                   ed_mudou(true);
                 });
                 caixa.append(b);
               });
-            if (!caixa.children.length) caixa.innerHTML = '<p class="ajuda" style="margin:8px">Nada para escolher.</p>';
+            if (!caixa.children.length) caixa.innerHTML = `<p class="ajuda" style="margin:8px">${q ? 'Nada encontrado.' : k === 'titulo' ? 'Nenhum título usado nesta área.' : k === 'os' ? 'Nenhuma OS usada nesta subárea.' : 'Nada para escolher.'}</p>`;
           };
           desenhar();
           if (busca) busca.addEventListener('input', desenhar);
@@ -28171,7 +28326,7 @@
         }
         function posicionar(m, bt) {
           const r = bt.getBoundingClientRect();
-          m.style.minWidth = Math.max(220, r.width) + 'px';
+          m.style.minWidth = Math.max(m.classList.contains('ed_menu_largo') ? Math.min(460, window.innerWidth - 16) : 220, r.width) + 'px';
           m.style.maxHeight = '';
           const rm = m.getBoundingClientRect();
           m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - rm.width - 8)) + 'px';
@@ -28184,6 +28339,68 @@
             m.style.top = r.bottom + 4 + 'px';
           }
         }
+        /* ---------- Revisar texto (descrições) ---------- */
+        // palavras comuns escritas sem acento ou abreviadas → forma correta (só palavra inteira)
+        const REV_PALAVRAS = {
+          nao: 'não', sao: 'são', entao: 'então', tambem: 'também', ja: 'já', ate: 'até', apos: 'após', voce: 'você', voces: 'vocês',
+          ha: 'há', so: 'só', alem: 'além', porem: 'porém', atraves: 'através', proximo: 'próximo', proxima: 'próxima',
+          servico: 'serviço', servicos: 'serviços', manutencao: 'manutenção', instalacao: 'instalação', execucao: 'execução',
+          liberacao: 'liberação', inspecao: 'inspeção', tubulacao: 'tubulação', tubulacoes: 'tubulações', area: 'área', areas: 'áreas',
+          inicio: 'início', almoco: 'almoço', conclusao: 'conclusão', protecao: 'proteção', fixacao: 'fixação', substituicao: 'substituição',
+          remocao: 'remoção', reposicao: 'reposição', recomposicao: 'recomposição', aplicacao: 'aplicação', preparacao: 'preparação',
+          superficie: 'superfície', superficies: 'superfícies', interferencia: 'interferência', interferencias: 'interferências',
+          seguranca: 'segurança', emergencia: 'emergência', verificacao: 'verificação', medicao: 'medição', medicoes: 'medições',
+          analise: 'análise', pressao: 'pressão', regiao: 'região', posicao: 'posição', condicao: 'condição', condicoes: 'condições',
+          operacao: 'operação', producao: 'produção', fabricacao: 'fabricação', galvanizacao: 'galvanização', vedacao: 'vedação',
+          impermeabilizacao: 'impermeabilização', icamento: 'içamento', icamentos: 'içamentos', pecas: 'peças', peca: 'peça',
+          saida: 'saída', ultimo: 'último', ultima: 'última', unico: 'único', unica: 'única', termino: 'término', previsao: 'previsão',
+          andaimes: 'andaimes', solicitacao: 'solicitação', programacao: 'programação', demolicao: 'demolição', montagem: 'montagem',
+          tecnico: 'técnico', tecnicos: 'técnicos', eletrica: 'elétrica', eletrico: 'elétrico', hidraulica: 'hidráulica', metalica: 'metálica',
+          metalicas: 'metálicas', estrutura: 'estrutura', calcada: 'calçada', agua: 'água', nivel: 'nível', disponivel: 'disponível',
+          possivel: 'possível', necessario: 'necessário', necessaria: 'necessária', inicio_: 'início', concluido: 'concluído', concluida: 'concluída',
+          concluidos: 'concluídos', concluidas: 'concluídas', aguardando: 'aguardando', ferramentas: 'ferramentas', transito: 'trânsito',
+          veiculo: 'veículo', caminhao: 'caminhão', guindaste: 'guindaste', plataforma: 'plataforma', varias: 'várias', varios: 'vários',
+          tb: 'também', tbm: 'também', vc: 'você', pq: 'porque', qdo: 'quando', qnd: 'quando', obs: 'obs.', p: 'p'
+        };
+        function revisar_texto(t) {
+          let s = String(t || '').replace(/\r\n?/g, '\n');
+          s = s.replace(/[\t\u00a0]+/g, ' ');
+          s = s
+            .split('\n')
+            .map(l => l.replace(/ {2,}/g, ' ').trim())
+            .join('\n');
+          s = s.replace(/\n{3,}/g, '\n\n').trim(); // no máximo uma linha em branco
+          s = s.replace(/ +([,.;:!?])/g, '$1'); // sem espaço antes da pontuação
+          s = s.replace(/([,;:!?])(?=[A-Za-zÀ-ÿ])/g, '$1 '); // espaço depois da pontuação
+          s = s.replace(/\.(?=[A-Za-zÀ-ÿ]{2,})/g, '. ');
+          s = s.replace(/([!?.]){2,}/g, (m, x) => (x === '.' && m.length === 3 ? '...' : x));
+          s = s.replace(/,{2,}/g, ',');
+          s = s.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+          // palavras sem acento (mantém maiúscula inicial / tudo maiúsculo)
+          s = s.replace(/[A-Za-zÀ-ÿ]+/g, w => {
+            const lw = w.toLowerCase();
+            const c = REV_PALAVRAS[lw];
+            if (!c || c === lw || lw === 'p' || lw === 'obs') return w;
+            if (w === w.toUpperCase() && w.length > 1) return c.toUpperCase();
+            if (w[0] === w[0].toUpperCase()) return c[0].toUpperCase() + c.slice(1);
+            return c;
+          });
+          // maiúscula no começo de cada linha e depois de ponto final
+          s = s.replace(/(^|\n|[.!?]\s+)([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+          return s;
+        }
+        function ed_revisar(k) {
+          const antes = String(ED.f[k] || '');
+          const depois = revisar_texto(antes);
+          if (depois === antes) {
+            ED.rev = { k, antes, msg: 'Nada para corrigir.' };
+            return ed_mudou(true);
+          }
+          ED.f[k] = depois;
+          ED.rev = { k, antes, msg: 'Texto revisado. <button type="button" data-ed-desfaz>Desfazer</button>' };
+          ed_mudou(true);
+        }
+
         /* ---------- Fotos ---------- */
         const src_foto = (x, lado) => (x.novo ? x.novo : x.fid ? 'https://lh3.googleusercontent.com/d/' + x.fid + '=w' + lado : x.url);
         function ed_render_fotos() {
@@ -28314,6 +28531,10 @@
           return !Object.keys(e).length;
         }
         async function ed_salvar() {
+          const dados_mud = ed_dados_sujos(),
+            st_mud = ed_st_mudou();
+          if (!dados_mud && !st_mud) return;
+          if (!dados_mud) return ed_salvar_status();
           if (!ed_validar()) {
             ed_render_dados();
             const p = ED.cx.querySelector('.ed_erro');
@@ -28364,17 +28585,47 @@
             ordem
           };
           const etapas = n_novas ? [['f', 'Enviando ' + n_novas + ' foto(s) nova(s)'], ['s', 'Salvando o RDO']] : [['s', 'Salvando o RDO']];
+          if (st_mud) etapas.push(['v', ROT_ST[ED.st]]);
           const P = prog_abrir('Salvando o RDO ' + corpo.id, etapas);
           P.rodar(n_novas ? 'f' : 's');
           try {
             const j = await on_post(corpo);
             if (n_novas) P.ok('f');
             P.ok('s');
-            P.fim('RDO salvo' + (j.versao ? ' (' + j.versao + ')' : '') + '.');
+            if (st_mud) {
+              P.rodar('v');
+              await ed_post_status();
+              P.ok('v');
+            }
+            P.fim('RDO salvo' + (j.versao ? ' (' + j.versao + ')' : '') + (st_mud ? ' e ' + FIM_ST[ED.st] : '') + '.');
             ed_fechar(true);
             if (api()) api().recarregar();
           } catch (e) {
             P.erro('Não foi possível salvar agora (' + e.message + '). As alterações continuam nesta janela; tente de novo.');
+          }
+        }
+        const ROT_ST = { Verificado: 'Marcando como verificado', Recusado: 'Recusando o RDO', 'Pendente verificação': 'Voltando para pendente de verificação' };
+        const FIM_ST = { Verificado: 'verificado', Recusado: 'recusado', 'Pendente verificação': 'voltou para pendente de verificação' };
+        async function ed_post_status() {
+          const r = ED.r;
+          const j = await on_post({ acao: 'verificarRdo', ids: [campo(r, 'ID')], status: ED.st, motivo: ED.st === 'Recusado' ? ED.mot : '' });
+          const f = (j.feitos || [])[0] || {};
+          r['Status da verificação'] = ED.st;
+          r['Motivo da recusa'] = ED.st === 'Recusado' ? ED.mot : '';
+          r['Verificação em'] = f.quando || '';
+          r['Verificado'] = ED.st === 'Verificado' ? 'TRUE' : 'FALSE';
+        }
+        async function ed_salvar_status() {
+          const P = prog_abrir('RDO ' + campo(ED.r, 'ID'), [['v', ROT_ST[ED.st]]]);
+          P.rodar('v');
+          try {
+            await ed_post_status();
+            P.ok('v');
+            P.fim('RDO ' + FIM_ST[ED.st] + '.');
+            ed_fechar(true);
+            lt_render();
+          } catch (e) {
+            P.erro('Não foi possível gravar agora (' + e.message + ').');
           }
         }
         async function ed_acao(a) {
@@ -28395,8 +28646,23 @@
             return ed_transform();
           }
           if (a === 'salvar') return ed_salvar();
-          if (a === 'verificar') return alternar_verificado(ED.r);
-          if (a === 'recusar') return recusar(ED.r);
+          if (a === 'verificar') {
+            ED.st = ED.st === 'Verificado' ? (ED.st0 === 'Verificado' ? 'Pendente verificação' : ED.st0) : 'Verificado';
+            if (ED.st === 'Recusado') ED.mot = ED.mot0;
+            return ed_mudou(false);
+          }
+          if (a === 'recusar') {
+            const res = await recusar(ED.r, { ja: ED.st === 'Recusado', motivo: ED.st === 'Recusado' ? ED.mot : '' });
+            if (!res || !ED.cx) return;
+            if (res.acao === 'recusar') {
+              ED.st = 'Recusado';
+              ED.mot = res.motivo;
+            } else {
+              ED.st = ED.st0 === 'Recusado' ? 'Pendente verificação' : ED.st0;
+              ED.mot = ED.mot0;
+            }
+            return ed_mudou(false);
+          }
           if (a === 'orcamento') return eo_abrir();
         }
 
