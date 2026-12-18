@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.31.2</title>
+    <title>Gerência de campo | PHCode - 5.32.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6290,6 +6290,83 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
+      .ed_rdo.ed_modo_orc .ed_corpo {
+        display: none;
+      }
+      .ed_orc {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 14px 20px;
+        overflow: hidden;
+      }
+      .ed_orc.oculto {
+        display: none;
+      }
+      .ed_orc > .orc_filtros {
+        margin: 0;
+        flex: none;
+      }
+      .ed_orc > .pg_lista {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+      }
+      .ed_orc .pg_lista .orc_item {
+        cursor: pointer;
+      }
+      .eo_topo {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .eo_topo h3 {
+        margin: 0 0 2px;
+        font-size: 17px;
+        color: var(--titulo);
+      }
+      .eo_topo .on_ced_sub {
+        margin: 0;
+      }
+      .eo_botoes {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+      }
+      .eo_botoes .btn {
+        width: auto;
+        min-width: 150px;
+        height: 42px;
+        min-height: 0;
+        padding: 0 18px;
+        white-space: nowrap;
+        margin: 0;
+      }
+      .eo_tirar {
+        padding: 0;
+        font-size: 13px;
+      }
+      .ed_rodape .ed_btn_orc {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+      }
+      .ed_btn_orc small {
+        font-size: 11.5px;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+      .ed_btn_orc.ed_btn_orc_ok {
+        border-color: var(--cor);
+      }
+      .ed_rdo.ed_modo_orc .ed_rodape .btn {
+        display: none;
+      }
       /* Pendências */
       .pd_card .box {
         width: min(980px, 96vw);
@@ -10515,7 +10592,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.31.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -27348,8 +27425,8 @@
           const t = lt_todas();
           const fim = t.findIndex(c => /^vers[aã]o$/i.test(c[0]));
           const base = (fim > 0 ? t.slice(0, fim + 1) : t.slice(0, 30)).filter(c => !/^(pasta de fotos|clima do dia|url da imagem do clima|nuvens|ponto orvalho|precipita|umidade|temperatura|velocidade)/i.test(nrm(c[0])));
-          const mot = t.find(c => /^motivo da recusa$/i.test(c[0]));
-          return base.map(c => c[1]).concat(mot ? [mot[1]] : []);
+          const extra = t.filter(c => /^(motivo da recusa|or[cç]amento atribu[ií]do)$/i.test(nrm(c[0])));
+          return base.map(c => c[1]).concat(extra.map(c => c[1]));
         }
         const lt_linhas_base = () => ((B() && B().rows) || []).filter(r => campo(r, 'ID'));
         const integrantes_de = r =>
@@ -27655,6 +27732,7 @@
           cx.setAttribute('aria-modal', 'true');
           cx.innerHTML = `<div class="ed_box">
             <div class="ed_topo" id="ed_topo"></div>
+            <div class="ed_orc oculto" id="ed_orc"></div>
             <div class="ed_corpo">
               <div class="ed_dados" id="ed_dados"></div>
               <div class="ed_fotos">
@@ -27677,6 +27755,7 @@
             </div>
             <div class="ed_rodape">
               <span class="ajuda" id="ed_conta"></span>
+              <button type="button" class="btn ed_btn_orc" data-ed="orcamento" title="Escolher o orçamento a que este RDO pertence">Orçamento atribuído</button>
               <button type="button" class="btn" data-ed="recusar">Recusar</button>
               <button type="button" class="btn" data-ed="verificar">Marcar como verificado</button>
               <button type="button" class="btn prim" data-ed="salvar" disabled>Salvar alterações</button>
@@ -27765,7 +27844,7 @@
           visor.addEventListener('pointerup', () => (arr = null));
           ED.tecla = ev => {
             if (!ED.cx || document.querySelector('.modal_conf, #prog_modal, .lt_recusa, #ed_menu')) return;
-            if (ev.key === 'Escape') ed_fechar();
+            if (ev.key === 'Escape') ED.cx.classList.contains('ed_modo_orc') ? eo_fechar() : ed_fechar();
             else if (!/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
               if (ev.key === 'ArrowRight') ed_ir(1);
               if (ev.key === 'ArrowLeft') ed_ir(-1);
@@ -27775,6 +27854,7 @@
           ed_render_topo();
           ed_render_dados();
           ed_render_fotos();
+          ed_pintar_orc();
         }
         function ed_assinatura_fotos() {
           return JSON.stringify(GRUPOS.map(([k]) => (ED.fotos[k] || []).map(x => x.fid || x.url || x.tmp)));
@@ -28167,6 +28247,188 @@
           if (a === 'salvar') return ed_salvar();
           if (a === 'verificar') return alternar_verificado(ED.r);
           if (a === 'recusar') return recusar(ED.r);
+          if (a === 'orcamento') return eo_abrir();
+        }
+
+        /* ---------- Orçamento atribuído ---------- */
+        const EO = { busca: '', setor: null, status: null, sup: null, ordem: { col: '', dir: 0 } };
+        const CHAVE_EO_COLS = 'kw_ed_orc_cols_v1';
+        const EO_COLS = [
+          ['ID', 'id', 'minmax(170px,1.2fr)', ''],
+          ['Versão', 'versao', '64px', 'c'],
+          ['Descrição', 'descricao', 'minmax(220px,3fr)', ''],
+          ['Área', 'setor', 'minmax(110px,1fr)', ''],
+          ['Supervisor', 'supervisor', 'minmax(110px,1fr)', ''],
+          ['Status', 'status', 'minmax(140px,1.2fr)', ''],
+          ['Valor', 'valor', '120px', 'd'],
+          ['Data de elaboração', 'data_elaboracao', '120px', 'c']
+        ];
+        const EO_PADRAO = ['id', 'versao', 'descricao', 'setor', 'status', 'valor'];
+        const orc_atual = r => campo(r, 'Orçamento atribuído').trim();
+        // um orçamento por código (a versão mais nova)
+        function eo_lista() {
+          const g = (typeof orc_guardados === 'function' && orc_guardados()) || null;
+          const m = new Map();
+          ((g && g.lista) || []).forEach(o => {
+            const k = base_orc(o.id);
+            const a = m.get(k);
+            if (!a || (Number(o.versao) || 1) > (Number(a.versao) || 1)) m.set(k, o);
+          });
+          return [...m.entries()].map(([k, o]) => Object.assign({}, o, { _base: k }));
+        }
+        const eo_ops = k => [...new Set(eo_lista().map(o => String(sem_traco(o[k]) || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        function ed_pintar_orc() {
+          if (!ED.cx) return;
+          const at = orc_atual(ED.r);
+          const b = ED.cx.querySelector('[data-ed="orcamento"]');
+          b.innerHTML = at ? `<span>Orçamento atribuído</span><small>${esc_pdf(at)}</small>` : 'Orçamento atribuído';
+          b.classList.toggle('ed_btn_orc_ok', !!at);
+        }
+        async function eo_abrir() {
+          if (!ED.cx) return;
+          const p = ED.cx.querySelector('#ed_orc');
+          ED.cx.classList.add('ed_modo_orc');
+          p.classList.remove('oculto');
+          // já entra filtrado pela área do RDO
+          EO.busca = '';
+          EO.status = null;
+          EO.sup = null;
+          EO.setor = null;
+          EO.carregando = !orc_guardados();
+          eo_render();
+          if (!orc_guardados() || Date.now() - (orc_guardados().em || 0) > 120000) {
+            EO.carregando = true;
+            eo_render();
+            try {
+              await buscar_orcamentos(true);
+            } catch (e) {}
+            EO.carregando = false;
+          }
+          const area = nrm(ED.f.area).toLowerCase();
+          const s = eo_ops('setor').find(x => nrm(x).toLowerCase() === area);
+          if (s) EO.setor = new Set([s]);
+          eo_render();
+        }
+        function eo_fechar() {
+          if (!ED.cx) return;
+          ED.cx.classList.remove('ed_modo_orc');
+          ED.cx.querySelector('#ed_orc').classList.add('oculto');
+          ed_pintar_orc();
+        }
+        function eo_render() {
+          const p = ED.cx && ED.cx.querySelector('#ed_orc');
+          if (!p || p.classList.contains('oculto')) return;
+          const at = orc_atual(ED.r);
+          if (!p.dataset.montado) {
+            p.dataset.montado = '1';
+            const ms = (id, rot) => `<div><label class="q">${rot}</label><button type="button" class="orc_msel" id="${id}" aria-haspopup="listbox"><span class="msel_txt"></span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>`;
+            p.innerHTML = `<div class="eo_topo"><div><h3>Orçamento deste RDO</h3><p class="on_ced_sub" id="eo_atual"></p></div><div class="eo_botoes"><button type="button" class="btn" data-eo="novo">Novo orçamento</button><button type="button" class="btn prim" data-eo="voltar">Voltar ao RDO</button></div></div>
+              <div class="card orc_filtros"><div class="orc_filtros_grade"><div class="orc_f_largo"><label class="q" for="eo_busca">Procurar</label><input type="search" id="eo_busca" placeholder="ID ou descrição" autocomplete="off" /></div>${ms('eo_f_setor', 'Área')}${ms('eo_f_status', 'Status')}${ms('eo_f_sup', 'Supervisor')}</div><div class="orc_filtros_rodape"><span class="ajuda" id="eo_info"></span><button type="button" class="btn prim pg_limpar" data-eo="limpar">Limpar filtros</button></div></div>
+              <div class="orc_lista pg_lista" id="eo_tabela"></div>`;
+            p.querySelector('#eo_busca').addEventListener('input', ev => {
+              EO.busca = ev.target.value.trim();
+              eo_render();
+            });
+            [
+              ['eo_f_setor', 'setor'],
+              ['eo_f_status', 'status'],
+              ['eo_f_sup', 'sup']
+            ].forEach(([id, k]) =>
+              p.querySelector('#' + id).addEventListener('click', ev => {
+                ev.stopPropagation();
+                pg_msel(p.querySelector('#' + id), { ops: eo_ops(k === 'sup' ? 'supervisor' : k), get: () => EO[k], set: v => (EO[k] = v), depois: eo_render });
+              })
+            );
+            p.addEventListener('click', ev => {
+              const b = ev.target.closest('[data-eo]');
+              if (!b) return;
+              const a = b.dataset.eo;
+              if (a === 'voltar') return eo_fechar();
+              if (a === 'limpar') {
+                EO.busca = '';
+                EO.setor = EO.status = EO.sup = null;
+                p.querySelector('#eo_busca').value = '';
+                return eo_render();
+              }
+              if (a === 'tirar') return eo_atribuir('');
+              if (a === 'novo') return eo_novo();
+            });
+          }
+          p.querySelector('#eo_atual').innerHTML = at ? `Atribuído: <b>${esc_pdf(at)}</b> · <button type="button" class="pd_link eo_tirar" data-eo="tirar">Tirar a atribuição</button>` : 'Nenhum orçamento atribuído. Clique no orçamento a que este RDO pertence.';
+          pg_pintar_msel(p.querySelector('#eo_f_setor'), EO.setor, eo_ops('setor'), '(todas)');
+          pg_pintar_msel(p.querySelector('#eo_f_status'), EO.status, eo_ops('status'), '(todos)');
+          pg_pintar_msel(p.querySelector('#eo_f_sup'), EO.sup, eo_ops('supervisor'), '(todos)');
+          p.querySelector('#eo_busca').classList.toggle('filtro_ativo', !!EO.busca);
+          p.querySelector('[data-eo="limpar"]').disabled = !(EO.busca || EO.setor || EO.status || EO.sup);
+          const box = p.querySelector('#eo_tabela');
+          const info = p.querySelector('#eo_info');
+          if (EO.carregando && !orc_guardados()) {
+            info.textContent = 'Buscando os orçamentos…';
+            box.innerHTML = '<div class="card vazio">Buscando os orçamentos…</div>';
+            return;
+          }
+          const q = nrm(EO.busca).toLowerCase();
+          const L = eo_lista().filter(
+            o =>
+              (!EO.setor || EO.setor.has(String(sem_traco(o.setor) || '').trim())) &&
+              (!EO.status || EO.status.has(String(sem_traco(o.status) || '').trim())) &&
+              (!EO.sup || EO.sup.has(String(sem_traco(o.supervisor) || '').trim())) &&
+              (!q || nrm(o.id + ' ' + o._base + ' ' + o.descricao).toLowerCase().includes(q))
+          );
+          const g = orc_guardados();
+          info.textContent = `${L.length} orçamento(s)${EO.carregando ? ' · atualizando…' : g && g.em ? ' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}`;
+          pg_tabela(box, {
+            chave: CHAVE_EO_COLS,
+            todas: EO_COLS,
+            padrao: EO_PADRAO,
+            ordem: EO.ordem,
+            linhas: L,
+            vazio: 'Nenhum orçamento nesses filtros. Se não existir, use “Novo orçamento”.',
+            classe: o => classe_status(o.status) + (o._base === at ? ' visualizando' : ''),
+            clicar: o => eo_atribuir(o._base),
+            celula: (o, k) => {
+              if (k === 'status') {
+                const e = document.createElement('span');
+                const s = document.createElement('span');
+                s.className = 'orc_st ' + classe_status(o.status);
+                s.textContent = sem_traco(o.status) || 'Sem status';
+                e.append(s);
+                e.title = s.textContent;
+                return e;
+              }
+              return k === 'id' ? o._base : k === 'versao' ? 'V.' + (o.versao || 1) : sem_traco(o[k]);
+            },
+            valor: (o, k) => (k === 'valor' ? valor_num(o.valor) || 0 : k === 'versao' ? Number(o.versao) || 1 : String(o[k] || '')),
+            acoes: [],
+            redesenhar: eo_render
+          });
+        }
+        async function eo_atribuir(cod) {
+          const r = ED.r;
+          if (!r || cod === orc_atual(r)) return cod ? eo_fechar() : null;
+          const P = prog_abrir('Orçamento do RDO', [['o', cod ? 'Atribuindo ' + cod : 'Tirando a atribuição']]);
+          P.rodar('o');
+          try {
+            await on_post({ acao: 'atribuirOrcamento', id: campo(r, 'ID'), orcamento: cod });
+            r['Orçamento atribuído'] = cod;
+            const b = B();
+            if (b && b.H && !b.H.includes('Orçamento atribuído')) b.H.push('Orçamento atribuído');
+            P.ok('o');
+            P.fim(cod ? 'Orçamento ' + cod + ' atribuído ao RDO.' : 'Atribuição retirada.');
+            if (cod) eo_fechar();
+            else eo_render();
+            lt_render();
+          } catch (e) {
+            P.erro('Não foi possível gravar agora (' + e.message + ').');
+          }
+        }
+        async function eo_novo() {
+          if (ED.sujo) {
+            const ok = await modal_confirmar({ titulo: 'Descartar as alterações?', texto: 'As alterações deste RDO ainda não foram salvas.', sim: 'Descartar e abrir', nao: 'Continuar editando' });
+            if (!ok) return;
+          }
+          ed_fechar(true);
+          ir_para('orcNovo');
         }
 
         /* ===================== PENDÊNCIAS ===================== */
