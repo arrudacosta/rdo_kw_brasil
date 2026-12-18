@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.33.3</title>
+    <title>Gerência de campo | PHCode - 5.34.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5809,6 +5809,295 @@
       #tela_lote.lote_modo_tabela .lote_grade {
         display: none;
       }
+      #tela_lote .lg_box {
+        display: none;
+      }
+      #tela_lote.lote_modo_graficos .lg_box {
+        display: grid;
+      }
+      #tela_lote.lote_modo_graficos .lote_grade {
+        display: none;
+      }
+      .lg_box {
+        grid-template-columns: minmax(220px, 25%) minmax(0, 1fr);
+        gap: 14px;
+        height: calc(var(--alt_tela, 100vh) - 112px);
+        min-height: 480px;
+      }
+      .lg_lista {
+        margin: 0;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overflow-y: auto;
+      }
+      .lg_lista button {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        text-align: left;
+        border: 0;
+        border-radius: 9px;
+        background: none;
+        padding: 10px 12px;
+        font: inherit;
+        color: #34393d;
+        cursor: pointer;
+      }
+      .lg_lista button b {
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+      .lg_lista button small {
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .lg_lista button:hover {
+        background: var(--cor_suave);
+      }
+      .lg_lista button.ativo {
+        background: var(--cor);
+        color: #fff;
+      }
+      .lg_lista button.ativo small {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .lg_dir {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        min-height: 0;
+      }
+      .lg_dir > .orc_filtros {
+        margin: 0;
+        flex: none;
+      }
+      .lg_area {
+        margin: 0;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 16px 18px;
+      }
+      .lg_tit {
+        margin: 0 0 12px;
+        font-size: 18px;
+        color: var(--titulo);
+      }
+      .lg_lims {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 12px;
+      }
+      .lg_lim {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      html .lg_lim input {
+        width: 68px;
+        height: 30px;
+        min-height: 0;
+        padding: 0 8px;
+        text-align: center;
+        color: var(--laranja_esc);
+        font-weight: 600;
+      }
+      .lg_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .lg_kpi {
+        background: #f4f5f7;
+        border-radius: 10px;
+        padding: 10px 12px;
+        border-left: 4px solid var(--cor);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .lg_kpi span {
+        font-size: 12.5px;
+        color: var(--sub);
+      }
+      .lg_kpi b {
+        font-size: 20px;
+        color: var(--titulo);
+      }
+      .lg_kpi small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .lg_kpi.lg_k_ruim {
+        border-left-color: #e5534b;
+      }
+      .lg_kpi.lg_k_ruim b {
+        color: #b3261e;
+      }
+      .lg_kpi.lg_k_bom {
+        border-left-color: #6aa84f;
+      }
+      .lg_kpi.lg_k_aviso {
+        border-left-color: #f0a030;
+      }
+      html[data-tema='escuro'] .lg_kpi {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .lg_bloco {
+        margin-bottom: 18px;
+      }
+      .lg_bloco_tit {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .lg_bloco_tit h4 {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--titulo);
+      }
+      .lg_seg {
+        margin-left: auto;
+        display: inline-flex;
+        background: #eef0f2;
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .lg_seg button {
+        border: 0;
+        background: none;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #6b7280;
+        cursor: pointer;
+      }
+      .lg_seg button.ativo {
+        background: #34393d;
+        color: #fff;
+      }
+      .lg_svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .lg_grade {
+        stroke: #e6e8eb;
+        stroke-width: 1;
+      }
+      .lg_eixo {
+        font-size: 11.5px;
+        fill: #8b949e;
+      }
+      .lg_ref {
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .lg_leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 12.5px;
+        color: var(--sub);
+        margin-bottom: 4px;
+      }
+      .lg_leg span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lg_leg i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+      .lg_leg i.lg_i_ref {
+        height: 0;
+        border-top: 2px dashed;
+        border-radius: 0;
+        width: 16px;
+      }
+      .lg_barras {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .lg_bl {
+        display: grid;
+        grid-template-columns: minmax(120px, 28%) 1fr minmax(90px, auto);
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .lg_br {
+        color: var(--titulo);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .lg_bt {
+        height: 18px;
+        background: #f1f2f4;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .lg_bt i {
+        display: block;
+        height: 100%;
+        border-radius: 5px;
+      }
+      .lg_bv {
+        font-weight: 600;
+        color: var(--titulo);
+        white-space: nowrap;
+      }
+      .lg_bv small {
+        font-weight: 400;
+        color: var(--sub);
+        margin-left: 6px;
+      }
+      .lg_vazio {
+        padding: 18px;
+        text-align: center;
+        color: var(--sub);
+        font-size: 13.5px;
+        background: #f7f8f9;
+        border-radius: 8px;
+      }
+      .lg_mais {
+        margin: 4px 0 0;
+      }
+      @media (max-width: 900px) {
+        .lg_box {
+          grid-template-columns: 1fr;
+          height: auto;
+        }
+        .lg_lista {
+          flex-direction: row;
+          overflow-x: auto;
+        }
+        .lg_lista button {
+          flex: none;
+          max-width: 220px;
+        }
+        .lg_area {
+          overflow: visible;
+        }
+      }
       #lt_box {
         height: calc(var(--alt_tela, 100vh) - 112px);
         min-height: 420px;
@@ -9269,6 +9558,7 @@
         <div class="lote_modos" role="group" aria-label="Forma de ver os RDOs">
           <button type="button" data-lote-modo="cards" title="Ver em cards"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect></svg><span>Cards</span></button>
           <button type="button" data-lote-modo="tabela" title="Ver em tabela"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9.5h18M3 14.5h18M9 4v16"></path></svg><span>Tabela</span></button>
+          <button type="button" data-lote-modo="graficos" title="Ver gráficos"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"></path></svg><span>Gráficos</span></button>
         </div>
       </div>
     </div>
@@ -10714,6 +11004,31 @@
           </div>
           <div class="orc_lista pg_lista" id="lt_tabela"></div>
         </div>
+        <div class="lg_box" id="lg_box">
+          <nav class="lg_lista card" id="lg_lista" aria-label="Gráficos"></nav>
+          <div class="lg_dir">
+            <div class="card orc_filtros">
+              <div class="orc_filtros_grade">
+              <div><label class="q" for="lg_f_verif">Verificação</label><button type="button" class="orc_msel" id="lg_f_verif" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_mes">Mês da atividade</label><button type="button" class="orc_msel" id="lg_f_mes" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_dia">Dia da atividade</label><input type="text" id="lg_f_dia" data-datas="multi" placeholder="Escolher datas" autocomplete="off" /></div>
+              <div><label class="q" for="lg_f_sup">Supervisor</label><button type="button" class="orc_msel" id="lg_f_sup" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_area">Área</label><button type="button" class="orc_msel" id="lg_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_sub">Subárea</label><button type="button" class="orc_msel" id="lg_f_sub" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_pessoa">Colaborador</label><button type="button" class="orc_msel" id="lg_f_pessoa" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_interf">Houve interferência?</label><button type="button" class="orc_msel" id="lg_f_interf" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div><label class="q" for="lg_f_caus">Causador</label><button type="button" class="orc_msel" id="lg_f_caus" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+              <div class="orc_f_largo"><label class="q" for="lg_f_busca">Procurar</label><input type="search" id="lg_f_busca" placeholder="ID, OS, título ou descrição" autocomplete="off" /></div>
+              </div>
+              <div class="orc_filtros_rodape">
+                <span class="ajuda" id="lg_info"></span>
+                <button type="button" class="btn orc_btn_cinza" id="btn_lg_atualizar">Atualizar</button>
+                <button type="button" class="btn prim pg_limpar" id="btn_lg_limpar">Limpar filtros</button>
+              </div>
+            </div>
+            <div class="lg_area card" id="lg_area"></div>
+          </div>
+        </div>
         <div class="lote_grade">
           <div class="lote_col lote_esq">
             <div class="card lote_cx">
@@ -10851,7 +11166,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.33.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -27682,17 +27997,19 @@
 
         /* ===================== MODO: cards × tabela ===================== */
         const CHAVE_MODO = 'kw_lote_modo_v1';
-        let modo = armazenar.get(CHAVE_MODO) === 'tabela' ? 'tabela' : 'cards';
+        let modo = ['tabela', 'graficos'].includes(armazenar.get(CHAVE_MODO)) ? armazenar.get(CHAVE_MODO) : 'cards';
         function aplicar_modo() {
           const t = document.getElementById('tela_lote');
           if (!t) return;
           t.classList.toggle('lote_modo_tabela', modo === 'tabela');
+          t.classList.toggle('lote_modo_graficos', modo === 'graficos');
           document.querySelectorAll('#lote_barra [data-lote-modo]').forEach(b => {
             const at = b.dataset.loteModo === modo;
             b.classList.toggle('ativo', at);
             b.setAttribute('aria-pressed', at);
           });
           if (modo === 'tabela') lt_render();
+          if (modo === 'graficos') lg_render();
         }
 
         /* ===================== TABELA ===================== */
@@ -27750,11 +28067,11 @@
           const s = campo(r, 'Supervisor');
           return (b && b.curto && b.curto[s]) || s;
         };
-        function lt_ops(k) {
+        function lt_ops(k, F = LT) {
           const L = lt_linhas_base();
           let v = [];
           if (k === 'area') v = L.map(r => campo(r, 'Área'));
-          else if (k === 'sub') v = L.filter(r => !LT.area || LT.area.has(campo(r, 'Área'))).map(r => campo(r, 'Subárea'));
+          else if (k === 'sub') v = L.filter(r => !F.area || F.area.has(campo(r, 'Área'))).map(r => campo(r, 'Subárea'));
           else if (k === 'mes') {
             const ms = [...new Set(L.map(r => campo(r, 'Data da atividade')).filter(d => /^\d{2}\/\d{2}\/\d{4}$/.test(d)).map(d => d.slice(6) + d.slice(3, 5)))].sort().reverse();
             return ms.map(x => MESES[Number(x.slice(4)) - 1] + '/' + x.slice(0, 4));
@@ -27765,19 +28082,19 @@
           else if (k === 'verif') return VERIF.slice();
           return [...new Set(v.map(x => String(x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
         }
-        const lt_filtrado = () => ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].some(k => LT[k]) || !!(LT.dia && LT.dia.length) || !!LT.busca;
-        function lt_filtrar() {
-          const busca = nrm(LT.busca).toLowerCase();
-          const dia = LT.dia;
+        const lt_filtrado = (F = LT) => ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].some(k => F[k]) || !!(F.dia && F.dia.length) || !!F.busca;
+        function lt_filtrar(F = LT) {
+          const busca = nrm(F.busca).toLowerCase();
+          const dia = F.dia;
           return lt_linhas_base().filter(r => {
-            if (LT.area && !LT.area.has(campo(r, 'Área'))) return false;
-            if (LT.sub && !LT.sub.has(campo(r, 'Subárea'))) return false;
-            if (LT.mes && !LT.mes.has(mes_de(r))) return false;
-            if (LT.sup && !LT.sup.has(sup_nome(r))) return false;
-            if (LT.pessoa && !integrantes_de(r).some(p => LT.pessoa.has(p))) return false;
-            if (LT.interf && !LT.interf.has(campo(r, 'Houve interferência?') || 'Não')) return false;
-            if (LT.caus && !causadores_de(r).some(p => LT.caus.has(p))) return false;
-            if (LT.verif && !LT.verif.has(status_de(r))) return false;
+            if (F.area && !F.area.has(campo(r, 'Área'))) return false;
+            if (F.sub && !F.sub.has(campo(r, 'Subárea'))) return false;
+            if (F.mes && !F.mes.has(mes_de(r))) return false;
+            if (F.sup && !F.sup.has(sup_nome(r))) return false;
+            if (F.pessoa && !integrantes_de(r).some(p => F.pessoa.has(p))) return false;
+            if (F.interf && !F.interf.has(campo(r, 'Houve interferência?') || 'Não')) return false;
+            if (F.caus && !causadores_de(r).some(p => F.caus.has(p))) return false;
+            if (F.verif && !F.verif.has(status_de(r))) return false;
             if (dia && dia.length && !dia.includes(campo(r, 'Data da atividade'))) return false;
             if (busca) {
               const t = nrm([campo(r, 'ID'), campo(r, 'Número da OS'), campo(r, 'Título da atividade'), campo(r, 'Descrição geral'), campo(r, 'Subárea'), campo(r, 'Área'), sup_nome(r)].join(' ')).toLowerCase();
@@ -29573,14 +29890,449 @@
           }
         }
 
+        /* ===================== GRÁFICOS (Visualizar RDOs › Gráficos) =====================
+         * Coluna da esquerda: lista de gráficos. Direita: filtros (os mesmos da tabela) e o gráfico escolhido. */
+        const LG = { area: null, sub: null, mes: null, sup: null, pessoa: null, interf: null, caus: null, verif: null, dia: [], busca: '' };
+        const CHAVE_LG = 'kw_lg_v1';
+        const LG_CFG = (() => {
+          try {
+            return Object.assign({ graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, grupo: 'sup' }, JSON.parse(armazenar.get(CHAVE_LG) || '{}'));
+          } catch (e) {
+            return { graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, grupo: 'sup' };
+          }
+        })();
+        const lg_guardar = () => armazenar.set(CHAVE_LG, JSON.stringify(LG_CFG));
+        const LG_GRAFS = [
+          ['chegada', 'Chegada na área e na sala do liberador', 'Horário médio por dia e atrasos'],
+          ['liberacao', 'Tempo de liberação', 'Da chegada na sala do liberador até a liberação'],
+          ['interferencias', 'Interferências', 'Por causador e por dia'],
+          ['equipe', 'Pessoas nas equipes', 'Total por dia e média por supervisor'],
+          ['recusas', 'Verificação e recusas', 'Situação dos RDOs e recusas por supervisor'],
+          ['envios', 'RDOs enviados', 'Quantidade por dia e por supervisor']
+        ];
+        const hm = t => {
+          const m = /(\d{1,2}):(\d{2})/.exec(String(t || ''));
+          return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+        };
+        const hm_txt = v => (v === null || v === undefined || isNaN(v) ? '—' : p2(Math.floor(Math.round(v) / 60)) + ':' + p2(Math.round(v) % 60));
+        const min_txt = v => (v === null || isNaN(v) ? '—' : Math.round(v) >= 60 ? Math.floor(Math.round(v) / 60) + 'h' + p2(Math.round(v) % 60) : Math.round(v) + ' min');
+        const media = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+        const lg_esc = esc_pdf;
+        // dias (aaaa-mm-dd) das linhas, em ordem
+        const lg_dias = L => [...new Set(L.map(r => iso_br(campo(r, 'Data da atividade'))).filter(Boolean))].sort();
+        const por_dia = (L, f) => {
+          const m = {};
+          L.forEach(r => {
+            const k = iso_br(campo(r, 'Data da atividade'));
+            if (k) (m[k] = m[k] || []).push(r);
+          });
+          return lg_dias(L).map(k => ({ k, rot: dm(k), v: f(m[k] || []) }));
+        };
+        const agrupar = (L, chave) => {
+          const m = new Map();
+          L.forEach(r => [].concat(chave(r)).forEach(g => g && (m.get(g) || m.set(g, []).get(g)).push(r)));
+          return m;
+        };
+
+        /* ---------- desenho: colunas/linhas por dia (SVG) e barras horizontais (HTML) ---------- */
+        function g_tempo(cfg) {
+          // cfg: { pontos: [{rot, k, vals: {serie: valor}}], series: [{k, nome, cor, tipo: 'linha'|'coluna'}], refs: [{v, rot, cor}], fmt, min0 }
+          const W = 900,
+            H = 250,
+            ML = 54,
+            MR = 16,
+            MT = 16,
+            MB = 34;
+          const P = cfg.pontos;
+          if (!P.length) return '<div class="lg_vazio">Sem dados nesses filtros.</div>';
+          const vals = [];
+          P.forEach(p => cfg.series.forEach(s => p.vals[s.k] !== null && p.vals[s.k] !== undefined && !isNaN(p.vals[s.k]) && vals.push(p.vals[s.k])));
+          (cfg.refs || []).forEach(r => vals.push(r.v));
+          if (!vals.length) return '<div class="lg_vazio">Sem dados nesses filtros.</div>';
+          let lo = cfg.min0 ? 0 : Math.min(...vals),
+            hi = Math.max(...vals);
+          if (hi === lo) hi = lo + (cfg.min0 ? 1 : 30);
+          const passo_bruto = (hi - lo) / 5;
+          const mag = Math.pow(10, Math.floor(Math.log10(passo_bruto)));
+          let passo = [1, 2, 5, 10].map(x => x * mag).find(x => x >= passo_bruto) || passo_bruto;
+          if (cfg.fmt === hm_txt) passo = [5, 10, 15, 30, 60, 120].find(x => x >= passo_bruto) || 120;
+          if (cfg.inteiro) passo = Math.max(1, Math.ceil(passo));
+          lo = cfg.min0 ? 0 : Math.floor(lo / passo) * passo;
+          hi = Math.ceil(hi / passo) * passo;
+          const iw = W - ML - MR,
+            ih = H - MT - MB;
+          const y = v => MT + ih - ((v - lo) / (hi - lo)) * ih;
+          const bw = iw / P.length;
+          const x = i => ML + bw * i + bw / 2;
+          let s = `<svg class="lg_svg" viewBox="0 0 ${W} ${H}" role="img">`;
+          for (let v = lo; v <= hi + 0.001; v += passo) s += `<line class="lg_grade" x1="${ML}" x2="${W - MR}" y1="${y(v)}" y2="${y(v)}"/><text class="lg_eixo" x="${ML - 8}" y="${y(v) + 4}" text-anchor="end">${cfg.fmt(v)}</text>`;
+          const cada = Math.max(1, Math.ceil(P.length / 16));
+          P.forEach((p, i) => i % cada === 0 && (s += `<text class="lg_eixo" x="${x(i)}" y="${H - 12}" text-anchor="middle">${lg_esc(p.rot)}</text>`));
+          const cols = cfg.series.filter(z => z.tipo === 'coluna');
+          cols.forEach((z, j) => {
+            const larg = Math.min(34, (bw * 0.72) / cols.length);
+            P.forEach((p, i) => {
+              const v = p.vals[z.k];
+              if (v === null || v === undefined || isNaN(v)) return;
+              const x0 = x(i) - (larg * cols.length) / 2 + j * larg;
+              const top = y(Math.max(v, lo));
+              s += `<rect x="${x0 + 1}" y="${top}" width="${Math.max(2, larg - 2)}" height="${Math.max(0, y(lo) - top)}" rx="3" fill="${z.cor}"><title>${lg_esc(p.k ? br_de_iso(p.k) : p.rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></rect>`;
+            });
+          });
+          cfg.series
+            .filter(z => z.tipo !== 'coluna')
+            .forEach(z => {
+              const pts = P.map((p, i) => [i, p.vals[z.k]]).filter(([, v]) => v !== null && v !== undefined && !isNaN(v));
+              if (pts.length > 1) s += `<polyline fill="none" stroke="${z.cor}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(([i, v]) => x(i) + ',' + y(v)).join(' ')}"/>`;
+              pts.forEach(([i, v]) => (s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${z.cor}"><title>${lg_esc(P[i].k ? br_de_iso(P[i].k) : P[i].rot)} · ${lg_esc(z.nome)}: ${cfg.fmt(v)}</title></circle>`));
+            });
+          // rótulos das linhas de referência: o segundo vai para a esquerda (não sobrepõe quando as linhas ficam juntas)
+          (cfg.refs || []).forEach(
+            (r, i) =>
+              (s += `<line x1="${ML}" x2="${W - MR}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="${r.cor}" stroke-width="1.5" stroke-dasharray="6 4"/><text class="lg_ref" x="${i % 2 ? ML + 6 : W - MR - 4}" y="${y(r.v) - 5}" text-anchor="${i % 2 ? 'start' : 'end'}" fill="${r.cor}">${lg_esc(r.rot)}</text>`)
+          );
+          s += '</svg>';
+          const leg = cfg.series.length > 1 || (cfg.refs || []).length ? `<div class="lg_leg">${cfg.series.map(z => `<span><i style="background:${z.cor}"></i>${lg_esc(z.nome)}</span>`).join('')}${(cfg.refs || []).map(r => `<span><i class="lg_i_ref" style="border-color:${r.cor}"></i>${lg_esc(r.rot)}</span>`).join('')}</div>` : '';
+          return leg + s;
+        }
+        function g_barras(itens, cfg = {}) {
+          // itens: [{rot, v, txt?, cor?, sub?}] — barras horizontais, maior primeiro
+          const L = itens.filter(i => i.v !== null && !isNaN(i.v)).sort((a, b) => b.v - a.v || String(a.rot).localeCompare(String(b.rot), 'pt-BR'));
+          if (!L.length) return '<div class="lg_vazio">Sem dados nesses filtros.</div>';
+          const max = cfg.max || Math.max(...L.map(i => i.v)) || 1;
+          const lim = cfg.limite || 20;
+          const mostra = L.slice(0, lim);
+          return (
+            `<div class="lg_barras">` +
+            mostra
+              .map(
+                i =>
+                  `<div class="lg_bl" title="${lg_esc(i.rot)}: ${lg_esc(i.txt || String(i.v))}"><span class="lg_br">${lg_esc(i.rot)}</span><span class="lg_bt"><i style="width:${Math.max(1.5, (i.v / max) * 100)}%;background:${i.cor || 'var(--cor)'}"></i></span><span class="lg_bv">${lg_esc(i.txt || String(i.v))}${i.sub ? `<small>${lg_esc(i.sub)}</small>` : ''}</span></div>`
+              )
+              .join('') +
+            (L.length > lim ? `<p class="ajuda lg_mais">+${L.length - lim} com valores menores</p>` : '') +
+            `</div>`
+          );
+        }
+        const kpis = a => `<div class="lg_kpis">${a.map(([rot, val, sub, cls]) => `<div class="lg_kpi ${cls ? 'lg_k_' + cls : ''}"><span>${lg_esc(rot)}</span><b>${lg_esc(val)}</b>${sub ? `<small>${lg_esc(sub)}</small>` : ''}</div>`).join('')}</div>`;
+        const bloco = (tit, corpo, extra = '') => `<section class="lg_bloco"><div class="lg_bloco_tit"><h4>${lg_esc(tit)}</h4>${extra}</div>${corpo}</section>`;
+        const COR = { a: '#2f6fb3', b: '#f0a030', ruim: '#e5534b', bom: '#6aa84f', cinza: '#8b949e' };
+        const grupo_sel = () =>
+          `<span class="lg_seg">${[
+            ['sup', 'Supervisor'],
+            ['pessoa', 'Colaborador'],
+            ['area', 'Área']
+          ]
+            .map(([k, t]) => `<button type="button" data-lg-grupo="${k}" class="${LG_CFG.grupo === k ? 'ativo' : ''}">${t}</button>`)
+            .join('')}</span>`;
+        const chave_grupo = r => (LG_CFG.grupo === 'pessoa' ? integrantes_de(r) : LG_CFG.grupo === 'area' ? campo(r, 'Área') || '—' : sup_nome(r));
+        const nome_grupo = () => ({ sup: 'supervisor', pessoa: 'colaborador', area: 'área' }[LG_CFG.grupo]);
+        const lim_inp = (k, rot, tipo) =>
+          `<label class="lg_lim">${rot}<input type="text" data-lg-lim="${k}" value="${lg_esc(String(LG_CFG[k]))}" ${tipo === 'hora' ? 'placeholder="hh:mm" inputmode="numeric" maxlength="5"' : 'inputmode="numeric" maxlength="3"'} />${tipo === 'min' ? ' min' : ''}</label>`;
+
+        /* ---------- cada gráfico ---------- */
+        const LG_DESENHA = {
+          chegada(L) {
+            const la = hm(LG_CFG.lim_area),
+              ls = hm(LG_CFG.lim_sala);
+            const ca = L.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null);
+            const cs = L.map(r => hm(campo(r, 'Chegada na sala do liberador'))).filter(v => v !== null);
+            const at_a = ca.filter(v => la !== null && v > la).length,
+              at_s = cs.filter(v => ls !== null && v > ls).length;
+            const pontos = por_dia(L, rs => rs).map(p => ({
+              k: p.k,
+              rot: p.rot,
+              vals: { area: media(p.v.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null)), sala: media(p.v.map(r => hm(campo(r, 'Chegada na sala do liberador'))).filter(v => v !== null)) }
+            }));
+            const g = agrupar(L, chave_grupo);
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const com = rs.filter(r => hm(campo(r, 'Chegada na sala do liberador')) !== null);
+              const atr = com.filter(r => hm(campo(r, 'Chegada na sala do liberador')) > ls).length;
+              const med = media(com.map(r => hm(campo(r, 'Chegada na sala do liberador'))));
+              return { rot: nome, v: atr, txt: `${atr} de ${com.length}`, sub: 'média ' + hm_txt(med), cor: atr ? COR.ruim : COR.bom };
+            });
+            return (
+              `<div class="lg_lims">${lim_inp('lim_area', 'Limite na área', 'hora')}${lim_inp('lim_sala', 'Limite na sala do liberador', 'hora')}</div>` +
+              kpis([
+                ['Chegada média na área', hm_txt(media(ca)), ca.length + ' registro(s)'],
+                ['Chegada média na sala do liberador', hm_txt(media(cs)), cs.length + ' registro(s)'],
+                ['Atrasos na área', at_a + ' de ' + ca.length, ca.length ? Math.round((at_a / ca.length) * 100) + '% depois de ' + LG_CFG.lim_area : '', at_a ? 'ruim' : ''],
+                ['Atrasos na sala do liberador', at_s + ' de ' + cs.length, cs.length ? Math.round((at_s / cs.length) * 100) + '% depois de ' + LG_CFG.lim_sala : '', at_s ? 'ruim' : '']
+              ]) +
+              bloco(
+                'Horário médio de chegada por dia',
+                g_tempo({
+                  pontos,
+                  series: [
+                    { k: 'area', nome: 'Chegada na área', cor: COR.a },
+                    { k: 'sala', nome: 'Chegada na sala do liberador', cor: COR.b }
+                  ],
+                  refs: [la !== null && { v: la, rot: 'Limite área ' + LG_CFG.lim_area, cor: COR.a }, ls !== null && { v: ls, rot: 'Limite sala ' + LG_CFG.lim_sala, cor: COR.ruim }].filter(Boolean),
+                  fmt: hm_txt
+                })
+              ) +
+              bloco('Atrasos na sala do liberador por ' + nome_grupo(), g_barras(itens), grupo_sel())
+            );
+          },
+          liberacao(L) {
+            const lim = Number(LG_CFG.lim_lib) || 0;
+            const tempo = r => {
+              const a = hm(campo(r, 'Chegada na sala do liberador')),
+                b = hm(campo(r, 'Hora da liberação'));
+              return a !== null && b !== null && b >= a ? b - a : null;
+            };
+            const T = L.map(tempo).filter(v => v !== null);
+            const acima = T.filter(v => v > lim).length;
+            const pontos = por_dia(L, rs => media(rs.map(tempo).filter(v => v !== null))).map(p => ({ k: p.k, rot: p.rot, vals: { t: p.v } }));
+            const g = agrupar(L, chave_grupo);
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const t = rs.map(tempo).filter(v => v !== null);
+              const m = media(t);
+              return { rot: nome, v: m, txt: min_txt(m), sub: t.length + ' registro(s)', cor: m > lim ? COR.ruim : COR.a };
+            });
+            const sem = L.filter(r => !hm(campo(r, 'Hora da liberação'))).length;
+            return (
+              `<div class="lg_lims">${lim_inp('lim_lib', 'Tempo aceitável', 'min')}</div>` +
+              kpis([
+                ['Tempo médio de liberação', min_txt(media(T)), T.length + ' registro(s)'],
+                ['Maior tempo', T.length ? min_txt(Math.max(...T)) : '—', ''],
+                ['Acima de ' + lim + ' min', acima + ' de ' + T.length, T.length ? Math.round((acima / T.length) * 100) + '%' : '', acima ? 'ruim' : ''],
+                ['Sem hora de liberação', String(sem), 'RDOs sem o horário']
+              ]) +
+              bloco('Tempo médio de liberação por dia', g_tempo({ pontos, series: [{ k: 't', nome: 'Tempo de liberação', cor: COR.b, tipo: 'coluna' }], refs: [{ v: lim, rot: 'Aceitável ' + lim + ' min', cor: COR.ruim }], fmt: min_txt, min0: true })) +
+              bloco('Tempo médio de liberação por ' + nome_grupo(), g_barras(itens), grupo_sel())
+            );
+          },
+          interferencias(L) {
+            const com = L.filter(r => /^sim/i.test(campo(r, 'Houve interferência?')));
+            const g = agrupar(com, r => (causadores_de(r).length ? causadores_de(r) : ['Sem causador informado']));
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.ruim }));
+            const pontos = por_dia(L, rs => rs.filter(r => /^sim/i.test(campo(r, 'Houve interferência?'))).length).map(p => ({ k: p.k, rot: p.rot, vals: { n: p.v } }));
+            const g2 = agrupar(com, chave_grupo);
+            const itens2 = [...g2.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.b }));
+            const top = itens.sort((a, b) => b.v - a.v)[0];
+            return (
+              kpis([
+                ['RDOs com interferência', com.length + ' de ' + L.length, L.length ? Math.round((com.length / L.length) * 100) + '% dos RDOs' : '', com.length ? 'ruim' : ''],
+                ['Principal causador', top ? top.rot : '—', top ? top.v + ' RDO(s)' : ''],
+                ['Dias com interferência', String(pontos.filter(p => p.vals.n).length), 'de ' + pontos.length + ' dia(s)']
+              ]) +
+              bloco('Interferências por causador', g_barras(itens)) +
+              bloco('Interferências por dia', g_tempo({ pontos, series: [{ k: 'n', nome: 'RDOs com interferência', cor: COR.ruim, tipo: 'coluna' }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
+              bloco('Interferências por ' + nome_grupo(), g_barras(itens2), grupo_sel())
+            );
+          },
+          equipe(L) {
+            const n = r => integrantes_de(r).length || Number(campo(r, 'Qtd. integrantes')) || 0;
+            const pontos = por_dia(L, rs => rs.reduce((s, r) => s + n(r), 0)).map(p => ({ k: p.k, rot: p.rot, vals: { p: p.v } }));
+            const g = agrupar(L, r => (LG_CFG.grupo === 'pessoa' ? sup_nome(r) : chave_grupo(r)));
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const m = media(rs.map(n));
+              return { rot: nome, v: m, txt: m.toFixed(1).replace('.', ',') + ' pessoas', sub: rs.length + ' RDO(s)', cor: COR.a };
+            });
+            const pessoas = new Set(L.flatMap(integrantes_de));
+            const tot = pontos.map(p => p.vals.p);
+            return (
+              kpis([
+                ['Média de pessoas por dia', tot.length ? media(tot).toFixed(1).replace('.', ',') : '—', pontos.length + ' dia(s)'],
+                ['Média por equipe (RDO)', L.length ? media(L.map(n)).toFixed(1).replace('.', ',') : '—', L.length + ' RDO(s)'],
+                ['Maior total num dia', tot.length ? String(Math.max(...tot)) : '—', ''],
+                ['Colaboradores diferentes', String(pessoas.size), '']
+              ]) +
+              bloco('Pessoas nas equipes por dia (soma dos RDOs)', g_tempo({ pontos, series: [{ k: 'p', nome: 'Pessoas', cor: COR.a, tipo: 'coluna' }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
+              bloco('Média de pessoas por equipe, por ' + (LG_CFG.grupo === 'pessoa' ? 'supervisor' : nome_grupo()), g_barras(itens), grupo_sel())
+            );
+          },
+          recusas(L) {
+            const st = { 'Pendente verificação': 0, Verificado: 0, Recusado: 0 };
+            L.forEach(r => st[status_de(r)]++);
+            const g = agrupar(
+              L.filter(r => status_de(r) === 'Recusado'),
+              chave_grupo
+            );
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' recusado(s)', cor: COR.ruim }));
+            const g2 = agrupar(L, chave_grupo);
+            const itens2 = [...g2.entries()].map(([nome, rs]) => {
+              const p = rs.filter(r => status_de(r) === 'Pendente verificação').length;
+              return { rot: nome, v: p, txt: p + ' de ' + rs.length, cor: COR.b };
+            });
+            const pontos = por_dia(L, rs => rs).map(p => ({ k: p.k, rot: p.rot, vals: { v: p.v.filter(r => status_de(r) === 'Verificado').length, r: p.v.filter(r => status_de(r) === 'Recusado').length, p: p.v.filter(r => status_de(r) === 'Pendente verificação').length } }));
+            return (
+              kpis([
+                ['Verificados', String(st.Verificado), L.length ? Math.round((st.Verificado / L.length) * 100) + '%' : '', 'bom'],
+                ['Pendentes de verificação', String(st['Pendente verificação']), '', st['Pendente verificação'] ? 'aviso' : ''],
+                ['Recusados', String(st.Recusado), L.length ? Math.round((st.Recusado / L.length) * 100) + '%' : '', st.Recusado ? 'ruim' : '']
+              ]) +
+              bloco(
+                'Situação por dia',
+                g_tempo({
+                  pontos,
+                  series: [
+                    { k: 'v', nome: 'Verificado', cor: COR.bom, tipo: 'coluna' },
+                    { k: 'p', nome: 'Pendente', cor: COR.b, tipo: 'coluna' },
+                    { k: 'r', nome: 'Recusado', cor: COR.ruim, tipo: 'coluna' }
+                  ],
+                  fmt: v => String(Math.round(v)),
+                  min0: true,
+                  inteiro: true
+                })
+              ) +
+              bloco('Recusas por ' + nome_grupo(), g_barras(itens), grupo_sel()) +
+              bloco('Pendentes de verificação por ' + nome_grupo(), g_barras(itens2))
+            );
+          },
+          envios(L) {
+            const pontos = por_dia(L, rs => rs.length).map(p => ({ k: p.k, rot: p.rot, vals: { n: p.v } }));
+            const g = agrupar(L, chave_grupo);
+            const itens = [...g.entries()].map(([nome, rs]) => ({ rot: nome, v: rs.length, txt: rs.length + ' RDO(s)', cor: COR.a }));
+            return (
+              kpis([
+                ['RDOs', String(L.length), pontos.length + ' dia(s)'],
+                ['Média por dia', pontos.length ? (L.length / pontos.length).toFixed(1).replace('.', ',') : '—', ''],
+                ['Supervisores', String(new Set(L.map(sup_nome)).size), '']
+              ]) +
+              bloco('RDOs por dia', g_tempo({ pontos, series: [{ k: 'n', nome: 'RDOs', cor: COR.a, tipo: 'coluna' }], fmt: v => String(Math.round(v)), min0: true, inteiro: true })) +
+              bloco('RDOs por ' + nome_grupo(), g_barras(itens), grupo_sel())
+            );
+          }
+        };
+        function lg_render() {
+          const box = document.getElementById('lg_box');
+          if (!box || modo !== 'graficos') return;
+          const b = B();
+          const at = document.getElementById('btn_lg_atualizar');
+          const car = api() && api().carregando();
+          at.disabled = !!car;
+          at.textContent = car ? 'Atualizando…' : 'Atualizar';
+          document.getElementById('lg_lista').innerHTML = LG_GRAFS.map(
+            ([k, t, s]) => `<button type="button" data-lg-graf="${k}" class="${LG_CFG.graf === k ? 'ativo' : ''}"><b>${lg_esc(t)}</b><small>${lg_esc(s)}</small></button>`
+          ).join('');
+          [
+            ['lg_f_area', 'area', '(todas)'],
+            ['lg_f_sub', 'sub', '(todas)'],
+            ['lg_f_mes', 'mes', '(todos)'],
+            ['lg_f_sup', 'sup', '(todos)'],
+            ['lg_f_pessoa', 'pessoa', '(todos)'],
+            ['lg_f_interf', 'interf', '(todas)'],
+            ['lg_f_caus', 'caus', '(todos)'],
+            ['lg_f_verif', 'verif', '(todas)']
+          ].forEach(([id, k, t]) => pg_pintar_msel(document.getElementById(id), LG[k], lt_ops(k, LG), t));
+          document.getElementById('lg_f_dia').classList.toggle('filtro_ativo', !!(LG.dia && LG.dia.length));
+          document.getElementById('lg_f_busca').classList.toggle('filtro_ativo', !!LG.busca);
+          document.getElementById('btn_lg_limpar').disabled = !lt_filtrado(LG);
+          const area = document.getElementById('lg_area');
+          const info = document.getElementById('lg_info');
+          if (!b) {
+            info.textContent = '';
+            area.innerHTML = `<div class="card vazio">${car ? 'Buscando os RDOs no banco de dados…' : 'Toque em Atualizar com internet.'}</div>`;
+            return;
+          }
+          const L = lt_filtrar(LG);
+          const dias = lg_dias(L);
+          info.textContent = `${L.length} RDO(s)${dias.length ? ' · ' + br_de_iso(dias[0]) + ' a ' + br_de_iso(dias[dias.length - 1]) : ''} · atualizado em ${new Date(lt_em || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`;
+          const g = LG_GRAFS.find(x => x[0] === LG_CFG.graf) || LG_GRAFS[0];
+          let html = '';
+          try {
+            html = L.length ? LG_DESENHA[g[0]](L) : '<div class="card vazio">Nenhum RDO nesses filtros.</div>';
+          } catch (e) {
+            html = '<div class="card vazio">Não foi possível montar o gráfico (' + lg_esc(e.message) + ').</div>';
+          }
+          area.innerHTML = `<h3 class="lg_tit">${lg_esc(g[1])}</h3>` + html;
+        }
+        function lg_ligar() {
+          const box = document.getElementById('lg_box');
+          if (!box) return;
+          [
+            ['lg_f_area', 'area'],
+            ['lg_f_sub', 'sub'],
+            ['lg_f_mes', 'mes'],
+            ['lg_f_sup', 'sup'],
+            ['lg_f_pessoa', 'pessoa'],
+            ['lg_f_interf', 'interf'],
+            ['lg_f_caus', 'caus'],
+            ['lg_f_verif', 'verif']
+          ].forEach(([id, k]) =>
+            document.getElementById(id).addEventListener('click', ev => {
+              ev.stopPropagation();
+              pg_msel(document.getElementById(id), {
+                ops: lt_ops(k, LG),
+                get: () => LG[k],
+                set: v => {
+                  LG[k] = v;
+                  if (k === 'area') LG.sub = null;
+                },
+                depois: lg_render
+              });
+            })
+          );
+          const dia = document.getElementById('lg_f_dia');
+          dia.addEventListener('input', () => {
+            LG.dia = dia.value ? (dia.dataset.sel || '').split(',').filter(Boolean).map(br_de_iso) : [];
+            lg_render();
+          });
+          document.getElementById('lg_f_busca').addEventListener('input', ev => {
+            LG.busca = ev.target.value.trim();
+            lg_render();
+          });
+          document.getElementById('btn_lg_limpar').addEventListener('click', () => {
+            ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'].forEach(k => (LG[k] = null));
+            LG.dia = [];
+            LG.busca = '';
+            dia.value = '';
+            dia.dataset.sel = '';
+            dia.title = '';
+            document.getElementById('lg_f_busca').value = '';
+            lg_render();
+          });
+          document.getElementById('btn_lg_atualizar').addEventListener('click', async () => {
+            if (!api()) return;
+            const p = api().recarregar();
+            lg_render();
+            await p;
+            lg_render();
+          });
+          box.addEventListener('click', ev => {
+            const gb = ev.target.closest('[data-lg-graf]');
+            if (gb) {
+              LG_CFG.graf = gb.dataset.lgGraf;
+              lg_guardar();
+              return lg_render();
+            }
+            const gr = ev.target.closest('[data-lg-grupo]');
+            if (gr) {
+              LG_CFG.grupo = gr.dataset.lgGrupo;
+              lg_guardar();
+              return lg_render();
+            }
+          });
+          box.addEventListener('change', ev => {
+            const i = ev.target.closest('[data-lg-lim]');
+            if (!i) return;
+            const k = i.dataset.lgLim;
+            if (k === 'lim_lib') {
+              const n = Number(i.value.replace(/\D/g, ''));
+              if (n > 0) LG_CFG[k] = n;
+            } else {
+              const t = hora_txt(i.value.replace(/^(\d{1,2})(\d{2})$/, '$1:$2'));
+              if (t) LG_CFG[k] = t;
+            }
+            lg_guardar();
+            lg_render();
+          });
+          box.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' && ev.target.closest('[data-lg-lim]')) ev.target.blur();
+          });
+        }
+
         /* ===================== LIGAÇÕES ===================== */
         window.lote_pos_carga = () => {
           lt_em = Date.now();
           lt_render();
+          lg_render();
           if (document.getElementById('pd_janela')) pd_render();
         };
         window.lote_aplicar_modo = aplicar_modo;
-        window.lote_lt_render = () => lt_render();
+        window.lote_lt_render = () => (lt_render(), lg_render());
         const ligar = () => {
           const barra = document.getElementById('lote_barra');
           if (!barra) return;
@@ -29668,6 +30420,7 @@
             painel();
             lt_render();
           });
+          lg_ligar();
           aplicar_modo();
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar);
