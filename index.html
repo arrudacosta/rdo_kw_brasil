@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.32.3</title>
+    <title>Gerência de campo | PHCode - 5.32.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7431,6 +7431,71 @@
         top: 0;
         pointer-events: none;
       }
+      .op_pag .op_pd_corpo {
+        display: flex;
+        flex-direction: column;
+        gap: 3.2mm;
+      }
+      .op_pag .op_pd_linha {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3.2mm;
+        align-items: stretch;
+      }
+      .op_pag .op_pd_card {
+        background: #f4f5f7;
+        border: 0;
+        border-left: 1.3mm solid #e5534b;
+        border-radius: 2.6mm;
+        padding: 3.6mm 4.2mm;
+        box-sizing: border-box;
+      }
+      .op_pag .op_pd_card.op_pd_ok {
+        border-left-color: #6aa84f;
+      }
+      .op_pag .op_pd_nome {
+        font-size: 4.4mm;
+        font-weight: 700;
+        color: #1f2328;
+        line-height: 1.2;
+      }
+      .op_pag .op_pd_qtd {
+        font-size: 3.4mm;
+        font-style: italic;
+        color: #b3261e;
+        margin: 0.8mm 0 2.4mm;
+      }
+      .op_pag .op_pd_ok .op_pd_qtd {
+        color: #3c7a2a;
+      }
+      .op_pag .op_pd_pils {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.6mm;
+      }
+      .op_pag .op_pd_pil {
+        font-size: 3.1mm;
+        font-weight: 600;
+        padding: 1.1mm 2.8mm;
+        border-radius: 999px;
+        line-height: 1.2;
+      }
+      .op_pag .op_pd_p {
+        background: #fde7d4;
+        color: #9a4a0b;
+      }
+      .op_pag .op_pd_r {
+        background: #fbd5d1;
+        color: #a3231b;
+      }
+      .op_pag .op_pd_c {
+        background: #e1e4e8;
+        color: #57606a;
+      }
+      .op_pag .op_pd_v {
+        background: #e8f3e3;
+        color: #3c7a2a;
+      }
       .op_pag {
         font-family: 'InterPDF', Inter, Arial, sans-serif;
         color: #686a6f;
@@ -10634,7 +10699,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -28577,7 +28642,7 @@
           const ctx = cv.getContext('2d');
           const fonte = (peso, tam, ital) => `${ital ? 'italic ' : ''}${peso} ${tam}px "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
           // mede um bloco: nome + linha + pílulas
-          const pilulas = s => s.rec.map(x => ({ t: dm(x.data) + ' · recusado', tipo: 'r' })).concat(s.pend.map(k => ({ t: dm(k), tipo: 'p' }))).concat(s.conj.map(c => ({ t: dm(c.data) + ' · enviado por ' + c.com + ' em conjunto', tipo: 'c' })));
+          const pilulas = s => s.rec.map(x => ({ t: dm(x.data) + ' · recusado', tipo: 'r' })).concat(s.pend.map(k => ({ t: dm(k), tipo: 'p' }))).concat(s.conj.slice(-3).map(c => ({ t: dm(c.data) + ' · enviado por ' + c.com + ' em conjunto', tipo: 'c' })));
           const medir = s => {
             ctx.font = fonte(600, 13);
             let x = 0,
@@ -28694,7 +28759,7 @@
             L.push(`📌 *${s.nome}* – _${ps.length ? ps.join(' · ') : 'Tudo em dia'}_`);
             if (s.pend.length) L.push(s.pend.map(dm).join(', '));
             s.rec.forEach(x => L.push(`${dm(x.data)}: recusado${x.motivo ? ' (' + x.motivo + ')' : ''}`));
-            s.conj.forEach(c => L.push(`${dm(c.data)}: enviado por ${c.com} em conjunto`));
+            s.conj.slice(-3).forEach(c => L.push(`${dm(c.data)}: enviado por ${c.com} em conjunto`));
           });
           return L.join('\n');
         }
@@ -28745,13 +28810,133 @@
           });
           pd_render();
         }
-        function pd_render() {
+        /* Imagem no layout da folha do orçamento (A4): logos KW e ArcelorMittal, título "RDOs pendentes",
+         * resumo no lugar do código, cards em fundo branco e rodapé "KW Brasil · Pendências de RDO" / "Gerado em … por PHCode".
+         * Se os cards não couberem numa folha, as folhas ficam uma embaixo da outra na mesma imagem. */
+        async function pd_desenhar_folha(calc, mes) {
+          await carregar_fontes_pdf();
+          const [lkw, lam] = await carregar_logos_op();
+          const med = medidor_op();
+          const total = calc.lista.reduce((s, x) => s + x.pend.length, 0);
+          const total_rec = calc.lista.reduce((s, x) => s + x.rec.length, 0);
+          const resumo = [
+            MESES[mes.getMonth()] + '/' + mes.getFullYear(),
+            calc.vazio ? 'nenhum dia a cobrar ainda' : dm(iso_de(calc.ini)) + ' a ' + dm(iso_de(calc.fim)),
+            total + ' pendente' + (total === 1 ? '' : 's'),
+            total_rec + ' recusado' + (total_rec === 1 ? '' : 's')
+          ].join(' · ');
+          const ag = new Date();
+          const gerado = `Gerado em ${p2(ag.getDate())}/${p2(ag.getMonth() + 1)}/${ag.getFullYear()}, ${p2(ag.getHours())}:${p2(ag.getMinutes())} por PHCode`;
+          const folhas = [];
+          let corpo = null;
+          const nova = () => {
+            const el = document.createElement('div');
+            el.className = 'pdf_pag op_pag';
+            const h_l = 14.1;
+            let fim_kw = OP.x0,
+              ini_am = OP.x1,
+              h = '';
+            if (lkw) {
+              const w = lkw.r * h_l;
+              h += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+              fim_kw = OP.x0 + w;
+            }
+            if (lam) {
+              const w = lam.r * h_l;
+              h += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+              ini_am = OP.x1 - w;
+            }
+            const meio = (fim_kw + ini_am) / 2;
+            h += txt_base('RDOs PENDENTES', meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+            h += txt_base(resumo, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+            h += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+            h += `<div class="op_corpo op_pd_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm"></div>`;
+            el.innerHTML = h;
+            med.append(el);
+            folhas.push(el);
+            corpo = el.querySelector('.op_corpo');
+          };
+          nova();
+          const card = s => {
+            const d = document.createElement('div');
+            const tem = s.pend.length + s.rec.length;
+            d.className = 'op_pd_card' + (tem ? ' op_pd_tem' : ' op_pd_ok');
+            const partes = [];
+            if (s.pend.length) partes.push(`${s.pend.length} RDO${s.pend.length > 1 ? 's' : ''} pendente${s.pend.length > 1 ? 's' : ''}`);
+            if (s.rec.length) partes.push(`${s.rec.length} recusado${s.rec.length > 1 ? 's' : ''}`);
+            const pil = s.rec
+              .map(x => `<span class="op_pd_pil op_pd_r">${dm(x.data)} · recusado</span>`)
+              .concat(s.pend.map(k => `<span class="op_pd_pil op_pd_p">${dm(k)}</span>`))
+              .concat(s.conj.slice(-3).map(x => `<span class="op_pd_pil op_pd_c">${dm(x.data)} · enviado por ${esc_pdf(x.com)} em conjunto</span>`));
+            d.innerHTML = `<div class="op_pd_nome">${esc_pdf(s.nome)}</div><div class="op_pd_qtd">${tem ? partes.join(' · ') : 'Tudo em dia'}</div><div class="op_pd_pils">${pil.length ? pil.join('') : '<span class="op_pd_pil op_pd_v">✔ nenhum dia pendente</span>'}</div>`;
+            return d;
+          };
+          // dois cards por linha; a linha vai para a próxima folha se não couber
+          for (let i = 0; i < calc.lista.length; i += 2) {
+            const linha = document.createElement('div');
+            linha.className = 'op_pd_linha';
+            calc.lista.slice(i, i + 2).forEach(s => linha.append(card(s)));
+            corpo.append(linha);
+            if (altura_mm(corpo) > OP_AREA + 0.05 && corpo.children.length > 1) {
+              linha.remove();
+              nova();
+              corpo.append(linha);
+            }
+          }
+          folhas.forEach(el =>
+            el.insertAdjacentHTML(
+              'beforeend',
+              `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+                txt_base('KW Brasil · Pendências de RDO', OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
+                txt_base(gerado, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+            )
+          );
+          // cada folha vira imagem; com mais de uma, ficam empilhadas numa imagem só
+          const K = 2;
+          const imgs = [];
+          for (const el of folhas) {
+            const r = await folha_em_imagem(el, K);
+            imgs.push(
+              await new Promise((res, rej) => {
+                const im = new Image();
+                im.onload = () => res(im);
+                im.onerror = rej;
+                im.src = r.jpg;
+              })
+            );
+            el.remove();
+          }
+          const GAP = imgs.length > 1 ? 16 * K : 0;
+          const cv = document.createElement('canvas');
+          cv.width = imgs[0].width;
+          cv.height = imgs.reduce((s, im) => s + im.height, 0) + GAP * (imgs.length - 1);
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#e9ebee';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          let y = 0;
+          imgs.forEach(im => {
+            ctx.drawImage(im, 0, y);
+            y += im.height + GAP;
+          });
+          return cv;
+        }
+        let pd_seq = 0;
+        async function pd_render() {
           const cx = document.getElementById('pd_janela');
           if (!cx) return;
           cx.querySelector('#pd_mes').textContent = MESES[PD.mes.getMonth()] + '/' + PD.mes.getFullYear();
           PD.calc = pd_calcular(PD.mes);
-          PD.canvas = pd_desenhar(PD.calc, PD.mes);
+          const seq = ++pd_seq;
           const box = cx.querySelector('#pd_img');
+          if (!box.querySelector('canvas')) box.innerHTML = '<div class="card vazio">Montando a imagem…</div>';
+          let cv;
+          try {
+            cv = await pd_desenhar_folha(PD.calc, PD.mes);
+          } catch (e) {
+            cv = pd_desenhar(PD.calc, PD.mes); // se a folha não puder ser montada, usa o cartão simples
+          }
+          if (seq !== pd_seq || !cx.isConnected) return;
+          PD.canvas = cv;
           box.innerHTML = '';
           PD.canvas.className = 'pd_canvas';
           box.append(PD.canvas);
