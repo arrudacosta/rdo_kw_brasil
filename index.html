@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.32.0</title>
+    <title>Gerência de campo | PHCode - 5.32.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7858,6 +7858,44 @@
           border: 0;
         }
       }
+      .vis_modos {
+        display: inline-flex;
+        background: #eef0f2;
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+        margin-right: 4px;
+      }
+      .vis_modos button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 0;
+        background: none;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #6b7280;
+        cursor: pointer;
+      }
+      .vis_modos button.ativo {
+        background: #34393d;
+        color: #fff;
+      }
+      .vis_modos svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      html[data-tema='escuro'] .vis_modos {
+        background: rgba(255, 255, 255, 0.08);
+      }
       .pdf_ferr {
         display: flex;
         align-items: center;
@@ -10214,6 +10252,10 @@
             <div class="orc_visual_topo">
               <span class="orc_visual_nome"><span id="orc_visual_titulo"></span><span class="orc_st" id="orc_visual_status"></span></span>
               <span class="pdf_ferr">
+                <span class="vis_modos" role="group" aria-label="Ver como">
+                  <button type="button" data-vis-modo="pdf" title="Ver o PDF"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M8.5 13h7M8.5 16.5h5"></path></svg><span>PDF</span></button>
+                  <button type="button" data-vis-modo="planilha" title="Ver a planilha"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9.5h16M4 14.5h16M10 4v16"></path></svg><span>Planilha</span></button>
+                </span>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_imprimir" title="Imprimir" aria-label="Imprimir" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path><path d="M17.5 12h.01"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_baixar" title="Baixar o PDF" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
@@ -10592,7 +10634,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.32.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12472,7 +12514,6 @@
         ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', 'editar'],
         ['Dados gerais (status, datas e dados de todas as versões)', 'Dados gerais', 'M4 6h10M4 12h7M4 18h10M17 4v4M15 6h4M14 10v4M12 12h4M17 16v4M15 18h4', 'dados'],
         ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'visualizar'],
-        ['Visualizar planilha', 'Visualizar planilha', 'M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 11.5l6 6.5M15 11.5l-6 6.5', 'planilha'],
         ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
         ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'isolar'],
         ['Valores do orçamento', 'Valores', 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.7 4.5 3.3 4.5 1.8 4.5 3.7-2 3.5-4.5 3.5-4.5-1.3-4.5-3', 'valores']
@@ -12481,7 +12522,11 @@
         if (acao === 'editar') abrir_edicao_orc(o);
         else if (acao === 'dados') dg_abrir(o);
         else if (acao === 'isolar') isolar_orc(base_orc(o.id));
-        else if (acao === 'visualizar') abrir_visual_orc(o, 'pdf');
+        else if (acao === 'visualizar') {
+          // o olho abre no último modo escolhido (PDF ou planilha); com ele aberto, fecha
+          if (orc_visual_id === o.id) fechar_visual_orc();
+          else abrir_visual_orc(o, armazenar.get('kw_vis_modo_v1') === 'planilha' ? 'planilha' : 'pdf');
+        }
         else if (acao === 'planilha') abrir_visual_orc(o, 'planilha');
         else if (acao === 'valores') vl_abrir(o);
       }
@@ -14170,6 +14215,11 @@
         if (orc_visual_id === o.id && vis_modo === modo) return fechar_visual_orc();
         vis_modo = modo;
         $('#orc_visual').dataset.modo = modo;
+        document.querySelectorAll('#orc_visual [data-vis-modo]').forEach(b => {
+          const at = b.dataset.visModo === modo;
+          b.classList.toggle('ativo', at);
+          b.setAttribute('aria-pressed', at);
+        });
         const bx = $('#btn_pdf_baixar'),
           t_bx = modo === 'planilha' ? 'Baixar a planilha (.xlsx)' : 'Baixar o PDF';
         bx.title = t_bx;
@@ -14252,7 +14302,7 @@
           const sp = document.createElement('span');
           sp.textContent = isolar ? 'Mostrar todos' : nome;
           b.append(sp);
-          if (ativo === 'visualizar' && orc_visual_id === o.id && vis_modo === 'pdf') sp.textContent = 'Fechar visualização';
+          if (ativo === 'visualizar' && orc_visual_id === o.id) sp.textContent = 'Fechar visualização';
           if (ativo === 'planilha' && orc_visual_id === o.id && vis_modo === 'planilha') sp.textContent = 'Fechar planilha';
           if (!b.disabled)
             b.addEventListener('click', () => {
@@ -14374,7 +14424,7 @@
         const cab = document.createElement('div');
         cab.className = 'orc_cab';
         const ativas = ORC_COLUNAS_ATIVAS();
-        box.style.setProperty('--orc_cols', ativas.map(c => c[2]).concat('194px').join(' '));
+        box.style.setProperty('--orc_cols', ativas.map(c => c[2]).concat('166px').join(' '));
         ativas.forEach(([t, col]) => {
           const sp = document.createElement('span');
           const txt = document.createElement('span');
@@ -14501,7 +14551,7 @@
           b.disabled = !acao_ok(ativo, o);
           const ligado =
             (ativo === 'isolar' && orc_isolado) ||
-            (ativo === 'visualizar' && orc_visual_id === o.id && vis_modo === 'pdf') ||
+            (ativo === 'visualizar' && orc_visual_id === o.id) ||
             (ativo === 'planilha' && orc_visual_id === o.id && vis_modo === 'planilha');
           b.title = !ativo
             ? rot + ' (em breve)'
@@ -22002,6 +22052,15 @@
           f.addEventListener('pointerup', soltar);
           f.addEventListener('pointercancel', soltar);
         });
+        document.querySelectorAll('#orc_visual [data-vis-modo]').forEach(b =>
+          b.addEventListener('click', () => {
+            const m = b.dataset.visModo;
+            if (m === vis_modo || !orc_visual_obj || !orc_visual_id) return;
+            abrir_imp_pdf(false);
+            armazenar.set('kw_vis_modo_v1', m);
+            abrir_visual_orc(orc_visual_obj, m);
+          })
+        );
         $('#btn_pdf_baixar').addEventListener('click', () => (vis_modo === 'planilha' ? baixar_plan_orc() : abrir_imp_pdf(undefined, 'baixar')));
         $('#btn_pdf_imprimir').addEventListener('click', () => abrir_imp_pdf(undefined, 'imprimir'));
         $('#btn_pdf_imp_cancelar').addEventListener('click', () => abrir_imp_pdf(false));
