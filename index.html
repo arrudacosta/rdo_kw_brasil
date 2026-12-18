@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.33.0</title>
+    <title>Gerência de campo | PHCode - 5.33.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5728,9 +5728,13 @@
       .dg_menu {
         z-index: 120;
       }
-      .dg_menu button.ativo {
+      .dg_menu button.ativo,
+      .orc_menu_ctx.dg_menu button.ativo:not(:disabled):hover {
         background: var(--cor);
         color: #fff;
+      }
+      .orc_menu_ctx.dg_menu button.ativo:not(:disabled):hover {
+        filter: brightness(1.12);
       }
       .orc_item .orc_st {
         cursor: pointer;
@@ -6018,6 +6022,29 @@
         font-weight: 700;
         font-size: 13.5px;
       }
+      /* valores preenchidos na edição do RDO em laranja */
+      html .ed_dados input,
+      html .ed_dados textarea,
+      html .ed_dados .orc_msel .msel_txt,
+      html .ed_dados .ed_chip,
+      html .ed_dados .ed_padrao {
+        color: var(--laranja_esc);
+      }
+      html .ed_dados input::placeholder,
+      html .ed_dados textarea::placeholder {
+        color: var(--sub);
+        opacity: 0.7;
+      }
+      /* ferramentas das fotos: só o texto laranja, sem borda */
+      html .ed_ferr .btn.orc_btn_cinza {
+        border-color: transparent;
+        background: none;
+        box-shadow: none;
+        padding: 0 8px;
+      }
+      html .ed_ferr .btn.orc_btn_cinza:not(:disabled):hover {
+        background: var(--cor_suave);
+      }
       .ed_rev_lin {
         display: flex;
         align-items: center;
@@ -6055,6 +6082,35 @@
       .ed_menu {
         max-height: 320px;
         overflow-y: auto;
+        overflow-x: hidden;
+        padding-top: 0;
+      }
+      .ed_menu > div {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .ed_menu button {
+        flex: none;
+        box-sizing: border-box;
+        max-width: 100%;
+      }
+      .ed_menu button span,
+      .ed_menu button small {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      html .ed_menu .ed_menu_busca {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        box-sizing: border-box;
+        box-shadow: 0 -5px 0 5px var(--card);
+        margin-bottom: 5px;
       }
       .ed_menu_largo {
         max-width: min(560px, calc(100vw - 16px));
@@ -6087,8 +6143,6 @@
         gap: 10px 12px;
       }
       .ed_menu_busca {
-        width: calc(100% - 12px);
-        margin: 6px;
         box-sizing: border-box;
         height: 32px;
         border: 1px solid var(--campo);
@@ -10799,7 +10853,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.33.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.33.2</div>
     </div>
 
     <nav class="nav" id="nav">
