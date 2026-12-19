@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.50.0</title>
+    <title>Gerência de campo | PHCode - 5.51.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6097,7 +6097,7 @@
       }
       .pm_fbm_topo {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) 170px 170px;
         gap: 12px;
         align-items: end;
         margin-bottom: 8px;
@@ -12349,7 +12349,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.50.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23615,7 +23615,7 @@
                 .slice()
                 .sort((a, b) => pm_nat(a.numero, b.numero))
                 .map(
-                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>Até ${esc_pdf(b.semana)}${b.fim ? ' · ' + esc_pdf(vl_br(vl_de_iso(b.fim), true)) : ''}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
+                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>${esc_pdf(pm_bm_periodo(b))}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
                 )
                 .join('')}</div>`
             : '<p class="ajuda pm_bm_vazio">Nenhum boletim fechado no sistema ainda. Os boletins feitos antes (fora do sistema) não aparecem aqui.</p>'
@@ -23688,6 +23688,11 @@
         const k = q ? pm_ct_norm(q.ct) : '';
         return k ? (PM_CTS.some(c => c.k === k) ? k : String(q.ct)) : '?';
       }
+      // dia do lançamento (lançamentos antigos, só por semana: o início da semana)
+      const pm_dia_lanc = x => String(x.dia || x.ini || '').slice(0, 10);
+      // texto do período do boletim: "Semana 51/2026 · 20/12/2026" (antigos) ou "01/12/2026 a 31/12/2026"
+      const pm_bm_periodo = b =>
+        /^semana/i.test(String(b.semana || '')) ? 'Até ' + b.semana + (b.fim ? ' · ' + vl_br(vl_de_iso(b.fim), true) : '') : 'De ' + String(b.semana || '').replace(' a ', ' a ');
       const pm_nat = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
       // Detalhamento de um boletim fechado: PDF na janela padrão (imprimir, baixar, zoom)
       async function pm_bm_pdf(num) {
@@ -23819,7 +23824,7 @@
         const cx = document.createElement('div');
         cx.className = 'op_caixa';
         cx.innerHTML =
-          `<div class="op_col op_col1">${campo('Boletim:', num)}${campo('Cobrança até:', bm.semana + (bm.fim ? ' · ' + vl_br(vl_de_iso(bm.fim), true) : ''))}${campo('Observação:', bm.obs || '-')}</div>` +
+          `<div class="op_col op_col1">${campo('Boletim:', num)}${campo(/^semana/i.test(bm.semana || '') ? 'Cobrança até:' : 'Período:', /^semana/i.test(bm.semana || '') ? bm.semana + (bm.fim ? ' · ' + vl_br(vl_de_iso(bm.fim), true) : '') : bm.semana)}${campo('Observação:', bm.obs || '-')}</div>` +
           `<div class="op_col op_col2">${campo('Fechado em:', bm.em || '-')}${campo('Orçamentos:', String(ks.length))}${campo('Total do BM:', '').replace('</div></div>', `<span class="op_rs"><span>R$ </span><span>${f2(tot.neste)}</span></span></div></div>`)}</div>`;
         corpo.append(cx);
         // resumo por contrato
@@ -23877,7 +23882,10 @@
         if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
         const L = pm_filtradas();
         const bases = new Set(L.map(o => o.base));
-        const F = { seg: vl_seg(new Date()), fora: new Set() };
+        // período por dia: de = dia do lançamento mais antigo ainda não cobrado; até = hoje
+        const pend = PM.lanc.filter(x => !x.bm && bases.has(base_orc(x.orc))).map(pm_dia_lanc).filter(Boolean).sort();
+        const F = { de: pend[0] || vl_iso(new Date()), ate: vl_iso(new Date()), fora: new Set() };
+        if (F.de > F.ate) F.ate = F.de;
         const cx = document.createElement('div');
         cx.className = 'overlay on_card_ed pm_fbm';
         cx.setAttribute('role', 'dialog');
@@ -23885,7 +23893,8 @@
         cx.innerHTML = `<div class="box"><h2>Fechar boletim de medição</h2>
           <div class="pm_fbm_topo">
             <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="" placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
-            <div class="on_campo"><span>Cobrar o que foi feito até a</span><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-f="-7" aria-label="Semana anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-f="0"><b id="pm_fbm_sn"></b><span id="pm_fbm_sd"></span></button><button type="button" class="btn orc_btn_cinza" data-f="7" aria-label="Próxima semana">›</button></span></div>
+            <label class="on_campo pm_fbm_dia"><span>Cobrar o que foi feito de</span><input type="date" id="pm_fbm_de" value="${F.de}" /></label>
+            <label class="on_campo pm_fbm_dia"><span>até</span><input type="date" id="pm_fbm_ate" value="${F.ate}" /></label>
           </div>
           <div class="pm_fbm_corpo"><div class="pm_fbm_esq">
           <div class="pm_fbm_todos"><button type="button" class="pm_fbm_txt" data-todos="1">Marcar todos</button><button type="button" class="pm_fbm_txt" data-todos="0">Desmarcar todos</button></div>
@@ -23895,15 +23904,14 @@
           <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">Fechar boletim</button></div></div>`;
         document.body.append(cx);
         const desenhar = () => {
-          const r = vl_rotulo(F.seg);
-          cx.querySelector('#pm_fbm_sn').textContent = r.curto;
-          cx.querySelector('#pm_fbm_sd').textContent = r.datas;
-          const ate = vl_iso(F.seg);
+          const de = F.de,
+            ate = F.ate;
           const por = {},
             por_ct = {};
           PM.lanc.forEach(x => {
             const k = base_orc(x.orc);
-            if (x.bm || x.ini > ate || !bases.has(k)) return;
+            const dia = pm_dia_lanc(x);
+            if (x.bm || !dia || dia < de || dia > ate || !bases.has(k)) return;
             const v = Number(x.valor) || 0;
             por[k] = (por[k] || 0) + v;
             const ct = pm_ct_de(x.qqp);
@@ -23915,7 +23923,7 @@
           const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
           cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
             ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" class="chk_redondo" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
-            : '<p class="ajuda">Nada a cobrar até essa semana nos orçamentos da tela.</p>';
+            : '<p class="ajuda">Nada a cobrar nesse período nos orçamentos da tela.</p>';
           const tot = ks.filter(k => !F.fora.has(k)).reduce((s, k) => s + por[k], 0);
           const n = ks.filter(k => !F.fora.has(k)).length;
           cx.querySelector('#pm_fbm_total').innerHTML = `${n} orçamento(s) · <b>${vl_rs(tot)}</b>`;
@@ -23970,23 +23978,17 @@
             else (F.lista_ks || []).forEach(k => F.fora.add(k));
             return desenhar();
           }
-          const b = ev.target.closest('[data-f]');
-          if (b) {
-            const d = +b.dataset.f;
-            F.seg = d ? new Date(F.seg.getFullYear(), F.seg.getMonth(), F.seg.getDate() + d) : vl_seg(new Date());
-            return desenhar();
-          }
           if (ev.target.closest('#pm_fbm_ok')) {
             const num = cx.querySelector('#pm_fbm_num').value.trim().toUpperCase();
             if (!num) return cx.querySelector('#pm_fbm_num').focus();
             if (PM.bms.some(x => x.numero.toUpperCase() === num)) return alert('Já existe o boletim ' + num + '.');
             const obs = cx.querySelector('#pm_fbm_obs').value.trim();
-            const r = vl_rotulo(F.seg);
+            const br = d => vl_br(vl_de_iso(d), true);
             cx.remove();
-            const P = prog_abrir('Fechando o ' + num, [['bm', `${F.ks.length} orçamento(s) · até a ${r.curto} · ${vl_rs(F.tot)}`]]);
+            const P = prog_abrir('Fechando o ' + num, [['bm', `${F.ks.length} orçamento(s) · de ${br(F.de)} a ${br(F.ate)} · ${vl_rs(F.tot)}`]]);
             P.rodar('bm');
             try {
-              const j = await on_post({ acao: 'fecharBoletim', numero: num, ate: vl_iso(F.seg), orcs: F.ks, obs });
+              const j = await on_post({ acao: 'fecharBoletim', numero: num, de: F.de, ate: F.ate, orcs: F.ks, obs });
               PM.lanc = lanc_exatos(j.lancamentos);
               PM.bms = j.boletins || [];
               PM.em = Date.now();
@@ -23999,6 +24001,16 @@
           }
         });
         cx.addEventListener('change', ev => {
+          if (ev.target.id === 'pm_fbm_de' || ev.target.id === 'pm_fbm_ate') {
+            const v = ev.target.value;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+            F[ev.target.id === 'pm_fbm_de' ? 'de' : 'ate'] = v;
+            // de depois do até: o outro acompanha
+            if (F.de > F.ate) ev.target.id === 'pm_fbm_de' ? (F.ate = F.de) : (F.de = F.ate);
+            cx.querySelector('#pm_fbm_de').value = F.de;
+            cx.querySelector('#pm_fbm_ate').value = F.ate;
+            return desenhar();
+          }
           const k = ev.target.dataset && ev.target.dataset.k;
           if (!k) return;
           ev.target.checked ? F.fora.delete(k) : F.fora.add(k);
