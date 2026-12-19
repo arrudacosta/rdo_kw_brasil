@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.48.0</title>
+    <title>Gerência de campo | PHCode - 5.49.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5773,9 +5773,18 @@
         margin-left: 6px;
       }
       .pm_graf_nav {
-        margin-left: auto;
-        display: inline-flex;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
         gap: 6px;
+        margin-bottom: 10px;
+      }
+      html .pm_graf_nav .btn.orc_btn_cinza {
+        width: 100%;
+      }
+      html .pm_graf_nav .btn.orc_btn_cinza[data-pm-w='-7'],
+      html .pm_graf_nav .btn.orc_btn_cinza[data-pm-w='7'] {
+        width: 34px;
+        padding: 0;
       }
       html .pm_graf_nav .btn.orc_btn_cinza,
       html .pm_bm .btn.orc_btn_cinza {
@@ -5812,7 +5821,7 @@
         align-items: stretch;
         cursor: pointer;
         border-radius: 8px;
-        padding: 4px 2px 0;
+        padding: 12px 2px 0;
         min-width: 0;
       }
       .pm_col:hover {
@@ -5921,12 +5930,30 @@
       .pm_bm_v {
         font-variant-numeric: tabular-nums;
       }
+      .pm_f_sem_cx {
+        display: flex;
+        align-items: flex-end;
+        grid-column: span 2;
+      }
+      .pm_f_sem span {
+        white-space: nowrap;
+      }
+      .pm_f_sem {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        cursor: pointer;
+        font-size: 13.5px;
+        color: var(--titulo);
+      }
       .pm_bm_info {
         width: 34px;
         height: 34px;
         border-radius: 50%;
         border: 0;
-        background: color-mix(in srgb, var(--borda) 60%, transparent);
+        background: none !important;
+        box-shadow: none !important;
         color: var(--sub, #5f666d);
         display: flex;
         align-items: center;
@@ -5936,7 +5963,6 @@
       }
       .pm_bm_info:hover {
         color: var(--pm_cob, var(--prim, #1f5c57));
-        background: color-mix(in srgb, var(--pm_cob, #1f5c57) 14%, transparent);
       }
       .pm_bm_info svg {
         width: 19px;
@@ -11555,6 +11581,7 @@
             <div class="orc_f_largo"><label class="q" for="pm_f_id">Orçamento</label><input type="search" id="pm_f_id" placeholder="Parte do ID ou da descrição" autocomplete="off" /></div>
             <div><label class="q" for="pm_f_status">Status</label><button type="button" class="orc_msel" id="pm_f_status" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="pm_f_area">Área</label><button type="button" class="orc_msel" id="pm_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+            <div class="pm_f_sem_cx"><label class="pm_f_sem"><input type="checkbox" class="chk_redondo" id="pm_f_sem" /><span>Apenas com lançamento na semana selecionada</span></label></div>
           </div>
           <div class="orc_filtros_rodape">
             <span class="ajuda" id="pm_info"></span>
@@ -12271,7 +12298,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.48.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.49.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -20064,7 +20091,7 @@
       /* Com uma janela (modal) aberta, a rolagem do mouse fora dela não mexe na página de trás;
        * dentro dela, só rola o que dá para rolar na própria janela. */
       (() => {
-        const aberto = () => [...document.querySelectorAll('.overlay')].filter(o => !o.classList.contains('oculto') && o.offsetParent !== null).pop();
+        const aberto = () => [...document.querySelectorAll('.overlay')].filter(o => !o.classList.contains('oculto') && o.getClientRects().length && getComputedStyle(o).display !== 'none' && getComputedStyle(o).visibility !== 'hidden').pop();
         const rola = (el, dy, raiz) => {
           for (let e = el; e && e !== raiz.parentElement; e = e.parentElement) {
             const s = getComputedStyle(e);
@@ -23265,7 +23292,7 @@
        * Orçado = valor da versão válida do orçamento; Executado = soma dos lançamentos (Quantidade × R$ unit.);
        * Cobrado = lançamentos marcados num boletim de medição; A cobrar = Executado − Cobrado; A executar = Orçado − Executado.
        * Fechar boletim marca tudo o que está a cobrar até a semana de corte (nos orçamentos escolhidos). */
-      const PM = { lanc: [], bms: [], em: 0, buscando: false, erro: '', status: null, area: null, id: '', ordem: { col: 'acobrar', dir: -1 }, sel: '', fim_graf: null };
+      const PM = { lanc: [], bms: [], em: 0, buscando: false, erro: '', status: null, area: null, id: '', ordem: { col: '', dir: 0 }, sel: '', fim_graf: null };
       const CHAVE_PM = 'kw_pm_filtros_v2'; // v2: status passa a vir com todos marcados
       const PM_STATUS_PADRAO = /andamento|aprovado|pendente iniciar/i; // contratados (não inclui Feito: esses foram medidos fora do sistema)
       try {
@@ -23338,7 +23365,7 @@
             (!busca || sem_acento(o.id + ' ' + o.descricao).includes(busca))
         );
       }
-      const pm_filtrado = () => !!(PM.status || PM.area || PM.id);
+      const pm_filtrado = () => !!(PM.status || PM.area || PM.id || PM.so_sem);
       async function pm_carregar(forcar) {
         if (!forcar && PM.em && Date.now() - PM.em < 120000) return pm_render();
         if (PM.buscando) return;
@@ -23443,8 +23470,7 @@
           .sort((a, b) => b[1] - a[1])
           .slice(0, 6);
         gr.innerHTML = `
-          <div class="pm_graf_topo"><h3>Executado por semana</h3><span class="pm_dica_g">Clique numa semana para escolher; dois cliques abrem a semana</span><span class="pm_leg"><i class="pm_b_cob"></i>Cobrado <i class="pm_b_acob"></i>A cobrar</span>
-            <span class="pm_graf_nav"><button type="button" class="btn orc_btn_cinza" data-pm-g="-28" title="Semanas anteriores">‹</button><button type="button" class="btn orc_btn_cinza" data-pm-g="0" title="Até a semana atual">Hoje</button><button type="button" class="btn orc_btn_cinza" data-pm-g="28" title="Semanas seguintes">›</button></span></div>
+          <div class="pm_graf_topo"><h3>Executado por semana</h3><span class="pm_dica_g">Clique numa semana para escolher; dois cliques abrem a semana</span><span class="pm_leg"><i class="pm_b_cob"></i>Cobrado <i class="pm_b_acob"></i>A cobrar</span></div>
           <div class="pm_graf_corpo">
             <div class="pm_barras">${S.map(x => {
               const r = vl_rotulo(x.seg);
@@ -23452,7 +23478,7 @@
                 hc = x.exec ? (x.cobrado / x.exec) * h : 0;
               return `<button type="button" class="pm_col${x.ini === PM.sel ? ' sel' : ''}${x.ini === vl_iso(hoje) ? ' hoje' : ''}" data-pm-s="${x.ini}" title="${r.curto} · ${r.datas}\nExecutado ${vl_rs(x.exec)}\nCobrado ${vl_rs(x.cobrado)}\nA cobrar ${vl_rs(x.exec - x.cobrado)}"><span class="pm_val">${x.exec ? vl_n(x.exec / 1000, x.exec < 10000 ? 1 : 0) + ' mil' : ''}</span><span class="pm_pilha" style="height:${h}%"><i class="pm_b_acob" style="height:${h ? ((h - hc) / h) * 100 : 0}%"></i><i class="pm_b_cob" style="height:${h ? (hc / h) * 100 : 0}%"></i></span><span class="pm_rot">${r.curto.replace('Semana ', 'S')}<small>${vl_br(x.seg)}</small></span></button>`;
             }).join('')}</div>
-            <div class="pm_det"><b>${rw.curto}</b><small>${rw.datas}</small>
+            <div class="pm_det"><span class="pm_graf_nav"><button type="button" class="btn orc_btn_cinza" data-pm-w="-7" title="Semana anterior" aria-label="Semana anterior">‹</button><button type="button" class="btn orc_btn_cinza" data-pm-w="0" title="Semana atual">Hoje</button><button type="button" class="btn orc_btn_cinza" data-pm-w="7" title="Semana seguinte" aria-label="Semana seguinte">›</button></span><b>${rw.curto}</b><small>${rw.datas}</small>
               <div class="pm_det_l"><span>Executado</span><b>${vl_rs(w.exec)}</b></div>
               <div class="pm_det_l"><span>Cobrado${w.bms.size ? ' (' + [...w.bms].join(', ') + ')' : ''}</span><b>${vl_rs(w.cobrado)}</b></div>
               <div class="pm_det_l pm_det_ac"><span>A cobrar</span><b>${vl_rs(w.exec - w.cobrado)}</b></div>
@@ -23480,14 +23506,20 @@
           e.textContent = t;
           return e;
         };
-        info.append(dest(L.length + ' orçamento(s)'), ' · orçado ', dest(vl_rs(orcado)), ' · executado ', dest(vl_rs(exec)), ' · a cobrar ', dest(vl_rs(acobrar), true), ' · atualizado em ' + new Date(PM.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        // filtro "Apenas com lançamento na semana selecionada": só a tabela
+        $('#pm_f_sem').checked = !!PM.so_sem;
+        const L_tab = PM.so_sem ? L.filter(o => Math.abs(w.orcs[o.base] || 0) > 0.005) : L;
+        const t_o = PM.so_sem ? L_tab.reduce((s, o) => s + o.orcado, 0) : orcado,
+          t_e = PM.so_sem ? L_tab.reduce((s, o) => s + o.exec, 0) : exec,
+          t_a = PM.so_sem ? L_tab.reduce((s, o) => s + o.acobrar, 0) : acobrar;
+        info.append(dest(L_tab.length + ' orçamento(s)' + (PM.so_sem ? ' com lançamento na ' + rw.curto : '')), ' · orçado ', dest(vl_rs(t_o)), ' · executado ', dest(vl_rs(t_e)), ' · a cobrar ', dest(vl_rs(t_a), true), ' · atualizado em ' + new Date(PM.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
         pg_tabela(box, {
           chave: CHAVE_PM_COLS,
           todas: PM_COLS(),
           padrao: PM_PADRAO,
           ordem: PM.ordem,
-          linhas: L,
-          vazio: 'Nenhum orçamento nesses filtros.',
+          linhas: L_tab,
+          vazio: PM.so_sem ? 'Nenhum orçamento com lançamento na semana selecionada.' : 'Nenhum orçamento nesses filtros.',
           classe: o => classe_status(o.status),
           celula: (o, c) => {
             const el = (cls, t) => {
@@ -23667,7 +23699,7 @@
         cx.className = 'op_caixa';
         cx.innerHTML =
           `<div class="op_col op_col1">${campo('Boletim:', num)}${campo('Cobrança até:', bm.semana + (bm.fim ? ' · ' + vl_br(vl_de_iso(bm.fim), true) : ''))}${campo('Observação:', bm.obs || '-')}</div>` +
-          `<div class="op_col op_col2">${campo('Fechado em:', bm.em || '-')}${campo('Orçamentos:', String(ks.length))}${campo('Total do BM:', 'R$ ' + f2(tot.neste))}</div>`;
+          `<div class="op_col op_col2">${campo('Fechado em:', bm.em || '-')}${campo('Orçamentos:', String(ks.length))}${campo('Total do BM:', '').replace('</div></div>', `<span class="op_rs"><span>R$ </span><span>${f2(tot.neste)}</span></span></div></div>`)}</div>`;
         corpo.append(cx);
         // resumo por contrato
         const outros = Object.keys(por_ct).filter(ct => !PM_CTS.some(x => x.k === ct));
@@ -23696,6 +23728,16 @@
             cel(pct(tot.orcado ? (tot.acum / tot.orcado) * 100 : 0)) +
             cel(pct(tot.orcado ? Math.max(0, 100 - (tot.acum / tot.orcado) * 100) : 0))
         );
+        // rodapé em todas as folhas (mesmo do PDF do orçamento)
+        const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
+        folhas.forEach((f, i) =>
+          f.insertAdjacentHTML(
+            'beforeend',
+            `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(`KW Brasil · Boletim de medição ${num}`, OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+          )
+        );
         const pags = [];
         for (const f of folhas) pags.push(await folha_em_imagem(f, 2.5));
         med.innerHTML = '';
@@ -23706,6 +23748,7 @@
           titulo: 'Boletim de medição ' + num,
           status: { txt: 'Fechado', cls: 'st_ok' },
           nome: `Boletim de medicao ${num}.pdf`,
+          com_valores: true,
           carregar: async () => ({ folhas: await pm_bm_pdf(num) })
         });
       }
@@ -23985,7 +24028,12 @@
           PM.area = null;
           PM.id = '';
           $('#pm_f_id').value = '';
+          PM.so_sem = false;
           pm_salvar_filtros();
+          pm_render();
+        });
+        $('#pm_f_sem').addEventListener('change', e => {
+          PM.so_sem = e.target.checked;
           pm_render();
         });
         $('#pm_f_id').addEventListener('input', e => {
@@ -24009,6 +24057,21 @@
           if (ab) return sw_abrir(ab.dataset.pmAbrirSem);
           const s = ev.target.closest('[data-pm-s]');
           if (s) return (PM.sel = s.dataset.pmS), pm_render();
+          const pw = ev.target.closest('[data-pm-w]');
+          if (pw) {
+            // seleciona a semana anterior / seguinte (como clicar na barra); o gráfico anda junto quando ela sai da tela
+            const d = +pw.dataset.pmW;
+            const atual = vl_seg(new Date());
+            const sel = d && PM.sel ? vl_de_iso(PM.sel) : atual;
+            const nova = d ? new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + d) : atual;
+            const fim = PM.fim_graf || atual;
+            const ini = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() - 77);
+            if (!d) PM.fim_graf = null;
+            else if (nova > fim) PM.fim_graf = nova;
+            else if (nova < ini) PM.fim_graf = new Date(nova.getFullYear(), nova.getMonth(), nova.getDate() + 77);
+            PM.sel = vl_iso(nova);
+            return pm_render();
+          }
           const g = ev.target.closest('[data-pm-g]');
           if (g) {
             const d = +g.dataset.pmG;
