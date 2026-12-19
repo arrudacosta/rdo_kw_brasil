@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.42.0</title>
+    <title>Gerência de campo | PHCode - 5.42.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11110,17 +11110,20 @@
               <div class="limite" data-limite="outras"></div>
               <div class="fotos_grid" data-grid="outras"></div>
             </div>
+          </section>
 
+          <!-- PASSO 6: FOTOS DE DOCUMENTAÇÃO -->
+          <section class="passo oculto" data-passo="5">
             <div class="secao_head">📄 Fotos de documentação</div>
 
             <div class="card" data-q="fotos_os">
-              <span class="q">Fotos da ordem de serviço <span class="req">*</span></span>
-              <p class="ajuda">Carregue as fotos da ordem de serviço (até 5).</p>
+              <span class="q">Carregue a folha de espelho (capa da ordem de serviço) <span class="req">*</span></span>
+              <p class="ajuda">Até 5 fotos.</p>
               <button type="button" class="btn_up" data-fotos="os">⬆ Adicionar fotos</button>
               <input type="file" accept="image/*" multiple class="oculto" data-input="os" />
               <div class="limite" data-limite="os"></div>
               <div class="fotos_grid" data-grid="os"></div>
-              <div class="erro_msg">Adicione pelo menos uma foto da ordem de serviço.</div>
+              <div class="erro_msg">Adicione pelo menos uma foto da folha de espelho da ordem de serviço.</div>
             </div>
 
             <div class="card" data-q="fotos_fae">
@@ -11133,8 +11136,8 @@
             </div>
           </section>
 
-          <!-- PASSO 6: REVISÃO -->
-          <section class="passo oculto" data-passo="5">
+          <!-- PASSO 7: REVISÃO -->
+          <section class="passo oculto" data-passo="6">
             <div class="secao_head">✅ Revisão<small>Confira os dados antes de enviar.</small></div>
             <div class="card resumo" id="resumo"></div>
           </section>
@@ -11979,7 +11982,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12121,7 +12124,7 @@
       const FOTO_QUALIDADE = 0.72; // JPEG
       /* ================================================= */
 
-      const PASSOS = ['Identificação', 'Horários', 'Interferências', 'Produção do dia', 'Fotos', 'Revisão'];
+      const PASSOS = ['Identificação', 'Horários', 'Interferências', 'Produção do dia', 'Fotos', 'Fotos de documentação', 'Revisão'];
       const CHAVE_RASCUNHO = 'kw_rdo_rascunho_v1';
       const CHAVE_ULT_SUP = 'kw_rdo_ultimo_supervisor';
       const fotos = { atividade: [], outras: [], interferencia: [], os: [], fae: [] };
@@ -12963,7 +12966,13 @@
             return false;
           }
           if (!sem_liberacao()) r.push(marcar('fotos_atividade', fotos.atividade.length > 0));
-          r.push(marcar('fotos_os', fotos.os.length > 0)); // a foto da ordem de serviço é obrigatória; a da FAE não
+        }
+        if (p === 5) {
+          if (processando.os || processando.fae) {
+            alert('Aguarde as fotos terminarem de processar.');
+            return false;
+          }
+          r.push(marcar('fotos_os', fotos.os.length > 0)); // a folha de espelho da OS é obrigatória; a FAE não
         }
         const ok = r.every(Boolean);
         if (!ok) {
