@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.42.2</title>
+    <title>Gerência de campo | PHCode - 5.43.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5194,6 +5194,7 @@
         display: block;
         background: #e3e5e8;
       }
+      #lc_sem > *,
       #vl_sem > * {
         pointer-events: none;
       }
@@ -11326,7 +11327,7 @@
           </button>
           <button type="button" class="menu_item" data-ir="orcLanc">
             <span class="ic_m"><svg class="ic_traco" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5zM3.5 9h17M8 2.5v4M16 2.5v4M7.5 13h3M13.5 13h3M7.5 16.5h3M13.5 16.5h3"></path></svg></span>
-            <span><strong>Lançamentos por semana</strong><small>Quantidades lançadas nos orçamentos em cada semana</small></span>
+            <span><strong>Lançamentos executados</strong><small>Quantidades lançadas nos orçamentos em cada dia</small></span>
             <span class="seta">›</span>
           </button>
           <button type="button" class="menu_item" data-ir="orcQqp">
@@ -11645,11 +11646,11 @@
         <div class="card orc_filtros">
           <div class="orc_filtros_grade">
             <div class="orc_f_largo">
-              <label class="q">Semana (segunda a domingo)</label>
+              <label class="q">Dia do lançamento</label>
               <span class="lc_semana">
-                <button type="button" class="btn orc_btn_cinza" id="lc_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
-                <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="lc_sem" title="Voltar para a semana atual"><b id="lc_sem_n"></b><span id="lc_sem_d"></span></button>
-                <button type="button" class="btn orc_btn_cinza" id="lc_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
+                <button type="button" class="btn orc_btn_cinza" id="lc_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
+                <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="lc_sem" data-datas="multi" title="Escolher os dias (pode marcar vários)"><b id="lc_sem_n"></b><span id="lc_sem_d"></span></button>
+                <button type="button" class="btn orc_btn_cinza" id="lc_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
               </span>
             </div>
             <div><label class="q" for="lc_f_orc">Orçamento</label><button type="button" class="orc_msel" id="lc_f_orc" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
@@ -11982,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21816,7 +21817,7 @@
           if (e.key === 'Escape' && $('#vl_janela') && !$('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) vl_fechar();
         });
       }
-      async function vl_abrir(o, semana, rdo) {
+      async function vl_abrir(o, semana, rdo, exato) {
         if (!o) return;
         vl_montar();
         fechar_menu_orc();
@@ -21829,7 +21830,7 @@
         // lançamento diário: abre no dia de hoje (no RDO, na data da atividade)
         const hoje0 = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
         const pedido = semana ? vl_de_iso(semana) : null;
-        VL.dia = rdo && pedido ? pedido : pedido && vl_iso(vl_seg(pedido)) !== vl_iso(vl_seg(hoje0)) ? pedido : hoje0;
+        VL.dia = (rdo || exato) && pedido ? pedido : pedido && vl_iso(vl_seg(pedido)) !== vl_iso(vl_seg(hoje0)) ? pedido : hoje0;
         VL.seg = vl_seg(VL.dia);
         VL.edit = {};
         VL.reat = {};
@@ -22194,7 +22195,7 @@
         document.body.style.overflow = '';
         const m = $('#vl_menu');
         if (m) m.remove();
-        if (tela_atual === 'orcLanc') lc_carregar(false);
+        if (tela_atual === 'orcLanc') (lc_mem = {}), lc_carregar(false);
         if (tela_atual === 'planMed') pm_carregar(false);
       }
       // conta de uma linha (antes, esta semana, acumulado, saldo, %, R$)
@@ -22502,11 +22503,15 @@
         }
       }
 
-      /* ===== Tela "Lançamentos por semana": tudo o que foi lançado numa semana, em todos os orçamentos ===== */
-      const LC = { seg: vl_seg(new Date()), orc: null, area: null, qqp: '', ordem: { col: '', dir: 0 }, buscando: false, erro: '' };
+      /* ===== Tela "Lançamentos executados": tudo o que foi lançado nos dias escolhidos, em todos os orçamentos =====
+       * Os dias vêm do calendário (vários) ou das setas (um dia). Busca as semanas desses dias e filtra pelo dia do lançamento;
+       * lançamentos antigos (por semana, sem dia) entram quando algum dia escolhido cai na semana deles. */
+      const lc_hoje = () => vl_iso(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
+      const LC = { dias: new Set([lc_hoje()]), orc: null, area: null, qqp: '', ordem: { col: '', dir: 0 }, buscando: false, erro: '' };
       let lc_mem = {}; // semana → { lista, em }
-      const CHAVE_LC_COLS = 'kw_lc_cols_v2';
+      const CHAVE_LC_COLS = 'kw_lc_cols_v3';
       const LC_COLS = () => [
+        ['Data', 'dia', '104px', 'c'],
         ['Orçamento', 'orc', 'minmax(130px,1fr)', ''],
         ['Revisão', 'rev', '80px', 'c'],
         ['Descrição do orçamento', 'orc_desc', 'minmax(160px,1.6fr)', ''],
@@ -22521,20 +22526,34 @@
         ['Valor', 'valor', '120px', 'd'],
         ['Lançado em', 'em', '130px', 'c']
       ];
-      const LC_PADRAO = ['orc', 'orc_desc', 'area', 'qqp', 'desc', 'item', 'unid', 'qtd', 'preco', 'valor'];
+      const LC_PADRAO = ['dia', 'orc', 'orc_desc', 'area', 'qqp', 'desc', 'item', 'unid', 'qtd', 'preco', 'valor'];
       const lc_orc_de = id => ((orc_guardados() || {}).lista || []).filter(o => base_orc(o.id) === base_orc(id)).sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0] || null;
+      // dia do lançamento; os antigos (por semana, sem dia) usam o dia em que foram lançados ("Lançado em")
+      const lc_dia_de = x => {
+        if (x.dia) return x.dia;
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(x.em || ''));
+        return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+      };
+      const lc_semanas = () => [...new Set([...LC.dias].map(d => vl_iso(vl_seg(vl_de_iso(d)))))].sort();
       function lc_lista() {
-        const g = lc_mem[vl_iso(LC.seg)];
-        return ((g && g.lista) || []).map(x => {
-          const o = lc_orc_de(x.orc);
-          return Object.assign({}, x, { orc_desc: o ? o.descricao : '', area: o ? o.setor : '', _o: o });
+        const out = [];
+        lc_semanas().forEach(k => {
+          const g = lc_mem[k];
+          ((g && g.lista) || []).forEach(x => {
+            const dia = lc_dia_de(x);
+            if (dia ? !LC.dias.has(dia) : x.ini !== k) return;
+            const o = lc_orc_de(x.orc);
+            out.push(Object.assign({}, x, { _dia: dia, orc_desc: o ? o.descricao : '', area: o ? o.setor : '', _o: o }));
+          });
         });
+        return out;
       }
       const lc_ops = k => [...new Set(lc_lista().map(x => String(x[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
       const lc_filtrado = () => !!(LC.orc || LC.area || LC.qqp);
+      const lc_tem_tudo = () => lc_semanas().every(k => lc_mem[k]);
       async function lc_carregar(forcar) {
-        const k = vl_iso(LC.seg);
-        if (!forcar && lc_mem[k] && Date.now() - lc_mem[k].em < 120000) return lc_render();
+        const faltam = lc_semanas().filter(k => forcar || !lc_mem[k] || Date.now() - lc_mem[k].em > 120000);
+        if (!faltam.length) return lc_render();
         if (LC.buscando) return;
         LC.buscando = true;
         LC.erro = '';
@@ -22544,31 +22563,45 @@
         lc_render();
         try {
           if (!orc_guardados()) buscar_orcamentos(true);
-          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosSemana&chave=' + encodeURIComponent(CHAVE) + '&semana=' + k + '&_=' + Date.now();
-          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
-          if (!d.ok) throw new Error(d.erro || 'erro');
-          lc_mem[k] = { lista: d.lancamentos || [], em: Date.now() };
+          await Promise.all(
+            faltam.map(async k => {
+              const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosSemana&chave=' + encodeURIComponent(CHAVE) + '&semana=' + k + '&_=' + Date.now();
+              const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+              if (!d.ok) throw new Error(d.erro || 'erro');
+              lc_mem[k] = { lista: d.lancamentos || [], em: Date.now() };
+            })
+          );
         } catch (e) {
           LC.erro = navigator.onLine ? 'Não foi possível buscar os lançamentos agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver os lançamentos.';
         } finally {
           LC.buscando = false;
           b.disabled = false;
           b.textContent = 'Atualizar';
-          if (k === vl_iso(LC.seg)) lc_render();
+          if (lc_tem_tudo() || LC.erro) lc_render();
           else lc_carregar(false);
         }
       }
-      function lc_semana(dias) {
-        LC.seg = dias ? new Date(LC.seg.getFullYear(), LC.seg.getMonth(), LC.seg.getDate() + dias) : vl_seg(new Date());
+      // setas: um dia antes ou depois (a partir do último dia escolhido)
+      function lc_dia(passo) {
+        const ult = [...LC.dias].sort().slice(-1)[0] || lc_hoje();
+        const d = vl_de_iso(ult);
+        LC.dias = new Set([vl_iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + passo))]);
         LC.orc = null;
         lc_carregar(false);
       }
+      function lc_rotulo() {
+        const L = [...LC.dias].sort();
+        if (L.length === 1) return vl_rotulo_dia(vl_de_iso(L[0]));
+        const br = d => vl_br(vl_de_iso(d), true);
+        return { curto: L.length + ' dias', datas: br(L[0]) + ' a ' + br(L[L.length - 1]) };
+      }
       function lc_render() {
         if (!$('#lc_tabela')) return;
-        const r = vl_rotulo(LC.seg);
+        const r = lc_rotulo();
         $('#lc_sem_n').textContent = r.curto;
         $('#lc_sem_d').textContent = r.datas;
-        $('#lc_sem').classList.toggle('vl_sem_atual', vl_iso(LC.seg) === vl_iso(vl_seg(new Date())));
+        $('#lc_sem').classList.toggle('vl_sem_atual', LC.dias.size === 1 && LC.dias.has(lc_hoje()));
+        $('#lc_sem').title = [...LC.dias].sort().map(d => vl_br(vl_de_iso(d), true)).join(', ') + ' · clique para escolher os dias (pode marcar vários)';
         pg_pintar_msel($('#lc_f_orc'), LC.orc, lc_ops('orc'), '(todos)');
         pg_pintar_msel($('#lc_f_area'), LC.area, lc_ops('area'), '(todas)');
         $('#lc_f_qqp').classList.toggle('filtro_ativo', !!LC.qqp);
@@ -22584,8 +22617,8 @@
         info.textContent = '';
         const box = $('#lc_tabela');
         if (LC.erro) return (box.innerHTML = `<div class="card vazio">${esc_pdf(LC.erro)}</div>`);
-        const g = lc_mem[vl_iso(LC.seg)];
-        if (!g) {
+        const g = lc_semanas().map(k => lc_mem[k]).filter(Boolean).sort((a, b) => a.em - b.em)[0];
+        if (!lc_tem_tudo()) {
           info.textContent = LC.buscando ? 'Buscando os lançamentos…' : '';
           return (box.innerHTML = `<div class="card vazio">${LC.buscando ? 'Buscando os lançamentos…' : 'Toque em Atualizar com internet.'}</div>`);
         }
@@ -22604,7 +22637,7 @@
           padrao: LC_PADRAO,
           ordem: LC.ordem,
           linhas: L,
-          vazio: lc_lista().length ? 'Nenhum lançamento nesses filtros.' : `Nenhum lançamento na ${r.curto} (${r.datas}).`,
+          vazio: lc_lista().length ? 'Nenhum lançamento nesses filtros.' : LC.dias.size === 1 ? `Nenhum lançamento em ${r.datas}.` : `Nenhum lançamento nesses ${LC.dias.size} dias.`,
           classe: x => (x._o ? classe_status(x._o.status) : ''),
           celula: (x, c) => {
             const el = (cls, t) => {
@@ -22615,19 +22648,20 @@
               return e;
             };
             if (c === 'orc') return el('orc_id', x.orc);
+            if (c === 'dia') return el('', x._dia ? vl_br(vl_de_iso(x._dia), true) : vl_rotulo(vl_de_iso(x.ini)).curto);
             if (c === 'qtd') return el('pg_num', vl_q(x.qtd));
             if (c === 'preco') return el('pg_num', vl_rs(x.preco));
             if (c === 'valor') return el('orc_valor', vl_rs(x.valor));
             if (c === 'orc_desc') return el('orc_desc', x.orc_desc || '—');
             return x[c];
           },
-          valor: (x, c) => (c === 'qtd' || c === 'preco' || c === 'valor' ? Number(x[c]) || 0 : c === 'qqp' ? Number(vl_cod(x.qqp)) || 0 : String(x[c] || '')),
+          valor: (x, c) => (c === 'qtd' || c === 'preco' || c === 'valor' ? Number(x[c]) || 0 : c === 'qqp' ? Number(vl_cod(x.qqp)) || 0 : c === 'dia' ? x._dia || x.ini : String(x[c] || '')),
           acoes: [
             {
               rot: 'Lançamento de valores',
               d: ORC_ACOES.find(a => a[0] === 'Lançamento de valores')[2],
               ok: x => !!x._o,
-              fazer: x => vl_abrir(x._o, vl_iso(LC.seg))
+              fazer: x => vl_abrir(x._o, x._dia || [...LC.dias].sort().slice(-1)[0], null, true)
             }
           ],
           redesenhar: lc_render
@@ -22636,9 +22670,22 @@
       (() => {
         const t = $('#tela_orc_lanc');
         if (!t) return;
-        $('#lc_ant').addEventListener('click', () => lc_semana(-7));
-        $('#lc_prox').addEventListener('click', () => lc_semana(7));
-        $('#lc_sem').addEventListener('click', () => lc_semana(0));
+        $('#lc_ant').addEventListener('click', () => lc_dia(-1));
+        $('#lc_prox').addEventListener('click', () => lc_dia(1));
+        // calendário do sistema com vários dias: filtra a cada clique e fecha clicando fora
+        const bs = $('#lc_sem');
+        bs.addEventListener('click', () => {
+          bs.dataset.sel = [...LC.dias].sort().join(',');
+          dp_abrir(bs);
+        });
+        bs.addEventListener('change', () => {
+          const l = String(bs.dataset.sel || '')
+            .split(',')
+            .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
+          LC.dias = new Set(l.length ? l : [lc_hoje()]);
+          LC.orc = null;
+          lc_carregar(false);
+        });
         $('#btn_lc_atualizar').addEventListener('click', () => lc_carregar(true));
         $('#btn_lc_limpar').addEventListener('click', () => {
           LC.orc = null;
@@ -23525,7 +23572,7 @@
         orcFeitos: 'Orçamentos feitos',
         orcPendentes: 'Orçamentos pendentes',
         orcQqp: 'Calculadora de QQP',
-        orcLanc: 'Lançamentos por semana',
+        orcLanc: 'Lançamentos executados',
         matLista: 'Materiais',
         lote: 'Visualizar RDOs'
       };
