@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.39.0</title>
+    <title>Gerência de campo | PHCode - 5.41.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5079,6 +5079,36 @@
       .vl_rdo_t {
         padding: 6px 0;
       }
+      .vl_rdo_eq {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--borda);
+      }
+      .vl_rdo_eq .vl_rdo_l {
+        border-bottom: 0;
+      }
+      .vl_rdo_eq_t {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #5f666d;
+        margin-bottom: 4px;
+      }
+      .vl_rdo_pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .vl_rdo_pill {
+        background: #e6e8eb;
+        color: #34393d;
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
       .vl_rdo_t > span {
         display: block;
         margin-bottom: 3px;
@@ -5163,6 +5193,9 @@
         border-radius: 6px;
         display: block;
         background: #e3e5e8;
+      }
+      #vl_sem > * {
+        pointer-events: none;
       }
       html .orc_visual_topo .btn.vl_sem_btn {
         display: inline-flex;
@@ -7408,9 +7441,24 @@
         background: #e7f3e7;
         color: #2e6b2e;
       }
+      html .ed_rodape [data-ed='recusar'] {
+        background: #fcf1f0;
+        color: #b3261e;
+      }
+      html .ed_rodape [data-ed='recusar']:not(:disabled):hover {
+        background: #f9e3e1;
+      }
       html .ed_rodape .btn.ed_rec_on {
-        background: #fdeceb;
+        background: #f8dcd9;
         color: #a3231b;
+      }
+      html .ed_rodape .btn small {
+        font-size: 11.5px;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+      html .ed_rodape .btn.ed_btn_prod_ok {
+        background: #fdf3e7;
       }
       html .ed_rodape .btn.ed_btn_orc_ok {
         background: #fdf3e7;
@@ -11910,7 +11958,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.39.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.41.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21592,6 +21640,7 @@
       // quantidade desta semana de uma linha: o que foi digitado agora, ou o que já está no banco de dados
       function vl_qtd_semana(ch) {
         if (VL.edit[ch] !== undefined) return vl_valor(VL.edit[ch]);
+        if (VL.dia) return VL.lanc.filter(x => vl_chave_de(x) === ch && x.dia === vl_dia_iso()).reduce((s, x) => s + x.qtd, 0);
         return VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini === vl_ini()).reduce((s, x) => s + x.qtd, 0);
       }
       function vl_formula_semana(ch) {
@@ -21634,9 +21683,9 @@
           <div class="orc_visual_topo">
             <span class="orc_visual_nome"><span class="pv_titulo" id="vl_titulo">Lançamento de valores</span><span class="orc_st oculto" id="vl_status"></span></span>
             <span class="pdf_ferr">
-              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Semana anterior" aria-label="Semana anterior">‹</button>
-              <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Voltar para a semana atual"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
-              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próxima semana" aria-label="Próxima semana">›</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
+              <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Escolher o dia do lançamento"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
               <button type="button" class="btn orc_btn_cinza" id="vl_atualizar">Atualizar</button>
               <button type="button" class="btn orc_btn_cinza vl_salvar" id="vl_salvar">Salvar</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
@@ -21648,9 +21697,20 @@
           <div class="vlr_rod oculto" id="vl_rdo_rod"></div>`;
         document.body.append(fundo, j);
         $('#vl_fechar').addEventListener('click', () => vl_fechar());
-        $('#vl_ant').addEventListener('click', () => vl_ir_semana(-7));
-        $('#vl_prox').addEventListener('click', () => vl_ir_semana(7));
-        $('#vl_sem').addEventListener('click', () => vl_ir_semana(0));
+        $('#vl_ant').addEventListener('click', () => vl_ir_dia(-1));
+        $('#vl_prox').addEventListener('click', () => vl_ir_dia(1));
+        // o dia abre o calendário do sistema (uma data só)
+        const bsem = $('#vl_sem');
+        bsem.addEventListener('click', () => {
+          bsem.value = vl_iso(VL.dia);
+          dp_abrir(bsem);
+        });
+        bsem.addEventListener('change', () => {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(bsem.value) || /^(\d{4})-(\d{2})-(\d{2})$/.exec(bsem.value);
+          if (!m) return;
+          const d = m[1].length === 4 ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(+m[3], +m[2] - 1, +m[1]);
+          vl_ir_dia(0, d);
+        });
         $('#vl_atualizar').addEventListener('click', () => vl_carregar(true));
         $('#vl_salvar').addEventListener('click', vl_salvar);
         const corpo = $('#vl_corpo');
@@ -21658,7 +21718,7 @@
         corpo.addEventListener('focusin', e => {
           const inp = e.target.closest('.vl_inp');
           if (!inp) return;
-          inp.value = VL.rdo ? VL.rdo.q[inp.dataset.ch] || '' : vl_formula_semana(inp.dataset.ch);
+          inp.value = VL.rdo ? (VL.rdo.q[inp.dataset.ch] !== undefined ? VL.rdo.q[inp.dataset.ch] : vl_salvo_semana(inp.dataset.ch) ? vl_num_txt(vl_salvo_semana(inp.dataset.ch)) : '') : vl_formula_semana(inp.dataset.ch);
           inp.select();
         });
         corpo.addEventListener('input', e => {
@@ -21709,7 +21769,11 @@
         VL.o = o;
         VL.base = base_orc(o.id);
         VL.ver = vl_versao_valida(o);
-        VL.seg = vl_seg(semana ? vl_de_iso(semana) || new Date() : new Date());
+        // lançamento diário: abre no dia de hoje (no RDO, na data da atividade)
+        const hoje0 = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        const pedido = semana ? vl_de_iso(semana) : null;
+        VL.dia = rdo && pedido ? pedido : pedido && vl_iso(vl_seg(pedido)) !== vl_iso(vl_seg(hoje0)) ? pedido : hoje0;
+        VL.seg = vl_seg(VL.dia);
         VL.edit = {};
         VL.reat = {};
         VL.sujo = false;
@@ -21729,20 +21793,41 @@
        * Os lançamentos são guardados por semana; aqui o usuário digita só o que a equipe fez naquele dia (data da atividade)
        * e o valor é somado ao que já estava lançado na semana da data da atividade. Os dados do RDO ficam à esquerda. */
       const vl_num_txt = n => String(Math.round(n * 1e6) / 1e6).replace('.', ',');
+      const vl_dia_iso = () => vl_iso(VL.dia);
+      // o que já está lançado no dia escolhido (lançamentos antigos, por semana, não têm dia)
       function vl_salvo_semana(ch) {
-        return VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini === vl_ini()).reduce((s, x) => s + x.qtd, 0);
+        return VL.lanc.filter(x => vl_chave_de(x) === ch && x.dia === vl_dia_iso()).reduce((s, x) => s + x.qtd, 0);
       }
+      const VL_DIAS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      function vl_rotulo_dia(d) {
+        const h = new Date();
+        const hj = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+        const dif = Math.round((d - hj) / 86400000);
+        return { curto: dif === 0 ? 'Hoje' : dif === -1 ? 'Ontem' : dif === 1 ? 'Amanhã' : VL_DIAS[d.getDay()], datas: vl_br(d, true) };
+      }
+      async function vl_ir_dia(passo, alvo) {
+        const nova = alvo || new Date(VL.dia.getFullYear(), VL.dia.getMonth(), VL.dia.getDate() + passo);
+        if (vl_iso(nova) === vl_dia_iso()) return;
+        if (Object.keys(VL.edit).length && !(await modal_confirmar({ titulo: 'Descartar o que não foi salvo?', texto: 'Os valores digitados neste dia ainda não foram salvos e serão perdidos.', sim: 'Descartar', nao: 'Voltar' }))) return;
+        VL.edit = {};
+        if (VL.rdo) VL.rdo.q = {};
+        VL.sujo = Object.keys(VL.reat).length > 0;
+        VL.dia = nova;
+        VL.seg = vl_seg(nova);
+        vl_render();
+      }
+      // o campo Atual é o total do dia: vem com o que já foi lançado nele e o que for digitado substitui
       function vl_rdo_digitar(ch, txt) {
+        VL.rdo.q[ch] = txt;
         if (!String(txt || '').trim()) {
-          delete VL.rdo.q[ch];
-          delete VL.edit[ch];
+          if (vl_salvo_semana(ch)) VL.edit[ch] = '0';
+          else delete VL.edit[ch], delete VL.rdo.q[ch];
           return;
         }
-        VL.rdo.q[ch] = txt;
         const v = vl_valor(txt);
-        VL.edit[ch] = isNaN(v) ? txt : vl_num_txt(vl_salvo_semana(ch) + v);
+        VL.edit[ch] = isNaN(v) ? txt : vl_num_txt(v);
       }
-      const vl_rdo_dia = ch => (VL.rdo && VL.rdo.q[ch] !== undefined ? vl_valor(VL.rdo.q[ch]) : 0);
+      const vl_rdo_dia = ch => (VL.rdo && VL.rdo.q[ch] !== undefined ? vl_valor(VL.rdo.q[ch]) : vl_salvo_semana(ch));
       function vl_rdo_fx(ch, c) {
         if (!VL.rdo) return '';
         const salvo = vl_salvo_semana(ch);
@@ -21759,8 +21844,7 @@
         j.classList.toggle('vl_sem_painel', !!R0 && !R);
         p.classList.toggle('oculto', !R);
         $('#vl_rdo_rod').classList.toggle('oculto', !R0);
-        ['#vl_ant', '#vl_prox', '#vl_sem'].forEach(s => ($(s).disabled = !!R));
-        $('#vl_sem').title = R ? 'Semana da data da atividade do RDO' : 'Voltar para a semana atual';
+        ['#vl_ant', '#vl_prox', '#vl_sem'].forEach(s => ($(s).disabled = false));
         if (!R) return (p.innerHTML = '');
         const lin = (R.linhas || [])
           .filter(([, v]) => String(v || '').trim() && String(v).trim() !== '-')
@@ -21773,9 +21857,16 @@
         const fotos = (R.fotos || [])
           .map((f, i) => `<button type="button" class="vl_rdo_foto" data-foto="${i}" aria-label="Ver foto ${i + 1}"><img alt="" loading="lazy" src="https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w300" /></button>`)
           .join('');
+        const eq = R.equipe || [];
+        const n_eq = eq.reduce((s, g) => s + g.nomes.length, 0);
+        const equipe = eq.length
+          ? `<div class="vl_rdo_eq"><div class="vl_rdo_l"><span>Pessoas na equipe</span><b>${n_eq}</b></div>${eq
+              .map(g => `<div class="vl_rdo_eq_g"><span class="vl_rdo_eq_t">${esc_pdf(g.classe)} · ${g.nomes.length}</span><div class="vl_rdo_pills">${g.nomes.map(n => `<span class="vl_rdo_pill">${esc_pdf(n)}</span>`).join('')}</div></div>`)
+              .join('')}</div>`
+          : '';
         p.innerHTML = `<div class="vl_rdo_cab"><small>RDO</small><h3>${esc_pdf(R.titulo || R.id || '')}</h3><p>${esc_pdf([R.data, R.id].filter(Boolean).join(' · '))}</p></div>
-          <p class="vl_rdo_aviso">Digite em cada linha a quantidade feita pela equipe neste dia. Ela é somada ao que já está lançado na semana de ${esc_pdf(R.data || '')}.</p>
-          ${lin}${txt}${fotos ? `<div class="vl_rdo_t"><span>Fotos</span><div class="vl_rdo_fotos">${fotos}</div></div>` : ''}`;
+          <p class="vl_rdo_aviso">Quantidade feita pela equipe em cada linha. O dia começa na data da atividade (${esc_pdf(R.data || '')}) e pode ser trocado lá em cima; o que já foi lançado no dia aparece no campo Atual.</p>
+          ${lin}${equipe}${txt}${fotos ? `<div class="vl_rdo_t"><span>Fotos</span><div class="vl_rdo_fotos">${fotos}</div></div>` : ''}`;
       }
       window.vl_abrir_rdo = (o, data_iso, rdo) => vl_abrir(o, data_iso, rdo);
       /* Fórmula no campo Atual: começando com "=", clicar numa célula com número (Qtd., Kg/M² por unid., Dias, Total,
@@ -21853,8 +21944,8 @@
         const v = vl_rdo_dia(l.chave);
         return l.preco !== null && !isNaN(v) ? v * l.preco : 0;
       };
-      // já executado antes deste lançamento (todas as semanas, como está no banco de dados)
-      const vl_rdo_ja = ch => VL.lanc.filter(x => vl_chave_de(x) === ch).reduce((s, x) => s + x.qtd, 0);
+      // já lançado em outros dias (o do dia escolhido fica no campo Atual)
+      const vl_rdo_ja = ch => VL.lanc.filter(x => vl_chave_de(x) === ch && x.dia !== vl_dia_iso()).reduce((s, x) => s + x.qtd, 0);
       const vl_rdo_passou = l => {
         const v = vl_rdo_dia(l.chave);
         return !isNaN(v) && v > 0 && vl_rdo_ja(l.chave) + v > (Number(l.qtd) || 0) + 1e-9;
@@ -21877,12 +21968,12 @@
         }
         const r = vl_rotulo(VL.seg);
         f.querySelector('.vlr_rod_t').textContent = VL.rdo.id ? 'Faturamento estimado do dia' : 'Valor deste lançamento';
-        f.querySelector('.vlr_rod_d').textContent = VL.rdo.id ? 'Equipe do RDO de ' + (VL.rdo.data || '') : 'Somado em ' + r.curto + ' (' + r.datas + ')';
+        f.querySelector('.vlr_rod_d').textContent = (VL.rdo.id ? 'Equipe do RDO de ' + (VL.rdo.data || '') + ' · ' : '') + 'Lançado em ' + vl_br(VL.dia, true);
         let tot = 0,
           n = 0;
         VL.linhas.forEach(l => {
           const r = vl_rdo_rs(l);
-          if (VL.rdo.q[l.chave] !== undefined && vl_rdo_dia(l.chave)) n++;
+          if (vl_rdo_dia(l.chave)) n++;
           tot += r;
         });
         f.querySelector('.vlr_rod_v').textContent = vl_rs(tot);
@@ -21958,7 +22049,7 @@
             const q = VL.rdo.q[l.chave];
             const v = vl_rdo_dia(l.chave);
             // fora do campo mostra só o resultado; ao clicar no campo a fórmula volta para editar
-            const mostra = q === undefined ? '' : isNaN(v) ? q : vl_q(v);
+            const mostra = q === undefined ? (v ? vl_q(v) : '') : !String(q).trim() ? '' : isNaN(v) ? q : vl_q(v);
             const k = vl_rdo_celulas(l);
             const fx = vl_rdo_fx_txt(l.chave);
             h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
@@ -22039,6 +22130,7 @@
         if (!forcar && VL.sujo && !(await modal_confirmar({ titulo: 'Fechar sem salvar?', texto: 'Os lançamentos que ainda não foram salvos serão perdidos.', sim: 'Fechar sem salvar', nao: 'Voltar' }))) return;
         VL.vez++;
         VL.rdo = null;
+        VL.dia = null;
         vl_rdo_painel();
         j.classList.add('oculto');
         $('#vl_fundo').classList.add('oculto');
@@ -22063,17 +22155,16 @@
       function vl_info() {
         const info = $('#vl_info');
         if (!info) return;
-        const r = vl_rotulo(VL.seg);
+        const r = vl_rotulo_dia(VL.dia);
         $('#vl_sem_n').textContent = r.curto;
         $('#vl_sem_d').textContent = r.datas;
-        $('#vl_sem').classList.toggle('vl_sem_atual', vl_ini() === vl_iso(vl_seg(new Date())));
+        $('#vl_sem').classList.toggle('vl_sem_atual', r.curto === 'Hoje');
         const sal = $('#vl_salvar');
         sal.disabled = !VL.sujo || VL.carregando || !VL.linhas.length;
         sal.classList.toggle('vl_pronto', VL.sujo);
         info.textContent = '';
         if (VL.rdo && !VL.rdo.id && VL.linhas.length) {
-          const r = vl_rotulo(VL.seg);
-          info.append('Digite em cada linha a quantidade feita. Ela é somada ao que já está lançado em ', Object.assign(document.createElement('b'), { className: 'orc_destaque', textContent: r.curto + ' (' + r.datas + ')' }), '. Para corrigir um valor lançado a mais, digite a diferença negativa (ex.: -2).');
+          info.append('Quantidade feita em ', Object.assign(document.createElement('b'), { className: 'orc_destaque', textContent: vl_br(VL.dia, true) }), ' em cada linha. O que já foi lançado neste dia aparece no campo Atual; altere ou apague para corrigir.');
           if (VL.ver.id !== VL.o.id) info.append(' · Itens da versão válida ' + VL.ver.id + '.');
           return;
         }
@@ -22311,17 +22402,17 @@
           })
           .filter(x => x.qtd);
         VL.lanc
-          .filter(x => x.ini === vl_ini() && !chaves.has(vl_chave_de(x)))
+          .filter(x => (VL.dia ? x.dia === vl_dia_iso() : x.ini === vl_ini()) && !chaves.has(vl_chave_de(x)))
           .forEach(x => linhas.push({ chave: x.chave, qqp: x.qqp, desc: x.desc, item: x.item, unid: x.unid, bloco: x.bloco, qtd: x.qtd, formula: x.formula, preco: x.preco }));
         const reatribuir = Object.keys(VL.reat).map(de => {
           const l = VL.linhas.find(z => z.chave === VL.reat[de]);
           return { de, para: VL.reat[de], qqp: l.cod, desc: l.descricao, item: l.item, unid: l.unidade, bloco: l.bloco };
         });
         const r = vl_rotulo(VL.seg);
-        const P = prog_abrir('Salvando os lançamentos', [['salvar', `${r.curto} · ${r.datas}`]]);
+        const P = prog_abrir('Salvando os lançamentos', [['salvar', VL.dia ? 'Dia ' + vl_br(VL.dia, true) : `${r.curto} · ${r.datas}`]]);
         P.rodar('salvar');
         try {
-          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), linhas, reatribuir });
+          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: VL.dia ? vl_dia_iso() : '', linhas, reatribuir });
           VL.lanc = j.lancamentos || [];
           VL.edit = {};
           VL.reat = {};
@@ -30310,8 +30401,36 @@
           return [...m.entries()].map(([k, o]) => Object.assign({}, o, { _base: k }));
         }
         const eo_ops = k => [...new Set(eo_lista().map(o => String(sem_traco(o[k]) || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        // Lançar produção: avisa embaixo do botão se a atividade já tem lançamento no dia (data da atividade)
+        const ED_LANC = {}; // orçamento → { em, lista }
+        async function ed_pintar_prod(forcar) {
+          if (!ED.cx) return;
+          const b = ED.cx.querySelector('[data-ed="producao"]');
+          if (!b) return;
+          const r = ED.r;
+          const at = orc_atual(r);
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(campo(r, 'Data da atividade'));
+          const pintar = tem => {
+            b.innerHTML = tem ? '<span>Lançar produção</span><small>Já possui lançamento neste dia</small>' : 'Lançar produção';
+            b.classList.toggle('ed_btn_prod_ok', !!tem);
+          };
+          pintar(false);
+          if (!at || !m || typeof vl_buscar_lanc !== 'function') return;
+          const dia = m[3] + '-' + m[2] + '-' + m[1];
+          let c0 = ED_LANC[at];
+          if (forcar || !c0 || Date.now() - c0.em > 60000) {
+            try {
+              c0 = ED_LANC[at] = { em: Date.now(), lista: await vl_buscar_lanc(at) };
+            } catch (e) {
+              return;
+            }
+          }
+          if (ED.r !== r) return;
+          pintar(c0.lista.some(x => x.dia === dia && Number(x.qtd)));
+        }
         function ed_pintar_orc() {
           if (!ED.cx) return;
+          ed_pintar_prod();
           const at = orc_atual(ED.r);
           const b = ED.cx.querySelector('[data-ed="orcamento"]');
           b.innerHTML = at ? `<span>Orçamento atribuído</span><small>${esc_pdf(at)}</small>` : 'Orçamento atribuído';
@@ -30492,8 +30611,40 @@
               if (f && !fotos.includes(f)) fotos.push(f);
             })
           );
+          // equipe por classificação (Dados: Colaborador = nome curto, Classificação), supervisor incluído
+          const D = dados();
+          const achar_colab = n => {
+            const k = nrm(n).toLowerCase();
+            return D.colab.find(o => nrm(o.nome).toLowerCase() === k || nrm(o.completo).toLowerCase() === k);
+          };
+          const grupos_eq = {};
+          const vistos_eq = new Set();
+          [C('Supervisor')].concat(integ).forEach(n => {
+            n = String(n || '').trim();
+            if (!n) return;
+            const o = achar_colab(n);
+            const curto = o ? o.nome : n;
+            const k = nrm(curto).toLowerCase();
+            if (vistos_eq.has(k)) return;
+            vistos_eq.add(k);
+            const cl = (o && o.classe) || 'Sem classificação';
+            (grupos_eq[cl] = grupos_eq[cl] || []).push(curto);
+          });
+          const ordem_cl = cl => {
+            const t = nrm(cl).toLowerCase();
+            if (/supervis/.test(t)) return 0;
+            if (/lider|encarreg/.test(t)) return 1;
+            const m = /n\s*(\d)/.exec(t);
+            if (m) return 10 - Number(m[1]);
+            return /sem class/.test(t) ? 99 : 50;
+          };
+          const equipe = Object.keys(grupos_eq)
+            .sort((a, b) => ordem_cl(a) - ordem_cl(b) || a.localeCompare(b, 'pt-BR'))
+            .map(cl => ({ classe: cl, nomes: grupos_eq[cl].sort((a, b) => a.localeCompare(b, 'pt-BR')) }));
           const rdo = {
             id: C('ID'),
+            depois: () => ed_pintar_prod(true),
+            equipe,
             data: data.slice(0, 10),
             titulo: C('Título da atividade'),
             linhas: [
@@ -30501,7 +30652,6 @@
               ['Área', C('Área')],
               ['Subárea', C('Subárea')],
               ['Número da OS', C('Número da OS')],
-              ['Pessoas na equipe', String(C('Qtd. integrantes') || (integ.length ? integ.length + 1 : ''))],
               ['Chegada na área', C('Chegada na área')],
               ['Chegada na sala do liberador', C('Chegada na sala do liberador')],
               ['Hora da liberação', C('Hora da liberação')],
