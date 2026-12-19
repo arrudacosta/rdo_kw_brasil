@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.46.2</title>
+    <title>Gerência de campo | PHCode - 5.47.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5914,14 +5914,148 @@
         min-height: 200px;
       }
       .pm_fbm .box {
-        width: min(640px, 94vw);
+        width: min(1040px, 96vw);
         max-width: none !important;
+      }
+      .pm_fbm_corpo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 16px;
+        align-items: start;
+      }
+      html .pm_det [data-pm-abrir-sem] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        line-height: 1;
+        padding-top: 0;
+        padding-bottom: 0;
+        min-height: 40px;
+      }
+      .pm_fbm_esq {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .pm_fbm_lista {
+        overscroll-behavior: contain;
+      }
+      .pm_fbm_ct {
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        background: #f6f7f8;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-top: 24px;
+      }
+      .pm_fbm_ct h3 {
+        margin: 0 0 6px;
+        font-size: 14px;
+        color: #34393d;
+      }
+      .pm_fbm_ct_l,
+      .pm_fbm_ct_tot {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--borda);
+        font-size: 13px;
+      }
+      .pm_fbm_ct_l span {
+        color: #34393d;
+      }
+      .pm_fbm_ct_l b {
+        white-space: nowrap;
+        color: #34393d;
+      }
+      .pm_fbm_ct_l.zero b,
+      .pm_fbm_ct_l.zero span {
+        color: var(--sub, #8b949e);
+        font-weight: 500;
+      }
+      .pm_fbm_ct_sem span {
+        color: #b3261e;
+      }
+      .pm_fbm_ct_tot {
+        border-bottom: 0;
+        padding-top: 10px;
+        font-weight: 700;
+      }
+      .pm_fbm_ct_tot b {
+        color: var(--laranja_esc, #c26a00);
+        font-size: 15px;
+      }
+      @media (max-width: 760px) {
+        .pm_fbm_corpo {
+          grid-template-columns: 1fr;
+        }
       }
       .pm_fbm_topo {
         display: grid;
         grid-template-columns: 150px 1fr;
         gap: 12px;
         align-items: end;
+      }
+      .pm_fbm_todos {
+        display: flex;
+        justify-content: space-between;
+        margin: 2px 2px -4px;
+      }
+      .pm_fbm_txt {
+        background: none;
+        border: 0;
+        padding: 2px 0;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--sub, #5f666d);
+        cursor: pointer;
+      }
+      .pm_fbm_txt:hover,
+      .pm_fbm_txt:focus-visible {
+        color: var(--cor);
+        outline: none;
+      }
+      /* caixinha de marcar redonda, na cor do tema */
+      input[type='checkbox'].chk_redondo {
+        appearance: none;
+        -webkit-appearance: none;
+        flex: none;
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        border-radius: 50%;
+        border: 2px solid #b5bac0;
+        background: #fff;
+        display: inline-grid;
+        place-content: center;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      input[type='checkbox'].chk_redondo::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #fff;
+        transform: scale(0);
+        transition: transform 0.12s;
+      }
+      input[type='checkbox'].chk_redondo:checked {
+        border-color: var(--cor);
+        background: var(--cor);
+      }
+      input[type='checkbox'].chk_redondo:checked::before {
+        transform: scale(1);
+      }
+      input[type='checkbox'].chk_redondo:hover {
+        border-color: var(--cor);
       }
       .pm_fbm_lista {
         margin: 12px 0;
@@ -12066,7 +12200,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.47.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -19856,6 +19990,33 @@
           return x;
         });
       }
+      /* Com uma janela (modal) aberta, a rolagem do mouse fora dela não mexe na página de trás;
+       * dentro dela, só rola o que dá para rolar na própria janela. */
+      (() => {
+        const aberto = () => [...document.querySelectorAll('.overlay')].filter(o => !o.classList.contains('oculto') && o.offsetParent !== null).pop();
+        const rola = (el, dy, raiz) => {
+          for (let e = el; e && e !== raiz.parentElement; e = e.parentElement) {
+            const s = getComputedStyle(e);
+            if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) {
+              if ((dy < 0 && e.scrollTop > 0) || (dy > 0 && e.scrollTop + e.clientHeight < e.scrollHeight - 1)) return true;
+            }
+            if (e === raiz) break;
+          }
+          return false;
+        };
+        document.addEventListener(
+          'wheel',
+          ev => {
+            const o = aberto();
+            if (!o) return;
+            // calendário e menus que abrem por cima da janela rolam normalmente
+            const pop = ev.target.closest && ev.target.closest('.dp_pop, .orc_menu_ctx, .dg_menu, .fmt_menu');
+            if (pop && !o.contains(pop)) return rola(ev.target, ev.deltaY, pop) || ev.preventDefault();
+            if (!o.contains(ev.target) || !rola(ev.target, ev.deltaY, o)) ev.preventDefault();
+          },
+          { passive: false }
+        );
+      })();
       // baixa um arquivo do banco de dados pelo link de download, sem abrir nenhuma página do Drive
       function baixar_sem_abrir(fid, nome) {
         if (!fid) return;
@@ -23290,7 +23451,21 @@
         const ns = PM.bms.map(b => Number((/(\d+)\s*$/.exec(b.numero) || [])[1]) || 0);
         return 'BM' + String((ns.length ? Math.max(...ns) : 3) + 1).padStart(2, '0'); // BM01 a BM03 foram feitos fora do sistema
       }
+      // contratos (CT) das linhas da QQP, na ordem dos arquivos de BM
+      const PM_CTS = [
+        { k: 'CZPE705', titulo: 'CT 5700079252 - Operacional - CZPE - 7.05' },
+        { k: 'SZPE705', titulo: 'CT 5700079253 - ADM - SZPE - 7.05' },
+        { k: 'SZPE710', titulo: 'CT 5700081534 - ADM (Limpeza) - SZPE - 7.10' },
+        { k: 'CZPE710', titulo: 'CT 5700081535 - Operacional (Limpeza) - CZPE - 7.10' }
+      ];
+      const pm_ct_norm = t => sem_acento(String(t || '')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      function pm_ct_de(qqp) {
+        const q = on_qqp && on_qqp.mapa ? on_qqp.mapa[on_cod_chave(qqp)] : null;
+        const k = q ? pm_ct_norm(q.ct) : '';
+        return k ? (PM_CTS.some(c => c.k === k) ? k : String(q.ct)) : '?';
+      }
       function pm_abrir_fechar() {
+        if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
         const L = pm_filtradas();
         const bases = new Set(L.map(o => o.base));
         const F = { seg: vl_seg(new Date()), fora: new Set() };
@@ -23300,10 +23475,13 @@
         cx.setAttribute('aria-modal', 'true');
         cx.innerHTML = `<div class="box"><h2>Fechar boletim de medição</h2>
           <div class="pm_fbm_topo">
-            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
+            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="" placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
             <div class="on_campo"><span>Cobrar o que foi feito até a</span><span class="lc_semana"><button type="button" class="btn orc_btn_cinza" data-f="-7" aria-label="Semana anterior">‹</button><button type="button" class="btn orc_btn_cinza vl_sem_btn" data-f="0"><b id="pm_fbm_sn"></b><span id="pm_fbm_sd"></span></button><button type="button" class="btn orc_btn_cinza" data-f="7" aria-label="Próxima semana">›</button></span></div>
           </div>
-          <div class="pm_fbm_lista" id="pm_fbm_lista"></div>
+          <div class="pm_fbm_corpo"><div class="pm_fbm_esq">
+          <div class="pm_fbm_todos"><button type="button" class="pm_fbm_txt" data-todos="1">Marcar todos</button><button type="button" class="pm_fbm_txt" data-todos="0">Desmarcar todos</button></div>
+          <div class="pm_fbm_lista" id="pm_fbm_lista"></div></div>
+          <aside class="pm_fbm_ct" id="pm_fbm_ct"></aside></div>
           <label class="on_campo"><span>Observação</span><input type="text" id="pm_fbm_obs" placeholder="Opcional" autocomplete="off" /></label>
           <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">Fechar boletim</button></div></div>`;
         document.body.append(cx);
@@ -23312,28 +23490,49 @@
           cx.querySelector('#pm_fbm_sn').textContent = r.curto;
           cx.querySelector('#pm_fbm_sd').textContent = r.datas;
           const ate = vl_iso(F.seg);
-          const por = {};
+          const por = {},
+            por_ct = {};
           PM.lanc.forEach(x => {
             const k = base_orc(x.orc);
             if (x.bm || x.ini > ate || !bases.has(k)) return;
-            por[k] = (por[k] || 0) + (Number(x.valor) || 0);
+            const v = Number(x.valor) || 0;
+            por[k] = (por[k] || 0) + v;
+            const ct = pm_ct_de(x.qqp);
+            ((por_ct[k] = por_ct[k] || {})[ct] = (por_ct[k][ct] || 0) + v);
           });
           const ks = Object.keys(por)
             .filter(k => Math.abs(por[k]) > 0.005)
             .sort();
           const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
           cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
-            ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
+            ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" class="chk_redondo" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
             : '<p class="ajuda">Nada a cobrar até essa semana nos orçamentos da tela.</p>';
           const tot = ks.filter(k => !F.fora.has(k)).reduce((s, k) => s + por[k], 0);
           const n = ks.filter(k => !F.fora.has(k)).length;
           cx.querySelector('#pm_fbm_total').innerHTML = `${n} orçamento(s) · <b>${vl_rs(tot)}</b>`;
+          // resumo por contrato (CT da linha da QQP) dos orçamentos marcados
+          const soma_ct = {};
+          ks.filter(k => !F.fora.has(k)).forEach(k => Object.entries(por_ct[k] || {}).forEach(([ct, v]) => (soma_ct[ct] = (soma_ct[ct] || 0) + v)));
+          const outros = Object.keys(soma_ct).filter(ct => !PM_CTS.some(c => c.k === ct));
+          cx.querySelector('#pm_fbm_ct').innerHTML =
+            `<h3>Resumo por contrato</h3>` +
+            PM_CTS.map(c => `<div class="pm_fbm_ct_l${Math.abs(soma_ct[c.k] || 0) > 0.005 ? '' : ' zero'}"><span>${esc_pdf(c.titulo)}</span><b>${vl_rs(soma_ct[c.k] || 0)}</b></div>`).join('') +
+            outros.map(ct => `<div class="pm_fbm_ct_l pm_fbm_ct_sem"><span>${ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : esc_pdf(ct)}</span><b>${vl_rs(soma_ct[ct])}</b></div>`).join('') +
+            `<div class="pm_fbm_ct_tot"><span>Total do boletim</span><b>${vl_rs(tot)}</b></div>`;
           cx.querySelector('#pm_fbm_ok').disabled = !n;
           F.ks = ks.filter(k => !F.fora.has(k));
+          F.lista_ks = ks;
+          cx._desenhar = desenhar;
           F.tot = tot;
         };
         cx.addEventListener('click', async ev => {
           if (ev.target === cx) return cx.remove();
+          const td = ev.target.closest('[data-todos]');
+          if (td) {
+            if (td.dataset.todos === '1') F.fora.clear();
+            else (F.lista_ks || []).forEach(k => F.fora.add(k));
+            return desenhar();
+          }
           const b = ev.target.closest('[data-f]');
           if (b) {
             const d = +b.dataset.f;
