@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.43.1</title>
+    <title>Gerência de campo | PHCode - 5.43.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11983,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23294,7 +23294,7 @@
           DG.auto = DG.auto || {};
           // status do cronograma e da documentação acompanham: Obsoleto → Cancelado; Pendente aprovação AMP → Pendente aprovação
           const opc = (campo, txt) => (DG.opcoes[campo] || []).find(x => sem_acento(String(x)).trim() === sem_acento(txt)) || txt;
-          const seg = /obsolet/i.test(val) ? 'Cancelado' : DG_ENVIADO.test(val) ? 'Pendente aprovação' : '';
+          const seg = /obsolet/i.test(val) ? 'Cancelado' : DG_ENVIADO.test(val) ? 'Pendente aprovação' : /^feito/i.test(val) ? 'Feito' : /^aprovado/i.test(val) ? 'Pendente elaboração' : '';
           if (seg)
             ['status_cronograma', 'status_documentacao'].forEach(cp => {
               const novo = opc(cp, seg);
@@ -23306,7 +23306,27 @@
             (DG.auto[id] = DG.auto[id] || {}).data_aprovacao = 1;
             if (dg_vazio(dg_valor(v, 'data_envio'))) (DG.ed[id].data_envio = dg_hoje()), (DG.auto[id].data_envio = 1);
           }
-        } else if (DG.auto && DG.auto[id]) delete DG.auto[id][k];
+          if (/^aprovado/i.test(val)) dg_limites(v);
+        } else {
+          if (DG.auto && DG.auto[id]) delete DG.auto[id][k];
+          // data de aprovação mudou num orçamento aprovado: recalcula as datas limite
+          if (k === 'data_aprovacao' && /^aprovado/i.test(dg_valor(v, 'status'))) dg_limites(v);
+        }
+      }
+      // datas limite do cronograma e da documentação: data de aprovação + 5 dias úteis (segunda a sexta)
+      function dg_limites(v) {
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(dg_valor(v, 'data_aprovacao')).trim());
+        if (!m) return;
+        const d = new Date(+m[3], +m[2] - 1, +m[1]);
+        let n = 0;
+        while (n < 5) {
+          d.setDate(d.getDate() + 1);
+          if (d.getDay() !== 0 && d.getDay() !== 6) n++;
+        }
+        const txt = d.toLocaleDateString('pt-BR');
+        ['limite_cronograma', 'limite_documentacao'].forEach(cp => {
+          if (String(dg_valor(v, cp)).trim() !== txt) (DG.ed[v.id][cp] = txt), ((DG.auto[v.id] = DG.auto[v.id] || {})[cp] = 1);
+        });
       }
       async function dg_abrir(o) {
         if (!o) return;
