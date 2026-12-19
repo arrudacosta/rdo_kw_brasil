@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.43.0</title>
+    <title>Gerência de campo | PHCode - 5.43.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11983,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23292,6 +23292,14 @@
         // status novo: data de envio / aprovação com hoje, se estiverem vazias
         if (k === 'status') {
           DG.auto = DG.auto || {};
+          // status do cronograma e da documentação acompanham: Obsoleto → Cancelado; Pendente aprovação AMP → Pendente aprovação
+          const opc = (campo, txt) => (DG.opcoes[campo] || []).find(x => sem_acento(String(x)).trim() === sem_acento(txt)) || txt;
+          const seg = /obsolet/i.test(val) ? 'Cancelado' : DG_ENVIADO.test(val) ? 'Pendente aprovação' : '';
+          if (seg)
+            ['status_cronograma', 'status_documentacao'].forEach(cp => {
+              const novo = opc(cp, seg);
+              if (String(dg_valor(v, cp)).trim() !== novo) (DG.ed[id][cp] = novo), ((DG.auto[id] = DG.auto[id] || {})[cp] = 1);
+            });
           if (DG_ENVIADO.test(val) && dg_vazio(dg_valor(v, 'data_envio'))) (DG.ed[id].data_envio = dg_hoje()), ((DG.auto[id] = DG.auto[id] || {}).data_envio = 1);
           if (DG_APROVADO.test(val) && dg_vazio(dg_valor(v, 'data_aprovacao'))) {
             DG.ed[id].data_aprovacao = dg_hoje();
