@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.49.2</title>
+    <title>Gerência de campo | PHCode - 5.50.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8951,6 +8951,14 @@
         width: 1123px;
         height: 794px;
       }
+      .pdf_giro.paisagem {
+        width: 1123px;
+        height: 794px;
+      }
+      .orc_folha.girado .pdf_giro.paisagem {
+        width: 794px;
+        height: 1123px;
+      }
       .pdf_giro > .pdf_pag {
         position: absolute;
         top: 0;
@@ -8968,6 +8976,41 @@
       }
       .orc_folha.gira_270 .pdf_giro > .pdf_pag {
         transform: rotate(270deg) translateX(-100%);
+      }
+      html .orc_visual_topo .btn.pdf_btn_or svg,
+      .pdf_or_ops svg {
+        width: 17px;
+        height: 17px;
+        fill: none !important;
+        stroke: currentColor;
+      }
+      #orc_visual[data-modo='planilha'] .pdf_btn_or {
+        display: none !important;
+      }
+      .pdf_or_menu {
+        width: 220px;
+      }
+      .fmt_menu .fmt_lin.pdf_or_ops {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+      }
+      .fmt_menu .pdf_or_ops button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px 4px;
+        height: auto;
+      }
+      .fmt_menu .pdf_or_ops svg {
+        width: 26px;
+        height: 26px;
+      }
+      .pdf_pag.paisagem {
+        width: 1123px;
+        height: 794px;
       }
       .pdf_pag {
         width: 794px;
@@ -11904,6 +11947,7 @@
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_imprimir" title="Imprimir" aria-label="Imprimir" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path><path d="M17.5 12h.01"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar" id="btn_pdf_baixar" title="Baixar o PDF" aria-label="Baixar o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="btn_pdf_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.46257 4.43262C7.21556 2.91688 9.5007 2 12 2C17.5228 2 22 6.47715 22 12C22 14.1361 21.3302 16.1158 20.1892 17.7406L17 12H20C20 7.58172 16.4183 4 12 4C9.84982 4 7.89777 4.84827 6.46023 6.22842L5.46257 4.43262ZM18.5374 19.5674C16.7844 21.0831 14.4993 22 12 22C6.47715 22 2 17.5228 2 12C2 9.86386 2.66979 7.88416 3.8108 6.25944L7 12H4C4 16.4183 7.58172 20 12 20C14.1502 20 16.1022 19.1517 17.5398 17.7716L18.5374 19.5674Z"/></svg></button>
+                <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_or" id="btn_pdf_orient" title="Orientação do papel: retrato" aria-label="Orientação do papel"></button>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_menos" title="Diminuir o zoom">−</button>
                 <span class="pdf_zoom_txt" id="pdf_zoom_txt">100%</span>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="btn_pdf_mais" title="Aumentar o zoom">+</button>
@@ -12305,7 +12349,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.49.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.50.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14398,8 +14442,73 @@
         escuro: '#434343',
         cab: '#daf2d0'
       };
-      const OP_W = OP.x1 - OP.x0,
+      let OP_W = OP.x1 - OP.x0,
         OP_AREA = OP.limite - OP.topo;
+      /* Orientação do papel dos PDFs (botão Retrato / Paisagem da janela de PDF). Em paisagem a folha A4 fica
+       * deitada (297 x 210 mm): as margens continuam as mesmas e o conteúdo estica para os lados. */
+      let PDF_PAISAGEM = false;
+      const pdf_larg_mm = () => (PDF_PAISAGEM ? 297 : 210),
+        pdf_alt_mm = () => (PDF_PAISAGEM ? 210 : 297),
+        pdf_cls_or = () => (PDF_PAISAGEM ? ' paisagem' : '');
+      function pdf_orient(p) {
+        PDF_PAISAGEM = !!p;
+        OP.x1 = pdf_larg_mm() - 7.3;
+        OP.limite = pdf_alt_mm() - 19.9;
+        OP_W = OP.x1 - OP.x0;
+        OP_AREA = OP.limite - OP.topo;
+        PDF.x1 = pdf_larg_mm() - 7.3;
+        PDF.limite = pdf_alt_mm() - 19.9;
+        PDF_W = pdf_larg_mm();
+        PDF_H = pdf_alt_mm();
+      }
+      const PDF_OR_SVG = deitada =>
+        deitada
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7 10h10M7 14h7"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';
+      // o ícone do botão mostra a orientação atual
+      function pdf_pintar_orient() {
+        document.querySelectorAll('.pdf_btn_or').forEach(b => {
+          b.innerHTML = PDF_OR_SVG(PDF_PAISAGEM);
+          b.title = 'Orientação do papel: ' + (PDF_PAISAGEM ? 'paisagem' : 'retrato');
+        });
+      }
+      // menu do botão de orientação: Retrato ou Paisagem; ao trocar, o PDF é gerado de novo
+      function pdf_menu_orient(btn, aplicar) {
+        const velho = document.getElementById('pdf_or_menu');
+        if (velho) return velho.remove();
+        const m = document.createElement('div');
+        m.id = 'pdf_or_menu';
+        m.className = 'orc_menu_ctx dg_menu fmt_menu pdf_or_menu';
+        m.innerHTML =
+          '<p class="fmt_tit">Orientação do papel</p><div class="fmt_lin pdf_or_ops">' +
+          [
+            [0, 'Retrato'],
+            [1, 'Paisagem']
+          ]
+            .map(([v, t]) => `<button type="button" data-or="${v}" class="${!!v === PDF_PAISAGEM ? 'ativo' : ''}">${PDF_OR_SVG(!!v)}<span>${t}</span></button>`)
+            .join('') +
+          '</div>';
+        document.body.append(m);
+        const r = btn.getBoundingClientRect(),
+          rm = m.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(r.left + r.width / 2 - rm.width / 2, innerWidth - rm.width - 8)) + 'px';
+        m.style.top = r.bottom + 6 + 'px';
+        const fechar = () => (m.remove(), document.removeEventListener('pointerdown', fora, true), document.removeEventListener('keydown', esc, true));
+        const fora = e => !m.contains(e.target) && !btn.contains(e.target) && fechar();
+        const esc = e => e.key === 'Escape' && (e.stopPropagation(), fechar());
+        document.addEventListener('pointerdown', fora, true);
+        document.addEventListener('keydown', esc, true);
+        m.addEventListener('click', e => {
+          const b = e.target.closest('[data-or]');
+          if (!b) return;
+          const novo = b.dataset.or === '1';
+          fechar();
+          if (novo === PDF_PAISAGEM) return;
+          pdf_orient(novo);
+          pdf_pintar_orient();
+          aplicar();
+        });
+      }
       const OP_ASSIN = 15.5; // altura reservada às assinaturas (acima do rodapé)
       const COLS_PLANILHA = [9.6, 12.9, 89.6, 19.3, 19.1, 19.1, 25.5];
       const COLS_MEMORIAL = [9.6, 108.9, 19.1, 19.1, 19.3, 19.1];
@@ -14446,7 +14555,7 @@
       // posição de uma linha de texto pela linha de base (fonte Inter)
       const txt_base = (t, x, base, pt, peso, cor, al) => {
         const f = pt_mm(pt);
-        const pos = al === 'center' ? `left:${x - 100}mm;width:200mm;text-align:center` : al === 'right' ? `right:${210 - x}mm;text-align:right` : `left:${x}mm`;
+        const pos = al === 'center' ? `left:${x - 100}mm;width:200mm;text-align:center` : al === 'right' ? `right:${pdf_larg_mm() - x}mm;text-align:right` : `left:${x}mm`;
         return `<div class="op_t" style="${pos};top:${(base - 0.864 * f).toFixed(2)}mm;font-size:${f.toFixed(3)}mm;font-weight:${peso};color:${cor}">${esc_pdf(t)}</div>`;
       };
       let op_logos = null;
@@ -14563,7 +14672,7 @@
         // ---- folha nova: logos, título, código e linha verde ----
         const nova_folha = (titulo, secao) => {
           const el = document.createElement('div');
-          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '');
+          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '') + pdf_cls_or();
           const h_l = 14.1;
           let fim_kw = OP.x0,
             ini_am = OP.x1,
@@ -14709,7 +14818,7 @@
         if (!inc.simulacao && !cabe(OP_ASSIN + 2)) nova_folha('PLANILHA DE QUANTITATIVOS', 'orcamento');
         if (!inc.simulacao) pg.el.insertAdjacentHTML(
           'beforeend',
-          `<div class="op_assin" style="left:${OP.x0}mm;width:${OP_W}mm;top:269.4mm">` +
+          `<div class="op_assin" style="left:${OP.x0}mm;width:${OP_W}mm;top:${(OP.limite - 7.7).toFixed(2)}mm">` +
             ['KW Brasil', 'Fiscalização - AMP', 'Solicitante - AMP'].map(t => `<div><span class="op_assin_lin"></span><span>${t}</span></div>`).join('') +
             '</div>'
         );
@@ -14840,8 +14949,8 @@
         vis_pags.forEach(img => {
           const src = typeof img === 'string' ? img : img.src;
           const el = document.createElement('div');
-          el.className = 'pdf_pag op_pag';
-          el.innerHTML = `<img class="op_proj" alt="" src="${src}" style="left:0;top:0;width:210mm;height:297mm">`;
+          el.className = 'pdf_pag op_pag' + pdf_cls_or();
+          el.innerHTML = `<img class="op_proj" alt="" src="${src}" style="left:0;top:0;width:${pdf_larg_mm()}mm;height:${pdf_alt_mm()}mm">`;
           med.append(el);
           folhas.push({ el, secao: 'visita', sem_rodape: 1 });
         });
@@ -14853,13 +14962,13 @@
           if (inc.simulacao)
             f.el.insertAdjacentHTML(
               'beforeend',
-              `<div class="op_sim_aviso" style="left:${OP.x0}mm;width:${OP_W}mm;top:268.2mm">SIMULAÇÃO · Este documento é apenas um cálculo de previsão e não é uma proposta real</div>`
+              `<div class="op_sim_aviso" style="left:${OP.x0}mm;width:${OP_W}mm;top:${(OP.limite - 8.9).toFixed(2)}mm">SIMULAÇÃO · Este documento é apenas um cálculo de previsão e não é uma proposta real</div>`
             );
           f.el.insertAdjacentHTML(
             'beforeend',
-            `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
-              txt_base(inc.simulacao ? 'KW Brasil · Cálculo de previsão (simulação)' : `KW Brasil · Orçamento ${codigo}`, OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
-              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+            `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(inc.simulacao ? 'KW Brasil · Cálculo de previsão (simulação)' : `KW Brasil · Orçamento ${codigo}`, OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
           );
         });
         return { folhas, projeto_erro };
@@ -14882,7 +14991,7 @@
           secoes.forEach(a => (pag(a).innerHTML = ''));
           folhas.forEach(f => {
             const giro = document.createElement('div');
-            giro.className = 'pdf_giro';
+            giro.className = 'pdf_giro' + (f.el.classList.contains('paisagem') ? ' paisagem' : '');
             giro.append(f.el);
             pag(f.secao).append(giro);
             tem[f.secao] = 1;
@@ -15675,8 +15784,9 @@
             document.head.append(sc);
           }));
       async function folha_em_imagem(el, K) {
-        const W = 794,
-          H = 1123;
+        const deitada = el.classList.contains('paisagem');
+        const W = deitada ? 1123 : 794,
+          H = deitada ? 794 : 1123;
         const copia = el.cloneNode(true);
         copia.style.cssText = 'position:relative;left:0;top:0;transform:none;box-shadow:none;margin:0';
         const xml = new XMLSerializer().serializeToString(copia);
@@ -15846,7 +15956,7 @@
           d.write(
             '<!DOCTYPE html><html><head><title>' +
               esc_pdf(o.id) +
-              '</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>' +
+              '</title><style>@page{size:A4 ' + (PDF_PAISAGEM ? 'landscape' : 'portrait') + ';margin:0}html,body{margin:0;padding:0}img{display:block;width:' + pdf_larg_mm() + 'mm;height:' + pdf_alt_mm() + 'mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>' +
               imgs.map(s => `<img src="${s}">`).join('') +
               '</body></html>'
           );
@@ -15879,7 +15989,7 @@
         ['gira_90', 'gira_180', 'gira_270'].forEach(c => f.classList.toggle(c, c === 'gira_' + pdf_giro));
         const larg = f.clientWidth - 40;
         if (larg <= 0) return;
-        const ajuste = Math.min(1.6, larg / (deitado ? PDF_ALT : PDF_LARG));
+        const ajuste = Math.min(1.6, larg / (deitado !== PDF_PAISAGEM ? PDF_ALT : PDF_LARG));
         f.style.setProperty('--escala_pdf', (ajuste * pdf_zoom).toFixed(4));
         if (vis_modo !== 'planilha') $('#pdf_zoom_txt').textContent = Math.round(pdf_zoom * 100) + '%';
       }
@@ -15969,6 +16079,7 @@
         bx.title = t_bx;
         bx.setAttribute('aria-label', t_bx);
         document.querySelectorAll('#orc_visual .orc_aba').forEach(b => (b.textContent = ROT_ABAS[modo][b.dataset.aba]));
+        const vis_novo = orc_visual_id !== o.id;
         if (orc_visual_id !== o.id) {
           plan_aba = 'orcamento';
           Object.keys(plan_rolagem).forEach(k => delete plan_rolagem[k]);
@@ -15985,6 +16096,8 @@
         $('#orc_visual_fundo').classList.remove('oculto');
         pdf_zoom = 1;
         pdf_giro = 0;
+        if (vis_novo) pdf_orient(false);
+        pdf_pintar_orient();
         $('#orc_folha').scrollTop = 0;
         marcar_aba_visual(modo === 'planilha' ? plan_aba : 'orcamento');
         pintar_olhos_valores();
@@ -16011,6 +16124,7 @@
         if (!orc_visual_id) return;
         orc_visual_id = '';
         plan_modelo = null;
+        pdf_orient(false);
         abrir_imp_pdf(false);
         $('#orc_visual').classList.add('oculto');
         $('#orc_visual_fundo').classList.add('oculto');
@@ -23617,7 +23731,7 @@
         let corpo = null;
         const nova_folha = () => {
           const el = document.createElement('div');
-          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '');
+          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '') + pdf_cls_or();
           const h_l = 14.1;
           let fim_kw = OP.x0,
             ini_am = OP.x1,
@@ -23731,7 +23845,7 @@
               cel(l.k, 'op_esq') + cel(l.desc, 'op_esq') + rs(l.orcado) + rs(l.antes) + rs(l.neste) + rs(l.acum) + cel(pct(l.pct)) + cel(pct(Math.max(0, 100 - l.pct)))
           ),
           '<div class="op_c op_total_rot" style="grid-column:1 / span 2">Total</div>' +
-            [tot.orcado, tot.antes, tot.neste, tot.acum].map(v => `<div class="op_c op_rs op_total_val" style="font-size:8.5pt"><span>R$</span><span>${f2(v)}</span></div>`).join('') +
+            [tot.orcado, tot.antes, tot.neste, tot.acum].map(v => `<div class="op_c op_rs op_total_val" style="font-size:7.4pt"><span>R$</span><span>${f2(v)}</span></div>`).join('') +
             cel(pct(tot.orcado ? (tot.acum / tot.orcado) * 100 : 0)) +
             cel(pct(tot.orcado ? Math.max(0, 100 - (tot.acum / tot.orcado) * 100) : 0))
         );
@@ -23740,9 +23854,9 @@
         folhas.forEach((f, i) =>
           f.insertAdjacentHTML(
             'beforeend',
-            `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
-              txt_base(`KW Brasil · Boletim de medição ${num}`, OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
-              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+            `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(`KW Brasil · Boletim de medição ${num}`, OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
           )
         );
         const pags = [];
@@ -24873,6 +24987,13 @@
         $('#btn_pdf_imp_ok').addEventListener('click', imprimir_pdf_orc);
         document.querySelectorAll('#pdf_imp input').forEach(i => i.addEventListener('change', atualizar_botao_imp));
         // Atualizar: busca de novo os dados, as fotos e o projeto no banco de dados e refaz o PDF
+        $('#btn_pdf_orient').addEventListener('click', ev =>
+          pdf_menu_orient(ev.currentTarget, () => {
+            const o = orc_visual_obj,
+              det = o && det_guardado(o.id);
+            if (det) desenhar_pdf_orc(o, det, orc_midias_mem[o.id]);
+          })
+        );
         $('#btn_pdf_atualizar').addEventListener('click', async () => {
           const o = orc_visual_obj,
             b = $('#btn_pdf_atualizar');
@@ -26808,6 +26929,7 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar pv_sem_fill" id="pv_imprimir" title="Imprimir" aria-label="Imprimir">${svg('btn_pdf_imprimir')}</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar pv_sem_fill" id="pv_baixar" title="Baixar o PDF" aria-label="Baixar o PDF">${svg('btn_pdf_baixar')}</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="pv_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados">${svg('btn_pdf_atualizar')}</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_or" id="pv_orient" title="Orientação do papel: retrato" aria-label="Orientação do papel">${PDF_OR_SVG(false)}</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="pv_menos" title="Diminuir o zoom">−</button>
               <span class="pdf_zoom_txt" id="pv_zoom_txt">100%</span>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="pv_mais" title="Aumentar o zoom">+</button>
@@ -26836,6 +26958,7 @@
         $('#pv_imprimir').addEventListener('click', pv_imprimir);
         $('#pv_baixar').addEventListener('click', pv_baixar);
         $('#pv_atualizar').addEventListener('click', () => pv_carregar(true));
+        $('#pv_orient').addEventListener('click', ev => pdf_menu_orient(ev.currentTarget, () => pv_carregar(false)));
         document.addEventListener('keydown', ev => ev.key === 'Escape' && !j.classList.contains('oculto') && pv_fechar());
         window.addEventListener('resize', () => !j.classList.contains('oculto') && pv_escala());
         // roda rola; Ctrl + roda dá zoom no ponto do cursor
@@ -26885,7 +27008,7 @@
         f.classList.toggle('girado', deitado);
         ['gira_90', 'gira_180', 'gira_270'].forEach(k => f.classList.toggle(k, k === 'gira_' + PV.giro));
         const larg = f.clientWidth - 40;
-        if (larg > 0) f.style.setProperty('--escala_pdf', (Math.min(1.6, larg / (deitado ? PDF_ALT : PDF_LARG)) * PV.zoom).toFixed(4));
+        if (larg > 0) f.style.setProperty('--escala_pdf', (Math.min(1.6, larg / (deitado !== PDF_PAISAGEM ? PDF_ALT : PDF_LARG)) * PV.zoom).toFixed(4));
         $('#pv_zoom_txt').textContent = Math.round(PV.zoom * 100) + '%';
       }
       function pv_zoom_em(novo) {
@@ -26907,7 +27030,9 @@
         $('#pv_baixar').disabled = !pronto;
       }
       function pv_abrir(cfg) {
+        pdf_orient(false);
         pv_montar();
+        pdf_pintar_orient();
         PV.cfg = cfg;
         PV.folhas = null;
         PV.zoom = 1;
@@ -26946,7 +27071,7 @@
           f.innerHTML =
             (r.aviso ? `<div class="pv_aviso">${esc_pdf(r.aviso)}</div>` : '') +
             `<div class="orc_pagina">${PV.folhas
-              .map((p, i) => `<div class="pdf_giro"><div class="pdf_pag"><img src="${p.jpg}" alt="Página ${i + 1} de ${PV.folhas.length}" style="display:block;width:794px;height:1123px"></div></div>`)
+              .map((p, i) => `<div class="pdf_giro${p.w > p.h ? ' paisagem' : ''}"><div class="pdf_pag${p.w > p.h ? ' paisagem' : ''}"><img src="${p.jpg}" alt="Página ${i + 1} de ${PV.folhas.length}" style="display:block;width:${p.w > p.h ? 1123 : 794}px;height:${p.w > p.h ? 794 : 1123}px"></div></div>`)
               .join('')}</div>`;
           pv_escala();
         } catch (e) {
@@ -26968,6 +27093,7 @@
         PV.cfg = null;
         PV.folhas = null;
         PV.vez++;
+        pdf_orient(false);
         j.classList.add('oculto');
         $('#pv_fundo').classList.add('oculto');
         $('#pv_folha').innerHTML = '';
@@ -26992,7 +27118,7 @@
         d.write(
           '<!DOCTYPE html><html><head><title>' +
             esc_pdf(((PV.cfg && PV.cfg.nome) || 'documento').replace(/\.pdf$/i, '')) +
-            '</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>' +
+            '</title><style>@page{size:A4 ' + (PDF_PAISAGEM ? 'landscape' : 'portrait') + ';margin:0}html,body{margin:0;padding:0}img{display:block;width:' + pdf_larg_mm() + 'mm;height:' + pdf_alt_mm() + 'mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body>' +
             PV.folhas.map(p => `<img src="${p.jpg}">`).join('') +
             '</body></html>'
         );
@@ -27252,7 +27378,7 @@
         limite: 277.1, // fim da área útil (acima do rodapé)
         fotosTopo: 50.2
       };
-      const PDF_W = 210,
+      let PDF_W = 210,
         PDF_H = 297;
 
       function carregar_img(src) {
@@ -27407,7 +27533,7 @@
         {
           const pt = 9.6,
             lh = 4.3,
-            col2 = 107.8,
+            col2 = PDF.x0 + W * 0.5143,
             fim_col1 = col2 - 4,
             fim_col2 = PDF.x1 - 4;
           const data_txt = v.data + (dia_semana(v.data) ? ` (${dia_semana(v.data)})` : '');
@@ -27559,9 +27685,9 @@
         // ---- rodapé em todas as folhas ----
         const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
         return folhas.map((f, i) => {
-          ret(f.c, PDF.x0, 281.1, W, 0.2, 0, PDF.linhaRodape);
-          txt(f.c, `Relatório de Visita ${v.id}`, PDF.x0, 286.6, 7.9, 400, PDF.cinzaTxt);
-          txt(f.c, `${gerado} · ${i + 1}/${folhas.length}`, PDF.x1, 286.6, 7.9, 400, PDF.cinzaTxt, 'right');
+          ret(f.c, PDF.x0, PDF_H - 15.9, W, 0.2, 0, PDF.linhaRodape);
+          txt(f.c, `Relatório de Visita ${v.id}`, PDF.x0, PDF_H - 10.4, 7.9, 400, PDF.cinzaTxt);
+          txt(f.c, `${gerado} · ${i + 1}/${folhas.length}`, PDF.x1, PDF_H - 10.4, 7.9, 400, PDF.cinzaTxt, 'right');
           const jpg = f.cv.toDataURL('image/jpeg', 0.88);
           const pag = { jpg, w: f.cv.width, h: f.cv.height, links: f.links };
           f.cv.width = f.cv.height = 1; // libera a memória do canvas (importante no iPhone)
@@ -27586,11 +27712,11 @@
           corpo();
           add('\nendobj\n');
         };
-        const W = 595.28,
-          H = 841.89,
-          mm = W / PDF_W,
-          n = folhas.length,
+        const n = folhas.length,
           POR = 4;
+        let W = 595.28,
+          H = 841.89,
+          mm = W / 210;
         const esc_pdf = s =>
           String(s)
             .replace(/[\\()]/g, '\\$&')
@@ -27608,6 +27734,9 @@
           const bin = atob(f.jpg.split(',')[1]),
             jpg = new Uint8Array(bin.length);
           for (let k = 0; k < bin.length; k++) jpg[k] = bin.charCodeAt(k);
+          // folha deitada (paisagem) quando a imagem é mais larga que alta
+          if (f.w > f.h) (W = 841.89), (H = 595.28), (mm = W / 297);
+          else (W = 595.28), (H = 841.89), (mm = W / 210);
           const fluxo = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
           const links = (f.links || []).map(
             l =>
@@ -32085,9 +32214,9 @@
           folhas.forEach(el =>
             el.insertAdjacentHTML(
               'beforeend',
-              `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
-                txt_base('KW Brasil · Pendências de RDO', OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
-                txt_base(gerado, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+              `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+                txt_base('KW Brasil · Pendências de RDO', OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+                txt_base(gerado, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
             )
           );
           // cada folha vira imagem; com mais de uma, ficam empilhadas numa imagem só
@@ -33095,9 +33224,9 @@
             folhas.forEach((el, i) =>
               el.insertAdjacentHTML(
                 'beforeend',
-                `<div class="op_r" style="left:${OP.x0}mm;top:281.1mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
-                  txt_base('KW Brasil · Gráficos de RDO', OP.x0, 286.6, 7.9, 400, OP.cinza_txt) +
-                  txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, 286.6, 7.9, 400, OP.cinza_txt, 'right')
+                `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+                  txt_base('KW Brasil · Gráficos de RDO', OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+                  txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
               )
             );
             P.ok('m');
