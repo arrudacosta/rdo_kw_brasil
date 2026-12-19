@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.47.5</title>
+    <title>Gerência de campo | PHCode - 5.48.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5905,7 +5905,7 @@
       }
       .pm_bm {
         display: grid;
-        grid-template-columns: 52px minmax(0, 1fr) auto auto;
+        grid-template-columns: 52px minmax(0, 1fr) auto auto auto;
         gap: 10px;
         align-items: center;
         padding: 8px 0;
@@ -5920,6 +5920,27 @@
       }
       .pm_bm_v {
         font-variant-numeric: tabular-nums;
+      }
+      .pm_bm_info {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 0;
+        background: color-mix(in srgb, var(--borda) 60%, transparent);
+        color: var(--sub, #5f666d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .pm_bm_info:hover {
+        color: var(--pm_cob, var(--prim, #1f5c57));
+        background: color-mix(in srgb, var(--pm_cob, #1f5c57) 14%, transparent);
+      }
+      .pm_bm_info svg {
+        width: 19px;
+        height: 19px;
       }
       .pm_bm_vazio {
         margin: 0;
@@ -12250,7 +12271,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.47.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.48.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23445,9 +23466,9 @@
           PM.bms.length
             ? `<div class="pm_bm_lista">${PM.bms
                 .slice()
-                .reverse()
+                .sort((a, b) => pm_nat(a.numero, b.numero))
                 .map(
-                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>Até ${esc_pdf(b.semana)}${b.fim ? ' · ' + esc_pdf(vl_br(vl_de_iso(b.fim), true)) : ''}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
+                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>Até ${esc_pdf(b.semana)}${b.fim ? ' · ' + esc_pdf(vl_br(vl_de_iso(b.fim), true)) : ''}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
                 )
                 .join('')}</div>`
             : '<p class="ajuda pm_bm_vazio">Nenhum boletim fechado no sistema ainda. Os boletins feitos antes (fora do sistema) não aparecem aqui.</p>'
@@ -23514,6 +23535,180 @@
         const k = q ? pm_ct_norm(q.ct) : '';
         return k ? (PM_CTS.some(c => c.k === k) ? k : String(q.ct)) : '?';
       }
+      const pm_nat = (a, b) => String(a).localeCompare(String(b), 'pt-BR', { numeric: true, sensitivity: 'base' });
+      // Detalhamento de um boletim fechado: PDF na janela padrão (imprimir, baixar, zoom)
+      async function pm_bm_pdf(num) {
+        const bm = PM.bms.find(x => x.numero === num);
+        if (!bm) throw new Error('boletim não encontrado');
+        if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) await on_carregar_qqp();
+        const ordem = PM.bms.slice().sort((a, b) => pm_nat(a.numero, b.numero)).map(x => x.numero);
+        const pos = ordem.indexOf(num);
+        const antes = new Set(ordem.slice(0, pos));
+        const orcs = {};
+        pm_orcamentos().forEach(o => (orcs[o.base] = o));
+        const por = {},
+          por_ct = {};
+        const de = k => (por[k] = por[k] || { antes: 0, neste: 0 });
+        bm.orcs.split(',').map(s => s.trim()).filter(Boolean).forEach(k => de(base_orc(k)));
+        PM.lanc.forEach(x => {
+          if (!x.bm) return;
+          const k = base_orc(x.orc),
+            v = Number(x.valor) || 0;
+          if (x.bm === num) {
+            de(k).neste += v;
+            const ct = pm_ct_de(x.qqp);
+            por_ct[ct] = (por_ct[ct] || 0) + v;
+          } else if (antes.has(x.bm)) de(k).antes += v;
+        });
+        const ks = Object.keys(por).sort(pm_nat);
+        const linhas = ks.map(k => {
+          const o = orcs[k] || {};
+          const orcado = o.orcado || 0,
+            a = por[k],
+            acum = a.antes + a.neste;
+          return { k, desc: o.descricao || '', orcado, antes: a.antes, neste: a.neste, acum, pct: orcado ? (acum / orcado) * 100 : 0 };
+        });
+        const tot = linhas.reduce((s, l) => ((s.orcado += l.orcado), (s.antes += l.antes), (s.neste += l.neste), (s.acum += l.acum), s), { orcado: 0, antes: 0, neste: 0, acum: 0 });
+
+        await carregar_fontes_pdf();
+        const [lkw, lam] = await carregar_logos_op();
+        const med = medidor_op();
+        med.innerHTML = '';
+        const folhas = [];
+        let corpo = null;
+        const nova_folha = () => {
+          const el = document.createElement('div');
+          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '');
+          const h_l = 14.1;
+          let fim_kw = OP.x0,
+            ini_am = OP.x1,
+            html = '';
+          if (lkw) {
+            const w = lkw.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            fim_kw = OP.x0 + w;
+          }
+          if (lam) {
+            const w = lam.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            ini_am = OP.x1 - w;
+          }
+          const meio = (fim_kw + ini_am) / 2;
+          html += txt_base('BOLETIM DE MEDIÇÃO', meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+          html += txt_base(num, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+          html += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+          html += `<div class="op_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm"></div>`;
+          el.innerHTML = html;
+          med.append(el);
+          folhas.push(el);
+          corpo = el.querySelector('.op_corpo');
+        };
+        const cabe = () => altura_mm(corpo) <= OP_AREA + 0.05;
+        const titulo_secao = t => {
+          const d = document.createElement('div');
+          d.className = 'op_titulo';
+          d.innerHTML = `<span class="op_barra"></span><span>${esc_pdf(t)}</span>`;
+          return d;
+        };
+        const grade = cols => cols.map(x => x + 'fr').join(' ');
+        const cel = (v, cls = '') => `<div class="op_c ${cls}">${sem_quebra(v === null || v === undefined ? '' : v)}</div>`;
+        const rs = v => `<div class="op_c op_rs"><span>R$</span><span>${f2(v)}</span></div>`;
+        const pct = v => vl_n(v, 1) + '%';
+        const lin = (cols, html, cls) => {
+          const l = document.createElement('div');
+          l.className = 'op_lin' + (cls ? ' ' + cls : '');
+          l.style.gridTemplateColumns = grade(cols);
+          l.innerHTML = html;
+          return l;
+        };
+        // tabela que continua na folha seguinte, repetindo o cabeçalho
+        const tabela = (titulo, cols, cab, linhas_html, total_html) => {
+          const tit = titulo_secao(titulo);
+          corpo.append(tit);
+          let t = document.createElement('div');
+          t.className = 'op_tab';
+          t.append(lin(cols, cab, 'op_cab'));
+          corpo.append(t);
+          if (!cabe()) {
+            tit.remove();
+            t.remove();
+            nova_folha();
+            corpo.append(tit, t);
+          }
+          linhas_html.forEach((h, i) => {
+            const l = lin(cols, h, i % 2 ? 'op_par' : '');
+            t.append(l);
+            if (!cabe()) {
+              l.remove();
+              nova_folha();
+              t = document.createElement('div');
+              t.className = 'op_tab';
+              t.append(lin(cols, cab, 'op_cab'));
+              corpo.append(t);
+              t.append(l);
+            }
+          });
+          if (total_html) {
+            const l = lin(cols, total_html, 'op_total');
+            t.after(l);
+            if (!cabe()) {
+              l.remove();
+              nova_folha();
+              corpo.append(l);
+            }
+          }
+        };
+
+        nova_folha();
+        // dados do boletim
+        corpo.append(titulo_secao('Dados do boletim'));
+        const campo = (rot, val) => `<div class="op_campo"><div class="op_rot">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val)}</div></div>`;
+        const cx = document.createElement('div');
+        cx.className = 'op_caixa';
+        cx.innerHTML =
+          `<div class="op_col op_col1">${campo('Boletim:', num)}${campo('Cobrança até:', bm.semana + (bm.fim ? ' · ' + vl_br(vl_de_iso(bm.fim), true) : ''))}${campo('Observação:', bm.obs || '-')}</div>` +
+          `<div class="op_col op_col2">${campo('Fechado em:', bm.em || '-')}${campo('Orçamentos:', String(ks.length))}${campo('Total do BM:', 'R$ ' + f2(tot.neste))}</div>`;
+        corpo.append(cx);
+        // resumo por contrato
+        const outros = Object.keys(por_ct).filter(ct => !PM_CTS.some(x => x.k === ct));
+        const COLS_CT = [150, 45.4];
+        tabela(
+          'Resumo por contrato',
+          COLS_CT,
+          cel('Contrato', 'op_esq') + cel('Valor neste BM'),
+          PM_CTS.map(x => cel(x.titulo, 'op_esq') + rs(por_ct[x.k] || 0)).concat(
+            outros.map(ct => cel(ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : ct, 'op_esq') + rs(por_ct[ct]))
+          ),
+          '<div class="op_c op_total_rot">Total do BM</div>' + `<div class="op_c op_rs op_total_val"><span>R$</span><span>${f2(tot.neste)}</span></div>`
+        );
+        // orçamentos cobrados
+        const COLS_O = [26, 42, 25, 25, 25, 25, 13.7, 13.7];
+        tabela(
+          'Orçamentos cobrados',
+          COLS_O,
+          ['Orçamento', 'Descrição', 'Valor orçado', 'BMs anteriores', 'Neste BM', 'Acumulado', '% cobrado', '% falta'].map(t => cel(t)).join(''),
+          linhas.map(
+            l =>
+              cel(l.k, 'op_esq') + cel(l.desc, 'op_esq') + rs(l.orcado) + rs(l.antes) + rs(l.neste) + rs(l.acum) + cel(pct(l.pct)) + cel(pct(Math.max(0, 100 - l.pct)))
+          ),
+          '<div class="op_c op_total_rot" style="grid-column:1 / span 2">Total</div>' +
+            [tot.orcado, tot.antes, tot.neste, tot.acum].map(v => `<div class="op_c op_rs op_total_val" style="font-size:8.5pt"><span>R$</span><span>${f2(v)}</span></div>`).join('') +
+            cel(pct(tot.orcado ? (tot.acum / tot.orcado) * 100 : 0)) +
+            cel(pct(tot.orcado ? Math.max(0, 100 - (tot.acum / tot.orcado) * 100) : 0))
+        );
+        const pags = [];
+        for (const f of folhas) pags.push(await folha_em_imagem(f, 2.5));
+        med.innerHTML = '';
+        return pags;
+      }
+      function pm_bm_detalhe(num) {
+        pv_abrir({
+          titulo: 'Boletim de medição ' + num,
+          status: { txt: 'Fechado', cls: 'st_ok' },
+          nome: `Boletim de medicao ${num}.pdf`,
+          carregar: async () => ({ folhas: await pm_bm_pdf(num) })
+        });
+      }
       function pm_abrir_fechar() {
         if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
         const L = pm_filtradas();
@@ -23552,7 +23747,7 @@
           });
           const ks = Object.keys(por)
             .filter(k => Math.abs(por[k]) > 0.005)
-            .sort();
+            .sort(pm_nat);
           const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
           cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
             ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" class="chk_redondo" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
@@ -23821,6 +24016,8 @@
             PM.fim_graf = d ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + d) : null;
             return pm_render();
           }
+          const inf = ev.target.closest('[data-pm-info]');
+          if (inf) return pm_bm_detalhe(inf.dataset.pmInfo);
           const r = ev.target.closest('[data-pm-reabrir]');
           if (r) pm_reabrir(r.dataset.pmReabrir);
         });
