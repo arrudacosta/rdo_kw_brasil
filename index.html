@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.44.3</title>
+    <title>Gerência de campo | PHCode - 5.45.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5193,6 +5193,16 @@
         border-radius: 6px;
         display: block;
         background: #e3e5e8;
+      }
+      .vl_casas_tit {
+        margin: 4px 10px 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #5f666d;
+      }
+      #vl_casas_menu {
+        max-height: 70vh;
+        overflow-y: auto;
       }
       #lc_sem > *,
       #vl_sem > * {
@@ -11983,7 +11993,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21631,7 +21641,18 @@
         return { curto: 'Semana ' + String(s.n).padStart(2, '0'), datas: vl_br(seg, seg.getFullYear() !== dom.getFullYear()) + ' a ' + vl_br(dom, true) };
       }
       const vl_n = (x, c) => (Number(x) || 0).toLocaleString('pt-BR', { minimumFractionDigits: c === undefined ? 2 : c, maximumFractionDigits: c === undefined ? 2 : c });
-      const vl_q = x => (Number(x) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+      // casas decimais na tela (engrenagem do Lançamento de valores): '' = automático (até 4); 0 a 10 = fixas. Só a exibição: o valor guardado é o digitado.
+      const vl_casas = () => {
+        const s = armazenar.get('kw_vl_casas');
+        return s === null || s === undefined || s === '' ? null : Math.max(0, Math.min(10, Number(s) || 0));
+      };
+      const vl_q = x => {
+        const n = vl_casas();
+        let v = Number(x) || 0;
+        const lim = 0.5 * Math.pow(10, -(n === null ? 4 : n));
+        if (Math.abs(v) < lim) v = 0; // sem "-0"
+        return v.toLocaleString('pt-BR', n === null ? { maximumFractionDigits: 4 } : { minimumFractionDigits: n, maximumFractionDigits: n });
+      };
       const vl_rs = x => (Number(x) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       // valor digitado: número (vírgula decimal) ou conta começando com "=" (ou só a conta, ex.: 10*2+3)
       function vl_valor(t) {
@@ -21744,6 +21765,7 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
               <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Escolher o dia do lançamento"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
+              <button type="button" class="btn_redondo orc_engrenagem" id="vl_cfg" title="Casas decimais" aria-label="Casas decimais" aria-haspopup="listbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
               <button type="button" class="btn orc_btn_cinza" id="vl_atualizar">Atualizar</button>
               <button type="button" class="btn orc_btn_cinza vl_salvar" id="vl_salvar">Salvar</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
@@ -21755,6 +21777,41 @@
           <div class="vlr_rod oculto" id="vl_rdo_rod"></div>`;
         document.body.append(fundo, j);
         $('#vl_fechar').addEventListener('click', () => vl_fechar());
+        $('#vl_cfg').addEventListener('click', ev => {
+          ev.stopPropagation();
+          const velho = $('#vl_casas_menu');
+          if (velho) return velho.remove();
+          const bt = $('#vl_cfg');
+          const m = document.createElement('div');
+          m.id = 'vl_casas_menu';
+          m.className = 'orc_menu_ctx dg_menu';
+          m.setAttribute('role', 'listbox');
+          m.innerHTML = '<p class="vl_casas_tit">Casas decimais</p>';
+          const atual = vl_casas();
+          [['Automático (até 4)', null]].concat([...Array(11)].map((_, i) => [i === 0 ? 'Nenhuma' : String(i), i])).forEach(([rot, val]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = rot;
+            if (val === atual) b.classList.add('ativo');
+            b.addEventListener('click', () => {
+              armazenar.set('kw_vl_casas', val === null ? '' : String(val));
+              m.remove();
+              vl_render();
+            });
+            m.append(b);
+          });
+          document.body.append(m);
+          const r = bt.getBoundingClientRect();
+          m.style.position = 'fixed';
+          m.style.top = r.bottom + 6 + 'px';
+          m.style.left = Math.max(8, r.right - 200) + 'px';
+          m.style.width = '200px';
+          m.style.zIndex = 90;
+          const fora = e => {
+            if (!m.contains(e.target) && e.target !== bt) m.remove(), document.removeEventListener('pointerdown', fora, true);
+          };
+          document.addEventListener('pointerdown', fora, true);
+        });
         $('#vl_ant').addEventListener('click', () => vl_ir_dia(-1));
         $('#vl_prox').addEventListener('click', () => vl_ir_dia(1));
         // o dia abre o calendário do sistema (uma data só)
@@ -21850,7 +21907,7 @@
       /* ===== Lançar produção a partir de um RDO (Visualizar RDOs › edição) =====
        * Os lançamentos são guardados por semana; aqui o usuário digita só o que a equipe fez naquele dia (data da atividade)
        * e o valor é somado ao que já estava lançado na semana da data da atividade. Os dados do RDO ficam à esquerda. */
-      const vl_num_txt = n => String(Math.round(n * 1e6) / 1e6).replace('.', ',');
+      const vl_num_txt = n => String(n).replace('.', ',');
       const vl_dia_iso = () => vl_iso(VL.dia);
       // o que já está lançado no dia escolhido (lançamentos antigos, por semana, não têm dia)
       function vl_salvo_semana(ch) {
@@ -21884,8 +21941,8 @@
           else delete VL.edit[ch], delete VL.rdo.q[ch];
           return;
         }
-        const v = vl_valor(txt);
-        VL.edit[ch] = isNaN(v) ? txt : vl_num_txt(v);
+        // guarda exatamente o que foi digitado (número ou conta): a quantidade gravada é calculada dele, sem arredondar
+        VL.edit[ch] = String(txt).trim();
       }
       const vl_rdo_dia = ch => (VL.rdo && VL.rdo.q[ch] !== undefined ? vl_valor(VL.rdo.q[ch]) : vl_salvo_semana(ch));
       function vl_rdo_fx(ch, c) {
@@ -21951,7 +22008,8 @@
           const txt = cel.textContent.trim();
           if (!/\d/.test(txt)) return;
           e.preventDefault(); // o campo continua com o cursor
-          const num = txt.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '');
+          // valor completo da célula (sem o arredondamento da tela) quando ela tem
+          const num = cel.dataset.v !== undefined && cel.dataset.v !== '' ? String(Number(cel.dataset.v)).replace('.', ',') : txt.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '');
           const ini = inp.selectionStart ?? inp.value.length,
             fim = inp.selectionEnd ?? inp.value.length;
           inp.value = inp.value.slice(0, ini) + num + inp.value.slice(fim);
@@ -22008,7 +22066,8 @@
       const vl_rdo_ja = ch => VL.lanc.filter(x => vl_chave_de(x) === ch && x.dia !== vl_dia_iso()).reduce((s, x) => s + x.qtd, 0);
       const vl_rdo_passou = l => {
         const v = vl_rdo_dia(l.chave);
-        return !isNaN(v) && v > 0 && vl_rdo_ja(l.chave) + v > (Number(l.qtd) || 0) + 1e-9;
+        const tot = Number(l.qtd) || 0;
+        return !isNaN(v) && v > 0 && vl_rdo_ja(l.chave) + v > tot + Math.max(1e-9, Math.abs(tot) * 1e-12);
       };
       const vl_rdo_fx_txt = ch => {
         const raw = VL.rdo.q[ch];
@@ -22063,6 +22122,7 @@
         row.querySelector('.vlr_fx').textContent = fx;
         inp.title = fx;
         row.querySelector('.vlr_acum').textContent = vl_q(k.acum);
+        row.querySelector('.vlr_acum').dataset.v = k.acum;
         row.querySelector('.vlr_saldo').innerHTML = `${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%`;
         row.classList.toggle('vlr_passou', vl_rdo_passou(l));
         vl_rdo_pintar_total();
@@ -22118,10 +22178,10 @@
               <span class="vlr_n vlr_ref">${esc_pdf(l.it_qtd || '—')}</span>
               <span class="vlr_n vlr_ref">${esc_pdf(l.it_qpu || '—')}</span>
               <span class="vlr_n vlr_ref">${esc_pdf(String(l.it_dias || '').trim() || '')}</span>
-              <span class="vlr_n vlr_ref">${vl_q(k.total)}</span>
-              <span class="vlr_n vlr_div vlr_ref" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
+              <span class="vlr_n vlr_ref" data-v="${k.total}">${vl_q(k.total)}</span>
+              <span class="vlr_n vlr_div vlr_ref" data-v="${k.ja}" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
               <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}" autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
-              <span class="vlr_n vlr_acum vlr_ref">${vl_q(k.acum)}</span>
+              <span class="vlr_n vlr_acum vlr_ref" data-v="${k.acum}">${vl_q(k.acum)}</span>
               <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%</span>
             </div>`;
           });
