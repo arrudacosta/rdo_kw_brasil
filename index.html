@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.37.1</title>
+    <title>Gerência de campo | PHCode - 5.38.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4792,6 +4792,345 @@
       }
       .vl_janela .orc_visual_topo {
         flex-wrap: wrap;
+      }
+      .orc_visual.vl_janela.vl_com_rdo:not(.oculto) {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr);
+      }
+      .vl_com_rdo > .orc_visual_topo {
+        grid-column: 1 / -1;
+      }
+      .vl_com_rdo > .vl_rdo {
+        grid-column: 1;
+        grid-row: 2 / 4;
+        overflow: auto;
+        border-right: 1px solid var(--borda);
+        background: #f4f5f7;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+      }
+      .vl_com_rdo > .vl_info {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .vl_com_rdo > .vl_corpo {
+        grid-column: 2;
+        grid-row: 3;
+      }
+      .vl_rdo.oculto {
+        display: none;
+      }
+      .vl_com_rdo > .vl_corpo {
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+      }
+      .vlr {
+        flex: 1 1 auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .vlr_bloco {
+        background: var(--vlr_fundo);
+        border-radius: 12px;
+        padding: 10px 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .vlr_bloco_cab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 4px;
+      }
+      .vlr_pill {
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #34393d;
+        flex: none;
+      }
+      .vlr_bloco_tit {
+        flex: 1 1 auto;
+        font-weight: 600;
+        color: #34393d;
+      }
+      .vlr_bloco_info {
+        font-size: 13px;
+        color: #34393d;
+      }
+      .vlr_grp {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      .vlr_grp_cab {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--borda);
+      }
+      .vlr_num {
+        flex: none;
+        width: 34px;
+        text-align: center;
+        font-weight: 700;
+        color: #34393d;
+      }
+      .vlr_sub {
+        font-weight: 600;
+        color: var(--sub);
+        align-self: center;
+        padding-top: 14px;
+      }
+      .vlr_grp_tit {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .vlr_grp_tit b {
+        color: #34393d;
+      }
+      .vlr_grp_tit small,
+      .vlr_grp_dir small {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .vlr_grp_dir {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .vlr_grp_dir b {
+        color: #34393d;
+      }
+      .vlr_grp_dia {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--laranja_esc, #c26a00);
+      }
+      .vlr_it {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+      }
+      .vlr_it + .vlr_it {
+        border-top: 1px dashed var(--borda);
+      }
+      .vlr_c {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .vlr_c > small {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #34393d;
+        white-space: nowrap;
+      }
+      .vlr_desc {
+        flex: 1 1 auto;
+      }
+      .vlr_q {
+        flex: 0 0 96px;
+      }
+      .vlr_ro {
+        display: block;
+        min-height: 40px;
+        line-height: 38px;
+        padding: 0 10px;
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        background: #f6f7f8;
+        color: #5f666d;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .vlr_num_ro {
+        text-align: right;
+      }
+      .vlr_tot {
+        flex: 0 0 90px;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .vlr_tot > small:first-child {
+        font-weight: 500;
+        color: var(--sub);
+      }
+      .vlr_tot b {
+        font-size: 15px;
+        color: #34393d;
+      }
+      .vlr_ja {
+        flex: 0 0 96px;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .vlr_ja > small {
+        font-weight: 500;
+        color: var(--sub);
+      }
+      .vlr_ja b {
+        font-size: 15px;
+        color: #34393d;
+      }
+      .vlr_feito {
+        flex: 0 0 150px;
+      }
+      .vlr_grp.vlr_passou {
+        border-color: #e57373;
+        box-shadow: 0 0 0 1px #e57373;
+      }
+      .vlr_it.vlr_passou {
+        background: #fdecea;
+      }
+      .vlr_it.vlr_passou .vl_inp {
+        border-color: #c62828;
+        color: #c62828;
+      }
+      .vlr_it.vlr_passou .vlr_fx {
+        color: #c62828;
+        font-weight: 600;
+      }
+      .vlr_feito .vl_inp {
+        width: 100%;
+        min-height: 40px;
+        text-align: right;
+        border: 1.5px solid var(--cor);
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 15px;
+        color: var(--laranja_esc, #c26a00);
+        background: #fff;
+        box-sizing: border-box;
+      }
+      .vlr_feito .vl_inp.vl_erro {
+        border-color: #c62828;
+      }
+      .vlr_fx {
+        font-size: 11.5px;
+        color: var(--sub);
+        text-align: right;
+        min-height: 14px;
+      }
+      .vlr_rs {
+        flex: 0 0 120px;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .vlr_rs > small {
+        font-weight: 500;
+        color: var(--sub);
+      }
+      .vlr_rs b {
+        line-height: 40px;
+        color: #34393d;
+      }
+      .vlr_rod {
+        position: sticky;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 18px;
+        background: #434343;
+        color: #fff;
+      }
+      .vlr_rod > span {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .vlr_rod small {
+        color: #d0d3d6;
+        font-size: 12px;
+      }
+      .vlr_rod_v {
+        font-size: 22px;
+        color: #f6a73b;
+      }
+      .vl_rdo_cab small {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 700;
+        color: var(--cor);
+        font-size: 11px;
+      }
+      .vl_rdo_cab h3 {
+        margin: 2px 0;
+        font-size: 16px;
+        line-height: 1.25;
+      }
+      .vl_rdo_cab p {
+        margin: 0;
+        color: var(--sub);
+      }
+      .vl_rdo_aviso {
+        margin: 6px 0;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #fff4e5;
+        color: #8a5a00;
+        font-size: 12.5px;
+      }
+      .vl_rdo_l {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--borda);
+      }
+      .vl_rdo_l span,
+      .vl_rdo_t > span {
+        color: var(--sub);
+      }
+      .vl_rdo_l b {
+        text-align: right;
+        color: #34393d;
+        font-weight: 600;
+      }
+      .vl_rdo_t {
+        padding: 6px 0;
+      }
+      .vl_rdo_t > span {
+        display: block;
+        margin-bottom: 3px;
+      }
+      .vl_rdo_t p {
+        margin: 0;
+        white-space: pre-wrap;
+        color: #34393d;
+        line-height: 1.4;
+      }
+      .vl_rdo_fotos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .vl_rdo_fotos img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 6px;
+        display: block;
+        background: #e3e5e8;
       }
       html .orc_visual_topo .btn.vl_sem_btn {
         display: inline-flex;
@@ -11497,7 +11836,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.37.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.38.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21056,7 +21395,7 @@
        * orçamento-base e são ligados à linha pela chave "QQP#ocorrência", então a revisão nova herda os números da
        * linha com a mesma QQP. O que não casar aparece em "Lançamentos sem linha" para apontar à mão.
        * Quantidade na unidade da QQP; o campo aceita conta (=10*2,5+3). Passar do total da linha: deixa e marca. */
-      const VL = { o: null, base: '', ver: null, linhas: [], lanc: [], seg: null, edit: {}, reat: {}, sujo: false, vez: 0, itens: true };
+      const VL = { o: null, base: '', ver: null, linhas: [], lanc: [], seg: null, edit: {}, reat: {}, sujo: false, vez: 0, itens: true, rdo: null };
       const CHAVE_VL_ITENS = 'kw_vl_itens_v1';
       try {
         VL.itens = armazenar.get(CHAVE_VL_ITENS) !== '0';
@@ -21201,6 +21540,7 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
             </span>
           </div>
+          <div class="vl_rdo oculto" id="vl_rdo"></div>
           <div class="vl_info" id="vl_info"></div>
           <div class="vl_corpo" id="vl_corpo"></div>`;
         document.body.append(fundo, j);
@@ -21215,13 +21555,14 @@
         corpo.addEventListener('focusin', e => {
           const inp = e.target.closest('.vl_inp');
           if (!inp) return;
-          inp.value = vl_formula_semana(inp.dataset.ch);
+          inp.value = VL.rdo ? VL.rdo.q[inp.dataset.ch] || '' : vl_formula_semana(inp.dataset.ch);
           inp.select();
         });
         corpo.addEventListener('input', e => {
           const inp = e.target.closest('.vl_inp');
           if (!inp) return;
-          VL.edit[inp.dataset.ch] = inp.value;
+          if (VL.rdo) vl_rdo_digitar(inp.dataset.ch, inp.value);
+          else VL.edit[inp.dataset.ch] = inp.value;
           VL.sujo = true;
           vl_atualizar_linha(inp.dataset.ch);
         });
@@ -21229,6 +21570,7 @@
           const inp = e.target.closest('.vl_inp');
           if (!inp) return;
           const v = vl_valor(inp.value);
+          if (VL.rdo && /^\s*=/.test(inp.value)) return;
           if (!isNaN(v) && inp.value.trim()) inp.value = vl_q(v);
         });
         corpo.addEventListener('keydown', e => {
@@ -21255,10 +21597,12 @@
           if (e.key === 'Escape' && $('#vl_janela') && !$('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) vl_fechar();
         });
       }
-      async function vl_abrir(o, semana) {
+      async function vl_abrir(o, semana, rdo) {
         if (!o) return;
         vl_montar();
         fechar_menu_orc();
+        VL.rdo = rdo ? Object.assign({ q: {} }, rdo) : null;
+        vl_rdo_painel();
         VL.o = o;
         VL.base = base_orc(o.id);
         VL.ver = vl_versao_valida(o);
@@ -21268,7 +21612,7 @@
         VL.sujo = false;
         VL.linhas = [];
         VL.lanc = [];
-        $('#vl_titulo').textContent = 'Valores do orçamento · ' + VL.ver.id;
+        $('#vl_titulo').textContent = (VL.rdo ? 'Lançar produção · ' : 'Valores do orçamento · ') + VL.ver.id;
         const st = $('#vl_status');
         st.className = 'orc_st ' + classe_status(VL.ver.status);
         st.textContent = VL.ver.status || 'Sem status';
@@ -21277,6 +21621,169 @@
         document.body.style.overflow = 'hidden';
         vl_render();
         vl_carregar(false);
+      }
+      /* ===== Lançar produção a partir de um RDO (Visualizar RDOs › edição) =====
+       * Os lançamentos são guardados por semana; aqui o usuário digita só o que a equipe fez naquele dia (data da atividade)
+       * e o valor é somado ao que já estava lançado na semana da data da atividade. Os dados do RDO ficam à esquerda. */
+      const vl_num_txt = n => String(Math.round(n * 1e6) / 1e6).replace('.', ',');
+      function vl_salvo_semana(ch) {
+        return VL.lanc.filter(x => vl_chave_de(x) === ch && x.ini === vl_ini()).reduce((s, x) => s + x.qtd, 0);
+      }
+      function vl_rdo_digitar(ch, txt) {
+        if (!String(txt || '').trim()) {
+          delete VL.rdo.q[ch];
+          delete VL.edit[ch];
+          return;
+        }
+        VL.rdo.q[ch] = txt;
+        const v = vl_valor(txt);
+        VL.edit[ch] = isNaN(v) ? txt : vl_num_txt(vl_salvo_semana(ch) + v);
+      }
+      const vl_rdo_dia = ch => (VL.rdo && VL.rdo.q[ch] !== undefined ? vl_valor(VL.rdo.q[ch]) : 0);
+      function vl_rdo_fx(ch, c) {
+        if (!VL.rdo) return '';
+        const salvo = vl_salvo_semana(ch);
+        if (VL.rdo.q[ch] === undefined) return salvo ? 'Semana: ' + vl_q(salvo) : '';
+        return c.ok ? 'Semana: ' + (salvo ? vl_q(salvo) + ' + ' + vl_q(vl_rdo_dia(ch)) + ' = ' : '') + vl_q(c.esta) : '';
+      }
+      function vl_rdo_painel() {
+        const j = $('#vl_janela'),
+          p = $('#vl_rdo');
+        if (!j || !p) return;
+        const R = VL.rdo;
+        j.classList.toggle('vl_com_rdo', !!R);
+        p.classList.toggle('oculto', !R);
+        ['#vl_ant', '#vl_prox', '#vl_sem'].forEach(s => ($(s).disabled = !!R));
+        $('#vl_sem').title = R ? 'Semana da data da atividade do RDO' : 'Voltar para a semana atual';
+        if (!R) return (p.innerHTML = '');
+        const lin = (R.linhas || [])
+          .filter(([, v]) => String(v || '').trim() && String(v).trim() !== '-')
+          .map(([k, v]) => `<div class="vl_rdo_l"><span>${esc_pdf(k)}</span><b>${esc_pdf(v)}</b></div>`)
+          .join('');
+        const txt = (R.textos || [])
+          .filter(([, v]) => String(v || '').trim() && String(v).trim() !== '-')
+          .map(([k, v]) => `<div class="vl_rdo_t"><span>${esc_pdf(k)}</span><p>${esc_pdf(v)}</p></div>`)
+          .join('');
+        const fotos = (R.fotos || [])
+          .map(f => `<a href="https://drive.google.com/file/d/${encodeURIComponent(f)}/view" target="_blank" rel="noopener"><img alt="" loading="lazy" src="https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w300" /></a>`)
+          .join('');
+        p.innerHTML = `<div class="vl_rdo_cab"><small>RDO</small><h3>${esc_pdf(R.titulo || R.id || '')}</h3><p>${esc_pdf([R.data, R.id].filter(Boolean).join(' · '))}</p></div>
+          <p class="vl_rdo_aviso">Digite em cada linha a quantidade feita pela equipe neste dia. Ela é somada ao que já está lançado na semana de ${esc_pdf(R.data || '')}.</p>
+          ${lin}${txt}${fotos ? `<div class="vl_rdo_t"><span>Fotos</span><div class="vl_rdo_fotos">${fotos}</div></div>` : ''}`;
+      }
+      window.vl_abrir_rdo = (o, data_iso, rdo) => vl_abrir(o, data_iso, rdo);
+      // tela limpa do lançamento do dia: blocos e linhas da QQP como na edição do orçamento, campo em branco por linha
+      const vl_rdo_rs = l => {
+        const v = vl_rdo_dia(l.chave);
+        return l.preco !== null && !isNaN(v) ? v * l.preco : 0;
+      };
+      // já executado antes deste lançamento (todas as semanas, como está no banco de dados)
+      const vl_rdo_ja = ch => VL.lanc.filter(x => vl_chave_de(x) === ch).reduce((s, x) => s + x.qtd, 0);
+      const vl_rdo_passou = l => {
+        const v = vl_rdo_dia(l.chave);
+        return !isNaN(v) && v > 0 && vl_rdo_ja(l.chave) + v > (Number(l.qtd) || 0) + 1e-9;
+      };
+      const vl_rdo_fx_txt = ch => {
+        const raw = VL.rdo.q[ch];
+        const l = VL.linhas.find(x => x.chave === ch);
+        const v = vl_rdo_dia(ch);
+        if (raw !== undefined && isNaN(v)) return 'Conta inválida';
+        const fx = raw !== undefined && /^\s*=|[+*/()xX×÷^]/.test(raw) ? '= ' + vl_q(v) : '';
+        if (l && vl_rdo_passou(l)) return (fx ? fx + ' · ' : '') + 'Acima do orçado em ' + vl_q(vl_rdo_ja(ch) + v - (Number(l.qtd) || 0));
+        return fx;
+      };
+      function vl_rdo_pintar_total() {
+        const f = document.querySelector('#vl_corpo .vlr_rod');
+        if (!f) return;
+        let tot = 0,
+          n = 0;
+        VL.linhas.forEach(l => {
+          const r = vl_rdo_rs(l);
+          if (VL.rdo.q[l.chave] !== undefined && vl_rdo_dia(l.chave)) n++;
+          tot += r;
+        });
+        f.querySelector('.vlr_rod_v').textContent = vl_rs(tot);
+        f.querySelector('.vlr_rod_n').textContent = n ? `${n} linha${n === 1 ? '' : 's'} preenchida${n === 1 ? '' : 's'}` : 'Nenhuma linha preenchida';
+        const sal = $('#vl_salvar');
+        if (sal) {
+          sal.disabled = !VL.sujo || VL.carregando;
+          sal.classList.toggle('vl_pronto', VL.sujo);
+        }
+      }
+      function vl_rdo_atualizar(ch) {
+        const l = VL.linhas.find(x => x.chave === ch);
+        const row = document.querySelector(`#vl_corpo .vlr_it[data-ch="${CSS.escape(ch)}"]`);
+        if (!l || !row) return;
+        const v = vl_rdo_dia(ch);
+        row.querySelector('.vl_inp').classList.toggle('vl_erro', isNaN(v));
+        row.classList.toggle('vlr_passou', vl_rdo_passou(l));
+        const gc = row.closest('.vlr_grp');
+        if (gc) gc.classList.toggle('vlr_passou', VL.linhas.some(x => x.g === l.g && vl_rdo_passou(x)));
+        row.querySelector('.vlr_fx').textContent = vl_rdo_fx_txt(ch);
+        const rs = vl_rdo_rs(l);
+        row.querySelector('.vlr_it_rs').textContent = rs ? vl_rs(rs) : '—';
+        const g = document.querySelector(`#vl_corpo .vlr_grp[data-g="${l.g}"] .vlr_grp_dia`);
+        if (g) {
+          const s = VL.linhas.filter(x => x.g === l.g).reduce((t, x) => t + vl_rdo_rs(x), 0);
+          g.textContent = s ? 'Hoje: ' + vl_rs(s) : '';
+        }
+        vl_rdo_pintar_total();
+      }
+      function vl_render_rdo(corpo) {
+        const grupos = [];
+        VL.linhas.forEach(l => {
+          let gr = grupos[grupos.length - 1];
+          if (!gr || gr.g !== l.g) grupos.push((gr = { g: l.g, linhas: [] }));
+          gr.linhas.push(l);
+        });
+        let h = '<div class="vlr">';
+        let bloco_ant = null,
+          n_grp = 0;
+        grupos.forEach((gr, gi) => {
+          const l0 = gr.linhas[0];
+          if (l0.n_bloco !== bloco_ant) {
+            if (bloco_ant !== null) h += '</div>';
+            bloco_ant = l0.n_bloco;
+            const cor = cor_bloco(l0.cor_n || l0.n_bloco || 6);
+            const do_bloco = grupos.filter(x => x.linhas[0].n_bloco === l0.n_bloco);
+            const orc_b = do_bloco.reduce((s, x) => s + x.linhas.reduce((t, l) => t + (l.preco !== null ? (Number(l.qtd) || 0) * l.preco : 0), 0), 0);
+            h += `<div class="vlr_bloco" style="--vlr_fundo:${cor.fundo === '#ffffff' ? '#eef0f2' : cor.fundo}"><div class="vlr_bloco_cab"><span class="vlr_pill">Bloco ${esc_pdf(l0.bloco || '—')}</span><span class="vlr_bloco_tit">${l0.titulo && l0.titulo !== '-' ? esc_pdf(l0.titulo) : ''}</span><span class="vlr_bloco_info">${do_bloco.length} linha${do_bloco.length === 1 ? '' : 's'} · <b>${vl_rs(orc_b)}</b></span></div>`;
+          }
+          n_grp++;
+          const cg = vl_conta_grupo(gr.g);
+          const orc_g = gr.linhas.reduce((t, l) => t + (l.preco !== null ? (Number(l.qtd) || 0) * l.preco : 0), 0);
+          const un = esc_pdf(l0.unidade || '');
+          const dia_g = gr.linhas.reduce((t, l) => t + vl_rdo_rs(l), 0);
+          h += `<div class="vlr_grp${gr.linhas.some(vl_rdo_passou) ? ' vlr_passou' : ''}" data-g="${gr.g}"><div class="vlr_grp_cab"><span class="vlr_num">${n_grp}</span><span class="vlr_grp_tit"><b>${esc_pdf(l0.cod || '—')} · ${esc_pdf(l0.descricao || '—')}</b><small>${un || '—'} · ${l0.preco === null ? 'sem preço' : vl_rs(l0.preco) + ' por ' + (un || 'unidade')}</small></span><span class="vlr_grp_dir"><small>Orçado ${vl_q(cg.total)} ${un} · lançado ${vl_n(cg.pct, 1)}%</small><b>${vl_rs(orc_g)}</b><span class="vlr_grp_dia">${dia_g ? 'Hoje: ' + vl_rs(dia_g) : ''}</span></span></div>`;
+          gr.linhas.forEach((l, k) => {
+            const q = VL.rdo.q[l.chave];
+            const v = vl_rdo_dia(l.chave);
+            const mostra = q === undefined ? '' : isNaN(v) || /^\s*=/.test(q) ? q : vl_q(v);
+            const rs = vl_rdo_rs(l);
+            const ja = vl_rdo_ja(l.chave);
+            const pct_ja = Number(l.qtd) ? (ja / Number(l.qtd)) * 100 : 0;
+            h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}"><span class="vlr_num vlr_sub">${n_grp}.${k + 1}</span>
+              <label class="vlr_c vlr_desc"><small>Descrição do item</small><span class="vlr_ro" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span></label>
+              <label class="vlr_c vlr_q"><small>Qtd.</small><span class="vlr_ro vlr_num_ro">${esc_pdf(l.it_qtd || '—')}</span></label>
+              <label class="vlr_c vlr_q"><small>${esc_pdf(rotulo_por_unid(l.unidade))}</small><span class="vlr_ro vlr_num_ro">${esc_pdf(l.it_qpu || '—')}</span></label>
+              <span class="vlr_c vlr_tot"><small>Total orçado</small><b>${vl_q(Number(l.qtd) || 0)}</b><small>${un}</small></span>
+              <span class="vlr_c vlr_ja" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}"><small>Já executado</small><b>${vl_q(ja)}</b><small>${vl_n(pct_ja, 1)}%</small></span>
+              <label class="vlr_c vlr_feito"><small>Feito neste dia</small><input type="text" inputmode="decimal" class="vl_inp${isNaN(v) ? ' vl_erro' : ''}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="" autocomplete="off" aria-label="Quantidade feita neste dia em ${un || 'unidade'} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(vl_rdo_fx_txt(l.chave))}</small></label>
+              <span class="vlr_c vlr_rs"><small>R$ do dia</small><b class="vlr_it_rs">${rs ? vl_rs(rs) : '—'}</b></span></div>`;
+          });
+          h += '</div>';
+        });
+        if (bloco_ant !== null) h += '</div>';
+        h += `</div><div class="vlr_rod"><span><b>Faturamento estimado do dia</b><small>Equipe do RDO de ${esc_pdf(VL.rdo.data || '')} · <span class="vlr_rod_n"></span> · só para conferência, não é guardado</small></span><b class="vlr_rod_v"></b></div>`;
+        const foco = document.activeElement && document.activeElement.classList.contains('vl_inp') ? document.activeElement.dataset.ch : '';
+        const rol = corpo.scrollTop;
+        corpo.innerHTML = h;
+        corpo.scrollTop = rol;
+        if (foco) {
+          const i = corpo.querySelector(`.vl_inp[data-ch="${CSS.escape(foco)}"]`);
+          if (i) i.focus();
+        }
+        vl_rdo_pintar_total();
       }
       async function vl_buscar_lanc(id) {
         const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(id) + '&_=' + Date.now();
@@ -21292,7 +21799,7 @@
         b.textContent = 'Atualizando…';
         VL.carregando = true;
         VL.erro = '';
-        if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.sujo = false);
+        if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.sujo = false), VL.rdo && (VL.rdo.q = {});
         vl_render();
         try {
           const det_local = !de_novo && det_guardado(VL.ver.id);
@@ -21326,6 +21833,8 @@
         if (!j || j.classList.contains('oculto')) return;
         if (!forcar && VL.sujo && !(await modal_confirmar({ titulo: 'Fechar sem salvar?', texto: 'Os lançamentos que ainda não foram salvos serão perdidos.', sim: 'Fechar sem salvar', nao: 'Voltar' }))) return;
         VL.vez++;
+        VL.rdo = null;
+        vl_rdo_painel();
         j.classList.add('oculto');
         $('#vl_fundo').classList.add('oculto');
         document.body.style.overflow = '';
@@ -21357,7 +21866,7 @@
         sal.disabled = !VL.sujo || VL.carregando || !VL.linhas.length;
         sal.classList.toggle('vl_pronto', VL.sujo);
         info.textContent = '';
-        if (!VL.linhas.length) return;
+        if (!VL.linhas.length || VL.rdo) return;
         let sem = 0,
           acum = 0,
           tot = 0,
@@ -21425,6 +21934,7 @@
         f.querySelector('.c_rs').textContent = vl_rs(t.esta);
       }
       function vl_atualizar_linha(ch) {
+        if (VL.rdo) return vl_rdo_atualizar(ch);
         const l = VL.linhas.find(x => x.chave === ch);
         const row = document.querySelector(`#vl_corpo .vl_lin[data-ch="${CSS.escape(ch)}"]`);
         if (!l || !row) return;
@@ -21438,7 +21948,7 @@
         row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
         const fx = row.querySelector('.vl_fx');
         const raw = vl_formula_semana(ch);
-        fx.textContent = /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : '';
+        fx.textContent = VL.rdo ? vl_rdo_fx(ch, c) : /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : '';
         vl_pintar_grupo(l.g);
         vl_pintar_rodape();
         vl_info();
@@ -21449,7 +21959,8 @@
         vl_info();
         if (VL.erro) return (corpo.innerHTML = `<div class="card vazio">${esc_pdf(VL.erro)}</div>`);
         if (!VL.linhas.length) return (corpo.innerHTML = `<div class="pdf_vazio"><div class="spin"></div>Buscando os itens e os lançamentos…</div>`);
-        const cab = ['Item', 'Qtd', 'Qtd/unid.', 'Dias', 'Total', 'Até a semana anterior', 'Esta semana', 'Acumulado', 'Saldo', '%', 'R$ na semana'];
+        if (VL.rdo) return vl_render_rdo(corpo);
+        const cab = ['Item', 'Qtd', 'Qtd/unid.', 'Dias', 'Total', 'Até a semana anterior', VL.rdo ? 'Neste RDO (' + String(VL.rdo.data || '').slice(0, 5) + ')' : 'Esta semana', 'Acumulado', 'Saldo', '%', 'R$ na semana'];
         const cls = ['item', 'qtd', 'qpu', 'dias', 'total', 'antes', 'esta', 'acum', 'saldo', 'pct', 'rs'];
         let h = `<div class="vl_tab"><div class="vl_cab">${cab.map((t, i) => `<span class="c_${cls[i]}">${t}</span>`).join('')}</div>`;
         let bloco_ant = null,
@@ -21476,7 +21987,8 @@
           }
           const c = vl_conta(l);
           const raw = vl_formula_semana(l.chave);
-          const mostra = VL.edit[l.chave] !== undefined ? (isNaN(c.esta) ? raw : vl_q(c.esta)) : raw && !isNaN(c.esta) ? vl_q(c.esta) : '';
+          let mostra = VL.edit[l.chave] !== undefined ? (isNaN(c.esta) ? raw : vl_q(c.esta)) : raw && !isNaN(c.esta) ? vl_q(c.esta) : '';
+          if (VL.rdo) mostra = VL.rdo.q[l.chave] === undefined ? '' : isNaN(vl_rdo_dia(l.chave)) ? VL.rdo.q[l.chave] : vl_q(vl_rdo_dia(l.chave));
           const sems = vl_semanas_de(l.chave);
           h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}" data-g="${l.g}">
             <span class="c_item" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
@@ -21485,7 +21997,7 @@
             <span class="c_dias">${esc_pdf(l.it_dias || '—')}</span>
             <span class="c_total">${vl_q(c.total)}<small>${esc_pdf(l.unidade || '')}</small></span>
             <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
-            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade desta semana em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${/^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
+            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade ${VL.rdo ? 'feita neste RDO' : 'desta semana'} em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${VL.rdo ? vl_rdo_fx(l.chave, c) : /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
             <span class="c_acum">${vl_q(c.acum)}</span>
             <span class="c_saldo">${vl_q(c.saldo)}</span>
             <span class="c_pct">${vl_n(c.pct, 1)}%</span>
@@ -21611,8 +22123,13 @@
             if (VL.ver && VL.ver.id === st.id) VL.ver.status = st.para;
             buscar_orcamentos(true).catch(() => {});
           }
-          P.fim('Lançamentos salvos.' + (st ? ' Status do orçamento: ' + st.para + '.' : ''));
-          vl_render();
+          P.fim((VL.rdo ? 'Produção do RDO lançada.' : 'Lançamentos salvos.') + (st ? ' Status do orçamento: ' + st.para + '.' : ''));
+          if (VL.rdo) {
+            const cb = VL.rdo.depois;
+            VL.rdo.q = {};
+            vl_fechar(true);
+            if (typeof cb === 'function') cb();
+          } else vl_render();
         } catch (e) {
           P.erro('Não foi possível salvar agora (' + e.message + '). Os números continuam nesta tela; tente de novo.');
         }
@@ -28840,6 +29357,7 @@
             </div>
             <div class="ed_rodape">
               <span class="ajuda" id="ed_conta"></span>
+              <button type="button" class="btn" data-ed="producao" title="Lançar a quantidade feita neste RDO nas linhas da QQP do orçamento atribuído">Lançar produção</button>
               <button type="button" class="btn ed_btn_orc" data-ed="orcamento" title="Escolher o orçamento a que este RDO pertence">Orçamento atribuído</button>
               <button type="button" class="btn" data-ed="recusar">Recusar</button>
               <button type="button" class="btn" data-ed="verificar">Marcar como verificado</button>
@@ -29543,7 +30061,8 @@
             }
             return ed_mudou(false);
           }
-          if (a === 'orcamento') return eo_abrir();
+          if (a === 'orcamento') return (ED.prod_depois = false), eo_abrir();
+          if (a === 'producao') return ed_producao();
         }
 
         /* ---------- Orçamento atribuído ---------- */
@@ -29639,7 +30158,7 @@
               const b = ev.target.closest('[data-eo]');
               if (!b) return;
               const a = b.dataset.eo;
-              if (a === 'voltar') return eo_fechar();
+              if (a === 'voltar') return (ED.prod_depois = false), eo_fechar();
               if (a === 'limpar') {
                 EO.busca = '';
                 EO.setor = EO.status = EO.sup = null;
@@ -29714,9 +30233,76 @@
             if (cod) eo_fechar();
             else eo_render();
             lt_render();
+            if (cod && ED.prod_depois) {
+              ED.prod_depois = false;
+              setTimeout(() => (P.fechar(), ed_producao()), 900);
+            }
           } catch (e) {
             P.erro('Não foi possível gravar agora (' + e.message + ').');
           }
+        }
+        /* ---------- Lançar produção: abre os lançamentos do orçamento atribuído na semana da data da atividade ---------- */
+        async function ed_producao() {
+          const r = ED.r;
+          if (!r) return;
+          const at = orc_atual(r);
+          if (!at) {
+            ED.prod_depois = true; // depois de atribuir, abre os lançamentos
+            return eo_abrir();
+          }
+          const achar = () => {
+            const g = orc_guardados();
+            return ((g && g.lista) || []).find(o => base_orc(o.id) === at);
+          };
+          let o = achar();
+          if (!o) {
+            try {
+              await buscar_orcamentos(true);
+            } catch (e) {}
+            o = achar();
+          }
+          if (!o) return alert('O orçamento ' + at + ' não foi encontrado no banco de dados. Atribua outro orçamento.');
+          const data = campo(r, 'Data da atividade');
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(data);
+          if (!m) return alert('Este RDO não tem data da atividade válida.');
+          const C = n => campo(r, n);
+          const integ = integrantes_de(r) || [];
+          const fotos = [];
+          ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'].forEach(k =>
+            (C(k).match(/https?:\/\/[^\s,]+/g) || []).forEach(u => {
+              const f = (/\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u) || [])[1];
+              if (f && !fotos.includes(f)) fotos.push(f);
+            })
+          );
+          const rdo = {
+            id: C('ID'),
+            data: data.slice(0, 10),
+            titulo: C('Título da atividade'),
+            linhas: [
+              ['Supervisor', sup_nome(r)],
+              ['Área', C('Área')],
+              ['Subárea', C('Subárea')],
+              ['Número da OS', C('Número da OS')],
+              ['Pessoas na equipe', String(C('Qtd. integrantes') || (integ.length ? integ.length + 1 : ''))],
+              ['Chegada na área', C('Chegada na área')],
+              ['Chegada na sala do liberador', C('Chegada na sala do liberador')],
+              ['Hora da liberação', C('Hora da liberação')],
+              ['Início do almoço', C('Início do almoço')],
+              ['Houve extra', C('Houve extra')],
+              ['Hora de saída', C('Hora de saída')],
+              ['Horário', C('Horario')],
+              ['Houve interferência?', C('Houve interferência?')],
+              ['Causador das interferências', C('Causador das interferências')]
+            ],
+            textos: [
+              ['Integrantes presentes', C('Integrantes presentes')],
+              ['Descritivo das interferências', C('Descritivo das interferências')],
+              ['Descrição geral', C('Descrição geral')]
+            ],
+            fotos
+          };
+          if (typeof window.vl_abrir_rdo !== 'function') return alert('Os lançamentos não estão disponíveis nesta tela.');
+          window.vl_abrir_rdo(o, m[3] + '-' + m[2] + '-' + m[1], rdo);
         }
         async function eo_novo() {
           if (ED.sujo) {
