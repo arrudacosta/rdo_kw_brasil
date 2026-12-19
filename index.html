@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.35.0</title>
+    <title>Gerência de campo | PHCode - 5.35.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6533,6 +6533,31 @@
         font-size: 12px;
         color: var(--sub);
       }
+      .ed_menu_grp {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--cor);
+        padding: 8px 10px 2px;
+      }
+      .ed_menu_info {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        background: #f4f5f7;
+        font-size: 14px;
+        color: var(--texto);
+      }
+      .ed_menu_info_vazio {
+        background: #fdecea;
+      }
+      .ed_menu_info_vazio .ed_op_t {
+        color: #b3261e;
+        font-weight: 600;
+      }
       .ed_menu button.ativo .ed_op_sub {
         color: inherit;
         opacity: 0.85;
@@ -11286,7 +11311,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.35.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.35.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -28738,7 +28763,46 @@
           else if (k === 'area') ops = [...new Set(D.areas.concat(lt_linhas_base().map(r => campo(r, 'Área')).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
           else if (k === 'subarea')
             ops = [...new Set(lt_linhas_base().filter(r => !ED.f.area || campo(r, 'Área') === ED.f.area).map(r => campo(r, 'Subárea')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-          else if (k === 'titulo' || k === 'os') {
+          else if (k === 'os' && String(ED.f.os || '').trim()) {
+            // conferir a OS: outros RDOs com a mesma OS (qualquer área) e títulos parecidos na área com outra OS
+            const os_at = String(ED.f.os).replace(/\D/g, '');
+            const pal = t =>
+              new Set(
+                nrm(t)
+                  .toLowerCase()
+                  .split(/[^a-z0-9]+/)
+                  .filter(w => w.length > 2 && !['para', 'com', 'das', 'dos', 'nas', 'nos', 'que', 'por', 'uma', 'the'].includes(w))
+                  .map(w => w.replace(/(oes|aes|s)$/, ''))
+              );
+            const parecido = (a, b) => {
+              const A = pal(a),
+                B = pal(b);
+              if (!A.size || !B.size) return 0;
+              let i = 0;
+              A.forEach(w => B.has(w) && i++);
+              return i / Math.min(A.size, B.size);
+            };
+            const todas = lt_linhas_base()
+              .filter(r => r !== ED.r)
+              .sort((a, b) => (iso_br(campo(b, 'Data da atividade')) > iso_br(campo(a, 'Data da atividade')) ? 1 : -1));
+            const iguais = todas.filter(r => String(campo(r, 'Número da OS')).replace(/\D/g, '') === os_at);
+            iguais.forEach(r =>
+              ops.push({ v: campo(r, 'Número da OS').trim(), t: campo(r, 'Título da atividade') || '—', sub: [campo(r, 'Data da atividade').slice(0, 5), sup_nome(r), campo(r, 'Área'), campo(r, 'Subárea')].filter(Boolean).join(' · '), grupo: `Mesma OS ${ED.f.os} · ${iguais.length} RDO(s)`, info: 1 })
+            );
+            if (!iguais.length) ops.push({ v: '', t: 'Nenhum outro RDO com esta OS', sub: 'Confira se o número está certo', grupo: `Mesma OS ${ED.f.os}`, info: 1, vazio: 1 });
+            const outras = new Map();
+            todas
+              .filter(r => (!ED.f.area || campo(r, 'Área') === ED.f.area) && String(campo(r, 'Número da OS')).replace(/\D/g, '') !== os_at && campo(r, 'Número da OS').trim())
+              .forEach(r => {
+                const s = parecido(ED.f.titulo, campo(r, 'Título da atividade'));
+                if (s < 0.5) return;
+                const os = campo(r, 'Número da OS').trim();
+                const a = outras.get(os);
+                if (a) return a.n++, (a.s = Math.max(a.s, s));
+                outras.set(os, { v: os, t: os, sub: campo(r, 'Título da atividade') + ' · ' + campo(r, 'Subárea') + ' · ' + campo(r, 'Data da atividade').slice(0, 5), s, n: 1, grupo: 'Títulos parecidos nesta área com outra OS (clique para usar a OS)' });
+              });
+            [...outras.values()].sort((a, b) => b.s - a.s || b.n - a.n).slice(0, 15).forEach(o => ops.push(Object.assign(o, { sub: o.sub + (o.n > 1 ? ` · ${o.n} RDOs` : '') })));
+          } else if (k === 'titulo' || k === 'os') {
             // títulos usados na área; OS usadas na subárea (com o título, para conferir se a OS bate)
             const L = lt_linhas_base()
               .filter(r => r !== ED.r && (!ED.f.area || campo(r, 'Área') === ED.f.area) && (k === 'titulo' || !ED.f.subarea || nrm(campo(r, 'Subárea')).toLowerCase() === nrm(ED.f.subarea).toLowerCase()))
@@ -28778,9 +28842,25 @@
           const desenhar = () => {
             const q = busca ? nrm(busca.value).toLowerCase() : '';
             caixa.innerHTML = '';
+            let grupo_atual = null;
             ops
-              .filter(o => !q || nrm(typeof o === 'object' ? o.t + ' ' + o.sub : o).toLowerCase().includes(q))
+              .filter(o => !q || nrm(typeof o === 'object' ? o.t + ' ' + o.sub + ' ' + (o.v || '') : o).toLowerCase().includes(q))
               .forEach(op => {
+                if (typeof op === 'object' && op.grupo && op.grupo !== grupo_atual) {
+                  grupo_atual = op.grupo;
+                  const h = document.createElement('div');
+                  h.className = 'ed_menu_grp';
+                  h.textContent = op.grupo;
+                  caixa.append(h);
+                }
+                if (typeof op === 'object' && op.info) {
+                  // só para conferir: não muda nada ao clicar
+                  const d = document.createElement('div');
+                  d.className = 'ed_menu_info' + (op.vazio ? ' ed_menu_info_vazio' : '');
+                  d.innerHTML = `<span class="ed_op_t">${esc_pdf(op.t)}</span><small class="ed_op_sub">${esc_pdf(op.sub)}</small>`;
+                  caixa.append(d);
+                  return;
+                }
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.setAttribute('role', 'option');
