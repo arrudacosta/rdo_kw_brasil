@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.37.0</title>
+    <title>Gerência de campo | PHCode - 5.37.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2481,6 +2481,9 @@
         height: 100%;
         background: #f6a73b;
         border-radius: 99px;
+      }
+      .c_feito .orc_cob_barra i {
+        background: #1e88e5;
       }
       .orc_cob_cheio .orc_cob_barra i {
         background: #2e7d32;
@@ -11494,7 +11497,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.37.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.37.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13165,6 +13168,7 @@
         ['Status', 'status', 'minmax(0, 1.3fr)'],
         ['Variação de valor', 'variacao', '128px'],
         ['Valor', 'valor', '118px'],
+        ['Feito', 'feito', '170px'],
         ['Cobrado', 'cobrado', '170px'],
         ['Saldo', 'saldo', '118px'],
         ['Data de elaboração', 'data_elaboracao', '122px'],
@@ -13172,7 +13176,7 @@
         ['Data de aprovação', 'data_aprovacao', '122px'],
         ['Última atualização', 'atualizacao', '122px']
       ];
-      const ORC_PADRAO = ['id', 'descricao', 'setor', 'centro_custo', 'tipo_servico', 'status', 'variacao', 'valor', 'cobrado', 'saldo'];
+      const ORC_PADRAO = ['id', 'descricao', 'setor', 'centro_custo', 'tipo_servico', 'status', 'variacao', 'valor', 'feito', 'cobrado', 'saldo'];
       const CHAVE_ORC_COLS = 'kw_orc_colunas_v1';
       function orc_cols_marcadas() {
         try {
@@ -13190,6 +13194,15 @@
               if (novas.length) {
                 const i = c.indexOf('valor');
                 c.splice(i < 0 ? c.length : i + 1, 0, ...novas);
+                armazenar.set(CHAVE_ORC_COLS, JSON.stringify(c));
+              }
+            }
+            // coluna nova (Feito): entra entre Valor e Cobrado, uma vez
+            if (!armazenar.get('kw_orc_feito_v1')) {
+              armazenar.set('kw_orc_feito_v1', '1');
+              if (!c.includes('feito')) {
+                const i = c.indexOf('cobrado') >= 0 ? c.indexOf('cobrado') : c.indexOf('valor') + 1;
+                c.splice(i <= 0 ? c.length : i, 0, 'feito');
                 armazenar.set(CHAVE_ORC_COLS, JSON.stringify(c));
               }
             }
@@ -15240,24 +15253,27 @@
       /* Cobrado e Saldo de cada orçamento: soma dos lançamentos que já entraram num boletim de medição
        * (mesma conta da tela Medição, somando todas as versões do orçamento). Saldo = Valor − Cobrado. */
       const ORC_COB = { mapa: null, buscando: false, erro: '' };
+      // Feito = tudo o que foi lançado (executado); Cobrado = só o que já entrou num boletim de medição
       function orc_cob_mapa() {
         if (!PM.em) return null;
-        const m = {};
+        const m = { feito: {}, cob: {} };
         PM.lanc.forEach(x => {
-          if (!x.bm) return;
-          const k = base_orc(x.orc);
-          m[k] = (m[k] || 0) + (Number(x.valor) || 0);
+          const k = base_orc(x.orc),
+            v = Number(x.valor) || 0;
+          m.feito[k] = (m.feito[k] || 0) + v;
+          if (x.bm) m.cob[k] = (m.cob[k] || 0) + v;
         });
         return m;
       }
-      const orc_cobrado = o => (ORC_COB.mapa ? Math.round((ORC_COB.mapa[base_orc(o.id)] || 0) * 100) / 100 : null);
+      const orc_cobrado = o => (ORC_COB.mapa ? Math.round((ORC_COB.mapa.cob[base_orc(o.id)] || 0) * 100) / 100 : null);
+      const orc_feito = o => (ORC_COB.mapa ? Math.round((ORC_COB.mapa.feito[base_orc(o.id)] || 0) * 100) / 100 : null);
       const orc_saldo = o => {
         const cb = orc_cobrado(o);
         return cb == null || !/\d/.test(String(o.valor || '')) ? null : Math.round((valor_num(o.valor) - cb) * 100) / 100;
       };
       async function orc_cob_carregar(forcar) {
         if (ORC_COB.buscando || (!forcar && PM.em && Date.now() - PM.em < 120000)) return;
-        const usa = orc_cols_marcadas().some(k => k === 'cobrado' || k === 'saldo');
+        const usa = orc_cols_marcadas().some(k => k === 'feito' || k === 'cobrado' || k === 'saldo');
         if (!usa && !forcar) return;
         ORC_COB.buscando = true;
         ORC_COB.erro = '';
@@ -15306,8 +15322,8 @@
         if (orc_ordem.col) {
           const c = orc_ordem.col;
           const vazio = o =>
-            c === 'cobrado' || c === 'saldo'
-              ? (c === 'cobrado' ? orc_cobrado(o) : orc_saldo(o)) == null
+            c === 'feito' || c === 'cobrado' || c === 'saldo'
+              ? (c === 'feito' ? orc_feito(o) : c === 'cobrado' ? orc_cobrado(o) : orc_saldo(o)) == null
               : c === 'variacao'
               ? !o._var
               : c === 'valor'
@@ -15315,7 +15331,9 @@
                 : !String(o[c] || '').trim() || String(o[c]).trim() === '-';
           // Valor: 1º clique do maior para o menor; texto e números: A a Z / 1 a 10
           const cmp = (a, b) =>
-            c === 'cobrado'
+            c === 'feito'
+              ? orc_feito(b) - orc_feito(a)
+              : c === 'cobrado'
               ? orc_cobrado(b) - orc_cobrado(a)
               : c === 'saldo'
               ? orc_saldo(b) - orc_saldo(a)
@@ -15402,7 +15420,7 @@
           });
           if (orc_ordem.col === col) {
             sp.classList.add('ordenada');
-            const desc_primeiro = ['valor', 'variacao', 'cobrado', 'saldo'].includes(col);
+            const desc_primeiro = ['valor', 'variacao', 'feito', 'cobrado', 'saldo'].includes(col);
             const sobe = desc_primeiro ? orc_ordem.dir === -1 : orc_ordem.dir === 1;
             const seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             seta.setAttribute('viewBox', '0 0 24 24');
@@ -15410,7 +15428,7 @@
             seta.innerHTML = sobe ? '<path d="M12 19V5M6 11l6-6 6 6"></path>' : '<path d="M12 5v14M6 13l6 6 6-6"></path>';
             sp.append(seta);
             sp.title =
-              ['valor', 'variacao', 'cobrado', 'saldo'].includes(col)
+              ['valor', 'variacao', 'feito', 'cobrado', 'saldo'].includes(col)
                 ? orc_ordem.dir === 1 ? 'Do maior para o menor. Clique para inverter.' : 'Do menor para o maior. Clique para tirar a ordem.'
                 : orc_ordem.dir === 1 ? 'Em ordem crescente. Clique para inverter.' : 'Em ordem decrescente. Clique para tirar a ordem.';
           } else sp.title = 'Clique para ordenar por ' + t.toLowerCase() + '. Arraste para mudar a coluna de lugar.';
@@ -15455,13 +15473,13 @@
             return e;
           }
           if (col === 'valor') return el('span', 'orc_valor', /\d/.test(t) ? reais(valor_num(t)) : '—');
-          if (col === 'cobrado') {
-            const cb = orc_cobrado(o);
+          if (col === 'cobrado' || col === 'feito') {
+            const cb = col === 'feito' ? orc_feito(o) : orc_cobrado(o);
             if (cb == null) return el('span', 'orc_cob orc_cinza', ORC_COB.buscando || !PM.em ? '…' : '—');
             const tot = /\d/.test(String(o.valor || '')) ? valor_num(o.valor) : 0;
             const pct = tot ? (cb / tot) * 100 : 0;
             const e = el('span', 'orc_cob' + (pct > 100.005 ? ' orc_cob_passou' : pct >= 99.995 ? ' orc_cob_cheio' : ''), '');
-            e.title = 'Já cobrado em boletim de medição: ' + reais(cb) + (tot ? ' (' + pct.toFixed(1).replace('.', ',') + '% de ' + reais(tot) + ')' : '');
+            e.title = (col === 'feito' ? 'Já executado (lançado): ' : 'Já cobrado em boletim de medição: ') + reais(cb) + (tot ? ' (' + pct.toFixed(1).replace('.', ',') + '% de ' + reais(tot) + ')' : '');
             const v = document.createElement('span');
             v.className = 'orc_cob_v';
             v.textContent = reais(cb);
@@ -15561,6 +15579,7 @@
             ['Supervisor', o.supervisor],
             ['Rateio', o.rateio],
             ['Variação de valor', o._var ? (o._var > 0 ? '▲ ' : '▼ ') + reais(Math.abs(o._var)) + ' em relação à V.' + (o._var_ant.versao || '1') : ''],
+            ['Feito', orc_feito(o) != null ? reais(orc_feito(o)) : ''],
             ['Cobrado', orc_cobrado(o) != null ? reais(orc_cobrado(o)) : ''],
             ['Saldo', orc_saldo(o) != null ? reais(orc_saldo(o)) : ''],
             ['Tipo de serviço', o.tipo_servico],
