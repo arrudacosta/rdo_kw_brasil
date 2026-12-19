@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.45.0</title>
+    <title>Gerência de campo | PHCode - 5.45.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11993,7 +11993,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17068,7 +17068,11 @@
         if (i !== s.length || !isFinite(v)) throw new Error('conta inválida');
         return v;
       }
-      const on_num_txt = n => Number(n.toFixed(6)).toLocaleString('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
+      // número com todas as casas (até 15 dígitos significativos, sem arredondar para 6 casas)
+      const on_num_txt = n => {
+        const x = Number(Number(n).toPrecision(15));
+        return isFinite(x) ? x.toLocaleString('pt-BR', { maximumFractionDigits: 15, useGrouping: false }) : '';
+      };
       // número digitado: aceita 1.234,5 e 1234.5, e fórmulas começando com =
       const on_num = t => {
         t = String(t === null || t === undefined ? '' : t).trim();
@@ -19403,7 +19407,7 @@
                 qpu: campos.includes('qpu') ? on_num(it.qpu) : '',
                 dias: campos.includes('dias') ? on_num(it.dias) : '',
                 unid: q.unidade,
-                total: Math.round(on_total_item(it, q.unidade) * 10000) / 10000,
+                total: Number(on_total_item(it, q.unidade).toPrecision(15)), // sem arredondar: o valor do orçamento sai das casas guardadas
                 bloco: i_b + 1, // número do bloco = posição na lista
                 cor: b.num || 0, // cor escolhida (0 = sem cor)
                 titulo: String(b.titulo || '').trim() || '-'
