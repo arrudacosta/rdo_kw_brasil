@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.41.0</title>
+    <title>Gerência de campo | PHCode - 5.42.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11110,6 +11110,27 @@
               <div class="limite" data-limite="outras"></div>
               <div class="fotos_grid" data-grid="outras"></div>
             </div>
+
+            <div class="secao_head">📄 Fotos de documentação</div>
+
+            <div class="card" data-q="fotos_os">
+              <span class="q">Fotos da ordem de serviço <span class="req">*</span></span>
+              <p class="ajuda">Carregue as fotos da ordem de serviço (até 5).</p>
+              <button type="button" class="btn_up" data-fotos="os">⬆ Adicionar fotos</button>
+              <input type="file" accept="image/*" multiple class="oculto" data-input="os" />
+              <div class="limite" data-limite="os"></div>
+              <div class="fotos_grid" data-grid="os"></div>
+              <div class="erro_msg">Adicione pelo menos uma foto da ordem de serviço.</div>
+            </div>
+
+            <div class="card" data-q="fotos_fae">
+              <span class="q">Fotos da FAE</span>
+              <p class="ajuda">Carregue as fotos da FAE da atividade (até 5).</p>
+              <button type="button" class="btn_up" data-fotos="fae">⬆ Adicionar fotos</button>
+              <input type="file" accept="image/*" multiple class="oculto" data-input="fae" />
+              <div class="limite" data-limite="fae"></div>
+              <div class="fotos_grid" data-grid="fae"></div>
+            </div>
           </section>
 
           <!-- PASSO 6: REVISÃO -->
@@ -11958,7 +11979,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.41.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -12095,7 +12116,7 @@
       // "Foto do formulário de interferências" só aparece se algum causador marcado contiver um destes termos
       // (maiúsculas e acentos não importam): Tempo, ArcelorMittal, Prestador de serviços da ArcelorMittal.
       const TERMOS_PEDEM_FOTO_FORM = ['tempo', 'arcelor'];
-      const LIMITES = { atividade: 10, outras: 10, interferencia: 5 };
+      const LIMITES = { atividade: 10, outras: 10, interferencia: 5, os: 5, fae: 5 };
       const FOTO_LADO_MAX = 1600; // px
       const FOTO_QUALIDADE = 0.72; // JPEG
       /* ================================================= */
@@ -12103,8 +12124,8 @@
       const PASSOS = ['Identificação', 'Horários', 'Interferências', 'Produção do dia', 'Fotos', 'Revisão'];
       const CHAVE_RASCUNHO = 'kw_rdo_rascunho_v1';
       const CHAVE_ULT_SUP = 'kw_rdo_ultimo_supervisor';
-      const fotos = { atividade: [], outras: [], interferencia: [] };
-      const processando = { atividade: 0, outras: 0, interferencia: 0 };
+      const fotos = { atividade: [], outras: [], interferencia: [], os: [], fae: [] };
+      const processando = { atividade: 0, outras: 0, interferencia: 0, os: 0, fae: 0 };
       let passo = 0;
       let id_atual = '';
 
@@ -12942,6 +12963,7 @@
             return false;
           }
           if (!sem_liberacao()) r.push(marcar('fotos_atividade', fotos.atividade.length > 0));
+          r.push(marcar('fotos_os', fotos.os.length > 0)); // a foto da ordem de serviço é obrigatória; a da FAE não
         }
         const ok = r.every(Boolean);
         if (!ok) {
@@ -13008,6 +13030,13 @@
                 ['Da atividade', { fotos: fts.atividade || [] }],
                 ['Outras', { fotos: fts.outras || [] }]
               ]
+        ]);
+        blocos.push([
+          'Fotos de documentação',
+          [
+            ['Ordem de serviço', { fotos: fts.os || [] }],
+            ['FAE', { fotos: fts.fae || [] }]
+          ]
         ]);
         return blocos;
       }
@@ -13183,7 +13212,9 @@
           fotos: {
             atividade: d.horarios.semLiberacao ? [] : pacote('atividade'),
             outras: pacote('outras'),
-            interferencia: pede_foto_formulario() ? pacote('interferencia') : []
+            interferencia: pede_foto_formulario() ? pacote('interferencia') : [],
+            os: pacote('os'),
+            fae: pacote('fae')
           }
         });
         if (editando_rdo) {
@@ -13191,7 +13222,9 @@
           payload.manter = {
             atividade: d.horarios.semLiberacao ? [] : manter_tipo('atividade'),
             outras: manter_tipo('outras'),
-            interferencia: pede_foto_formulario() ? manter_tipo('interferencia') : []
+            interferencia: pede_foto_formulario() ? manter_tipo('interferencia') : [],
+            os: manter_tipo('os'),
+            fae: manter_tipo('fae')
           };
         }
         const era_edicao = !!editando_rdo;
@@ -13428,7 +13461,9 @@
         return {
           atividade: (f.atividade || []).map(url),
           outras: (f.outras || []).map(url),
-          interferencia: (f.interferencia || []).map(url)
+          interferencia: (f.interferencia || []).map(url),
+          os: (f.os || []).map(url),
+          fae: (f.fae || []).map(url)
         };
       };
       const fmt_quando = ms => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -16254,7 +16289,7 @@
               os: p.os,
               titulo: p.titulo,
               qtd: String(total_na_atividade(p)),
-              fotos: ['atividade', 'outras', 'interferencia'].reduce((n, k) => n + ((p.fotos || {})[k] || []).length, 0),
+              fotos: ['atividade', 'outras', 'interferencia', 'os', 'fae'].reduce((n, k) => n + ((p.fotos || {})[k] || []).length, 0),
               interferencia: p.interferencia,
               local: true
             };
@@ -16414,7 +16449,7 @@
           m1.textContent = p.titulo;
           const m2 = document.createElement('p');
           m2.className = 'meta';
-          const nf = (f.atividade || []).length + (f.outras || []).length + (f.interferencia || []).length;
+          const nf = (f.atividade || []).length + (f.outras || []).length + (f.interferencia || []).length + (f.os || []).length + (f.fae || []).length;
           m2.textContent = `${p.supervisor} · ${p.area}${p.subarea ? ' / ' + p.subarea : ''} · ${total_na_atividade(p)} pessoa(s) · ${nf} foto(s)`;
           const m3 = document.createElement('p');
           m3.className = 'meta';
@@ -16597,7 +16632,7 @@
           m1.textContent = p.titulo;
           const m2 = document.createElement('p');
           m2.className = 'meta';
-          const nf = (f.atividade || []).length + (f.outras || []).length + (f.interferencia || []).length;
+          const nf = (f.atividade || []).length + (f.outras || []).length + (f.interferencia || []).length + (f.os || []).length + (f.fae || []).length;
           m2.textContent = `${p.supervisor} · ${p.area} · ${(p.integrantes || []).length} integrante(s) · ${nf} foto(s)`;
           const m3 = document.createElement('p');
           m3.className = 'meta';
@@ -27672,7 +27707,9 @@
           [
             ['Fotos da atividade', 'Foto da atividade'],
             ['Outras fotos', 'Outra foto'],
-            ['Foto do formulário de interferências', 'Formulário de interferência']
+            ['Foto do formulário de interferências', 'Formulário de interferência'],
+            ['Fotos da ordem de serviço', 'Ordem de serviço'],
+            ['Fotos da FAE', 'FAE']
           ].forEach(([col, grupo]) =>
             urls(r[col]).forEach(u => {
               const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
@@ -29298,7 +29335,7 @@
         const LT = { area: null, sub: null, mes: null, sup: null, pessoa: null, interf: null, caus: null, verif: null, dia: '', busca: '', ordem: { col: '', dir: 0 } };
         const CHAVE_LT_COLS = 'kw_lt_cols_v1';
         const slug = h => 'k_' + nrm(h).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-        const FOTO_COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'];
+        const FOTO_COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências', 'Fotos da ordem de serviço', 'Fotos da FAE'];
         const LARGO = /descri|titulo|título|integrantes|nome do efetivo|funcao|função|motivo|causador|descritivo|horario/i;
         const ESCONDER = ['Verificado', 'Status da verificação'];
         function lt_todas() {
@@ -29579,7 +29616,9 @@
         const GRUPOS = [
           ['atividade', 'Fotos da atividade', 'Atividade'],
           ['outras', 'Outras fotos', 'Outras'],
-          ['interferencia', 'Foto do formulário de interferências', 'Formulário de interferência']
+          ['interferencia', 'Foto do formulário de interferências', 'Formulário de interferência'],
+          ['os', 'Fotos da ordem de serviço', 'Ordem de serviço'],
+          ['fae', 'Fotos da FAE', 'FAE']
         ];
         const hora_ok = t => !t || /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
         const hora_txt = t => {
@@ -30605,7 +30644,7 @@
           const C = n => campo(r, n);
           const integ = integrantes_de(r) || [];
           const fotos = [];
-          ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'].forEach(k =>
+          ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências', 'Fotos da ordem de serviço', 'Fotos da FAE'].forEach(k =>
             (C(k).match(/https?:\/\/[^\s,]+/g) || []).forEach(u => {
               const f = (/\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u) || [])[1];
               if (f && !fotos.includes(f)) fotos.push(f);
@@ -32224,7 +32263,7 @@
           const k = Object.keys(r).find(x => nrm(x) === nrm(nome));
           return k ? String(r[k] || '') : '';
         };
-        const COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'];
+        const COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências', 'Fotos da ordem de serviço', 'Fotos da FAE'];
         const fid_de = u => {
           const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
           return m ? m[1] : '';
@@ -32235,7 +32274,7 @@
           COLS.forEach(c =>
             (cp(r, c).match(/https?:\/\/[^\s,]+/g) || []).forEach(u => {
               const f = fid_de(u);
-              if (f && !vistos.has(f)) vistos.add(f), out.push({ fid: f, grupo: c === 'Fotos da atividade' ? 'Atividade' : c === 'Outras fotos' ? 'Outras' : 'Formulário' });
+              if (f && !vistos.has(f)) vistos.add(f), out.push({ fid: f, grupo: c === 'Fotos da atividade' ? 'Atividade' : c === 'Outras fotos' ? 'Outras' : c === 'Fotos da ordem de serviço' ? 'OS' : c === 'Fotos da FAE' ? 'FAE' : 'Formulário' });
             })
           );
           return out;
