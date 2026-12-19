@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.42.1</title>
+    <title>Gerência de campo | PHCode - 5.42.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11982,7 +11982,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.42.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15770,8 +15770,10 @@
         });
         return m;
       }
-      const orc_cobrado = o => (ORC_COB.mapa ? Math.round((ORC_COB.mapa.cob[base_orc(o.id)] || 0) * 100) / 100 : null);
-      const orc_feito = o => (ORC_COB.mapa ? Math.round((ORC_COB.mapa.feito[base_orc(o.id)] || 0) * 100) / 100 : null);
+      // versões obsoletas (ou não válidas) ficam em branco: o lançamento é do orçamento e conta uma vez só, na versão válida
+      const orc_conta = o => !/obsolet/i.test(String(o.status || '')) && (!ORC_COB.validas || ORC_COB.validas.has(o.id));
+      const orc_cobrado = o => (ORC_COB.mapa && orc_conta(o) ? Math.round((ORC_COB.mapa.cob[base_orc(o.id)] || 0) * 100) / 100 : null);
+      const orc_feito = o => (ORC_COB.mapa && orc_conta(o) ? Math.round((ORC_COB.mapa.feito[base_orc(o.id)] || 0) * 100) / 100 : null);
       const orc_saldo = o => {
         const cb = orc_cobrado(o);
         return cb == null || !/\d/.test(String(o.valor || '')) ? null : Math.round((valor_num(o.valor) - cb) * 100) / 100;
@@ -15812,6 +15814,17 @@
         }
         calcular_variacoes(g.lista);
         ORC_COB.mapa = orc_cob_mapa();
+        // só a versão válida de cada orçamento (a mais nova que não é obsoleta nem rascunho) mostra Feito, Cobrado e Saldo
+        {
+          const por = {};
+          g.lista.forEach(o => (por[base_orc(o.id)] = por[base_orc(o.id)] || []).push(o));
+          ORC_COB.validas = new Set(
+            Object.values(por).map(L => {
+              const ok = L.filter(x => !/rascunho|obsolet/i.test(String(x.status || '')));
+              return (ok.length ? ok : L).slice().sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0].id;
+            })
+          );
+        }
         const v = id => $('#' + id).value.trim();
         const fid = sem_acento(v('orc_f_id')),
           fdesc = sem_acento(v('orc_f_desc'));
@@ -15980,7 +15993,7 @@
           if (col === 'valor') return el('span', 'orc_valor', /\d/.test(t) ? reais(valor_num(t)) : '—');
           if (col === 'cobrado' || col === 'feito') {
             const cb = col === 'feito' ? orc_feito(o) : orc_cobrado(o);
-            if (cb == null) return el('span', 'orc_cob orc_cinza', ORC_COB.buscando || !PM.em ? '…' : '—');
+            if (cb == null) return el('span', 'orc_cob orc_cinza', ORC_COB.mapa && !orc_conta(o) ? '' : ORC_COB.buscando || !PM.em ? '…' : '—');
             const tot = /\d/.test(String(o.valor || '')) ? valor_num(o.valor) : 0;
             const pct = tot ? (cb / tot) * 100 : 0;
             const e = el('span', 'orc_cob' + (pct > 100.005 ? ' orc_cob_passou' : pct >= 99.995 ? ' orc_cob_cheio' : ''), '');
@@ -16003,7 +16016,7 @@
           }
           if (col === 'saldo') {
             const s = orc_saldo(o);
-            if (s == null) return el('span', 'orc_saldo orc_cinza', ORC_COB.buscando || !PM.em ? '…' : '—');
+            if (s == null) return el('span', 'orc_saldo orc_cinza', ORC_COB.mapa && !orc_conta(o) ? '' : ORC_COB.buscando || !PM.em ? '…' : '—');
             return el('span', 'orc_saldo' + (s < -0.005 ? ' orc_saldo_neg' : Math.abs(s) < 0.005 ? ' orc_saldo_zero' : ''), reais(s));
           }
           if (col === 'variacao') {
