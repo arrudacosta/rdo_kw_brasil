@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.43.2</title>
+    <title>Gerência de campo | PHCode - 5.44.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11983,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.43.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -29440,6 +29440,7 @@
           const H = ((b && b.H) || []).filter(h => h && !ESCONDER.some(x => nrm(x).toLowerCase() === nrm(h).toLowerCase()));
           const vistos = new Set();
           const cols = [['Verificação', 'verif', '170px', '']];
+          let pos_lanc = -1;
           H.forEach(h => {
             const k = slug(h);
             if (vistos.has(k)) return;
@@ -29452,15 +29453,85 @@
             else if (LARGO.test(nrm(h))) w = '280px';
             if (FOTO_COLS.includes(h)) (w = '110px'), (al = 'c');
             cols.push([h, k, w, al]);
+            if (/^or[cç]amento atribu[ií]do$/i.test(nrm(h))) pos_lanc = cols.length;
           });
+          // coluna calculada: o que foi lançado no orçamento atribuído na data da atividade
+          const lanc = ['Lançado no dia', 'lanc_dia', '170px', ''];
+          if (pos_lanc >= 0) cols.splice(pos_lanc, 0, lanc);
+          else cols.push(lanc);
           return cols;
+        }
+        /* ---------- Lançado no dia: lançamentos do orçamento atribuído na data da atividade ---------- */
+        const LTL = { buscando: false, erro: '', ver: 0 };
+        async function lt_lanc_carregar(forcar) {
+          if (LTL.buscando || (!forcar && PM.em && Date.now() - PM.em < 120000)) return;
+          LTL.buscando = true;
+          try {
+            const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=painelMedicao&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
+            const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+            if (!d.ok) throw new Error(d.erro || 'erro');
+            PM.lanc = d.lancamentos || [];
+            PM.bms = d.boletins || [];
+            PM.em = Date.now();
+            LTL.erro = '';
+          } catch (e) {
+            LTL.erro = e.message;
+          } finally {
+            LTL.buscando = false;
+            LTL.ver++;
+            lt_render();
+          }
+          if (!orc_guardados()) buscar_orcamentos(true).then(lt_render, () => {});
+        }
+        const lt_dia_lanc = x => {
+          if (x.dia) return x.dia;
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(x.em || ''));
+          return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+        };
+        // valor da versão válida de cada orçamento (a mais nova que não é obsoleta nem rascunho)
+        function lt_valores_orc() {
+          const por = {};
+          ((orc_guardados() || {}).lista || []).forEach(o => (por[base_orc(o.id)] = por[base_orc(o.id)] || []).push(o));
+          const out = {};
+          Object.keys(por).forEach(k => {
+            const L = por[k];
+            const ok = L.filter(x => !/rascunho|obsolet/i.test(String(x.status || '')));
+            const v = (ok.length ? ok : L).slice().sort((a, b) => (Number(b.versao) || 1) - (Number(a.versao) || 1))[0];
+            out[k] = /\d/.test(String(v.valor || '')) ? valor_num(v.valor) : 0;
+          });
+          return out;
+        }
+        let LT_LC = null; // cache por render: { dia: {base|dia: R$}, acum: {base|dia: R$}, val: {base: R$} }
+        function lt_lanc_mapa() {
+          if (!PM.em) return null;
+          const por_dia = {},
+            datas = {};
+          PM.lanc.forEach(x => {
+            const k = base_orc(x.orc),
+              d = lt_dia_lanc(x),
+              v = Number(x.valor) || 0;
+            if (d) por_dia[k + '|' + d] = (por_dia[k + '|' + d] || 0) + v;
+            (datas[k] = datas[k] || []).push([d || x.ini || '', v]);
+          });
+          return { dia: por_dia, datas, val: lt_valores_orc() };
+        }
+        function lt_lanc_de(r) {
+          const at = campo(r, 'Orçamento atribuído').trim();
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(campo(r, 'Data da atividade'));
+          if (!at || !m || !LT_LC) return null;
+          const k = base_orc(at),
+            dia = m[3] + '-' + m[2] + '-' + m[1];
+          const v = Math.round((LT_LC.dia[k + '|' + dia] || 0) * 100) / 100;
+          const tot = LT_LC.val[k] || 0;
+          const acum = (LT_LC.datas[k] || []).filter(([d]) => d && d <= dia).reduce((s, [, x]) => s + x, 0);
+          return { v, tot, pct: tot ? (v / tot) * 100 : 0, acum, pct_acum: tot ? (acum / tot) * 100 : 0, orc: at };
         }
         // padrão: colunas do formulário (até "Versão") + motivo da recusa
         function lt_padrao() {
           const t = lt_todas();
           const fim = t.findIndex(c => /^vers[aã]o$/i.test(c[0]));
           const base = (fim > 0 ? t.slice(0, fim + 1) : t.slice(0, 30)).filter(c => !/^(pasta de fotos|clima do dia|url da imagem do clima|nuvens|ponto orvalho|precipita|umidade|temperatura|velocidade)/i.test(nrm(c[0])));
-          const extra = t.filter(c => /^(motivo da recusa|or[cç]amento atribu[ií]do)$/i.test(nrm(c[0])));
+          const extra = t.filter(c => /^(motivo da recusa|or[cç]amento atribu[ií]do|lan[cç]ado no dia)$/i.test(nrm(c[0])));
           return base.map(c => c[1]).concat(extra.map(c => c[1]));
         }
         const lt_linhas_base = () => ((B() && B().rows) || []).filter(r => campo(r, 'ID'));
@@ -29550,6 +29621,8 @@
             box.innerHTML = `<div class="card vazio">${car ? 'Buscando os RDOs no banco de dados…' : 'Toque em Atualizar com internet.'}</div>`;
             return;
           }
+          LT_LC = lt_lanc_mapa();
+          if (!PM.em || Date.now() - PM.em > 120000) setTimeout(() => lt_lanc_carregar(false));
           const L = lt_filtrar();
           const cont = { 'Pendente verificação': 0, Verificado: 0, Recusado: 0 };
           L.forEach(r => cont[status_de(r)]++);
@@ -29570,6 +29643,17 @@
             ' · atualizado em ' + new Date(lt_em || Date.now()).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
           );
           const todas = lt_todas();
+          if (!armazenar.get('kw_lt_lanc_v1')) {
+            armazenar.set('kw_lt_lanc_v1', '1');
+            try {
+              const s = JSON.parse(armazenar.get(CHAVE_LT_COLS) || 'null');
+              if (Array.isArray(s) && !s.includes('lanc_dia')) {
+                const i = s.findIndex(k => /^k_or.?amento_atribu/.test(k));
+                s.splice(i >= 0 ? i + 1 : s.length, 0, 'lanc_dia');
+                armazenar.set(CHAVE_LT_COLS, JSON.stringify(s));
+              }
+            } catch (e) {}
+          }
           pg_tabela(box, {
             chave: CHAVE_LT_COLS,
             todas,
@@ -29591,6 +29675,30 @@
                 e.title = s + (s === 'Recusado' && mot ? ': ' + mot : '');
                 return e;
               }
+              if (c === 'lanc_dia') {
+                const e = document.createElement('span');
+                if (!campo(r, 'Orçamento atribuído').trim()) return (e.className = 'orc_cinza'), (e.textContent = '—'), (e.title = 'Sem orçamento atribuído'), e;
+                const x = lt_lanc_de(r);
+                if (!x) return (e.className = 'orc_cinza'), (e.textContent = LTL.erro ? '—' : '…'), e;
+                if (!x.v) return (e.className = 'orc_cinza'), (e.textContent = 'Sem lançamento'), (e.title = 'Nada lançado em ' + x.orc + ' na data da atividade. Acumulado até o dia: ' + vl_rs(x.acum) + ' (' + vl_n(x.pct_acum, 1) + '%)'), e;
+                e.className = 'orc_cob lt_lanc';
+                e.title = 'Lançado em ' + x.orc + ' na data da atividade: ' + vl_rs(x.v) + (x.tot ? ' (' + vl_n(x.pct, 1) + '% de ' + vl_rs(x.tot) + ')' : '') + '\nAcumulado até o dia: ' + vl_rs(x.acum) + ' (' + vl_n(x.pct_acum, 1) + '%)';
+                const v = document.createElement('span');
+                v.className = 'orc_cob_v';
+                v.textContent = vl_rs(x.v);
+                const l = document.createElement('span');
+                l.className = 'orc_cob_l';
+                const br = document.createElement('span');
+                br.className = 'orc_cob_barra';
+                const i = document.createElement('i');
+                i.style.width = Math.min(100, Math.max(0, x.pct)) + '%';
+                br.append(i);
+                const p = document.createElement('small');
+                p.textContent = vl_n(x.pct, x.pct < 10 ? 1 : 0) + '%';
+                l.append(br, p);
+                e.append(v, l);
+                return e;
+              }
               const col = todas.find(t => t[1] === c);
               const v = col ? campo(r, col[0]) : '';
               if (col && FOTO_COLS.includes(col[0])) {
@@ -29605,6 +29713,10 @@
             },
             valor: (r, c) => {
               if (c === 'verif') return VERIF.indexOf(status_de(r));
+              if (c === 'lanc_dia') {
+                const x = lt_lanc_de(r);
+                return x ? x.v : -1;
+              }
               const col = todas.find(t => t[1] === c);
               const v = col ? campo(r, col[0]).trim() : '';
               const d = /^(\d{2})\/(\d{2})\/(\d{4})(.*)$/.exec(v);
