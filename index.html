@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.47.0</title>
+    <title>Gerência de campo | PHCode - 5.47.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5950,22 +5950,35 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        margin-top: 24px;
+        align-self: stretch;
+        min-height: 0;
+      }
+      .pm_fbm_ct_cab {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 6px;
       }
       .pm_fbm_ct h3 {
-        margin: 0 0 6px;
+        margin: 0;
         font-size: 14px;
         color: #34393d;
       }
       .pm_fbm_ct_l,
       .pm_fbm_ct_tot {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 10px;
+        flex-direction: column;
+        gap: 2px;
         padding: 7px 0;
         border-bottom: 1px solid var(--borda);
         font-size: 13px;
+      }
+      .pm_fbm_ct_l b {
+        font-size: 15px;
+      }
+      .pm_fbm_ct_l:has(+ .pm_fbm_ct_tot) {
+        border-bottom: 0;
       }
       .pm_fbm_ct_l span {
         color: #34393d;
@@ -5984,12 +5997,15 @@
       }
       .pm_fbm_ct_tot {
         border-bottom: 0;
+        border-top: 1px solid var(--borda);
+        margin-top: auto;
         padding-top: 10px;
+        padding-bottom: 0;
         font-weight: 700;
       }
       .pm_fbm_ct_tot b {
         color: var(--laranja_esc, #c26a00);
-        font-size: 15px;
+        font-size: 18px;
       }
       @media (max-width: 760px) {
         .pm_fbm_corpo {
@@ -5998,9 +6014,14 @@
       }
       .pm_fbm_topo {
         display: grid;
-        grid-template-columns: 150px 1fr;
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 12px;
         align-items: end;
+        margin-bottom: 8px;
+      }
+      .pm_fbm_topo #pm_fbm_num {
+        width: 100%;
+        max-width: none;
       }
       .pm_fbm_todos {
         display: flex;
@@ -12200,7 +12221,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.47.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.47.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23385,7 +23406,7 @@
               <div class="pm_det_l"><span>Executado</span><b>${vl_rs(w.exec)}</b></div>
               <div class="pm_det_l"><span>Cobrado${w.bms.size ? ' (' + [...w.bms].join(', ') + ')' : ''}</span><b>${vl_rs(w.cobrado)}</b></div>
               <div class="pm_det_l pm_det_ac"><span>A cobrar</span><b>${vl_rs(w.exec - w.cobrado)}</b></div>
-              ${top.length ? `<div class="pm_det_orc">${top.map(([k, v]) => `<div><span>${esc_pdf(k)}</span><b>${vl_rs(v)}</b></div>`).join('')}</div>` : '<p class="ajuda">Nada lançado nesta semana.</p>'}
+              
               <button type="button" class="btn prim" data-pm-abrir-sem="${w.ini}">Ver a semana</button>
               <p class="ajuda pm_det_dica">O $ da tabela abaixo lança nesta semana.</p>
             </div>
@@ -23515,10 +23536,14 @@
           ks.filter(k => !F.fora.has(k)).forEach(k => Object.entries(por_ct[k] || {}).forEach(([ct, v]) => (soma_ct[ct] = (soma_ct[ct] || 0) + v)));
           const outros = Object.keys(soma_ct).filter(ct => !PM_CTS.some(c => c.k === ct));
           cx.querySelector('#pm_fbm_ct').innerHTML =
-            `<h3>Resumo por contrato</h3>` +
+            `<div class="pm_fbm_ct_cab"><h3>Resumo por contrato</h3><button type="button" class="pm_fbm_txt" id="pm_fbm_copiar">Copiar</button></div>` +
             PM_CTS.map(c => `<div class="pm_fbm_ct_l${Math.abs(soma_ct[c.k] || 0) > 0.005 ? '' : ' zero'}"><span>${esc_pdf(c.titulo)}</span><b>${vl_rs(soma_ct[c.k] || 0)}</b></div>`).join('') +
             outros.map(ct => `<div class="pm_fbm_ct_l pm_fbm_ct_sem"><span>${ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : esc_pdf(ct)}</span><b>${vl_rs(soma_ct[ct])}</b></div>`).join('') +
-            `<div class="pm_fbm_ct_tot"><span>Total do boletim</span><b>${vl_rs(tot)}</b></div>`;
+            `<div class="pm_fbm_ct_tot"><span>Total do BM</span><b>${vl_rs(tot)}</b></div>`;
+          F.texto_ct = PM_CTS.map(c => `${c.titulo}\n${vl_rs(soma_ct[c.k] || 0)}`)
+            .concat(outros.map(ct => `${ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : ct}\n${vl_rs(soma_ct[ct])}`))
+            .concat([`Total do BM\n${vl_rs(tot)}`])
+            .join('\n\n');
           cx.querySelector('#pm_fbm_ok').disabled = !n;
           F.ks = ks.filter(k => !F.fora.has(k));
           F.lista_ks = ks;
@@ -23528,6 +23553,30 @@
         cx.addEventListener('click', async ev => {
           if (ev.target === cx) return cx.remove();
           const td = ev.target.closest('[data-todos]');
+          const cp = ev.target.closest('#pm_fbm_copiar');
+          if (cp) {
+            const texto = F.texto_ct || '';
+            let ok = false;
+            try {
+              if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(texto);
+                ok = true;
+              }
+            } catch (e) {}
+            if (!ok) {
+              const ta = document.createElement('textarea');
+              ta.value = texto;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              cx.append(ta);
+              ta.select();
+              try { ok = document.execCommand('copy'); } catch (e) {}
+              ta.remove();
+            }
+            cp.textContent = ok ? 'Copiado' : 'Não copiou';
+            setTimeout(() => cp.isConnected && (cp.textContent = 'Copiar'), 1500);
+            return;
+          }
           if (td) {
             if (td.dataset.todos === '1') F.fora.clear();
             else (F.lista_ks || []).forEach(k => F.fora.add(k));
