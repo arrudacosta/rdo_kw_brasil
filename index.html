@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.35.1</title>
+    <title>Gerência de campo | PHCode - 5.36.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6952,6 +6952,133 @@
       .ed_rdo.ed_modo_orc .ed_rodape .btn {
         display: none;
       }
+      /* Fotos de RDO (orçamento) */
+      .overlay.fr_janela {
+        padding: 28px;
+      }
+      .fr_box {
+        width: 100%;
+        max-width: 1400px;
+        height: 100%;
+        background: var(--card);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        text-align: left;
+      }
+      .fr_topo {
+        padding: 16px 20px 10px;
+        border-bottom: 1px solid var(--borda);
+      }
+      .fr_topo h2 {
+        margin: 0 0 2px;
+      }
+      .fr_topo .on_ced_sub {
+        margin: 0;
+      }
+      .fr_corpo {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 14px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .fr_corpo > .orc_filtros {
+        margin: 0;
+        flex: none;
+      }
+      .fr_corpo > .pg_lista {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+      }
+      .fr_grade {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 12px;
+      }
+      .fr_foto {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        border: 3px solid transparent;
+        border-radius: 10px;
+        overflow: hidden;
+        padding: 0;
+        background: #e9ebee;
+        cursor: pointer;
+      }
+      .fr_foto img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .fr_foto.sel {
+        border-color: var(--cor);
+      }
+      .fr_chk {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid #8b949e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .fr_chk svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+      }
+      .fr_foto.sel .fr_chk {
+        background: var(--cor);
+        border-color: var(--cor);
+      }
+      .fr_foto.sel .fr_chk svg {
+        opacity: 1;
+      }
+      .fr_grp {
+        position: absolute;
+        left: 8px;
+        bottom: 8px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 11.5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .fr_rodape {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 20px;
+        border-top: 1px solid var(--borda);
+        min-height: 20px;
+      }
+      .fr_rodape:empty {
+        display: none;
+      }
+      .fr_rodape .ajuda {
+        margin: 0 auto 0 0;
+      }
+      .fr_rodape .btn {
+        flex: none;
+        width: auto;
+        min-width: 160px;
+        margin: 0;
+      }
       /* Pendências */
       .pd_card .box {
         width: min(980px, 96vw);
@@ -10747,6 +10874,7 @@
           <div class="on_aba_pane oculto" id="on_aba_fotos" data-tipo="fotos">
             <div class="on_arq_topo">
               <button type="button" class="btn orc_btn_cinza on_arq_add" data-tipo="fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar fotos</button>
+              <button type="button" class="btn orc_btn_cinza on_arq_add_rdo" id="btn_on_fotos_rdo" title="Escolher fotos de um RDO"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M21 16l-5-5-9 8"></path></svg>Fotos de RDO</button>
               <span class="on_arq_info" id="on_fotos_info"></span>
               <input type="file" class="oculto" id="on_fotos_arq" multiple accept="image/*" />
             </div>
@@ -11311,7 +11439,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.35.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.36.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -30962,5 +31090,228 @@
         else ligar();
       })();
     </script>
-  </body>
+      <script>
+      /* ===== Orçamento › Fotos › "Fotos de RDO": escolher um RDO, marcar as fotos e trazer para o orçamento ===== */
+      (() => {
+        const nrm = s => sem_acento(String(s == null ? '' : s)).replace(/\s+/g, ' ').trim().toLowerCase();
+        const cp = (r, nome) => {
+          if (r[nome] !== undefined) return String(r[nome] || '');
+          const k = Object.keys(r).find(x => nrm(x) === nrm(nome));
+          return k ? String(r[k] || '') : '';
+        };
+        const COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências'];
+        const fid_de = u => {
+          const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+          return m ? m[1] : '';
+        };
+        const fotos_de = r => {
+          const out = [],
+            vistos = new Set();
+          COLS.forEach(c =>
+            (cp(r, c).match(/https?:\/\/[^\s,]+/g) || []).forEach(u => {
+              const f = fid_de(u);
+              if (f && !vistos.has(f)) vistos.add(f), out.push({ fid: f, grupo: c === 'Fotos da atividade' ? 'Atividade' : c === 'Outras fotos' ? 'Outras' : 'Formulário' });
+            })
+          );
+          return out;
+        };
+        const iso = d => {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(d || '');
+          return m ? m[3] + m[2] + m[1] : '';
+        };
+        const FR = { busca: '', area: null, sup: null, ordem: { col: 'data', dir: -1 }, r: null, sel: new Set(), cx: null };
+        function fr_linhas() {
+          const b = window.lote_api && window.lote_api.base();
+          return ((b && b.rows) || []).filter(r => cp(r, 'ID') && fotos_de(r).length);
+        }
+        const sup_txt = r => {
+          const b = window.lote_api && window.lote_api.base();
+          const s = cp(r, 'Supervisor');
+          return (b && b.curto && b.curto[s]) || s;
+        };
+        async function fr_abrir() {
+          if (FR.cx) return;
+          const cx = document.createElement('div');
+          cx.className = 'overlay fr_janela';
+          cx.setAttribute('role', 'dialog');
+          cx.setAttribute('aria-modal', 'true');
+          cx.innerHTML = `<div class="fr_box"><div class="fr_topo"><h2 id="fr_tit">Fotos de RDO</h2><p class="on_ced_sub" id="fr_sub">Escolha o RDO</p></div><div class="fr_corpo" id="fr_corpo"></div><div class="fr_rodape" id="fr_rodape"></div></div>`;
+          document.body.append(cx);
+          FR.cx = cx;
+          FR.r = null;
+          FR.sel = new Set();
+          let fora = false;
+          cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
+          cx.addEventListener('click', ev => {
+            if (ev.target === cx && fora) return fr_fechar();
+            const a = ev.target.closest('[data-fr]');
+            if (!a) return;
+            const k = a.dataset.fr;
+            if (k === 'voltar') return fr_lista();
+            if (k === 'todas') {
+              const fs = fotos_de(FR.r);
+              if (FR.sel.size === fs.length) FR.sel.clear();
+              else fs.forEach(f => FR.sel.add(f.fid));
+              return fr_fotos();
+            }
+            if (k === 'confirmar') return fr_confirmar();
+          });
+          FR.tecla = ev => ev.key === 'Escape' && !document.querySelector('#prog_modal, #orc_msel_pop') && (FR.r ? fr_lista() : fr_fechar());
+          document.addEventListener('keydown', FR.tecla);
+          // sugere a área do orçamento
+          const area = typeof on !== 'undefined' && on && on.dados && on.dados.area ? String(on.dados.area).trim() : '';
+          FR.area = null;
+          fr_lista();
+          if (!window.lote_api.base()) {
+            cx.querySelector('#fr_corpo').innerHTML = '<div class="card vazio">Buscando os RDOs no banco de dados…</div>';
+            try {
+              await window.lote_api.carregar();
+            } catch (e) {}
+          }
+          if (area) {
+            const a = [...new Set(fr_linhas().map(r => cp(r, 'Área')))].find(x => nrm(x) === nrm(area));
+            if (a) FR.area = new Set([a]);
+          }
+          if (!FR.r) fr_lista();
+        }
+        function fr_fechar() {
+          if (!FR.cx) return;
+          document.removeEventListener('keydown', FR.tecla);
+          FR.cx.remove();
+          FR.cx = null;
+        }
+        const ops = k => [...new Set(fr_linhas().filter(r => k !== 'sup' || !FR.area || FR.area.has(cp(r, 'Área'))).map(r => (k === 'area' ? cp(r, 'Área') : sup_txt(r))).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        function fr_lista() {
+          if (!FR.cx) return;
+          FR.r = null;
+          FR.cx.querySelector('#fr_tit').textContent = 'Fotos de RDO';
+          FR.cx.querySelector('#fr_sub').textContent = 'Clique no RDO para ver as fotos dele';
+          const corpo = FR.cx.querySelector('#fr_corpo');
+          if (!corpo.querySelector('#fr_tab')) {
+            const ms = (id, rot) => `<div><label class="q">${rot}</label><button type="button" class="orc_msel" id="${id}" aria-haspopup="listbox"><span class="msel_txt"></span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>`;
+            corpo.innerHTML = `<div class="card orc_filtros fr_filtros"><div class="orc_filtros_grade"><div class="orc_f_largo"><label class="q" for="fr_busca">Procurar</label><input type="search" id="fr_busca" placeholder="Título, OS, subárea ou ID" autocomplete="off" /></div>${ms('fr_f_area', 'Área')}${ms('fr_f_sup', 'Supervisor')}</div><div class="orc_filtros_rodape"><span class="ajuda" id="fr_info"></span></div></div><div class="orc_lista pg_lista" id="fr_tab"></div>`;
+            corpo.querySelector('#fr_busca').addEventListener('input', ev => ((FR.busca = ev.target.value.trim()), fr_lista()));
+            [
+              ['fr_f_area', 'area'],
+              ['fr_f_sup', 'sup']
+            ].forEach(([id, k]) =>
+              corpo.querySelector('#' + id).addEventListener('click', ev => {
+                ev.stopPropagation();
+                pg_msel(corpo.querySelector('#' + id), { ops: ops(k), get: () => FR[k], set: v => ((FR[k] = v), k === 'area' && (FR.sup = null)), depois: fr_lista });
+              })
+            );
+          }
+          corpo.querySelector('#fr_busca').value = FR.busca;
+          pg_pintar_msel(corpo.querySelector('#fr_f_area'), FR.area, ops('area'), '(todas)');
+          pg_pintar_msel(corpo.querySelector('#fr_f_sup'), FR.sup, ops('sup'), '(todos)');
+          const q = nrm(FR.busca);
+          const L = fr_linhas().filter(
+            r =>
+              (!FR.area || FR.area.has(cp(r, 'Área'))) &&
+              (!FR.sup || FR.sup.has(sup_txt(r))) &&
+              (!q || nrm([cp(r, 'ID'), cp(r, 'Número da OS'), cp(r, 'Título da atividade'), cp(r, 'Subárea'), cp(r, 'Área')].join(' ')).includes(q))
+          );
+          corpo.querySelector('#fr_info').textContent = window.lote_api.base() ? L.length + ' RDO(s) com fotos' : '';
+          FR.cx.querySelector('#fr_rodape').innerHTML = '';
+          pg_tabela(corpo.querySelector('#fr_tab'), {
+            chave: 'kw_fr_cols_v1',
+            todas: [
+              ['Data', 'data', '100px', 'c'],
+              ['Supervisor', 'sup', 'minmax(120px,1fr)', ''],
+              ['Área', 'area', 'minmax(100px,0.8fr)', ''],
+              ['Subárea', 'sub', 'minmax(110px,1fr)', ''],
+              ['OS', 'os', '120px', ''],
+              ['Título', 'tit', 'minmax(200px,2.4fr)', ''],
+              ['Fotos', 'n', '70px', 'c']
+            ],
+            padrao: ['data', 'sup', 'area', 'sub', 'os', 'tit', 'n'],
+            ordem: FR.ordem,
+            linhas: L,
+            vazio: window.lote_api.base() ? 'Nenhum RDO com fotos nesses filtros.' : 'Buscando os RDOs…',
+            classe: () => '',
+            clicar: r => fr_abrir_rdo(r),
+            celula: (r, k) =>
+              ({ data: cp(r, 'Data da atividade'), sup: sup_txt(r), area: cp(r, 'Área'), sub: cp(r, 'Subárea'), os: cp(r, 'Número da OS'), tit: cp(r, 'Título da atividade'), n: String(fotos_de(r).length) })[k],
+            valor: (r, k) => (k === 'data' ? iso(cp(r, 'Data da atividade')) : k === 'n' ? fotos_de(r).length : nrm({ sup: sup_txt(r), area: cp(r, 'Área'), sub: cp(r, 'Subárea'), os: cp(r, 'Número da OS'), tit: cp(r, 'Título da atividade') }[k])),
+            acoes: [],
+            redesenhar: fr_lista
+          });
+        }
+        function fr_abrir_rdo(r) {
+          FR.r = r;
+          FR.sel = new Set();
+          fr_fotos();
+        }
+        function fr_fotos() {
+          const r = FR.r;
+          const fs = fotos_de(r);
+          FR.cx.querySelector('#fr_tit').textContent = cp(r, 'Título da atividade') || cp(r, 'ID');
+          FR.cx.querySelector('#fr_sub').textContent = [cp(r, 'Data da atividade'), sup_txt(r), cp(r, 'Área'), cp(r, 'Subárea'), cp(r, 'Número da OS') && 'OS ' + cp(r, 'Número da OS')].filter(Boolean).join(' · ');
+          const corpo = FR.cx.querySelector('#fr_corpo');
+          corpo.innerHTML = `<div class="fr_grade">${fs
+            .map(
+              f =>
+                `<button type="button" class="fr_foto${FR.sel.has(f.fid) ? ' sel' : ''}" data-fid="${f.fid}" aria-pressed="${FR.sel.has(f.fid)}"><img alt="" loading="lazy" src="https://lh3.googleusercontent.com/d/${f.fid}=w400" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://drive.google.com/thumbnail?id=${f.fid}&sz=w400'}" /><span class="fr_chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span class="fr_grp">${f.grupo}</span></button>`
+            )
+            .join('')}</div>`;
+          corpo.querySelectorAll('.fr_foto').forEach(b =>
+            b.addEventListener('click', () => {
+              const f = b.dataset.fid;
+              FR.sel.has(f) ? FR.sel.delete(f) : FR.sel.add(f);
+              b.classList.toggle('sel', FR.sel.has(f));
+              b.setAttribute('aria-pressed', FR.sel.has(f));
+              fr_rodape();
+            })
+          );
+          fr_rodape();
+        }
+        function fr_rodape() {
+          const fs = fotos_de(FR.r);
+          const n = FR.sel.size;
+          FR.cx.querySelector('#fr_rodape').innerHTML = `<button type="button" class="btn" data-fr="voltar">‹ Voltar aos RDOs</button><button type="button" class="pd_link" data-fr="todas">${n === fs.length ? 'Desmarcar todas' : 'Marcar todas'}</button><span class="ajuda">${n} de ${fs.length} foto(s) marcada(s)</span><button type="button" class="btn prim" data-fr="confirmar" ${n ? '' : 'disabled'}>Inserir ${n || ''} foto${n === 1 ? '' : 's'} no orçamento</button>`;
+        }
+        async function fr_confirmar() {
+          const fids = fotos_de(FR.r)
+            .map(f => f.fid)
+            .filter(f => FR.sel.has(f));
+          if (!fids.length) return;
+          const r = FR.r;
+          const P = prog_abrir('Fotos de RDO', [['b', 'Buscando ' + fids.length + ' foto(s) no banco de dados'], ['i', 'Inserindo no orçamento']]);
+          P.rodar('b');
+          const files = [],
+            falhas = [];
+          let n = 0;
+          for (const fid of fids) {
+            try {
+              const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(fid);
+              const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+              if (!j.ok) throw new Error(j.erro || 'erro');
+              const bin = atob(j.base64);
+              const u8 = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+              const base = (cp(r, 'ID') + '_' + String(++n).padStart(2, '0')).replace(/[^\w-]+/g, '_');
+              files.push(new File([u8], base + '.' + ((j.mime || 'image/jpeg').split('/')[1] || 'jpg').replace('jpeg', 'jpg'), { type: j.mime || 'image/jpeg' }));
+              P.pct('b', (100 * n) / fids.length);
+            } catch (e) {
+              falhas.push(e.message);
+            }
+          }
+          if (!files.length) return P.erro('Não foi possível buscar as fotos agora (' + (falhas[0] || 'erro') + ').');
+          P.ok('b');
+          P.rodar('i');
+          try {
+            await on_add_arquivos('fotos', files);
+            P.ok('i');
+            P.fim(files.length + ' foto(s) inseridas no orçamento.' + (falhas.length ? ' ' + falhas.length + ' não puderam ser buscadas.' : ''));
+            fr_fechar();
+          } catch (e) {
+            P.erro('Não foi possível inserir as fotos (' + e.message + ').');
+          }
+        }
+        document.addEventListener('click', ev => {
+          if (ev.target.closest('#btn_on_fotos_rdo')) fr_abrir();
+        });
+      })();
+    </script>
+</body>
 </html>
