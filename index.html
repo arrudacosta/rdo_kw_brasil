@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.38.0</title>
+    <title>Gerência de campo | PHCode - 5.38.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4796,14 +4796,18 @@
       .orc_visual.vl_janela.vl_com_rdo:not(.oculto) {
         display: grid;
         grid-template-columns: 340px minmax(0, 1fr);
-        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+      .vl_com_rdo > .vlr_rod {
+        grid-column: 2;
+        grid-row: 4;
       }
       .vl_com_rdo > .orc_visual_topo {
         grid-column: 1 / -1;
       }
       .vl_com_rdo > .vl_rdo {
         grid-column: 1;
-        grid-row: 2 / 4;
+        grid-row: 2 / 5;
         overflow: auto;
         border-right: 1px solid var(--borda);
         background: #f4f5f7;
@@ -4825,233 +4829,164 @@
         display: none;
       }
       .vl_com_rdo > .vl_corpo {
-        display: flex;
-        flex-direction: column;
         background: var(--card);
       }
       .vlr {
-        flex: 1 1 auto;
-        padding: 14px 16px;
+        padding: 12px 14px 16px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
       }
       .vlr_bloco {
         background: var(--vlr_fundo);
         border-radius: 12px;
-        padding: 10px 10px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .vlr_bloco_cab {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 0 4px;
-      }
-      .vlr_pill {
-        background: rgba(0, 0, 0, 0.08);
-        border-radius: 999px;
-        padding: 3px 10px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #34393d;
-        flex: none;
+        padding: 6px 8px 8px;
       }
       .vlr_bloco_tit {
-        flex: 1 1 auto;
-        font-weight: 600;
-        color: #34393d;
-      }
-      .vlr_bloco_info {
-        font-size: 13px;
-        color: #34393d;
+        text-align: center;
+        font-weight: 700;
+        font-size: 17px;
+        color: #5f666d;
+        padding: 6px 0 8px;
       }
       .vlr_grp {
         background: #fff;
-        border-radius: 10px;
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        overflow: hidden;
       }
-      .vlr_grp_cab {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 14px;
-        border-bottom: 1px solid var(--borda);
-      }
-      .vlr_num {
-        flex: none;
-        width: 34px;
-        text-align: center;
-        font-weight: 700;
-        color: #34393d;
-      }
-      .vlr_sub {
-        font-weight: 600;
-        color: var(--sub);
-        align-self: center;
-        padding-top: 14px;
-      }
-      .vlr_grp_tit {
-        flex: 1 1 auto;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      .vlr_grp_tit b {
-        color: #34393d;
-      }
-      .vlr_grp_tit small,
-      .vlr_grp_dir small {
-        color: var(--sub);
-        font-size: 12px;
-      }
-      .vlr_grp_dir {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        text-align: right;
-      }
-      .vlr_grp_dir b {
-        color: #34393d;
-      }
-      .vlr_grp_dia {
-        font-size: 12.5px;
-        font-weight: 700;
-        color: var(--laranja_esc, #c26a00);
-      }
+      .vlr_cab,
       .vlr_it {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 10px 14px;
+        display: grid;
+        grid-template-columns: 52px minmax(160px, 1fr) 84px 108px 64px 92px 104px 118px 104px 120px;
+        align-items: center;
       }
-      .vlr_it + .vlr_it {
-        border-top: 1px dashed var(--borda);
-      }
-      .vlr_c {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        min-width: 0;
-      }
-      .vlr_c > small {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #34393d;
-        white-space: nowrap;
-      }
-      .vlr_desc {
-        flex: 1 1 auto;
-      }
-      .vlr_q {
-        flex: 0 0 96px;
-      }
-      .vlr_ro {
-        display: block;
+      .vlr_cab {
+        background: var(--vlr_cab);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13.5px;
         min-height: 40px;
-        line-height: 38px;
+      }
+      .vlr_cab > span {
         padding: 0 10px;
-        border: 1px solid var(--borda);
-        border-radius: 8px;
-        background: #f6f7f8;
-        color: #5f666d;
-        white-space: nowrap;
+      }
+      .vlr_desc_cab {
+        text-align: center;
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
       }
-      .vlr_num_ro {
-        text-align: right;
-      }
-      .vlr_tot {
-        flex: 0 0 90px;
-        align-items: flex-end;
-        text-align: right;
-      }
-      .vlr_tot > small:first-child {
-        font-weight: 500;
-        color: var(--sub);
-      }
-      .vlr_tot b {
-        font-size: 15px;
-        color: #34393d;
-      }
-      .vlr_ja {
-        flex: 0 0 96px;
-        align-items: flex-end;
-        text-align: right;
-      }
-      .vlr_ja > small {
-        font-weight: 500;
-        color: var(--sub);
-      }
-      .vlr_ja b {
-        font-size: 15px;
-        color: #34393d;
-      }
-      .vlr_feito {
-        flex: 0 0 150px;
-      }
-      .vlr_grp.vlr_passou {
-        border-color: #e57373;
-        box-shadow: 0 0 0 1px #e57373;
-      }
-      .vlr_it.vlr_passou {
-        background: #fdecea;
-      }
-      .vlr_it.vlr_passou .vl_inp {
-        border-color: #c62828;
-        color: #c62828;
-      }
-      .vlr_it.vlr_passou .vlr_fx {
-        color: #c62828;
-        font-weight: 600;
-      }
-      .vlr_feito .vl_inp {
-        width: 100%;
+      .vlr_it {
         min-height: 40px;
-        text-align: right;
-        border: 1.5px solid var(--cor);
-        border-radius: 8px;
+        font-size: 13.5px;
+        color: #34393d;
+        background: #fff;
+      }
+      .vlr_it:nth-child(odd) {
+        background: #f3f3f3;
+      }
+      .vlr_it > span {
         padding: 0 10px;
-        font-size: 15px;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        border-right: 1px solid #e3e3e3;
+        min-width: 0;
+      }
+      .vlr_it > span:last-child {
+        border-right: 0;
+      }
+      .vlr_cod {
+        font-weight: 700;
+      }
+      .vlr_idx {
+        justify-content: center;
+        font-weight: 400 !important;
+        color: #5f666d;
+      }
+      .vlr_desc {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: block !important;
+        line-height: 40px;
+        align-self: center !important;
+      }
+      .vlr_n {
+        text-align: center;
+        justify-content: center;
+      }
+      .vlr_cab .vlr_n {
+        white-space: nowrap;
+      }
+      .vlr_div {
+        border-left: 2px solid #34393d;
+      }
+      .vlr_cab .vlr_div {
+        border-left-color: rgba(0, 0, 0, 0.55);
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+      }
+      .vlr_cab i,
+      .vlr_saldo i {
+        font-style: normal;
+        margin: 0 5px;
+        opacity: 0.8;
+      }
+      .vlr_atual {
+        position: relative;
+        padding: 3px 6px !important;
+      }
+      html .vlr_atual input.vl_inp {
+        width: 100%;
+        height: 32px;
+        min-height: 32px;
+        margin: 0;
+        text-align: center;
+        border: 1.5px solid var(--cor);
+        border-radius: 7px;
+        padding: 0 6px;
+        font-size: 14px;
         color: var(--laranja_esc, #c26a00);
         background: #fff;
         box-sizing: border-box;
       }
-      .vlr_feito .vl_inp.vl_erro {
+      html .vlr_atual input.vl_inp.vl_erro {
         border-color: #c62828;
       }
       .vlr_fx {
-        font-size: 11.5px;
+        display: none;
+        position: absolute;
+        right: 8px;
+        bottom: -1px;
+        font-size: 10px;
+        line-height: 1;
         color: var(--sub);
-        text-align: right;
-        min-height: 14px;
+        white-space: nowrap;
+        pointer-events: none;
       }
-      .vlr_rs {
-        flex: 0 0 120px;
-        align-items: flex-end;
-        text-align: right;
+      .vlr_it.vlr_passou {
+        background: #fdecea !important;
       }
-      .vlr_rs > small {
-        font-weight: 500;
-        color: var(--sub);
+      html .vlr_it.vlr_passou input.vl_inp {
+        border-color: #c62828;
+        color: #c62828;
       }
-      .vlr_rs b {
-        line-height: 40px;
-        color: #34393d;
+      .vlr_it.vlr_passou .vlr_fx,
+      .vlr_it.vlr_passou .vlr_acum,
+      .vlr_it.vlr_passou .vlr_saldo {
+        color: #c62828;
+        font-weight: 600;
       }
       .vlr_rod {
-        position: sticky;
-        bottom: 0;
         display: flex;
         align-items: center;
         gap: 16px;
         padding: 12px 18px;
         background: #434343;
         color: #fff;
+      }
+      .vlr_rod.oculto {
+        display: none;
       }
       .vlr_rod > span {
         flex: 1 1 auto;
@@ -11836,7 +11771,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.38.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.38.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21542,7 +21477,8 @@
           </div>
           <div class="vl_rdo oculto" id="vl_rdo"></div>
           <div class="vl_info" id="vl_info"></div>
-          <div class="vl_corpo" id="vl_corpo"></div>`;
+          <div class="vl_corpo" id="vl_corpo"></div>
+          <div class="vlr_rod oculto" id="vl_rdo_rod"></div>`;
         document.body.append(fundo, j);
         $('#vl_fechar').addEventListener('click', () => vl_fechar());
         $('#vl_ant').addEventListener('click', () => vl_ir_semana(-7));
@@ -21653,6 +21589,7 @@
         const R = VL.rdo;
         j.classList.toggle('vl_com_rdo', !!R);
         p.classList.toggle('oculto', !R);
+        $('#vl_rdo_rod').classList.toggle('oculto', !R);
         ['#vl_ant', '#vl_prox', '#vl_sem'].forEach(s => ($(s).disabled = !!R));
         $('#vl_sem').title = R ? 'Semana da data da atividade do RDO' : 'Voltar para a semana atual';
         if (!R) return (p.innerHTML = '');
@@ -21693,8 +21630,13 @@
         return fx;
       };
       function vl_rdo_pintar_total() {
-        const f = document.querySelector('#vl_corpo .vlr_rod');
+        const f = $('#vl_rdo_rod');
         if (!f) return;
+        if (!f.dataset.montado) {
+          f.dataset.montado = '1';
+          f.innerHTML = '<span><b>Faturamento estimado do dia</b><small><span class="vlr_rod_d"></span> · <span class="vlr_rod_n"></span> · só para conferência, não é guardado</small></span><b class="vlr_rod_v"></b>';
+        }
+        f.querySelector('.vlr_rod_d').textContent = 'Equipe do RDO de ' + (VL.rdo.data || '');
         let tot = 0,
           n = 0;
         VL.linhas.forEach(l => {
@@ -21710,23 +21652,27 @@
           sal.classList.toggle('vl_pronto', VL.sujo);
         }
       }
+      function vl_rdo_celulas(l) {
+        const total = Number(l.qtd) || 0,
+          ja = vl_rdo_ja(l.chave),
+          v = vl_rdo_dia(l.chave),
+          atual = isNaN(v) ? 0 : v,
+          acum = ja + atual;
+        return { total, ja, atual, ok: !isNaN(v), acum, saldo: total - acum, pct: total ? (acum / total) * 100 : 0 };
+      }
       function vl_rdo_atualizar(ch) {
         const l = VL.linhas.find(x => x.chave === ch);
         const row = document.querySelector(`#vl_corpo .vlr_it[data-ch="${CSS.escape(ch)}"]`);
         if (!l || !row) return;
-        const v = vl_rdo_dia(ch);
-        row.querySelector('.vl_inp').classList.toggle('vl_erro', isNaN(v));
+        const k = vl_rdo_celulas(l);
+        const inp = row.querySelector('.vl_inp');
+        inp.classList.toggle('vl_erro', !k.ok);
+        const fx = vl_rdo_fx_txt(ch);
+        row.querySelector('.vlr_fx').textContent = fx;
+        inp.title = fx;
+        row.querySelector('.vlr_acum').textContent = vl_q(k.acum);
+        row.querySelector('.vlr_saldo').innerHTML = `${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%`;
         row.classList.toggle('vlr_passou', vl_rdo_passou(l));
-        const gc = row.closest('.vlr_grp');
-        if (gc) gc.classList.toggle('vlr_passou', VL.linhas.some(x => x.g === l.g && vl_rdo_passou(x)));
-        row.querySelector('.vlr_fx').textContent = vl_rdo_fx_txt(ch);
-        const rs = vl_rdo_rs(l);
-        row.querySelector('.vlr_it_rs').textContent = rs ? vl_rs(rs) : '—';
-        const g = document.querySelector(`#vl_corpo .vlr_grp[data-g="${l.g}"] .vlr_grp_dia`);
-        if (g) {
-          const s = VL.linhas.filter(x => x.g === l.g).reduce((t, x) => t + vl_rdo_rs(x), 0);
-          g.textContent = s ? 'Hoje: ' + vl_rs(s) : '';
-        }
         vl_rdo_pintar_total();
       }
       function vl_render_rdo(corpo) {
@@ -21739,42 +21685,45 @@
         let h = '<div class="vlr">';
         let bloco_ant = null,
           n_grp = 0;
-        grupos.forEach((gr, gi) => {
+        grupos.forEach(gr => {
           const l0 = gr.linhas[0];
           if (l0.n_bloco !== bloco_ant) {
             if (bloco_ant !== null) h += '</div>';
             bloco_ant = l0.n_bloco;
             const cor = cor_bloco(l0.cor_n || l0.n_bloco || 6);
-            const do_bloco = grupos.filter(x => x.linhas[0].n_bloco === l0.n_bloco);
-            const orc_b = do_bloco.reduce((s, x) => s + x.linhas.reduce((t, l) => t + (l.preco !== null ? (Number(l.qtd) || 0) * l.preco : 0), 0), 0);
-            h += `<div class="vlr_bloco" style="--vlr_fundo:${cor.fundo === '#ffffff' ? '#eef0f2' : cor.fundo}"><div class="vlr_bloco_cab"><span class="vlr_pill">Bloco ${esc_pdf(l0.bloco || '—')}</span><span class="vlr_bloco_tit">${l0.titulo && l0.titulo !== '-' ? esc_pdf(l0.titulo) : ''}</span><span class="vlr_bloco_info">${do_bloco.length} linha${do_bloco.length === 1 ? '' : 's'} · <b>${vl_rs(orc_b)}</b></span></div>`;
+            const fundo = cor.fundo === '#ffffff' ? '#eef0f2' : cor.fundo;
+            const tit = l0.titulo && l0.titulo !== '-' ? ' - ' + esc_pdf(l0.titulo) : '';
+            h += `<div class="vlr_bloco" style="--vlr_fundo:${fundo};--vlr_cab:${cor.cab}"><div class="vlr_bloco_tit">${esc_pdf(l0.bloco || '—')}${tit}</div>`;
           }
           n_grp++;
-          const cg = vl_conta_grupo(gr.g);
-          const orc_g = gr.linhas.reduce((t, l) => t + (l.preco !== null ? (Number(l.qtd) || 0) * l.preco : 0), 0);
-          const un = esc_pdf(l0.unidade || '');
-          const dia_g = gr.linhas.reduce((t, l) => t + vl_rdo_rs(l), 0);
-          h += `<div class="vlr_grp${gr.linhas.some(vl_rdo_passou) ? ' vlr_passou' : ''}" data-g="${gr.g}"><div class="vlr_grp_cab"><span class="vlr_num">${n_grp}</span><span class="vlr_grp_tit"><b>${esc_pdf(l0.cod || '—')} · ${esc_pdf(l0.descricao || '—')}</b><small>${un || '—'} · ${l0.preco === null ? 'sem preço' : vl_rs(l0.preco) + ' por ' + (un || 'unidade')}</small></span><span class="vlr_grp_dir"><small>Orçado ${vl_q(cg.total)} ${un} · lançado ${vl_n(cg.pct, 1)}%</small><b>${vl_rs(orc_g)}</b><span class="vlr_grp_dia">${dia_g ? 'Hoje: ' + vl_rs(dia_g) : ''}</span></span></div>`;
-          gr.linhas.forEach((l, k) => {
+          const un = l0.unidade || '';
+          const dias = gr.linhas.some(l => String(l.it_dias || '').trim() && String(l.it_dias).trim() !== '-');
+          h += `<div class="vlr_grp" data-g="${gr.g}"><div class="vlr_cab" title="${esc_pdf(un ? un + ' · ' : '')}${l0.preco === null ? 'sem preço' : vl_rs(l0.preco) + ' por ' + esc_pdf(un || 'unidade')}">
+            <span class="vlr_cod">${esc_pdf(l0.cod || '—')}</span><span class="vlr_desc_cab">${esc_pdf(l0.descricao || '—')}</span><span class="vlr_n">Qtd.</span><span class="vlr_n">${esc_pdf(rotulo_por_unid(un))}</span><span class="vlr_n">${dias ? 'Dias' : '-'}</span><span class="vlr_n">Total</span>
+            <span class="vlr_n vlr_div">Já lançado</span><span class="vlr_n">Atual</span><span class="vlr_n">Acumulado</span><span class="vlr_n">Saldo<i>|</i>%</span></div>`;
+          gr.linhas.forEach((l, i) => {
             const q = VL.rdo.q[l.chave];
             const v = vl_rdo_dia(l.chave);
             const mostra = q === undefined ? '' : isNaN(v) || /^\s*=/.test(q) ? q : vl_q(v);
-            const rs = vl_rdo_rs(l);
-            const ja = vl_rdo_ja(l.chave);
-            const pct_ja = Number(l.qtd) ? (ja / Number(l.qtd)) * 100 : 0;
-            h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}"><span class="vlr_num vlr_sub">${n_grp}.${k + 1}</span>
-              <label class="vlr_c vlr_desc"><small>Descrição do item</small><span class="vlr_ro" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span></label>
-              <label class="vlr_c vlr_q"><small>Qtd.</small><span class="vlr_ro vlr_num_ro">${esc_pdf(l.it_qtd || '—')}</span></label>
-              <label class="vlr_c vlr_q"><small>${esc_pdf(rotulo_por_unid(l.unidade))}</small><span class="vlr_ro vlr_num_ro">${esc_pdf(l.it_qpu || '—')}</span></label>
-              <span class="vlr_c vlr_tot"><small>Total orçado</small><b>${vl_q(Number(l.qtd) || 0)}</b><small>${un}</small></span>
-              <span class="vlr_c vlr_ja" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}"><small>Já executado</small><b>${vl_q(ja)}</b><small>${vl_n(pct_ja, 1)}%</small></span>
-              <label class="vlr_c vlr_feito"><small>Feito neste dia</small><input type="text" inputmode="decimal" class="vl_inp${isNaN(v) ? ' vl_erro' : ''}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="" autocomplete="off" aria-label="Quantidade feita neste dia em ${un || 'unidade'} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(vl_rdo_fx_txt(l.chave))}</small></label>
-              <span class="vlr_c vlr_rs"><small>R$ do dia</small><b class="vlr_it_rs">${rs ? vl_rs(rs) : '—'}</b></span></div>`;
+            const k = vl_rdo_celulas(l);
+            const fx = vl_rdo_fx_txt(l.chave);
+            h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
+              <span class="vlr_cod vlr_idx">${n_grp}.${i + 1}</span>
+              <span class="vlr_desc" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
+              <span class="vlr_n">${esc_pdf(l.it_qtd || '—')}</span>
+              <span class="vlr_n">${esc_pdf(l.it_qpu || '—')}</span>
+              <span class="vlr_n">${esc_pdf(String(l.it_dias || '').trim() || '')}</span>
+              <span class="vlr_n">${vl_q(k.total)}</span>
+              <span class="vlr_n vlr_div" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
+              <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}" autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
+              <span class="vlr_n vlr_acum">${vl_q(k.acum)}</span>
+              <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%</span>
+            </div>`;
           });
           h += '</div>';
         });
         if (bloco_ant !== null) h += '</div>';
-        h += `</div><div class="vlr_rod"><span><b>Faturamento estimado do dia</b><small>Equipe do RDO de ${esc_pdf(VL.rdo.data || '')} · <span class="vlr_rod_n"></span> · só para conferência, não é guardado</small></span><b class="vlr_rod_v"></b></div>`;
+        h += '</div>';
         const foco = document.activeElement && document.activeElement.classList.contains('vl_inp') ? document.activeElement.dataset.ch : '';
         const rol = corpo.scrollTop;
         corpo.innerHTML = h;
