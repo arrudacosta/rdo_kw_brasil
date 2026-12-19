@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.46.1</title>
+    <title>Gerência de campo | PHCode - 5.46.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5541,6 +5541,18 @@
         padding: 8px 0;
         border-top: 1px solid #f0dcc4;
         font-size: 13px;
+      }
+      .vl_orf_bts {
+        display: flex;
+        gap: 6px;
+        flex: none;
+      }
+      html .vl_orf_lin .vl_orf_rem {
+        color: #b3261e;
+      }
+      .vl_orf_sai > span:first-child {
+        text-decoration: line-through;
+        opacity: 0.6;
       }
       .vl_orf_lin small {
         display: block;
@@ -12054,7 +12066,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -22071,11 +22083,18 @@
         corpo.addEventListener('click', e => {
           const ap = e.target.closest('[data-apontar]');
           if (ap) return vl_menu_apontar(ap);
+          const rm = e.target.closest('[data-remover]');
+          if (rm) {
+            (VL.remover = VL.remover || new Set()).add(rm.dataset.remover);
+            VL.sujo = true;
+            return vl_render();
+          }
           const des = e.target.closest('[data-desfazer]');
           if (des) {
+            if (VL.remover) VL.remover.delete(des.dataset.desfazer);
             delete VL.reat[des.dataset.desfazer];
             Object.keys(VL.reat).forEach(k => VL.reat[k] === des.dataset.desfazer && delete VL.reat[k]);
-            VL.sujo = Object.keys(VL.reat).length > 0 || Object.keys(VL.edit).length > 0;
+            VL.sujo = Object.keys(VL.reat).length > 0 || Object.keys(VL.edit).length > 0 || !!(VL.remover && VL.remover.size);
             vl_render();
           }
         });
@@ -22100,6 +22119,7 @@
         VL.seg = vl_seg(VL.dia);
         VL.edit = {};
         VL.reat = {};
+        VL.remover = new Set();
         VL.sujo = false;
         VL.linhas = [];
         VL.lanc = [];
@@ -22423,7 +22443,7 @@
         b.textContent = 'Atualizando…';
         VL.carregando = true;
         VL.erro = '';
-        if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.sujo = false), VL.rdo && (VL.rdo.q = {});
+        if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.remover = new Set()), (VL.sujo = false), VL.rdo && (VL.rdo.q = {});
         vl_render();
         try {
           const det_local = !de_novo && det_guardado(VL.ver.id);
@@ -22599,14 +22619,17 @@
         });
         const L = Object.values(orf);
         if (L.length) {
-          h += `<div class="vl_orf"><h3>Lançamentos sem item na versão válida</h3><p class="ajuda">São de itens que não existem mais nesta versão, ou foram lançados por linha da QQP (antes da versão 5.28.0). Aponte para qual item eles passam a contar; vale para todas as semanas ao salvar.</p>`;
+          h += `<div class="vl_orf"><h3>Lançamentos sem item na versão válida</h3><p class="ajuda">São de itens que não existem mais nesta versão, ou foram lançados por linha da QQP (antes da versão 5.28.0). Aponte para qual item eles passam a contar, ou remova o lançamento; vale para todos os dias ao salvar.</p>`;
           L.forEach(o => {
             const para = VL.reat[o.chave];
             const alvo = para !== undefined ? VL.linhas.find(l => l.chave === para) : null;
-            h += `<div class="vl_orf_lin"><span><b>${esc_pdf(o.qqp || '—')}</b> · ${esc_pdf(o.item || o.desc || '—')}<small>${vl_q(o.qtd)} ${esc_pdf(o.unid || '')} em ${o.sem.size} semana(s) · lançado na ${esc_pdf(o.rev || '-')}</small></span>${
-              alvo
+            const sai = VL.remover && VL.remover.has(o.chave);
+            h += `<div class="vl_orf_lin${sai ? ' vl_orf_sai' : ''}"><span><b>${esc_pdf(o.qqp || '—')}</b> · ${esc_pdf(o.item || o.desc || '—')}<small>${vl_q(o.qtd)} ${esc_pdf(o.unid || '')} em ${o.sem.size} semana(s) · lançado na ${esc_pdf(o.rev || '-')}</small></span>${
+              sai
+                ? `<span class="vl_orf_para">Será removido ao salvar <button type="button" class="btn orc_btn_cinza" data-desfazer="${esc_pdf(o.chave)}">Desfazer</button></span>`
+                : alvo
                 ? `<span class="vl_orf_para">→ ${esc_pdf(alvo.cod)} · ${esc_pdf(alvo.item)} <button type="button" class="btn orc_btn_cinza" data-desfazer="${esc_pdf(o.chave)}">Desfazer</button></span>`
-                : `<button type="button" class="btn orc_btn_cinza" data-apontar="${esc_pdf(o.chave)}">Apontar para o item…</button>`
+                : `<span class="vl_orf_bts"><button type="button" class="btn orc_btn_cinza vl_orf_rem" data-remover="${esc_pdf(o.chave)}" title="Apaga este lançamento do banco de dados (em todos os dias) ao salvar">Remover lançamento</button><button type="button" class="btn orc_btn_cinza" data-apontar="${esc_pdf(o.chave)}" title="Passa este lançamento para um item da versão atual do orçamento ao salvar">Apontar para o item…</button></span>`
             }</div>`;
           });
           h += '</div>';
@@ -22744,7 +22767,7 @@
           })
           .filter(x => x.qtd);
         VL.lanc
-          .filter(x => (VL.dia ? x.dia === vl_dia_iso() : x.ini === vl_ini()) && !chaves.has(vl_chave_de(x)))
+          .filter(x => (VL.dia ? x.dia === vl_dia_iso() : x.ini === vl_ini()) && !chaves.has(vl_chave_de(x)) && !(VL.remover && VL.remover.has(x.chave)))
           .forEach(x => linhas.push({ chave: x.chave, qqp: x.qqp, desc: x.desc, item: x.item, unid: x.unid, bloco: x.bloco, qtd: x.qtd, formula: x.formula, preco: x.preco }));
         const reatribuir = Object.keys(VL.reat).map(de => {
           const l = VL.linhas.find(z => z.chave === VL.reat[de]);
@@ -22754,10 +22777,12 @@
         const P = prog_abrir('Salvando os lançamentos', [['salvar', VL.dia ? 'Dia ' + vl_br(VL.dia, true) : `${r.curto} · ${r.datas}`]]);
         P.rodar('salvar');
         try {
-          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: VL.dia ? vl_dia_iso() : '', linhas, reatribuir });
+          const remover = VL.remover ? [...VL.remover] : [];
+          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: VL.dia ? vl_dia_iso() : '', linhas, reatribuir, remover });
           VL.lanc = lanc_exatos(j.lancamentos);
           VL.edit = {};
           VL.reat = {};
+          VL.remover = new Set();
           VL.sujo = false;
           lc_mem = {};
           PM.em = 0;
