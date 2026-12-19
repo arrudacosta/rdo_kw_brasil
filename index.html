@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.44.0</title>
+    <title>Gerência de campo | PHCode - 5.44.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11983,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -21866,12 +21866,14 @@
       async function vl_ir_dia(passo, alvo) {
         const nova = alvo || new Date(VL.dia.getFullYear(), VL.dia.getMonth(), VL.dia.getDate() + passo);
         if (vl_iso(nova) === vl_dia_iso()) return;
-        if (Object.keys(VL.edit).length && !(await modal_confirmar({ titulo: 'Descartar o que não foi salvo?', texto: 'Os valores digitados neste dia ainda não foram salvos e serão perdidos.', sim: 'Descartar', nao: 'Voltar' }))) return;
+        // os valores digitados e não salvos vão junto para o novo dia (só são gravados ao Salvar, no dia escolhido)
+        const levar = VL.rdo ? Object.entries(VL.rdo.q).filter(([, t]) => String(t || '').trim()) : [];
         VL.edit = {};
         if (VL.rdo) VL.rdo.q = {};
-        VL.sujo = Object.keys(VL.reat).length > 0;
         VL.dia = nova;
         VL.seg = vl_seg(nova);
+        levar.forEach(([ch, t]) => vl_rdo_digitar(ch, t));
+        VL.sujo = levar.length > 0 || Object.keys(VL.reat).length > 0;
         vl_render();
       }
       // o campo Atual é o total do dia: vem com o que já foi lançado nele e o que for digitado substitui
