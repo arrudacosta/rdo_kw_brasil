@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.38.1</title>
+    <title>Gerência de campo | PHCode - 5.38.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4793,7 +4793,14 @@
       .vl_janela .orc_visual_topo {
         flex-wrap: wrap;
       }
-      .orc_visual.vl_janela.vl_com_rdo:not(.oculto) {
+      html .orc_visual.vl_janela.vl_com_rdo:not(.oculto) {
+        inset: 0;
+        border-radius: 0;
+        border: 0;
+        max-width: none;
+        max-height: none;
+        width: auto;
+        height: auto;
         display: grid;
         grid-template-columns: 340px minmax(0, 1fr);
         grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -4842,6 +4849,16 @@
         border-radius: 12px;
         padding: 6px 8px 8px;
       }
+      .vlr_bloco_branco {
+        box-shadow: inset 0 0 0 1px #dedede;
+      }
+      .vlr_bloco.vlr_solto {
+        background: none;
+        padding: 0;
+      }
+      .vlr_bloco.vlr_solto .vlr_grp {
+        border: 1px solid #dedede;
+      }
       .vlr_bloco_tit {
         text-align: center;
         font-weight: 700;
@@ -4860,7 +4877,7 @@
       }
       .vlr_cab {
         background: var(--vlr_cab);
-        color: #fff;
+        color: var(--vlr_cab_txt, #696666);
         font-weight: 700;
         font-size: 13.5px;
         min-height: 40px;
@@ -4920,8 +4937,18 @@
       .vlr_div {
         border-left: 2px solid #34393d;
       }
+      .vlr_formula .vlr_ref {
+        cursor: copy;
+      }
+      .vlr_formula .vlr_ref:hover {
+        background: rgba(246, 167, 59, 0.22);
+        box-shadow: inset 0 0 0 1.5px #f6a73b;
+      }
+      .vlr_ref_pisca {
+        background: rgba(246, 167, 59, 0.5) !important;
+      }
       .vlr_cab .vlr_div {
-        border-left-color: rgba(0, 0, 0, 0.55);
+        border-left-color: rgba(0, 0, 0, 0.35);
         align-self: stretch;
         display: flex;
         align-items: center;
@@ -5058,6 +5085,68 @@
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 6px;
+      }
+      .vl_rdo_foto {
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: zoom-in;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .foto_ver {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(15, 17, 19, 0.92);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .foto_ver figure {
+        margin: 0;
+        flex: 1 1 auto;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 0 16px;
+        box-sizing: border-box;
+      }
+      .foto_ver img {
+        max-width: 100%;
+        max-height: calc(100% - 30px);
+        object-fit: contain;
+        border-radius: 6px;
+      }
+      .foto_ver figcaption {
+        color: #d0d3d6;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .fv2_nav,
+      .fv2_fechar {
+        flex: none;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        width: 48px;
+        height: 48px;
+        font-size: 28px;
+        margin: 0 16px;
+        cursor: pointer;
+      }
+      .fv2_nav:disabled {
+        opacity: 0.25;
+        cursor: default;
+      }
+      .fv2_fechar {
+        position: absolute;
+        top: 14px;
+        right: 4px;
+        font-size: 18px;
       }
       .vl_rdo_fotos img {
         width: 100%;
@@ -11750,7 +11839,7 @@
             <div class="lote_galeria" id="lote_galeria">
               <div class="gal_palco" id="gal_palco">
                 <img id="gal_img" alt="" draggable="false" />
-                <iframe id="gal_video" title="Vídeo do RDO" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                <iframe id="gal_video" title="Vídeo do RDO" allow="autoplay; fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
                 <div class="gal_aviso" id="gal_aviso"></div>
                 <button type="button" class="gal_seta gal_esq" id="gal_ant" title="Foto anterior" aria-label="Foto anterior">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
@@ -11771,7 +11860,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.38.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.38.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17707,6 +17796,9 @@
         $('#on_' + t + '_palco').classList.toggle('com_video', on_eh_pdf(it));
         if (on_eh_pdf(it)) {
           img.removeAttribute('src');
+          // página de visualização do Drive: sem permissão para abrir janelas (o botão de abrir no Drive não funciona)
+          if (/drive\.google\.com/.test(url)) pdf.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+          else pdf.removeAttribute('sandbox');
           pdf.src = url;
           pdf.style.display = 'block';
           av.textContent = '';
@@ -17892,10 +17984,24 @@
         if (!it) return;
         const u = await on_url_de(it);
         if (!u) return;
+        if (/^https?:/.test(u)) {
+          // arquivo já no banco de dados: baixa sem abrir o Drive
+          try {
+            if (on_eh_pdf(it)) throw new Error('pdf');
+            const blob = await (await fetch(u + '=s0')).blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = it.nome;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+          } catch (e) {
+            baixar_sem_abrir(it.fid, it.nome);
+          }
+          return;
+        }
         const a = document.createElement('a');
         a.href = u;
         a.download = it.nome;
-        if (/^https?:/.test(u)) a.target = '_blank';
         a.click();
       }
       // miniaturas no resumo (direita): grade de 3 colunas para fotos e para projetos
@@ -18695,7 +18801,7 @@
         f.innerHTML = `<div class="fv_box" id="fv_box">
           <div class="gal_palco" id="fv_palco">
             <img id="fv_img" alt="" draggable="false" />
-            <iframe id="fv_video" class="fv_video" title="Vídeo" allow="autoplay; fullscreen"></iframe>
+            <iframe id="fv_video" class="fv_video" title="Vídeo" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
             <div class="gal_aviso" id="fv_aviso"></div>
             <div class="fv_info" id="fv_info"></div>
             <button type="button" class="gal_seta gal_esq" id="fv_ant" title="Anterior" aria-label="Anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>
@@ -19457,6 +19563,17 @@
         if (dp_eh(ev.target) && !DP.el) dp_abrir(ev.target);
       });
       document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('input[type="date"], input[data-datas="multi"]').forEach(i => (i.readOnly = true)));
+      // baixa um arquivo do banco de dados pelo link de download, sem abrir nenhuma página do Drive
+      function baixar_sem_abrir(fid, nome) {
+        if (!fid) return;
+        const a = document.createElement('a');
+        a.href = 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(fid);
+        a.download = nome || '';
+        a.rel = 'noopener';
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }
       function prog_abrir(titulo, etapas) {
         const velho = $('#prog_modal');
         if (velho) velho.remove();
@@ -21602,13 +21719,83 @@
           .map(([k, v]) => `<div class="vl_rdo_t"><span>${esc_pdf(k)}</span><p>${esc_pdf(v)}</p></div>`)
           .join('');
         const fotos = (R.fotos || [])
-          .map(f => `<a href="https://drive.google.com/file/d/${encodeURIComponent(f)}/view" target="_blank" rel="noopener"><img alt="" loading="lazy" src="https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w300" /></a>`)
+          .map((f, i) => `<button type="button" class="vl_rdo_foto" data-foto="${i}" aria-label="Ver foto ${i + 1}"><img alt="" loading="lazy" src="https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w300" /></button>`)
           .join('');
         p.innerHTML = `<div class="vl_rdo_cab"><small>RDO</small><h3>${esc_pdf(R.titulo || R.id || '')}</h3><p>${esc_pdf([R.data, R.id].filter(Boolean).join(' · '))}</p></div>
           <p class="vl_rdo_aviso">Digite em cada linha a quantidade feita pela equipe neste dia. Ela é somada ao que já está lançado na semana de ${esc_pdf(R.data || '')}.</p>
           ${lin}${txt}${fotos ? `<div class="vl_rdo_t"><span>Fotos</span><div class="vl_rdo_fotos">${fotos}</div></div>` : ''}`;
       }
       window.vl_abrir_rdo = (o, data_iso, rdo) => vl_abrir(o, data_iso, rdo);
+      /* Fórmula no campo Atual: começando com "=", clicar numa célula com número (Qtd., Kg/M² por unid., Dias, Total,
+       * Já lançado, Acumulado) de qualquer linha coloca o valor dela na conta, onde está o cursor. */
+      const vl_em_formula = () => {
+        const a = document.activeElement;
+        return a && a.classList && a.classList.contains('vl_inp') && VL.rdo && /^\s*=/.test(a.value) ? a : null;
+      };
+      const vl_marcar_formula = () => {
+        const corpo = $('#vl_corpo');
+        if (corpo) corpo.classList.toggle('vlr_formula', !!vl_em_formula());
+      };
+      document.addEventListener('input', e => e.target.closest && e.target.closest('#vl_corpo .vl_inp') && vl_marcar_formula());
+      document.addEventListener('focusin', vl_marcar_formula);
+      document.addEventListener('focusout', () => setTimeout(vl_marcar_formula));
+      document.addEventListener(
+        'mousedown',
+        e => {
+          const cel = e.target.closest && e.target.closest('#vl_corpo .vlr_ref');
+          const inp = cel && vl_em_formula();
+          if (!inp) return;
+          const txt = cel.textContent.trim();
+          if (!/\d/.test(txt)) return;
+          e.preventDefault(); // o campo continua com o cursor
+          const num = txt.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '');
+          const ini = inp.selectionStart ?? inp.value.length,
+            fim = inp.selectionEnd ?? inp.value.length;
+          inp.value = inp.value.slice(0, ini) + num + inp.value.slice(fim);
+          const pos = ini + num.length;
+          inp.setSelectionRange(pos, pos);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          cel.classList.add('vlr_ref_pisca');
+          setTimeout(() => cel.classList.remove('vlr_ref_pisca'), 350);
+        },
+        true
+      );
+      document.addEventListener('click', e => {
+        const b = e.target.closest('#vl_rdo .vl_rdo_foto');
+        if (b && VL.rdo) foto_ver((VL.rdo.fotos || []).map(f => 'https://lh3.googleusercontent.com/d/' + f), +b.dataset.foto);
+      });
+      /* Visualizador de fotos do próprio sistema (nunca leva ao Drive): ‹ › ou setas do teclado, fecha clicando fora ou Esc */
+      function foto_ver(urls, i) {
+        if (!urls || !urls.length) return;
+        const velho = $('#foto_ver');
+        if (velho) velho.remove();
+        let k = Math.max(0, Math.min(urls.length - 1, i || 0));
+        const cx = document.createElement('div');
+        cx.id = 'foto_ver';
+        cx.className = 'foto_ver';
+        cx.innerHTML = `<button type="button" class="fv2_nav fv2_ant" aria-label="Foto anterior">‹</button><figure><img alt="" /><figcaption></figcaption></figure><button type="button" class="fv2_nav fv2_prox" aria-label="Próxima foto">›</button><button type="button" class="fv2_fechar" aria-label="Fechar">✕</button>`;
+        document.body.append(cx);
+        const img = cx.querySelector('img');
+        const mostrar = () => {
+          img.src = urls[k] + (/googleusercontent\.com\/d\//.test(urls[k]) ? '=w2000' : '');
+          cx.querySelector('figcaption').textContent = urls.length > 1 ? `${k + 1} de ${urls.length}` : '';
+          cx.querySelector('.fv2_ant').disabled = k === 0;
+          cx.querySelector('.fv2_prox').disabled = k === urls.length - 1;
+        };
+        const fechar = () => (cx.remove(), document.removeEventListener('keydown', tecla, true));
+        const tecla = ev => {
+          if (ev.key === 'Escape') ev.stopPropagation(), fechar();
+          else if (ev.key === 'ArrowLeft' && k > 0) k--, mostrar();
+          else if (ev.key === 'ArrowRight' && k < urls.length - 1) k++, mostrar();
+        };
+        document.addEventListener('keydown', tecla, true);
+        cx.addEventListener('click', ev => {
+          if (ev.target.closest('.fv2_ant')) return k > 0 && (k--, mostrar());
+          if (ev.target.closest('.fv2_prox')) return k < urls.length - 1 && (k++, mostrar());
+          if (ev.target.closest('.fv2_fechar') || ev.target === cx || ev.target.tagName === 'FIGURE') fechar();
+        });
+        mostrar();
+      }
       // tela limpa do lançamento do dia: blocos e linhas da QQP como na edição do orçamento, campo em branco por linha
       const vl_rdo_rs = l => {
         const v = vl_rdo_dia(l.chave);
@@ -21690,10 +21877,22 @@
           if (l0.n_bloco !== bloco_ant) {
             if (bloco_ant !== null) h += '</div>';
             bloco_ant = l0.n_bloco;
-            const cor = cor_bloco(l0.cor_n || l0.n_bloco || 6);
-            const fundo = cor.fundo === '#ffffff' ? '#eef0f2' : cor.fundo;
-            const tit = l0.titulo && l0.titulo !== '-' ? ' - ' + esc_pdf(l0.titulo) : '';
-            h += `<div class="vlr_bloco" style="--vlr_fundo:${fundo};--vlr_cab:${cor.cab}"><div class="vlr_bloco_tit">${esc_pdf(l0.bloco || '—')}${tit}</div>`;
+            // mesmas regras do Memorial no PDF: moldura só com cor ou com título; sem cor e sem título, tabela solta
+            const tit = String(l0.titulo || '').trim();
+            const tem_tit = !!tit && tit !== '-';
+            const com_moldura = l0.cor_n !== 0 || tem_tit;
+            const cor = com_moldura ? (l0.cor_n ? cor_bloco(l0.cor_n) : { fundo: '#ffffff', titulo: OP.cinza_txt }) : null;
+            let cab = OP.cab,
+              cab_txt = '#696666';
+            if (cor && /^#[0-9a-f]{6}$/i.test(cor.fundo) && !/^#f{6}$/i.test(cor.fundo)) {
+              const [hh, ss, ll] = rgb_hsl(cor.fundo.slice(1));
+              cab = hsl_css(hh, ss, Math.max(0, ll - 0.08));
+              if (ll < 0.6) cab_txt = '#ffffff';
+            }
+            const est = `--vlr_cab:${cab};--vlr_cab_txt:${cab_txt}`;
+            h += com_moldura
+              ? `<div class="vlr_bloco${l0.cor_n ? '' : ' vlr_bloco_branco'}" style="--vlr_fundo:${cor.fundo};${est}"><div class="vlr_bloco_tit" style="color:${cor.titulo}">${tem_tit ? `${esc_pdf(l0.bloco)} - ${esc_pdf(tit)}` : 'Bloco ' + esc_pdf(l0.bloco)}</div>`
+              : `<div class="vlr_bloco vlr_solto" style="${est}">`;
           }
           n_grp++;
           const un = l0.unidade || '';
@@ -21710,13 +21909,13 @@
             h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
               <span class="vlr_cod vlr_idx">${n_grp}.${i + 1}</span>
               <span class="vlr_desc" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
-              <span class="vlr_n">${esc_pdf(l.it_qtd || '—')}</span>
-              <span class="vlr_n">${esc_pdf(l.it_qpu || '—')}</span>
-              <span class="vlr_n">${esc_pdf(String(l.it_dias || '').trim() || '')}</span>
-              <span class="vlr_n">${vl_q(k.total)}</span>
-              <span class="vlr_n vlr_div" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(l.it_qtd || '—')}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(l.it_qpu || '—')}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(String(l.it_dias || '').trim() || '')}</span>
+              <span class="vlr_n vlr_ref">${vl_q(k.total)}</span>
+              <span class="vlr_n vlr_div vlr_ref" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
               <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}" autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
-              <span class="vlr_n vlr_acum">${vl_q(k.acum)}</span>
+              <span class="vlr_n vlr_acum vlr_ref">${vl_q(k.acum)}</span>
               <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%</span>
             </div>`;
           });
@@ -25342,7 +25541,6 @@
             ln.append(a);
           };
           link('📍 Mapa', v.mapa || (v.lat && v.lng ? `https://www.google.com/maps?q=${v.lat},${v.lng}` : ''));
-          link('📁 Arquivos', v.pastaUrl);
           const ac = document.createElement('div');
           ac.className = 'rel_acoes';
           const b_g = document.createElement('button');
@@ -28537,7 +28735,7 @@
           if (!GAL.d || !GAL.itens.length) return;
           const it = GAL.itens[GAL.i];
           if (it.tipo !== 'foto') {
-            window.open(it.fid ? 'https://drive.google.com/uc?export=download&id=' + it.fid : it.url, '_blank');
+            baixar_sem_abrir(it.fid, it.nome || 'arquivo');
             return;
           }
           const url = ver_imagem(it, 0) + (it.fid ? '=s0' : ''),
@@ -28550,7 +28748,7 @@
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 60000);
           } catch (e) {
-            window.open(it.url, '_blank'); // sem permissão para baixar direto: abre o arquivo para salvar
+            baixar_sem_abrir(it.fid, nome); // sem acesso direto: baixa pelo link de download (sem abrir o Drive)
           }
         });
         // zoom com a roda do mouse, arrastar com o mouse ou o dedo, pinça com dois dedos, dois cliques/toques
