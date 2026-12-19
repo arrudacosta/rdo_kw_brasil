@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.44.1</title>
+    <title>Gerência de campo | PHCode - 5.44.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11983,7 +11983,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.44.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -18581,13 +18581,13 @@
         } else ir_para('orcFeitos');
       }
       // Pergunta no meio da tela (dois botões lado a lado; clicar fora = não)
-      function modal_confirmar({ titulo, texto, sim, nao }) {
+      function modal_confirmar({ titulo, texto, sim, nao, so_sim }) {
         return new Promise(res => {
           const cx = document.createElement('div');
           cx.className = 'overlay on_card_ed modal_conf';
           cx.setAttribute('role', 'dialog');
           cx.setAttribute('aria-modal', 'true');
-          cx.innerHTML = `<div class="box"><h2>${esc_pdf(titulo)}</h2><p class="modal_conf_txt">${esc_pdf(texto)}</p><div class="on_ced_botoes"><button type="button" class="btn" data-r="0">${esc_pdf(nao || 'Cancelar')}</button><button type="button" class="btn prim" data-r="1">${esc_pdf(sim || 'OK')}</button></div></div>`;
+          cx.innerHTML = `<div class="box"><h2>${esc_pdf(titulo)}</h2><p class="modal_conf_txt">${esc_pdf(texto)}</p><div class="on_ced_botoes">${so_sim ? '' : `<button type="button" class="btn" data-r="0">${esc_pdf(nao || 'Cancelar')}</button>`}<button type="button" class="btn prim" data-r="1">${esc_pdf(sim || 'OK')}</button></div></div>`;
           const fim = r => {
             cx.remove();
             document.removeEventListener('keydown', tecla);
@@ -22199,6 +22199,8 @@
         if (m) m.remove();
         if (tela_atual === 'orcLanc') (lc_mem = {}), lc_carregar(false);
         if (tela_atual === 'planMed') pm_carregar(false);
+        // Orçamentos feitos: Feito / Cobrado / Saldo e o status (automático pelos lançamentos) atualizados
+        if (tela_atual === 'orcFeitos' && !PM.em) orc_cob_carregar(true), buscar_orcamentos(true).catch(() => {});
       }
       // conta de uma linha (antes, esta semana, acumulado, saldo, %, R$)
       function vl_conta(l) {
@@ -22452,6 +22454,17 @@
         const ruins = VL.linhas.filter(l => isNaN(vl_qtd_semana(l.chave)));
         if (ruins.length) return alert('Corrija a conta do item ' + ruins[0].item + ' (QQP ' + ruins[0].cod + ') antes de salvar.');
         if (!navigator.onLine) return alert('Sem internet agora. Conecte-se para salvar os lançamentos.');
+        // confirma o dia do lançamento (fecha clicando fora, sem salvar)
+        if (VL.dia) {
+          const r = vl_rotulo_dia(VL.dia);
+          const ok = await modal_confirmar({
+            titulo: 'Salvar neste dia?',
+            texto: `Os valores serão lançados em ${r.curto === r.datas ? '' : r.curto.toLowerCase() + ', '}${r.datas}.`,
+            sim: 'Salvar em ' + r.datas,
+            so_sim: true
+          });
+          if (!ok) return;
+        }
         // linhas desta semana: as da versão válida + as que continuam sem linha (para não serem apagadas)
         const chaves = new Set(VL.linhas.map(l => l.chave));
         const linhas = VL.linhas
@@ -22491,10 +22504,8 @@
             buscar_orcamentos(true).catch(() => {});
           }
           P.fim((VL.rdo && VL.rdo.id ? 'Produção do RDO lançada.' : 'Lançamentos salvos.') + (st ? ' Status do orçamento: ' + st.para + '.' : ''));
-          if (VL.rdo && !VL.rdo.id) {
-            VL.rdo.q = {};
-            vl_render();
-          } else if (VL.rdo) {
+          if (VL.rdo) {
+            // salvou: fecha a janela e volta para onde estava (lista de orçamentos, RDO, medição…)
             const cb = VL.rdo.depois;
             VL.rdo.q = {};
             vl_fechar(true);
