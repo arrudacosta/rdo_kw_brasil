@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.34.5</title>
+    <title>Gerência de campo | PHCode - 5.35.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6181,6 +6181,14 @@
       .lg_pdf_corpo .lg_lims b {
         color: #c96f12;
       }
+      .lg_secao + .lg_secao {
+        border-top: 2px solid #e6e8eb;
+        padding-top: 18px;
+        margin-top: 8px;
+      }
+      .lg_tit_sec {
+        font-size: 17px;
+      }
       .lg_vazio {
         padding: 18px;
         text-align: center;
@@ -11133,7 +11141,7 @@
               </div>
               <div class="orc_filtros_rodape">
                 <span class="ajuda" id="lg_info"></span>
-                <button type="button" class="btn orc_btn_cinza" id="btn_lg_pdf" title="Todos os gráficos com os filtros escolhidos, um por página">Baixar PDF</button>
+                <button type="button" class="btn orc_btn_cinza" id="btn_lg_pdf" title="Em Geral: todos os gráficos, um por página. Num gráfico: só ele. Sempre com os filtros escolhidos">Baixar PDF</button>
                 <button type="button" class="btn orc_btn_cinza" id="btn_lg_atualizar">Atualizar</button>
                 <button type="button" class="btn prim pg_limpar" id="btn_lg_limpar">Limpar filtros</button>
               </div>
@@ -11278,7 +11286,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.34.5</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.35.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -30020,19 +30028,21 @@
         const CHAVE_LG = 'kw_lg_v1';
         const LG_CFG = (() => {
           try {
-            return Object.assign({ graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, lim_desl: 30, lim_envio: '10:00', grupo: 'sup' }, JSON.parse(armazenar.get(CHAVE_LG) || '{}'));
+            return Object.assign({ graf: 'geral', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, lim_desl: 30, lim_envio: '10:00', grupo: 'sup' }, JSON.parse(armazenar.get(CHAVE_LG) || '{}'));
           } catch (e) {
             return { graf: 'chegada', lim_area: '08:00', lim_sala: '08:30', lim_lib: 30, lim_desl: 30, lim_envio: '10:00', grupo: 'sup' };
           }
         })();
+        if (LG_CFG.graf === 'deslocamento') LG_CFG.graf = 'chegada_sala';
         const lg_guardar = () => armazenar.set(CHAVE_LG, JSON.stringify(LG_CFG));
         const LG_GRAFS = [
-          ['chegada', 'Chegada na área e na sala do liberador', 'Horário médio por dia e atrasos'],
-          ['deslocamento', 'Tempo até a sala do liberador', 'Da chegada na área até a chegada na sala do liberador'],
-          ['liberacao', 'Tempo de liberação', 'Da chegada na sala do liberador até a liberação'],
-          ['interferencias', 'Interferências', 'Por causador e por dia'],
-          ['equipe', 'Pessoas nas equipes', 'Total por dia e média por supervisor'],
-          ['recusas', 'Verificação e recusas', 'Situação dos RDOs e recusas por supervisor'],
+          ['geral', 'Geral', 'Todos os gráficos, um embaixo do outro'],
+          ['chegada', 'Chegada na área', 'Horário médio e atrasos na chegada na área'],
+          ['chegada_sala', 'Chegada na área e na sala do liberador', 'Horários e tempo da área até a sala do liberador'],
+          ['liberacao', 'Tempo médio de liberação', 'Da chegada na sala do liberador até a liberação'],
+          ['interferencias', 'Interferências por causador', 'Por causador e por dia'],
+          ['equipe', 'Pessoas na equipe', 'Total por dia e média por supervisor'],
+          ['recusas', 'Verificação e recusa de RDO', 'Situação dos RDOs e recusas por supervisor'],
           ['envios', 'RDOs enviados', 'Quantidade por dia e por supervisor'],
           ['atraso_envio', 'Envio fora do prazo', 'RDOs enviados depois das 10h do dia seguinte']
         ];
@@ -30240,57 +30250,94 @@
         /* ---------- cada gráfico ---------- */
         const LG_DESENHA = {
           chegada(L) {
-            const la = hm(LG_CFG.lim_area),
-              ls = hm(LG_CFG.lim_sala);
+            // 1º gráfico: só a chegada na área
+            const la = hm(LG_CFG.lim_area);
             const ca = L.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null);
-            const cs = L.map(r => hm(campo(r, 'Chegada na sala do liberador'))).filter(v => v !== null);
-            const at_a = ca.filter(v => la !== null && v > la).length,
-              at_s = cs.filter(v => ls !== null && v > ls).length;
+            const atr = ca.filter(v => la !== null && v > la).length;
+            const pontos = por_dia(L, rs => media(rs.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null))).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { a: p.v } }));
+            const g = agrupar(L, chave_grupo);
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const com = rs.filter(r => hm(campo(r, 'Chegada na área')) !== null);
+              const at = com.filter(r => hm(campo(r, 'Chegada na área')) > la);
+              return { rot: nome, v: at.length, txt: `${at.length} de ${com.length}`, sub: 'média ' + hm_txt(media(com.map(r => hm(campo(r, 'Chegada na área'))))), cor: at.length ? COR.ruim : COR.bom, rs: at.length ? at : com, det: r => 'área ' + hm_txt(hm(campo(r, 'Chegada na área'))) };
+            });
+            return (
+              `<div class="lg_lims">${lim_inp('lim_area', 'Limite de chegada na área', 'hora')}</div>` +
+              `<div class="lg_destaque${atr ? ' lg_k_ruim' : ''}"><span>Chegada na área · média</span><b>${hm_txt(media(ca))}</b><small>${ca.length} registro(s) · limite ${lg_esc(LG_CFG.lim_area)}</small></div>` +
+              kpis([
+                ['Atrasos na área', atr + ' de ' + ca.length, ca.length ? Math.round((atr / ca.length) * 100) + '% depois de ' + LG_CFG.lim_area : '', atr ? 'ruim' : ''],
+                ['Chegada mais cedo', ca.length ? hm_txt(Math.min(...ca)) : '—', ''],
+                ['Chegada mais tarde', ca.length ? hm_txt(Math.max(...ca)) : '—', ''],
+                ['Sem horário', String(L.length - ca.length), 'RDOs sem a chegada na área']
+              ]) +
+              bloco('Atrasos na chegada na área por ' + nome_grupo(), g_barras(itens, { destaque: 1 }), grupo_sel()) +
+              bloco(
+                'Chegada na área · média por dia',
+                g_tempo({
+                  pontos,
+                  series: [{ k: 'a', nome: 'Chegada na área', cor: COR.a, filtro: r => hm(campo(r, 'Chegada na área')) !== null, det: r => hm_txt(hm(campo(r, 'Chegada na área'))) }],
+                  refs: la !== null ? [{ v: la, rot: 'Limite ' + LG_CFG.lim_area, cor: COR.ruim }] : [],
+                  fmt: hm_txt
+                })
+              )
+            );
+          },
+          chegada_sala(L) {
+            // 2º gráfico: chegada na área e na sala do liberador (e o tempo entre as duas)
+            const la = hm(LG_CFG.lim_area),
+              ls = hm(LG_CFG.lim_sala),
+              lim_d = Number(LG_CFG.lim_desl) || 0;
+            const sala = r => hm(campo(r, 'Chegada na sala do liberador'));
+            const desl = r => {
+              const a = hm(campo(r, 'Chegada na área')),
+                b = sala(r);
+              return a !== null && b !== null && b >= a ? b - a : null;
+            };
+            const cs = L.map(sala).filter(v => v !== null);
+            const D = L.map(desl).filter(v => v !== null);
+            const at_s = cs.filter(v => ls !== null && v > ls).length;
             const pontos = por_dia(L, rs => rs).map(p => ({
               k: p.k,
               rot: p.rot,
               rs: p.rs,
-              vals: { area: media(p.v.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null)), sala: media(p.v.map(r => hm(campo(r, 'Chegada na sala do liberador'))).filter(v => v !== null)) }
+              vals: { area: media(p.v.map(r => hm(campo(r, 'Chegada na área'))).filter(v => v !== null)), sala: media(p.v.map(sala).filter(v => v !== null)) }
             }));
             const g = agrupar(L, chave_grupo);
-            const itens = [...g.entries()].map(([nome, rs]) => {
-              const com = rs.filter(r => hm(campo(r, 'Chegada na sala do liberador')) !== null);
-              const atr = com.filter(r => hm(campo(r, 'Chegada na sala do liberador')) > ls).length;
-              const med = media(com.map(r => hm(campo(r, 'Chegada na sala do liberador'))));
-              return { rot: nome, v: atr, txt: `${atr} de ${com.length}`, sub: 'média ' + hm_txt(med), cor: atr ? COR.ruim : COR.bom, rs: atr ? com.filter(r => hm(campo(r, 'Chegada na sala do liberador')) > ls) : com, det: r => 'sala ' + hm_txt(hm(campo(r, 'Chegada na sala do liberador'))) };
+            const itens_t = [...g.entries()].map(([nome, rs]) => {
+              const t = rs.map(desl).filter(v => v !== null);
+              const m = media(t);
+              return { rot: nome, v: m, txt: min_txt(m), sub: t.length + ' registro(s)', cor: m > lim_d ? COR.ruim : COR.a, rs: rs.filter(r => desl(r) !== null).sort((a, b) => desl(b) - desl(a)), det: r => min_txt(desl(r)) };
             });
+            const itens_s = [...g.entries()].map(([nome, rs]) => {
+              const com = rs.filter(r => sala(r) !== null);
+              const at = com.filter(r => sala(r) > ls);
+              return { rot: nome, v: at.length, txt: `${at.length} de ${com.length}`, sub: 'média ' + hm_txt(media(com.map(sala))), cor: at.length ? COR.ruim : COR.bom, rs: at.length ? at : com, det: r => 'sala ' + hm_txt(sala(r)) };
+            });
+            const md = media(D);
             return (
-              `<div class="lg_lims">${lim_inp('lim_area', 'Limite na área', 'hora')}${lim_inp('lim_sala', 'Limite na sala do liberador', 'hora')}</div>` +
+              `<div class="lg_lims">${lim_inp('lim_sala', 'Limite na sala do liberador', 'hora')}${lim_inp('lim_desl', 'Tempo aceitável da área até a sala', 'min')}</div>` +
+              `<div class="lg_destaque${md > lim_d ? ' lg_k_ruim' : ''}"><span>Tempo da chegada na área até a sala do liberador · média</span><b>${min_txt(md)}</b><small>${D.length} registro(s) · aceitável ${lim_d} min</small></div>` +
               kpis([
-                ['Chegada média na área', hm_txt(media(ca)), ca.length + ' registro(s)'],
                 ['Chegada média na sala do liberador', hm_txt(media(cs)), cs.length + ' registro(s)'],
-                ['Atrasos na área', at_a + ' de ' + ca.length, ca.length ? Math.round((at_a / ca.length) * 100) + '% depois de ' + LG_CFG.lim_area : '', at_a ? 'ruim' : ''],
-                ['Atrasos na sala do liberador', at_s + ' de ' + cs.length, cs.length ? Math.round((at_s / cs.length) * 100) + '% depois de ' + LG_CFG.lim_sala : '', at_s ? 'ruim' : '']
+                ['Atrasos na sala do liberador', at_s + ' de ' + cs.length, cs.length ? Math.round((at_s / cs.length) * 100) + '% depois de ' + LG_CFG.lim_sala : '', at_s ? 'ruim' : ''],
+                ['Acima de ' + lim_d + ' min até a sala', D.filter(v => v > lim_d).length + ' de ' + D.length, '', D.some(v => v > lim_d) ? 'ruim' : ''],
+                ['Maior tempo até a sala', D.length ? min_txt(Math.max(...D)) : '—', '']
               ]) +
+              bloco('Tempo médio da área até a sala do liberador por ' + nome_grupo(), g_barras(itens_t, { destaque: 1 }), grupo_sel()) +
               bloco(
-                'Horário médio de chegada por dia',
+                'Chegada na área e na sala do liberador · média por dia',
                 g_tempo({
                   pontos,
                   series: [
-                    { k: 'area', nome: 'Chegada na área', cor: COR.a, filtro: r => hm(campo(r, 'Chegada na área')) !== null },
-                    { k: 'sala', nome: 'Chegada na sala do liberador', cor: COR.b, filtro: r => hm(campo(r, 'Chegada na sala do liberador')) !== null }
+                    { k: 'area', nome: 'Chegada na área', cor: COR.a, filtro: r => hm(campo(r, 'Chegada na área')) !== null, det: r => 'área ' + hm_txt(hm(campo(r, 'Chegada na área'))) },
+                    { k: 'sala', nome: 'Chegada na sala do liberador', cor: COR.b, filtro: r => sala(r) !== null, det: r => 'sala ' + hm_txt(sala(r)) }
                   ],
                   refs: [la !== null && { v: la, rot: 'Limite área ' + LG_CFG.lim_area, cor: COR.a }, ls !== null && { v: ls, rot: 'Limite sala ' + LG_CFG.lim_sala, cor: COR.ruim }].filter(Boolean),
                   fmt: hm_txt
                 })
               ) +
-              bloco('Atrasos na sala do liberador por ' + nome_grupo(), g_barras(itens), grupo_sel())
+              bloco('Atrasos na sala do liberador por ' + nome_grupo(), g_barras(itens_s))
             );
-          },
-          deslocamento(L) {
-            return lg_intervalo(L, {
-              lim_k: 'lim_desl',
-              de: 'Chegada na área',
-              ate: 'Chegada na sala do liberador',
-              nome: 'Tempo até a sala do liberador',
-              sem: 'Sem chegada na sala',
-              sem_txt: 'RDOs sem o horário'
-            });
           },
           liberacao(L) {
             return lg_intervalo(L, {
@@ -30513,7 +30560,12 @@
           LG_REG = [];
           let html = '';
           try {
-            html = L.length ? LG_DESENHA[g[0]](L) : '<div class="card vazio">Nenhum RDO nesses filtros.</div>';
+            if (!L.length) html = '<div class="card vazio">Nenhum RDO nesses filtros.</div>';
+            else if (g[0] === 'geral')
+              html = LG_GRAFS.filter(x => x[0] !== 'geral')
+                .map(x => `<div class="lg_secao"><h3 class="lg_tit lg_tit_sec">${lg_esc(x[1])}</h3>${LG_DESENHA[x[0]](L)}</div>`)
+                .join('');
+            else html = LG_DESENHA[g[0]](L);
           } catch (e) {
             html = '<div class="card vazio">Não foi possível montar o gráfico (' + lg_esc(e.message) + ').</div>';
           }
@@ -30546,7 +30598,7 @@
           const L = lg_linhas();
           if (!L.length) return alert('Nenhum RDO nesses filtros.');
           const P = prog_abrir('PDF dos gráficos', [
-            ['m', 'Montando as páginas (' + LG_GRAFS.length + ')'],
+            ['m', LG_CFG.graf === 'geral' ? 'Montando as páginas (' + (LG_GRAFS.length - 1) + ')' : 'Montando a página'],
             ['g', 'Gerando o PDF']
           ]);
           P.rodar('m');
@@ -30557,7 +30609,9 @@
             const resumo = lg_resumo(L);
             const cor = getComputedStyle(document.documentElement).getPropertyValue('--cor').trim() || '#2f6b3a';
             const folhas = [];
-            for (const [k, tit] of LG_GRAFS) {
+            // Geral: todos os gráficos; num gráfico específico: só ele
+            const lista = LG_CFG.graf === 'geral' || !LG_GRAFS.some(x => x[0] === LG_CFG.graf) ? LG_GRAFS.filter(x => x[0] !== 'geral') : LG_GRAFS.filter(x => x[0] === LG_CFG.graf);
+            for (const [k, tit] of lista) {
               const el = document.createElement('div');
               el.className = 'pdf_pag op_pag';
               const h_l = 14.1;
@@ -30621,7 +30675,8 @@
             med.innerHTML = '';
             const blob = folhas_para_pdf(pags);
             const dias = lg_dias(L);
-            const nome = limpar_nome_arquivo('Graficos de RDO' + (dias.length ? ' ' + br_de_iso(dias[0]).replace(/\//g, '.') + ' a ' + br_de_iso(dias[dias.length - 1]).replace(/\//g, '.') : '')) + '.pdf';
+            const g_at = LG_GRAFS.find(x => x[0] === LG_CFG.graf);
+            const nome = limpar_nome_arquivo((LG_CFG.graf === 'geral' || !g_at ? 'Graficos de RDO' : 'Grafico de RDO - ' + g_at[1]) + (dias.length ? ' ' + br_de_iso(dias[0]).replace(/\//g, '.') + ' a ' + br_de_iso(dias[dias.length - 1]).replace(/\//g, '.') : '')) + '.pdf';
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = nome;
@@ -30630,7 +30685,7 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 60000);
             P.ok('g');
-            P.fim('PDF baixado (' + folhas.length + ' páginas).');
+            P.fim('PDF baixado (' + folhas.length + (folhas.length === 1 ? ' página).' : ' páginas).'));
           } catch (e) {
             med.innerHTML = '';
             P.erro('Não foi possível gerar o PDF agora (' + e.message + ').');
