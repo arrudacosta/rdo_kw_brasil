@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.45.2</title>
+    <title>Gerência de campo | PHCode - 5.46.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -2438,6 +2438,7 @@
         justify-self: start;
       }
       .orc_cab span.c_valor,
+      .orc_cab span.c_afazer,
       .orc_cab span.c_saldo {
         justify-self: end;
       }
@@ -5203,6 +5204,66 @@
       #vl_casas_menu {
         max-height: 70vh;
         overflow-y: auto;
+      }
+      html .pg_al_e {
+        justify-self: start !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        align-items: flex-start;
+      }
+      html .pg_al_c {
+        justify-self: center !important;
+        text-align: center !important;
+        justify-content: center !important;
+      }
+      html .pg_al_d {
+        justify-self: end !important;
+        text-align: right !important;
+        justify-content: flex-end !important;
+        align-items: flex-end;
+      }
+      .fmt_menu {
+        position: fixed;
+        z-index: 200;
+        width: 236px;
+        padding: 8px;
+      }
+      .fmt_tit {
+        margin: 2px 6px 6px;
+        font-weight: 700;
+        color: #34393d;
+        font-size: 13px;
+      }
+      .fmt_sub {
+        margin: 6px 6px 4px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #5f666d;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .fmt_menu .fmt_lin {
+        display: flex;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 3px;
+      }
+      .fmt_menu .fmt_lin button {
+        flex: 1 1 auto;
+        min-width: 0;
+        justify-content: center;
+        text-align: center;
+      }
+      .fmt_menu .fmt_dec button {
+        flex: 0 0 calc((100% - 15px) / 6);
+      }
+      .fmt_menu .fmt_dec .fmt_auto {
+        flex: 0 0 calc((100% - 3px) / 3 * 2 + 0px);
+      }
+      .fmt_menu .fmt_limpar {
+        margin-top: 6px;
+        width: 100%;
+        color: #8a5a00;
       }
       #lc_sem > *,
       #vl_sem > * {
@@ -11993,7 +12054,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -13685,6 +13746,7 @@
         ['Variação de valor', 'variacao', '128px'],
         ['Valor', 'valor', '118px'],
         ['Feito', 'feito', '170px'],
+        ['Saldo a fazer', 'afazer', '126px'],
         ['Cobrado', 'cobrado', '170px'],
         ['Saldo', 'saldo', '118px'],
         ['Data de elaboração', 'data_elaboracao', '122px'],
@@ -13692,7 +13754,7 @@
         ['Data de aprovação', 'data_aprovacao', '122px'],
         ['Última atualização', 'atualizacao', '122px']
       ];
-      const ORC_PADRAO = ['id', 'descricao', 'setor', 'centro_custo', 'tipo_servico', 'status', 'variacao', 'valor', 'feito', 'cobrado', 'saldo'];
+      const ORC_PADRAO = ['id', 'descricao', 'setor', 'centro_custo', 'tipo_servico', 'status', 'variacao', 'valor', 'feito', 'afazer', 'cobrado', 'saldo'];
       const CHAVE_ORC_COLS = 'kw_orc_colunas_v1';
       function orc_cols_marcadas() {
         try {
@@ -13719,6 +13781,15 @@
               if (!c.includes('feito')) {
                 const i = c.indexOf('cobrado') >= 0 ? c.indexOf('cobrado') : c.indexOf('valor') + 1;
                 c.splice(i <= 0 ? c.length : i, 0, 'feito');
+                armazenar.set(CHAVE_ORC_COLS, JSON.stringify(c));
+              }
+            }
+            // coluna nova (Saldo a fazer = Valor − Feito): entra logo depois do Feito, uma vez
+            if (!armazenar.get('kw_orc_afazer_v1')) {
+              armazenar.set('kw_orc_afazer_v1', '1');
+              if (!c.includes('afazer')) {
+                const i = c.indexOf('feito');
+                c.splice(i < 0 ? c.length : i + 1, 0, 'afazer');
                 armazenar.set(CHAVE_ORC_COLS, JSON.stringify(c));
               }
             }
@@ -15785,6 +15856,11 @@
       const orc_conta = o => !/obsolet/i.test(String(o.status || '')) && (!ORC_COB.validas || ORC_COB.validas.has(o.id));
       const orc_cobrado = o => (ORC_COB.mapa && orc_conta(o) ? Math.round((ORC_COB.mapa.cob[base_orc(o.id)] || 0) * 100) / 100 : null);
       const orc_feito = o => (ORC_COB.mapa && orc_conta(o) ? Math.round((ORC_COB.mapa.feito[base_orc(o.id)] || 0) * 100) / 100 : null);
+      // o que ainda falta executar: Valor − Feito
+      const orc_afazer = o => {
+        const f = orc_feito(o);
+        return f == null || !/\d/.test(String(o.valor || '')) ? null : Math.round((valor_num(o.valor) - f) * 100) / 100;
+      };
       const orc_saldo = o => {
         const cb = orc_cobrado(o);
         return cb == null || !/\d/.test(String(o.valor || '')) ? null : Math.round((valor_num(o.valor) - cb) * 100) / 100;
@@ -15851,8 +15927,8 @@
         if (orc_ordem.col) {
           const c = orc_ordem.col;
           const vazio = o =>
-            c === 'feito' || c === 'cobrado' || c === 'saldo'
-              ? (c === 'feito' ? orc_feito(o) : c === 'cobrado' ? orc_cobrado(o) : orc_saldo(o)) == null
+            c === 'feito' || c === 'cobrado' || c === 'saldo' || c === 'afazer'
+              ? (c === 'feito' ? orc_feito(o) : c === 'cobrado' ? orc_cobrado(o) : c === 'afazer' ? orc_afazer(o) : orc_saldo(o)) == null
               : c === 'variacao'
               ? !o._var
               : c === 'valor'
@@ -15866,6 +15942,8 @@
               ? orc_cobrado(b) - orc_cobrado(a)
               : c === 'saldo'
               ? orc_saldo(b) - orc_saldo(a)
+              : c === 'afazer'
+              ? orc_afazer(b) - orc_afazer(a)
               : c === 'variacao'
               ? b._var - a._var
               : c === 'valor'
@@ -15949,7 +16027,7 @@
           });
           if (orc_ordem.col === col) {
             sp.classList.add('ordenada');
-            const desc_primeiro = ['valor', 'variacao', 'feito', 'cobrado', 'saldo'].includes(col);
+            const desc_primeiro = ['valor', 'variacao', 'feito', 'cobrado', 'saldo', 'afazer'].includes(col);
             const sobe = desc_primeiro ? orc_ordem.dir === -1 : orc_ordem.dir === 1;
             const seta = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             seta.setAttribute('viewBox', '0 0 24 24');
@@ -15957,7 +16035,7 @@
             seta.innerHTML = sobe ? '<path d="M12 19V5M6 11l6-6 6 6"></path>' : '<path d="M12 5v14M6 13l6 6 6-6"></path>';
             sp.append(seta);
             sp.title =
-              ['valor', 'variacao', 'feito', 'cobrado', 'saldo'].includes(col)
+              ['valor', 'variacao', 'feito', 'cobrado', 'saldo', 'afazer'].includes(col)
                 ? orc_ordem.dir === 1 ? 'Do maior para o menor. Clique para inverter.' : 'Do menor para o maior. Clique para tirar a ordem.'
                 : orc_ordem.dir === 1 ? 'Em ordem crescente. Clique para inverter.' : 'Em ordem decrescente. Clique para tirar a ordem.';
           } else sp.title = 'Clique para ordenar por ' + t.toLowerCase() + '. Arraste para mudar a coluna de lugar.';
@@ -15972,6 +16050,7 @@
         frag.append(cab);
         lista.forEach(o => frag.append(card_orcamento(o, ativas)));
         box.append(frag);
+        fmt_aplicar(box);
       }
       function card_orcamento(o, ativas) {
         const cls = classe_status(o.status);
@@ -16025,10 +16104,19 @@
             e.append(v, linha_b);
             return e;
           }
+          if (col === 'afazer') {
+            const s = orc_afazer(o);
+            if (s == null) return el('span', 'orc_saldo orc_cinza', ORC_COB.mapa && !orc_conta(o) ? '' : ORC_COB.buscando || !PM.em ? '…' : '—');
+            const e = el('span', 'orc_saldo' + (s < -0.005 ? ' orc_saldo_neg' : Math.abs(s) < 0.005 ? ' orc_saldo_zero' : ''), reais(s));
+            e.title = 'Ainda falta executar (Valor − Feito)';
+            return e;
+          }
           if (col === 'saldo') {
             const s = orc_saldo(o);
             if (s == null) return el('span', 'orc_saldo orc_cinza', ORC_COB.mapa && !orc_conta(o) ? '' : ORC_COB.buscando || !PM.em ? '…' : '—');
-            return el('span', 'orc_saldo' + (s < -0.005 ? ' orc_saldo_neg' : Math.abs(s) < 0.005 ? ' orc_saldo_zero' : ''), reais(s));
+            const e = el('span', 'orc_saldo' + (s < -0.005 ? ' orc_saldo_neg' : Math.abs(s) < 0.005 ? ' orc_saldo_zero' : ''), reais(s));
+            e.title = 'Ainda falta cobrar (Valor − Cobrado)';
+            return e;
           }
           if (col === 'variacao') {
             if (!o._var) return el('span', 'orc_var orc_cinza', '-');
@@ -16110,7 +16198,8 @@
             ['Variação de valor', o._var ? (o._var > 0 ? '▲ ' : '▼ ') + reais(Math.abs(o._var)) + ' em relação à V.' + (o._var_ant.versao || '1') : ''],
             ['Feito', orc_feito(o) != null ? reais(orc_feito(o)) : ''],
             ['Cobrado', orc_cobrado(o) != null ? reais(orc_cobrado(o)) : ''],
-            ['Saldo', orc_saldo(o) != null ? reais(orc_saldo(o)) : ''],
+            ['Saldo a fazer', orc_afazer(o) != null ? reais(orc_afazer(o)) : ''],
+            ['Saldo (a cobrar)', orc_saldo(o) != null ? reais(orc_saldo(o)) : ''],
             ['Tipo de serviço', o.tipo_servico],
             ['Tipo de atendimento', o.tipo_atendimento],
             ['Data de elaboração', o.data_elaboracao],
@@ -20751,6 +20840,95 @@
        *        linhas, celula: (o, col) => texto ou elemento, valor: (o, col) => número ou texto (ordenar),
        *        classe: o => '', acoes: [{ rot, d, ok: o => bool, ligada: o => bool, fazer: o => {} }],
        *        vazio: 'texto', redesenhar: () => {} } */
+      /* ===== Formato por coluna: botão direito no título de qualquer tabela → alinhamento e casas decimais =====
+       * Guardado por tabela (id da caixa) e coluna. As casas valem para os números da coluna (R$, %, quantidades). */
+      const CHAVE_FMT = 'kw_fmt_cols_v1';
+      const fmt_todos = () => {
+        try {
+          return JSON.parse(armazenar.get(CHAVE_FMT) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      };
+      const fmt_col = (tab, col) => ((fmt_todos()[tab] || {})[col]) || {};
+      function fmt_gravar(tab, col, k, v) {
+        const t = fmt_todos();
+        const f = ((t[tab] = t[tab] || {})[col] = t[tab][col] || {});
+        if (v === null || v === undefined || v === '') delete f[k];
+        else f[k] = v;
+        if (!Object.keys(f).length) delete t[tab][col];
+        armazenar.set(CHAVE_FMT, JSON.stringify(t));
+      }
+      const FMT_NUM = /^(\s*-?\s*R\$\s?)?(-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?)(\s*%)?\s*$/;
+      function fmt_aplicar(box) {
+        if (!box || !box.id) return;
+        const conf = fmt_todos()[box.id] || {};
+        box.querySelectorAll('[class*="c_"]').forEach(el => {
+          const col = [...el.classList].find(k => k.startsWith('c_'));
+          if (!col || col === 'c_acoes') return;
+          const f = conf[col.slice(2)] || {};
+          el.classList.remove('pg_al_e', 'pg_al_c', 'pg_al_d');
+          if (f.al) el.classList.add('pg_al_' + f.al);
+          if (el.closest('.orc_cab')) return;
+          // casas decimais: refaz cada texto numérico da célula a partir do texto original
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const nos = [];
+          while (w.nextNode()) nos.push(w.currentNode);
+          nos.forEach(n => {
+            if (n._orig === undefined) n._orig = n.nodeValue;
+            const m = FMT_NUM.exec(n._orig);
+            if (f.dec === undefined || !m) return (n.nodeValue = n._orig);
+            const num = Number(m[2].replace(/\./g, '').replace(',', '.')) * ((m[1] || '').includes('-') ? -1 : 1);
+            const v = nos.length === 1 && el.dataset.v !== undefined && isFinite(Number(el.dataset.v)) && !m[3] ? Number(el.dataset.v) : num;
+            const t = Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: f.dec, maximumFractionDigits: f.dec });
+            const neg = v < 0 && Number(t.replace(/\./g, '').replace(',', '.')) !== 0;
+            n.nodeValue = (m[1] ? (neg ? '-' : '') + 'R$ ' + t : (neg ? '-' : '') + t) + (m[3] || '');
+          });
+        });
+      }
+      document.addEventListener('contextmenu', ev => {
+        const sp = ev.target.closest && ev.target.closest('.orc_cab .orc_cab_col');
+        if (!sp) return;
+        const box = sp.closest('[id]');
+        const col = [...sp.classList].find(k => k.startsWith('c_'));
+        if (!box || !col) return;
+        ev.preventDefault();
+        const tab = box.id,
+          k = col.slice(2);
+        const velho = document.getElementById('fmt_menu');
+        if (velho) velho.remove();
+        const f = fmt_col(tab, k);
+        const m = document.createElement('div');
+        m.id = 'fmt_menu';
+        m.className = 'orc_menu_ctx dg_menu fmt_menu';
+        m.innerHTML = `<p class="fmt_tit">${esc_pdf(sp.textContent.trim())}</p><p class="fmt_sub">Alinhamento</p><div class="fmt_lin">${[
+          ['e', 'Esquerda'],
+          ['c', 'Centro'],
+          ['d', 'Direita']
+        ]
+          .map(([v, t]) => `<button type="button" data-al="${v}" class="${f.al === v ? 'ativo' : ''}">${t}</button>`)
+          .join('')}</div><p class="fmt_sub">Casas decimais</p><div class="fmt_lin fmt_dec"><button type="button" data-dec="" class="fmt_auto${f.dec === undefined ? ' ativo' : ''}">Automático</button>${[...Array(11)]
+          .map((_, i) => `<button type="button" data-dec="${i}" class="${f.dec === i ? 'ativo' : ''}">${i}</button>`)
+          .join('')}</div><button type="button" class="fmt_limpar" data-limpar="1">Voltar ao padrão</button>`;
+        document.body.append(m);
+        const r = m.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(ev.clientX, innerWidth - r.width - 8)) + 'px';
+        m.style.top = Math.max(8, Math.min(ev.clientY, innerHeight - r.height - 8)) + 'px';
+        const fechar = () => (m.remove(), document.removeEventListener('pointerdown', fora, true), document.removeEventListener('keydown', esc, true));
+        const fora = e => !m.contains(e.target) && fechar();
+        const esc = e => e.key === 'Escape' && (e.stopPropagation(), fechar());
+        document.addEventListener('pointerdown', fora, true);
+        document.addEventListener('keydown', esc, true);
+        m.addEventListener('click', e => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.al) fmt_gravar(tab, k, 'al', f.al === b.dataset.al ? null : b.dataset.al);
+          else if (b.dataset.dec !== undefined) fmt_gravar(tab, k, 'dec', b.dataset.dec === '' ? null : Number(b.dataset.dec));
+          else if (b.dataset.limpar) fmt_gravar(tab, k, 'al', null), fmt_gravar(tab, k, 'dec', null);
+          fechar();
+          fmt_aplicar(box);
+        });
+      });
       function pg_tabela(box, cfg) {
         box.innerHTML = '';
         const marcadas = pg_cols(cfg.chave, cfg.todas, cfg.padrao);
@@ -20865,6 +21043,10 @@
             }
             e.classList.add('c_' + c[1]);
             (al(c).trim() ? al(c).trim().split(' ') : []).forEach(k => e.classList.add(k));
+            if (cfg.valor) {
+              const vv = cfg.valor(o, c[1]);
+              if (typeof vv === 'number' && isFinite(vv)) e.dataset.v = vv;
+            }
             linha.append(e);
           });
           if (cfg.acoes.length) {
@@ -20893,6 +21075,7 @@
           frag.append(item);
         });
         box.append(frag);
+        fmt_aplicar(box);
       }
       const PG_ICO_EDITAR = 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4';
       const PG_ICO_VER = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
