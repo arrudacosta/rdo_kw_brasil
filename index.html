@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.45.1</title>
+    <title>Gerência de campo | PHCode - 5.45.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -11993,7 +11993,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.45.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15799,7 +15799,7 @@
           const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=painelMedicao&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
           const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok) throw new Error(d.erro || 'erro');
-          PM.lanc = d.lancamentos || [];
+          PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
           PM.em = Date.now();
         } catch (e) {
@@ -19733,6 +19733,16 @@
         if (dp_eh(ev.target) && !DP.el) dp_abrir(ev.target);
       });
       document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('input[type="date"], input[data-datas="multi"]').forEach(i => (i.readOnly = true)));
+      /* Valor de cada lançamento = quantidade × preço sem arredondar (o banco de dados guardava o valor de cada linha
+       * arredondado em centavos, e a soma de várias linhas ficava 1 centavo diferente do valor do orçamento). */
+      function lanc_exatos(lista) {
+        return (lista || []).map(x => {
+          const q = Number(x.qtd),
+            p = Number(x.preco);
+          if (isFinite(q) && isFinite(p) && p) x.valor = Number((q * p).toPrecision(15));
+          return x;
+        });
+      }
       // baixa um arquivo do banco de dados pelo link de download, sem abrir nenhuma página do Drive
       function baixar_sem_abrir(fid, nome) {
         if (!fid) return;
@@ -22208,7 +22218,7 @@
         const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(id) + '&_=' + Date.now();
         const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
         if (!d.ok) throw new Error(d.erro || 'erro');
-        return d.lancamentos || [];
+        return lanc_exatos(d.lancamentos);
       }
       async function vl_carregar(de_novo) {
         if (de_novo && VL.sujo && !(await modal_confirmar({ titulo: 'Descartar o que não foi salvo?', texto: 'Atualizar busca de novo no banco de dados e perde os lançamentos desta tela que ainda não foram salvos.', sim: 'Descartar', nao: 'Voltar' }))) return;
@@ -22550,7 +22560,7 @@
         P.rodar('salvar');
         try {
           const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: VL.dia ? vl_dia_iso() : '', linhas, reatribuir });
-          VL.lanc = j.lancamentos || [];
+          VL.lanc = lanc_exatos(j.lancamentos);
           VL.edit = {};
           VL.reat = {};
           VL.sujo = false;
@@ -22645,7 +22655,7 @@
               const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosSemana&chave=' + encodeURIComponent(CHAVE) + '&semana=' + k + '&_=' + Date.now();
               const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
               if (!d.ok) throw new Error(d.erro || 'erro');
-              lc_mem[k] = { lista: d.lancamentos || [], em: Date.now() };
+              lc_mem[k] = { lista: lanc_exatos(d.lancamentos), em: Date.now() };
             })
           );
         } catch (e) {
@@ -22891,7 +22901,7 @@
           const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=painelMedicao&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
           const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
           if (!d.ok) throw new Error(d.erro || 'erro');
-          PM.lanc = d.lancamentos || [];
+          PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
           PM.em = Date.now();
           if (so) await so;
@@ -23121,7 +23131,7 @@
             P.rodar('bm');
             try {
               const j = await on_post({ acao: 'fecharBoletim', numero: num, ate: vl_iso(F.seg), orcs: F.ks, obs });
-              PM.lanc = j.lancamentos || [];
+              PM.lanc = lanc_exatos(j.lancamentos);
               PM.bms = j.boletins || [];
               PM.em = Date.now();
               P.ok('bm');
@@ -23264,7 +23274,7 @@
         P.rodar('bm');
         try {
           const j = await on_post({ acao: 'reabrirBoletim', numero: num });
-          PM.lanc = j.lancamentos || [];
+          PM.lanc = lanc_exatos(j.lancamentos);
           PM.bms = j.boletins || [];
           PM.em = Date.now();
           P.ok('bm');
@@ -29547,7 +29557,7 @@
             const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=painelMedicao&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
             const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
             if (!d.ok) throw new Error(d.erro || 'erro');
-            PM.lanc = d.lancamentos || [];
+            PM.lanc = lanc_exatos(d.lancamentos);
             PM.bms = d.boletins || [];
             PM.em = Date.now();
             LTL.erro = '';
