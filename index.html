@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.46.0</title>
+    <title>Gerência de campo | PHCode - 5.46.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12054,7 +12054,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.46.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14081,13 +14081,15 @@
           const bloco = String(it.bloco === null || it.bloco === undefined ? '' : it.bloco).trim();
           // cada vez que a linha de QQP é lançada de novo (ex.: 1ª e 2ª demão do mesmo epóxi) vira outro bloco de dados:
           // muda a QQP, muda o bloco, ou um item já visto se repete
-          const novo = !atual || atual.cod !== cod || atual.bloco !== bloco || atual.vistos.has(desc);
+          const lin = String(it.linha === null || it.linha === undefined ? '' : it.linha).trim();
+          const novo = !atual || atual.cod !== cod || atual.bloco !== bloco || (lin ? atual.linha !== lin : atual.vistos.has(desc));
           if (novo) {
             // a planilha mostra o código com separador de milhar ("1.020"); a tabela QQP guarda "1020"
             const q = qqp[cod] || qqp[cod.replace(/[.\s]/g, '')] || {};
             atual = {
               cod,
               bloco,
+              linha: lin,
               n_bloco: Number(String(bloco).replace(',', '.')) || 0,
               // cor do bloco: coluna "Cor do bloco"; orçamentos antigos (sem a coluna) usam o número do bloco
               cor_n:
@@ -18624,10 +18626,17 @@
             let b = mapa[kb];
             if (!b) ed.blocos.push((b = mapa[kb] = { id: on_id(), num, titulo: tit, aberto: 1, linhas: [] }));
             const cod = String(it.qqp || '').trim();
+            const lin = String(it.linha === null || it.linha === undefined ? '' : it.linha).trim();
+            const desc_it = String(it.item || '').trim();
             let l = b.linhas[b.linhas.length - 1];
-            if (!l || on_cod_chave(l.cod) !== on_cod_chave(cod)) b.linhas.push((l = { id: on_id(), cod, aberto: 1, itens: [] }));
+            // a mesma QQP lançada duas vezes seguidas (ex.: 1ª e 2ª camada) continua em linhas separadas:
+            // pelo número da linha gravado; nos antigos (sem ele), quando um item se repete
+            const nova = !l || on_cod_chave(l.cod) !== on_cod_chave(cod) || (lin ? l._lin !== lin : l._vistos.has(desc_it));
+            if (nova) b.linhas.push((l = { id: on_id(), cod, aberto: 1, itens: [], _lin: lin, _vistos: new Set() }));
+            l._vistos.add(desc_it);
             l.itens.push({ id: on_id(), desc: sem_traco(it.item), qtd: sem_traco(it.qtd), qpu: sem_traco(it.qpu), dias: sem_traco(it.dias) });
           });
+          ed.blocos.forEach(b => b.linhas.forEach(l => (delete l._lin, delete l._vistos)));
           if (!ed.blocos.length) ed.blocos = [{ id: on_id(), num: 0, titulo: '', aberto: 1, linhas: [] }];
           const de_banco = (x, t) => ({ id: on_id(), nome: x.nome, mime: x.mime, status: 'ok', fid: x.fid, url: x.url, codigo: o.id, tipo: t });
           ed.fotos = (arq.fotos || []).map(x => de_banco(x, 'fotos'));
@@ -19482,10 +19491,12 @@
        * 3) os links vão para as colunas Fotos e Projeto de todas as linhas do orçamento. */
       function on_itens_para_gerar() {
         const r = [];
+        let n_lin = 0;
         on.blocos.forEach((b, i_b) =>
           b.linhas.forEach(l => {
             const q = on_qqp_de(l.cod);
             if (!q) return;
+            const linha = ++n_lin; // número da linha de QQP no orçamento: mantém separadas duas linhas da mesma QQP
             const campos = on_campos(q.unidade).map(x => x[0]);
             l.itens.forEach(it =>
               r.push({
@@ -19499,6 +19510,7 @@
                 total: Number(on_total_item(it, q.unidade).toPrecision(15)), // sem arredondar: o valor do orçamento sai das casas guardadas
                 bloco: i_b + 1, // número do bloco = posição na lista
                 cor: b.num || 0, // cor escolhida (0 = sem cor)
+                linha,
                 titulo: String(b.titulo || '').trim() || '-'
               })
             );
