@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.56.2</title>
+    <title>Gerência de campo | PHCode - 5.56.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12691,7 +12691,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -31828,6 +31828,19 @@
           ED.cx.remove();
           ED.cx = null;
           ED.r = null;
+          ed_atualizar_tabela();
+        }
+        // ao fechar a edição (clicando fora, salvando ou de qualquer outro jeito) a tabela de RDOs é atualizada, como o botão Atualizar
+        async function ed_atualizar_tabela() {
+          if (!api() || api().carregando()) return;
+          const p = api().recarregar();
+          lt_render();
+          try {
+            await p;
+          } catch (e) {
+            void e;
+          }
+          lt_render();
         }
         function ed_render_topo() {
           if (!ED.cx || !ED.r) return;
@@ -32381,7 +32394,6 @@
             }
             P.fim('RDO salvo' + (j.versao ? ' (' + j.versao + ')' : '') + (st_mud ? ' e ' + FIM_ST[ED.st] : '') + '.');
             ed_fechar(true);
-            if (api()) api().recarregar();
           } catch (e) {
             P.erro('Não foi possível salvar agora (' + e.message + '). As alterações continuam nesta janela; tente de novo.');
           }
