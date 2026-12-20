@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.55.0</title>
+    <title>Gerência de campo | PHCode - 5.56.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7448,6 +7448,15 @@
       .ed_chip button:hover {
         color: #d93b3b;
       }
+      .vl_zero_on {
+        background: rgba(232, 145, 45, 0.14) !important;
+        color: #b35f00 !important;
+      }
+      .lt_zero {
+        color: #b35f00;
+        font-weight: 600;
+        font-size: 12.5px;
+      }
       .ed_intv_l {
         display: grid;
         grid-template-columns: 90px 90px 70px minmax(0, 1fr) 30px;
@@ -12682,7 +12691,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.55.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -22722,6 +22731,7 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_q vl_so_lanc" id="vl_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
               <button type="button" class="btn_redondo orc_engrenagem vl_so_lanc" id="vl_cfg" title="Casas decimais" aria-label="Casas decimais" aria-haspopup="listbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
               <button type="button" class="btn orc_btn_cinza vl_so_lanc" id="vl_atualizar">Atualizar</button>
+              <button type="button" class="btn orc_btn_cinza vl_so_lanc vl_zero_btn" id="vl_zero" title="Registrar o dia como lançado, sem produção cobrável (R$ 0)">Lançar R$ 0</button>
               <button type="button" class="btn orc_btn_cinza vl_salvar vl_so_lanc" id="vl_salvar">Salvar</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
             </span>
@@ -22734,6 +22744,7 @@
         document.body.append(fundo, j);
         $('#vl_fechar').addEventListener('click', () => (VL_ED.ativo ? on_cancelar_edicao() : vl_fechar()));
         $('#vl_editar_orc').addEventListener('click', () => vl_editar_orc());
+        $('#vl_zero').addEventListener('click', () => vl_salvar_zero());
         $('#vl_cfg').addEventListener('click', ev => {
           ev.stopPropagation();
           const velho = $('#vl_casas_menu');
@@ -22776,7 +22787,7 @@
         bsem.addEventListener('click', () => {
           bsem.value = vl_iso(VL.dia);
           // dias com lançamento neste orçamento ficam destacados no calendário
-          bsem.dataset.marcados = [...new Set((VL.lanc || []).filter(x => Math.abs(Number(x.qtd) || 0) > 1e-9).map(x => String(x.dia || x.ini || '').slice(0, 10)).filter(Boolean))].join(',');
+          bsem.dataset.marcados = [...new Set((VL.lanc || []).filter(x => Math.abs(Number(x.qtd) || 0) > 1e-9).map(x => String(x.dia || x.ini || '').slice(0, 10)).concat([...(VL.zero || [])]).filter(Boolean))].join(',');
           dp_abrir(bsem);
         });
         bsem.addEventListener('change', () => {
@@ -22861,6 +22872,7 @@
         VL.sujo = false;
         VL.linhas = [];
         VL.lanc = [];
+        VL.zero = new Set();
         $('#vl_titulo').textContent = (VL.rdo && VL.rdo.id ? 'Lançar produção · ' : 'Lançamento de valores · ') + VL.ver.id;
         const st = $('#vl_status');
         st.className = 'orc_st ' + classe_status(VL.ver.status);
@@ -23190,7 +23202,7 @@
           const [det, lanc] = await Promise.all([buscar_det_orc(VL.ver.id).catch(e => (det_local && det_local.itens ? det_local : Promise.reject(e))), vl_buscar_lanc(VL.base)]);
           if (vez !== VL.vez) return;
           VL.linhas = vl_montar_linhas(det);
-          VL.lanc = lanc;
+          vl_por_lanc(lanc);
         } catch (e) {
           if (vez !== VL.vez) return;
           VL.erro = navigator.onLine ? 'Não foi possível buscar os dados agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver e lançar os valores.';
@@ -23216,6 +23228,55 @@
       /* ===== Editar o orçamento dentro do Lançar produção / Lançamento de valores =====
        * A tela de edição de orçamento (a mesma de Orçamentos feitos › Editar) abre no lugar das linhas, com o painel do RDO
        * ainda à esquerda. Ao salvar ou cancelar, volta para os lançamentos, já com o orçamento atualizado. */
+      /* Dia sem produção cobrável: lançamento de R$ 0 (a equipe trabalhou, mas nada é cobrado: mobilização, preparação…).
+       * No banco de dados é uma linha de Lançamentos com a chave VL_ZERO, quantidade e valor 0, na data do dia. */
+      const VL_ZERO = '__sem_producao__';
+      const vl_eh_zero = x => String((x && x.chave) || '') === VL_ZERO;
+      function vl_por_lanc(lanc) {
+        VL.zero = new Set((lanc || []).filter(vl_eh_zero).map(x => String(x.dia || '')));
+        VL.lanc = (lanc || []).filter(x => !vl_eh_zero(x));
+      }
+      const vl_dia_zero = () => !!(VL.dia && VL.zero && VL.zero.has(vl_dia_iso()));
+      async function vl_salvar_zero() {
+        if (!VL.dia || !VL.ver) return;
+        const r = vl_rotulo_dia(VL.dia);
+        const desfazer = vl_dia_zero();
+        const tem = VL.lanc.some(x => x.dia === vl_dia_iso() && Number(x.qtd) && !x.bm);
+        const ok = await modal_confirmar(
+          desfazer
+            ? { titulo: 'Desfazer o R$ 0 deste dia?', texto: `${r.datas} volta a ficar sem lançamento.`, sim: 'Desfazer', nao: 'Voltar' }
+            : {
+                titulo: 'Lançar R$ 0 neste dia?',
+                texto: `${r.datas} fica registrado como dia com lançamento, sem produção cobrável (R$ 0).` + (tem || VL.sujo ? ' Os valores deste dia (salvos e digitados) serão apagados.' : ''),
+                sim: 'Lançar R$ 0',
+                nao: 'Voltar'
+              }
+        );
+        if (!ok) return;
+        const P = prog_abrir('Salvando os lançamentos', [['salvar', 'Dia ' + vl_br(VL.dia, true) + (desfazer ? ' · desfazendo o R$ 0' : ' · R$ 0')]]);
+        P.rodar('salvar');
+        try {
+          const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: vl_dia_iso(), linhas: [], reatribuir: [], remover: [], zerado: !desfazer });
+          vl_por_lanc(lanc_exatos(j.lancamentos));
+          VL.edit = {};
+          if (VL.rdo) VL.rdo.q = {};
+          VL.reat = {};
+          VL.remover = new Set();
+          VL.sujo = false;
+          lc_mem = {};
+          PM.em = 0;
+          P.ok('salvar');
+          P.fim(desfazer ? 'O R$ 0 deste dia foi desfeito.' : 'Dia lançado com R$ 0 (sem produção cobrável).');
+          if (VL.rdo && !desfazer) {
+            const cb = VL.rdo.depois;
+            VL.rdo.q = {};
+            vl_fechar(true);
+            if (typeof cb === 'function') cb();
+          } else vl_render();
+        } catch (e) {
+          P.erro('Não foi possível salvar agora (' + e.message + ').');
+        }
+      }
       const VL_ED = { ativo: false, pai: null, prox: null, tela: '', titulo: '' };
       async function vl_editar_orc() {
         if (VL_ED.ativo || !VL.ver) return;
@@ -23312,6 +23373,13 @@
         $('#vl_sem_n').textContent = r.curto;
         $('#vl_sem_d').textContent = r.datas;
         $('#vl_sem').classList.toggle('vl_sem_atual', r.curto === 'Hoje');
+        const bz = $('#vl_zero');
+        if (bz) {
+          const z = vl_dia_zero();
+          bz.textContent = z ? 'Desfazer R$ 0' : 'Lançar R$ 0';
+          bz.classList.toggle('vl_zero_on', z);
+          bz.classList.toggle('oculto', !VL.dia);
+        }
         const sal = $('#vl_salvar');
         sal.disabled = !VL.sujo || VL.carregando || !VL.linhas.length;
         sal.classList.toggle('vl_pronto', VL.sujo);
@@ -23581,7 +23649,7 @@
         try {
           const remover = VL.remover ? [...VL.remover] : [];
           const j = await on_post({ acao: 'salvarLancamentos', id: VL.base, rev: vl_rev(VL.ver.id), semana: vl_ini(), dia: VL.dia ? vl_dia_iso() : '', linhas, reatribuir, remover });
-          VL.lanc = lanc_exatos(j.lancamentos);
+          vl_por_lanc(lanc_exatos(j.lancamentos));
           VL.edit = {};
           VL.reat = {};
           VL.remover = new Set();
@@ -24161,7 +24229,7 @@
         const de = k => (por[k] = por[k] || { antes: 0, neste: 0 });
         bm.orcs.split(',').map(s => s.trim()).filter(Boolean).forEach(k => de(base_orc(k)));
         PM.lanc.forEach(x => {
-          if (!x.bm) return;
+          if (!x.bm || String(x.chave) === '__sem_producao__') return;
           const k = base_orc(x.orc),
             v = Number(x.valor) || 0;
           if (x.bm === num) {
@@ -24529,6 +24597,7 @@
           const por = {},
             por_ct = {};
           PM.lanc.forEach(x => {
+            if (String(x.chave) === '__sem_producao__') return;
             const k = base_orc(x.orc);
             const dia = pm_dia_lanc(x);
             if (!livre(x) || !dia || dia < de || dia > ate || !bases.has(k)) return;
@@ -31142,15 +31211,17 @@
         function lt_lanc_mapa() {
           if (!PM.em) return null;
           const por_dia = {},
-            datas = {};
+            datas = {},
+            zero = {};
           PM.lanc.forEach(x => {
             const k = base_orc(x.orc),
               d = lt_dia_lanc(x),
               v = Number(x.valor) || 0;
             if (d) por_dia[k + '|' + d] = (por_dia[k + '|' + d] || 0) + v;
+            if (d && String(x.chave) === '__sem_producao__') zero[k + '|' + d] = 1;
             (datas[k] = datas[k] || []).push([d || x.ini || '', v]);
           });
-          return { dia: por_dia, datas, val: lt_valores_orc() };
+          return { dia: por_dia, datas, zero, val: lt_valores_orc() };
         }
         function lt_lanc_de(r) {
           const at = campo(r, 'Orçamento atribuído').trim();
@@ -31161,7 +31232,7 @@
           const v = Math.round((LT_LC.dia[k + '|' + dia] || 0) * 100) / 100;
           const tot = LT_LC.val[k] || 0;
           const acum = (LT_LC.datas[k] || []).filter(([d]) => d && d <= dia).reduce((s, [, x]) => s + x, 0);
-          return { v, tot, pct: tot ? (v / tot) * 100 : 0, acum, pct_acum: tot ? (acum / tot) * 100 : 0, orc: at };
+          return { v, tot, pct: tot ? (v / tot) * 100 : 0, acum, pct_acum: tot ? (acum / tot) * 100 : 0, orc: at, zero: !!(LT_LC.zero && LT_LC.zero[k + '|' + dia]) };
         }
         // padrão: colunas do formulário (até "Versão") + motivo da recusa
         function lt_padrao() {
@@ -31317,6 +31388,7 @@
                 if (!campo(r, 'Orçamento atribuído').trim()) return (e.className = 'orc_cinza'), (e.textContent = '—'), (e.title = 'Sem orçamento atribuído'), e;
                 const x = lt_lanc_de(r);
                 if (!x) return (e.className = 'orc_cinza'), (e.textContent = LTL.erro ? '—' : '…'), e;
+                if (!x.v && x.zero) return (e.className = 'lt_zero'), (e.textContent = 'R$ 0 · sem produção'), (e.title = 'Dia lançado em ' + x.orc + ' sem produção cobrável (R$ 0). Acumulado até o dia: ' + vl_rs(x.acum) + ' (' + vl_n(x.pct_acum, 1) + '%)'), e;
                 if (!x.v) return (e.className = 'orc_cinza'), (e.textContent = 'Sem lançamento'), (e.title = 'Nada lançado em ' + x.orc + ' na data da atividade. Acumulado até o dia: ' + vl_rs(x.acum) + ' (' + vl_n(x.pct_acum, 1) + '%)'), e;
                 e.className = 'orc_cob lt_lanc';
                 e.title = 'Lançado em ' + x.orc + ' na data da atividade: ' + vl_rs(x.v) + (x.tot ? ' (' + vl_n(x.pct, 1) + '% de ' + vl_rs(x.tot) + ')' : '') + '\nAcumulado até o dia: ' + vl_rs(x.acum) + ' (' + vl_n(x.pct_acum, 1) + '%)';
@@ -31352,7 +31424,7 @@
               if (c === 'verif') return VERIF.indexOf(status_de(r));
               if (c === 'lanc_dia') {
                 const x = lt_lanc_de(r);
-                return x ? x.v : -1;
+                return x ? (x.v || (x.zero ? 0 : -0.5)) : -1;
               }
               const col = todas.find(t => t[1] === c);
               const v = col ? campo(r, col[0]).trim() : '';
@@ -32411,7 +32483,7 @@
             }
           }
           if (ED.r !== r) return;
-          pintar(c0.lista.some(x => x.dia === dia && Number(x.qtd)));
+          pintar(c0.lista.some(x => x.dia === dia && (Number(x.qtd) || String(x.chave) === '__sem_producao__')));
         }
         function ed_pintar_orc() {
           if (!ED.cx) return;
