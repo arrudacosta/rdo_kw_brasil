@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.51.2</title>
+    <title>Gerência de campo | PHCode - 5.52.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6110,6 +6110,163 @@
         display: flex;
         justify-content: space-between;
         margin: 2px 2px -4px;
+      }
+      .pm_fbm_cab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .pm_fbm_cab h2 {
+        margin-bottom: 0;
+      }
+      .pm_fbm_cfg {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--sub, #5f666d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        flex: none;
+      }
+      .pm_fbm_cfg:hover {
+        color: var(--pm_cob, var(--prim, #1f5c57));
+      }
+      .pm_fbm_cfg svg {
+        width: 21px;
+        height: 21px;
+      }
+      .pm_cfg_ct .box {
+        width: min(900px, 96vw);
+      }
+      .pm_cfg_lista {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 55vh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        margin-top: 8px;
+      }
+      .pm_cfg_ctb {
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+      }
+      .pm_cfg_cab {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 0;
+        background: none;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        color: var(--titulo);
+      }
+      .pm_cfg_cab span {
+        display: flex;
+        flex-direction: column;
+      }
+      .pm_cfg_cab small {
+        color: var(--sub, #5f666d);
+        font-size: 12px;
+      }
+      .pm_ct_seta {
+        font-style: normal;
+        display: inline-block;
+        width: 14px;
+        font-size: 17px;
+        line-height: 1;
+        color: var(--sub, #5f666d);
+        transition: transform 0.15s;
+      }
+      .aberto > .pm_cfg_cab .pm_ct_seta,
+      .pm_fbm_ct_l.aberto .pm_ct_seta {
+        transform: rotate(90deg);
+      }
+      .pm_cfg_subs {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 0 12px 10px 36px;
+      }
+      .pm_fbm_ct_l.tem_sub {
+        cursor: pointer;
+      }
+      .pm_fbm_ct_l .pm_ct_seta {
+        margin-right: 4px;
+      }
+      .pm_ct_subs {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 6px 0 0 18px;
+        padding-left: 10px;
+        border-left: 2px solid var(--borda);
+      }
+      .pm_ct_sub {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--sub, #5f666d);
+      }
+      .pm_ct_sub b {
+        font-size: 13px !important;
+        font-weight: 600;
+      }
+      .pm_cfg_l {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto 32px;
+        gap: 10px;
+        align-items: end;
+        padding: 10px 12px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+      }
+      html .pm_cfg_l .pm_cfg_qqp {
+        height: 42px;
+        white-space: nowrap;
+      }
+      .pm_cfg_del {
+        width: 32px;
+        height: 42px;
+        border: 0;
+        background: none;
+        font-size: 22px;
+        color: var(--sub, #5f666d);
+        cursor: pointer;
+      }
+      .pm_cfg_del:hover {
+        color: #c0392b;
+      }
+      .pm_cfg_add {
+        margin: 10px 2px 4px;
+        align-self: flex-start;
+      }
+      .pm_cfg_qqp_cx .pm_fbm_lista {
+        max-height: 52vh;
+      }
+      .pm_cfg_qqp_cx .pm_fbm_l {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .pm_cq_dono {
+        font-size: 12px;
+        color: #b26a00;
+        max-width: 240px;
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .pm_cfg_l {
+          grid-template-columns: 1fr 32px;
+        }
       }
       .pm_fbm_txt {
         background: none;
@@ -12349,7 +12506,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.52.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -16252,6 +16409,7 @@
           if (!d.ok) throw new Error(d.erro || 'erro');
           PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
+          PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
           PM.em = Date.now();
         } catch (e) {
           ORC_COB.erro = 'Não foi possível buscar o que já foi cobrado (' + e.message + ').';
@@ -23514,6 +23672,7 @@
           if (!d.ok) throw new Error(d.erro || 'erro');
           PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
+          PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
           PM.em = Date.now();
           if (so) await so;
         } catch (e) {
@@ -23686,19 +23845,48 @@
         const ns = PM.bms.map(b => Number((/(\d+)\s*$/.exec(b.numero) || [])[1]) || 0);
         return 'BM' + String((ns.length ? Math.max(...ns) : 3) + 1).padStart(2, '0'); // BM01 a BM03 foram feitos fora do sistema
       }
-      // contratos (CT) das linhas da QQP, na ordem dos arquivos de BM
-      const PM_CTS = [
-        { k: 'CZPE705', titulo: 'CT 5700079252 - Operacional - CZPE - 7.05' },
-        { k: 'SZPE705', titulo: 'CT 5700079253 - ADM - SZPE - 7.05' },
-        { k: 'SZPE710', titulo: 'CT 5700081534 - ADM (Limpeza) - SZPE - 7.10' },
-        { k: 'CZPE710', titulo: 'CT 5700081535 - Operacional (Limpeza) - CZPE - 7.10' }
+      /* Contratos do resumo do boletim: os 4 contratos, pela coluna CT da QQP (C/ZPE 7.05, S/ZPE 7.05, S/ZPE 7.10, C/ZPE 7.10).
+       * Cada contrato pode ter subitens (ex.: Coqueria, HH), cadastrados na engrenagem do "Fechar boletim de medição"
+       * (aba "Contratos de medição": Contrato | Subitem | Linhas da QQP). O subitem só informa quanto daquele contrato
+       * é das linhas marcadas nele; o total do contrato e do BM continua vindo de todas as linhas lançadas. */
+      const PM_CTS_PADRAO = [
+        { ct: 'CZPE705', numero: '5700079252', descricao: 'Operacional - CZPE - 7.05' },
+        { ct: 'SZPE705', numero: '5700079253', descricao: 'ADM - SZPE - 7.05' },
+        { ct: 'SZPE710', numero: '5700081534', descricao: 'ADM (Limpeza) - SZPE - 7.10' },
+        { ct: 'CZPE710', numero: '5700081535', descricao: 'Operacional (Limpeza) - CZPE - 7.10' }
       ];
       const pm_ct_norm = t => sem_acento(String(t || '')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const pm_ct_titulo = c => 'CT ' + c.numero + ' - ' + c.descricao;
+      // [{ k, numero, descricao, titulo, subs: [{ nome, qqps: Set }] }]
+      function pm_cts() {
+        const cad = Array.isArray(PM.contratos) ? PM.contratos : [];
+        return PM_CTS_PADRAO.map(p => ({
+          k: p.ct,
+          numero: p.numero,
+          descricao: p.descricao,
+          titulo: pm_ct_titulo(p),
+          subs: cad.filter(s => String(s.numero) === p.numero && String(s.descricao || '').trim()).map(s => ({ nome: String(s.descricao).trim(), qqps: new Set((s.qqps || []).map(on_cod_chave)) }))
+        }));
+      }
+      // contrato de uma linha da QQP, pela coluna CT ('?' = sem CT ou CT fora dos 4)
       function pm_ct_de(qqp) {
         const q = on_qqp && on_qqp.mapa ? on_qqp.mapa[on_cod_chave(qqp)] : null;
         const k = q ? pm_ct_norm(q.ct) : '';
-        return k ? (PM_CTS.some(c => c.k === k) ? k : String(q.ct)) : '?';
+        return PM_CTS_PADRAO.some(p => p.ct === k) ? k : '?';
       }
+      // somas de um conjunto de lançamentos por código da QQP → por contrato e por subitem
+      function pm_somas_ct(por_q, cts) {
+        const ct = {},
+          sub = {};
+        Object.entries(por_q).forEach(([cod, v]) => {
+          const k = pm_ct_de(cod);
+          ct[k] = (ct[k] || 0) + v;
+          const c = cts.find(x => x.k === k);
+          if (c) c.subs.forEach((s, i) => s.qqps.has(cod) && (sub[k + '|' + i] = (sub[k + '|' + i] || 0) + v));
+        });
+        return { ct, sub };
+      }
+      const PM_SEM_CT = 'Linhas da QQP sem contrato (CT) cadastrado';
       // dia do lançamento (lançamentos antigos, só por semana: o início da semana)
       const pm_dia_lanc = x => String(x.dia || x.ini || '').slice(0, 10);
       // texto do período do boletim: "Semana 51/2026 · 20/12/2026" (antigos) ou "01/12/2026 a 31/12/2026"
@@ -23716,7 +23904,7 @@
         const orcs = {};
         pm_orcamentos().forEach(o => (orcs[o.base] = o));
         const por = {},
-          por_ct = {};
+          por_q = {};
         const de = k => (por[k] = por[k] || { antes: 0, neste: 0 });
         bm.orcs.split(',').map(s => s.trim()).filter(Boolean).forEach(k => de(base_orc(k)));
         PM.lanc.forEach(x => {
@@ -23725,11 +23913,14 @@
             v = Number(x.valor) || 0;
           if (x.bm === num) {
             de(k).neste += v;
-            const ct = pm_ct_de(x.qqp);
-            por_ct[ct] = (por_ct[ct] || 0) + v;
+            const cod = on_cod_chave(x.qqp);
+            por_q[cod] = (por_q[cod] || 0) + v;
           } else if (antes.has(x.bm)) de(k).antes += v;
         });
         const ks = Object.keys(por).sort(pm_nat);
+        const PM_CTS = pm_cts();
+        const S = pm_somas_ct(por_q, PM_CTS),
+          por_ct = S.ct;
         const linhas = ks.map(k => {
           const o = orcs[k] || {};
           const orcado = o.orcado || 0,
@@ -23845,9 +24036,11 @@
           'Resumo por contrato',
           COLS_CT,
           cel('Contrato', 'op_esq') + cel('Valor neste BM'),
-          PM_CTS.map(x => cel(x.titulo, 'op_esq') + rs(por_ct[x.k] || 0)).concat(
-            outros.map(ct => cel(ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : ct, 'op_esq') + rs(por_ct[ct]))
-          ),
+          PM_CTS.flatMap(x =>
+            [cel(x.titulo, 'op_esq') + rs(por_ct[x.k] || 0)].concat(
+              x.subs.map((s, i) => `<div class="op_c op_esq" style="padding-left:7mm;color:#6b6f73">↳ ${esc_pdf(s.nome)}</div><div class="op_c op_rs" style="color:#6b6f73"><span>R$</span><span>${f2(S.sub[x.k + '|' + i] || 0)}</span></div>`)
+            )
+          ).concat(outros.map(ct => cel(PM_SEM_CT, 'op_esq') + rs(por_ct[ct]))),
           '<div class="op_c op_total_rot">Total do BM</div>' + `<div class="op_c op_rs op_total_val"><span>R$</span><span>${f2(tot.neste)}</span></div>`
         );
         // orçamentos cobrados
@@ -23889,6 +24082,157 @@
           carregar: async () => ({ folhas: await pm_bm_pdf(num) })
         });
       }
+      // Engrenagem do "Fechar boletim de medição": subitens de cada contrato (nome + linhas da QQP daquele contrato)
+      function pm_cfg_contratos(ao_salvar) {
+        const R = pm_cts().map(c => ({ k: c.k, numero: c.numero, titulo: c.titulo, subs: c.subs.map(s => ({ nome: s.nome, qqps: [...s.qqps] })) }));
+        const abertos = new Set(R.filter(c => c.subs.length).map(c => c.k));
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed pm_cfg_ct';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>Subitens dos contratos</h2>
+          <p class="ajuda">Os contratos seguem a coluna CT da QQP. Em cada um, crie subitens (ex.: Coqueria, HH) e marque as linhas da QQP de cada subitem. O subitem só mostra quanto do contrato é dessas linhas; o total do contrato e do BM continua com todas as linhas lançadas.</p>
+          <div class="pm_cfg_lista" id="pm_cfg_lista"></div>
+          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_cfg_info"></span><button type="button" class="btn prim" id="pm_cfg_ok">Salvar</button></div></div>`;
+        document.body.append(cx);
+        const n_linhas = k => (on_qqp.lista || []).filter(q => pm_ct_norm(q.ct) === k).length;
+        const desenhar = () => {
+          cx.querySelector('#pm_cfg_lista').innerHTML = R.map(
+            (c, i) => `<div class="pm_cfg_ctb${abertos.has(c.k) ? ' aberto' : ''}">
+              <button type="button" class="pm_cfg_cab" data-abrir="${c.k}"><i class="pm_ct_seta">›</i><span><b>${esc_pdf(c.titulo)}</b><small>${n_linhas(c.k)} linha(s) da QQP · ${c.subs.length} subitem(ns)</small></span></button>
+              ${
+                abertos.has(c.k)
+                  ? `<div class="pm_cfg_subs">${c.subs
+                      .map(
+                        (s, j) => `<div class="pm_cfg_l" data-i="${i}" data-j="${j}">
+                    <label class="on_campo"><span>Subitem</span><input type="text" data-c="nome" value="${esc_pdf(s.nome)}" placeholder="Ex.: Coqueria" autocomplete="off" /></label>
+                    <button type="button" class="btn orc_btn_cinza pm_cfg_qqp" data-qqp="${i}|${j}">Linhas da QQP · ${s.qqps.length}</button>
+                    <button type="button" class="pm_cfg_del" data-del="${i}|${j}" title="Remover subitem" aria-label="Remover subitem">×</button></div>`
+                      )
+                      .join('')}<button type="button" class="pm_fbm_txt pm_cfg_add" data-add="${i}">+ Adicionar subitem</button></div>`
+                  : ''
+              }</div>`
+          ).join('');
+          const n = R.reduce((s, c) => s + c.subs.length, 0);
+          cx.querySelector('#pm_cfg_info').textContent = n + ' subitem(ns)';
+        };
+        desenhar();
+        cx.addEventListener('input', ev => {
+          const l = ev.target.closest('[data-j]');
+          if (l && ev.target.dataset.c) R[+l.dataset.i].subs[+l.dataset.j].nome = ev.target.value;
+        });
+        cx.addEventListener('click', async ev => {
+          if (ev.target === cx) return cx.remove();
+          const ab = ev.target.closest('[data-abrir]');
+          if (ab) {
+            const k = ab.dataset.abrir;
+            abertos.has(k) ? abertos.delete(k) : abertos.add(k);
+            return desenhar();
+          }
+          const add = ev.target.closest('[data-add]');
+          if (add) {
+            R[+add.dataset.add].subs.push({ nome: '', qqps: [] });
+            desenhar();
+            const ins = cx.querySelectorAll(`[data-i="${add.dataset.add}"] [data-c="nome"]`);
+            return ins[ins.length - 1].focus();
+          }
+          const del = ev.target.closest('[data-del]');
+          if (del) {
+            const [i, j] = del.dataset.del.split('|').map(Number);
+            R[i].subs.splice(j, 1);
+            return desenhar();
+          }
+          const bq = ev.target.closest('[data-qqp]');
+          if (bq) {
+            const [i, j] = bq.dataset.qqp.split('|').map(Number);
+            return pm_cfg_linhas(R[i], R[i].subs[j], () => desenhar());
+          }
+          const ok = ev.target.closest('#pm_cfg_ok');
+          if (ok) {
+            if (R.some(c => c.subs.some(s => !String(s.nome).trim()))) return alert('Dê um nome a cada subitem (ou remova o subitem vazio).');
+            ok.disabled = true;
+            ok.textContent = 'Salvando…';
+            try {
+              const lista = R.flatMap(c => c.subs.map(s => ({ numero: c.numero, descricao: String(s.nome).trim(), qqps: s.qqps })));
+              const j = await on_post({ acao: 'salvarContratos', contratos: lista });
+              if (!j.ok) throw new Error(j.erro || 'erro');
+              PM.contratos = Array.isArray(j.contratos) ? j.contratos : [];
+              cx.remove();
+              ao_salvar && ao_salvar();
+            } catch (e) {
+              ok.disabled = false;
+              ok.textContent = 'Salvar';
+              alert('Não foi possível salvar os subitens agora (' + e.message + ').');
+            }
+          }
+        });
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape' && !document.querySelector('.pm_cfg_qqp_cx')) cx.remove();
+        };
+        document.addEventListener('keydown', tecla);
+      }
+      // escolher as linhas da QQP de um subitem: só as linhas daquele contrato (coluna CT)
+      function pm_cfg_linhas(ct, sub, pronto) {
+        const sel = new Set(sub.qqps);
+        const lista = (on_qqp.lista || []).filter(q => pm_ct_norm(q.ct) === ct.k).sort((a, b) => pm_nat(on_cod_chave(a.cod), on_cod_chave(b.cod)));
+        let busca = '';
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed pm_fbm pm_cfg_qqp_cx';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>${esc_pdf(sub.nome || 'Subitem')}</h2>
+          <p class="ajuda">${esc_pdf(ct.titulo)} · linhas da QQP deste contrato</p>
+          <label class="on_campo"><span>Buscar</span><input type="text" id="pm_cq_busca" placeholder="Código ou descrição" autocomplete="off" /></label>
+          <div class="pm_fbm_todos"><button type="button" class="pm_fbm_txt" data-todos="1">Marcar todos</button><button type="button" class="pm_fbm_txt" data-todos="0">Desmarcar todos</button></div>
+          <div class="pm_fbm_lista" id="pm_cq_lista"></div>
+          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_cq_info"></span><button type="button" class="btn prim" id="pm_cq_ok">Concluir</button></div></div>`;
+        document.body.append(cx);
+        const visiveis = () => {
+          const t = sem_acento(busca).toLowerCase();
+          return lista.filter(q => !t || (q.busca || '').includes(t));
+        };
+        const desenhar = () => {
+          const v = visiveis();
+          cx.querySelector('#pm_cq_lista').innerHTML = v.length
+            ? v
+                .map(q => {
+                  const k = on_cod_chave(q.cod);
+                  return `<label class="pm_fbm_l"><input type="checkbox" class="chk_redondo" data-q="${esc_pdf(k)}"${sel.has(k) ? ' checked' : ''} /><span><b>${esc_pdf(q.cod)}</b><small>${esc_pdf(q.descricao)}${q.unidade ? ' · ' + esc_pdf(q.unidade) : ''}</small></span><span></span></label>`;
+                })
+                .join('')
+            : `<p class="ajuda">${lista.length ? 'Nenhuma linha da QQP encontrada.' : 'Nenhuma linha da QQP tem este contrato na coluna CT.'}</p>`;
+          cx.querySelector('#pm_cq_info').textContent = sel.size + ' linha(s) marcada(s)';
+        };
+        desenhar();
+        cx.querySelector('#pm_cq_busca').addEventListener('input', e => ((busca = e.target.value), desenhar()));
+        cx.addEventListener('change', ev => {
+          const k = ev.target.dataset && ev.target.dataset.q;
+          if (!k) return;
+          ev.target.checked ? sel.add(k) : sel.delete(k);
+          cx.querySelector('#pm_cq_info').textContent = sel.size + ' linha(s) marcada(s)';
+        });
+        const concluir = () => {
+          sub.qqps = [...sel];
+          cx.remove();
+          pronto();
+        };
+        cx.addEventListener('click', ev => {
+          if (ev.target === cx) return concluir();
+          const td = ev.target.closest('[data-todos]');
+          if (td) {
+            visiveis().forEach(q => (td.dataset.todos === '1' ? sel.add(on_cod_chave(q.cod)) : sel.delete(on_cod_chave(q.cod))));
+            return desenhar();
+          }
+          if (ev.target.closest('#pm_cq_ok')) concluir();
+        });
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla, true);
+          if (ev.key === 'Escape') (ev.stopPropagation(), concluir());
+        };
+        document.addEventListener('keydown', tecla, true);
+        setTimeout(() => cx.querySelector('#pm_cq_busca').focus(), 50);
+      }
       function pm_abrir_fechar() {
         if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
         const L = pm_filtradas();
@@ -23901,7 +24245,7 @@
         cx.className = 'overlay on_card_ed pm_fbm';
         cx.setAttribute('role', 'dialog');
         cx.setAttribute('aria-modal', 'true');
-        cx.innerHTML = `<div class="box"><h2>Fechar boletim de medição</h2>
+        cx.innerHTML = `<div class="box"><div class="pm_fbm_cab"><h2>Fechar boletim de medição</h2><button type="button" class="pm_fbm_cfg" id="pm_fbm_cfg" title="Subitens dos contratos" aria-label="Subitens dos contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
           <div class="pm_fbm_topo">
             <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="" placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
             <label class="on_campo pm_fbm_dia"><span>Cobrar o que foi feito de</span><input type="date" id="pm_fbm_de" value="${F.de}" /></label>
@@ -23917,6 +24261,7 @@
         const desenhar = () => {
           const de = F.de,
             ate = F.ate;
+          const PM_CTS = pm_cts();
           const por = {},
             por_ct = {};
           PM.lanc.forEach(x => {
@@ -23925,8 +24270,8 @@
             if (x.bm || !dia || dia < de || dia > ate || !bases.has(k)) return;
             const v = Number(x.valor) || 0;
             por[k] = (por[k] || 0) + v;
-            const ct = pm_ct_de(x.qqp);
-            ((por_ct[k] = por_ct[k] || {})[ct] = (por_ct[k][ct] || 0) + v);
+            const cod = on_cod_chave(x.qqp);
+            ((por_ct[k] = por_ct[k] || {})[cod] = (por_ct[k][cod] || 0) + v);
           });
           const ks = Object.keys(por)
             .filter(k => Math.abs(por[k]) > 0.005)
@@ -23939,16 +24284,25 @@
           const n = ks.filter(k => !F.fora.has(k)).length;
           cx.querySelector('#pm_fbm_total').innerHTML = `${n} orçamento(s) · <b>${vl_rs(tot)}</b>`;
           // resumo por contrato (CT da linha da QQP) dos orçamentos marcados
-          const soma_ct = {};
-          ks.filter(k => !F.fora.has(k)).forEach(k => Object.entries(por_ct[k] || {}).forEach(([ct, v]) => (soma_ct[ct] = (soma_ct[ct] || 0) + v)));
+          // (por_ct: por orçamento, a soma de cada código da QQP)
+          const por_q = {};
+          ks.filter(k => !F.fora.has(k)).forEach(k => Object.entries(por_ct[k] || {}).forEach(([cod, v]) => (por_q[cod] = (por_q[cod] || 0) + v)));
+          const S = pm_somas_ct(por_q, PM_CTS),
+            soma_ct = S.ct;
           const outros = Object.keys(soma_ct).filter(ct => !PM_CTS.some(c => c.k === ct));
+          F.abertos = F.abertos || new Set();
           cx.querySelector('#pm_fbm_ct').innerHTML =
             `<div class="pm_fbm_ct_cab"><h3>Resumo por contrato</h3><button type="button" class="pm_fbm_txt" id="pm_fbm_copiar">Copiar</button></div>` +
-            PM_CTS.map(c => `<div class="pm_fbm_ct_l${Math.abs(soma_ct[c.k] || 0) > 0.005 ? '' : ' zero'}"><span>${esc_pdf(c.titulo)}</span><b>${vl_rs(soma_ct[c.k] || 0)}</b></div>`).join('') +
-            outros.map(ct => `<div class="pm_fbm_ct_l pm_fbm_ct_sem"><span>${ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : esc_pdf(ct)}</span><b>${vl_rs(soma_ct[ct])}</b></div>`).join('') +
+            PM_CTS.map(
+              c =>
+                `<div class="pm_fbm_ct_l${Math.abs(soma_ct[c.k] || 0) > 0.005 ? '' : ' zero'}${c.subs.length ? ' tem_sub' : ''}${F.abertos.has(c.k) ? ' aberto' : ''}"${c.subs.length ? ` data-abrir-ct="${c.k}"` : ''}><span>${c.subs.length ? '<i class="pm_ct_seta">›</i>' : ''}${esc_pdf(c.titulo)}</span><b>${vl_rs(soma_ct[c.k] || 0)}</b>` +
+                (c.subs.length && F.abertos.has(c.k) ? `<div class="pm_ct_subs">${c.subs.map((s, i) => `<div class="pm_ct_sub"><span>${esc_pdf(s.nome)}</span><b>${vl_rs(S.sub[c.k + '|' + i] || 0)}</b></div>`).join('')}</div>` : '') +
+                `</div>`
+            ).join('') +
+            outros.map(ct => `<div class="pm_fbm_ct_l pm_fbm_ct_sem"><span>${PM_SEM_CT}</span><b>${vl_rs(soma_ct[ct])}</b></div>`).join('') +
             `<div class="pm_fbm_ct_tot"><span>Total do BM</span><b>${vl_rs(tot)}</b></div>`;
-          F.texto_ct = PM_CTS.map(c => `${c.titulo}\n${vl_rs(soma_ct[c.k] || 0)}`)
-            .concat(outros.map(ct => `${ct === '?' ? 'Linhas da QQP sem contrato (CT) cadastrado' : ct}\n${vl_rs(soma_ct[ct])}`))
+          F.texto_ct = PM_CTS.map(c => `${c.titulo}\n${vl_rs(soma_ct[c.k] || 0)}` + c.subs.map((s, i) => `\n   ${s.nome}: ${vl_rs(S.sub[c.k + '|' + i] || 0)}`).join(''))
+            .concat(outros.map(ct => `${PM_SEM_CT}\n${vl_rs(soma_ct[ct])}`))
             .concat([`Total do BM\n${vl_rs(tot)}`])
             .join('\n\n');
           cx.querySelector('#pm_fbm_ok').disabled = !n;
@@ -23960,6 +24314,13 @@
         cx.addEventListener('click', async ev => {
           if (ev.target === cx) return cx.remove();
           const td = ev.target.closest('[data-todos]');
+          if (ev.target.closest('#pm_fbm_cfg')) return pm_cfg_contratos(() => cx.isConnected && desenhar());
+          const ab = ev.target.closest('[data-abrir-ct]');
+          if (ab) {
+            const k = ab.dataset.abrirCt;
+            F.abertos.has(k) ? F.abertos.delete(k) : F.abertos.add(k);
+            return desenhar();
+          }
           const cp = ev.target.closest('#pm_fbm_copiar');
           if (cp) {
             const texto = F.texto_ct || '';
@@ -30475,6 +30836,7 @@
             if (!d.ok) throw new Error(d.erro || 'erro');
             PM.lanc = lanc_exatos(d.lancamentos);
             PM.bms = d.boletins || [];
+            PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
             PM.em = Date.now();
             LTL.erro = '';
           } catch (e) {
