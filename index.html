@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.52.2</title>
+    <title>Gerência de campo | PHCode - 5.53.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5914,7 +5914,7 @@
       }
       .pm_bm {
         display: grid;
-        grid-template-columns: 52px minmax(0, 1fr) auto auto auto;
+        grid-template-columns: 64px minmax(0, 1fr) auto auto auto auto;
         gap: 10px;
         align-items: center;
         padding: 8px 0;
@@ -5954,6 +5954,17 @@
         font-size: 13.5px;
         color: var(--titulo);
       }
+      .pm_bm_ver {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--sub, #5f666d);
+      }
+      .pm_fbm_cab h2 .pm_bm_ver {
+        display: inline;
+        font-size: 13px;
+        margin-left: 6px;
+      }
       .pm_bm_info {
         width: 34px;
         height: 34px;
@@ -5968,7 +5979,12 @@
         cursor: pointer;
         padding: 0;
       }
-      .pm_bm_info:hover {
+      .pm_bm_info:disabled {
+        opacity: 0.35;
+        cursor: default;
+        color: var(--sub, #5f666d) !important;
+      }
+      .pm_bm_info:hover:not(:disabled) {
         color: var(--pm_cob, var(--prim, #1f5c57));
       }
       .pm_bm_info svg {
@@ -12565,7 +12581,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.52.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.53.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23809,7 +23825,7 @@
           <div class="pm_kpi"><span>Executado na semana passada</span><b>${vl_rs(e_ant)}</b><small>${ra.curto} · ${ra.datas}</small></div>
           <div class="pm_kpi"><span>Já cobrado</span><b>${vl_rs(cobrado)}</b><small>${PM.bms.length} boletim(ns) fechado(s) no sistema</small></div>
           <div class="pm_kpi"><span>Falta executar</span><b>${vl_rs(orcado - exec)}</b><small>Executado ${vl_n(orcado ? (exec / orcado) * 100 : 0, 1)}% de ${vl_rs(orcado)}</small><span class="pm_barra"><i class="pm_b_cob" style="width:${orcado ? Math.min(100, (cobrado / orcado) * 100) : 0}%"></i><i class="pm_b_acob" style="width:${orcado ? Math.max(0, Math.min(100 - (cobrado / orcado) * 100, (acobrar / orcado) * 100)) : 0}%"></i></span></div>`;
-        $('#btn_pm_fechar_bm').addEventListener('click', pm_abrir_fechar);
+        $('#btn_pm_fechar_bm').addEventListener('click', () => pm_abrir_fechar());
         // gráfico semanal
         const S = pm_semanas(L);
         const mx = Math.max(1, ...S.map(w => w.exec));
@@ -23844,7 +23860,7 @@
                 .slice()
                 .sort((a, b) => pm_nat(a.numero, b.numero))
                 .map(
-                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}</b><span>${esc_pdf(pm_bm_periodo(b))}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="btn orc_btn_cinza" data-pm-reabrir="${esc_pdf(b.numero)}">Reabrir</button></div>`
+                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}${b.versao > 1 ? `<small class="pm_bm_ver">versão ${b.versao}</small>` : ''}</b><span>${esc_pdf(pm_bm_periodo(b))}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="pm_bm_info" data-pm-editar="${esc_pdf(b.numero)}" title="Editar boletim (gera a versão ${(b.versao || 1) + 1})" aria-label="Editar boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="pm_bm_info" disabled title="Baixar (em breve)" aria-label="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div>`
                 )
                 .join('')}</div>`
             : '<p class="ajuda pm_bm_vazio">Nenhum boletim fechado no sistema ainda. Os boletins feitos antes (fora do sistema) não aparecem aqui.</p>'
@@ -24292,21 +24308,32 @@
         document.addEventListener('keydown', tecla, true);
         setTimeout(() => cx.querySelector('#pm_cq_busca').focus(), 50);
       }
-      function pm_abrir_fechar() {
+      /* Fechar um boletim novo, ou editar um já fechado (edit_num): na edição os lançamentos desse boletim voltam a
+       * contar como "a cobrar", a janela abre com o período, os orçamentos e a observação dele, e salvar gera a próxima versão. */
+      function pm_abrir_fechar(edit_num) {
         if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
+        const bm_ed = edit_num ? PM.bms.find(b => b.numero === edit_num) : null;
+        if (edit_num && !bm_ed) return;
+        const livre = x => !x.bm || (bm_ed && x.bm === bm_ed.numero);
+        const bm_orcs = new Set(bm_ed ? String(bm_ed.orcs || '').split(',').map(s => base_orc(s.trim())).filter(Boolean) : []);
         const L = pm_filtradas();
-        const bases = new Set(L.map(o => o.base));
-        // período por dia: de = dia do lançamento mais antigo ainda não cobrado; até = hoje
-        const pend = PM.lanc.filter(x => !x.bm && bases.has(base_orc(x.orc))).map(pm_dia_lanc).filter(Boolean).sort();
+        const bases = new Set(L.map(o => o.base).concat([...bm_orcs]));
+        // período por dia: de = dia do lançamento mais antigo ainda não cobrado; até = hoje (na edição: o período do boletim)
+        const pend = PM.lanc.filter(x => livre(x) && bases.has(base_orc(x.orc))).map(pm_dia_lanc).filter(Boolean).sort();
         const F = { de: pend[0] || vl_iso(new Date()), ate: vl_iso(new Date()), fora: new Set() };
+        if (bm_ed) {
+          const dias = PM.lanc.filter(x => x.bm === bm_ed.numero).map(pm_dia_lanc).filter(Boolean).sort();
+          F.de = (/^semana/i.test(bm_ed.semana || '') ? dias[0] : bm_ed.ini) || dias[0] || bm_ed.ini || F.de;
+          F.ate = bm_ed.fim || dias[dias.length - 1] || F.ate;
+        }
         if (F.de > F.ate) F.ate = F.de;
         const cx = document.createElement('div');
         cx.className = 'overlay on_card_ed pm_fbm';
         cx.setAttribute('role', 'dialog');
         cx.setAttribute('aria-modal', 'true');
-        cx.innerHTML = `<div class="box"><div class="pm_fbm_cab"><h2>Fechar boletim de medição</h2><button type="button" class="pm_fbm_cfg" id="pm_fbm_cfg" title="Subitens dos contratos" aria-label="Subitens dos contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        cx.innerHTML = `<div class="box"><div class="pm_fbm_cab"><h2>${bm_ed ? 'Editar boletim de medição ' + esc_pdf(bm_ed.numero) + ` <small class="pm_bm_ver">versão ${bm_ed.versao || 1} → ${(bm_ed.versao || 1) + 1}</small>` : 'Fechar boletim de medição'}</h2><button type="button" class="pm_fbm_cfg" id="pm_fbm_cfg" title="Subitens dos contratos" aria-label="Subitens dos contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
           <div class="pm_fbm_topo">
-            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="" placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
+            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="${bm_ed ? esc_pdf(bm_ed.numero) : ''}"${bm_ed ? ' readonly' : ''} placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
             <label class="on_campo pm_fbm_dia"><span>Cobrar o que foi feito de</span><input type="date" id="pm_fbm_de" value="${F.de}" /></label>
             <label class="on_campo pm_fbm_dia"><span>até</span><input type="date" id="pm_fbm_ate" value="${F.ate}" /></label>
           </div>
@@ -24314,8 +24341,8 @@
           <div class="pm_fbm_todos"><button type="button" class="pm_fbm_txt" data-todos="1">Marcar todos</button><button type="button" class="pm_fbm_txt" data-todos="0">Desmarcar todos</button></div>
           <div class="pm_fbm_lista" id="pm_fbm_lista"></div></div>
           <aside class="pm_fbm_ct" id="pm_fbm_ct"></aside></div>
-          <label class="on_campo"><span>Observação</span><input type="text" id="pm_fbm_obs" placeholder="Opcional" autocomplete="off" /></label>
-          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">Fechar boletim</button></div></div>`;
+          <label class="on_campo"><span>Observação</span><input type="text" id="pm_fbm_obs" placeholder="Opcional" autocomplete="off" value="${bm_ed ? esc_pdf(bm_ed.obs || '') : ''}" /></label>
+          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">${bm_ed ? 'Salvar versão ' + ((bm_ed.versao || 1) + 1) : 'Fechar boletim'}</button></div></div>`;
         document.body.append(cx);
         const desenhar = () => {
           const de = F.de,
@@ -24326,7 +24353,7 @@
           PM.lanc.forEach(x => {
             const k = base_orc(x.orc);
             const dia = pm_dia_lanc(x);
-            if (x.bm || !dia || dia < de || dia > ate || !bases.has(k)) return;
+            if (!livre(x) || !dia || dia < de || dia > ate || !bases.has(k)) return;
             const v = Number(x.valor) || 0;
             por[k] = (por[k] || 0) + v;
             const cod = on_cod_chave(x.qqp);
@@ -24335,6 +24362,11 @@
           const ks = Object.keys(por)
             .filter(k => Math.abs(por[k]) > 0.005)
             .sort(pm_nat);
+          // edição: começa com só os orçamentos que estavam no boletim marcados
+          if (bm_ed && !F.ini_fora) {
+            F.ini_fora = true;
+            ks.forEach(k => !bm_orcs.has(k) && F.fora.add(k));
+          }
           const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
           cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
             ? ks.map(k => `<label class="pm_fbm_l"><input type="checkbox" class="chk_redondo" data-k="${esc_pdf(k)}"${F.fora.has(k) ? '' : ' checked'} /><span><b>${esc_pdf(k)}</b><small>${esc_pdf(desc(k))}</small></span><b>${vl_rs(por[k])}</b></label>`).join('')
@@ -24410,24 +24442,26 @@
             return desenhar();
           }
           if (ev.target.closest('#pm_fbm_ok')) {
-            const num = cx.querySelector('#pm_fbm_num').value.trim().toUpperCase();
+            const num = bm_ed ? bm_ed.numero : cx.querySelector('#pm_fbm_num').value.trim().toUpperCase();
             if (!num) return cx.querySelector('#pm_fbm_num').focus();
-            if (PM.bms.some(x => x.numero.toUpperCase() === num)) return alert('Já existe o boletim ' + num + '.');
+            if (!bm_ed && PM.bms.some(x => x.numero.toUpperCase() === num)) return alert('Já existe o boletim ' + num + '.');
             const obs = cx.querySelector('#pm_fbm_obs').value.trim();
             const br = d => vl_br(vl_de_iso(d), true);
+            const nv = bm_ed ? (bm_ed.versao || 1) + 1 : 1;
+            if (bm_ed && !(await modal_confirmar({ titulo: `Salvar a versão ${nv} do ${num}?`, texto: `${F.ks.length} orçamento(s) · de ${br(F.de)} a ${br(F.ate)} · ${vl_rs(F.tot)}. Os lançamentos da versão ${nv - 1} que ficarem de fora voltam a ficar a cobrar.`, sim: 'Salvar', nao: 'Voltar' }))) return;
             cx.remove();
-            const P = prog_abrir('Fechando o ' + num, [['bm', `${F.ks.length} orçamento(s) · de ${br(F.de)} a ${br(F.ate)} · ${vl_rs(F.tot)}`]]);
+            const P = prog_abrir(bm_ed ? `Salvando a versão ${nv} do ${num}` : 'Fechando o ' + num, [['bm', `${F.ks.length} orçamento(s) · de ${br(F.de)} a ${br(F.ate)} · ${vl_rs(F.tot)}`]]);
             P.rodar('bm');
             try {
-              const j = await on_post({ acao: 'fecharBoletim', numero: num, de: F.de, ate: F.ate, orcs: F.ks, obs });
+              const j = await on_post({ acao: bm_ed ? 'editarBoletim' : 'fecharBoletim', numero: num, de: F.de, ate: F.ate, orcs: F.ks, obs });
               PM.lanc = lanc_exatos(j.lancamentos);
               PM.bms = j.boletins || [];
               PM.em = Date.now();
               P.ok('bm');
-              P.fim(num + ' fechado.');
+              P.fim(bm_ed ? `${num} · versão ${nv} salva.` : num + ' fechado.');
               pm_render();
             } catch (e) {
-              P.erro('Não foi possível fechar o boletim agora (' + e.message + ').');
+              P.erro((bm_ed ? 'Não foi possível salvar a nova versão do boletim agora (' : 'Não foi possível fechar o boletim agora (') + e.message + ').');
             }
           }
         });
@@ -24645,8 +24679,9 @@
           }
           const inf = ev.target.closest('[data-pm-info]');
           if (inf) return pm_bm_detalhe(inf.dataset.pmInfo);
-          const r = ev.target.closest('[data-pm-reabrir]');
-          if (r) pm_reabrir(r.dataset.pmReabrir);
+          const ed = ev.target.closest('[data-pm-editar]');
+          if (ed) return pm_abrir_fechar(ed.dataset.pmEditar);
+
         });
         const cols = $('#btn_pm_cols');
         cols.addEventListener('click', () => {
