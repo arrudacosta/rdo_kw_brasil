@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.57.2</title>
+    <title>Gerência de campo | PHCode - 5.57.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12728,7 +12728,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.57.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.57.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -31187,6 +31187,31 @@
 
         /* ===================== TABELA ===================== */
         const LT = { area: null, sub: null, mes: null, sup: null, pessoa: null, interf: null, caus: null, verif: null, dia: '', busca: '', ordem: { col: '', dir: 0 } };
+        // filtros e ordem da tabela de RDOs ficam guardados neste aparelho até tocar em "Limpar filtros"
+        const CHAVE_LT_FILTROS = 'kw_lt_filtros_v1';
+        const LT_MSEL = ['area', 'sub', 'mes', 'sup', 'pessoa', 'interf', 'caus', 'verif'];
+        function lt_guardar_filtros() {
+          try {
+            const o = { dia: LT.dia || [], busca: LT.busca || '', ordem: LT.ordem || { col: '', dir: 0 } };
+            LT_MSEL.forEach(k => (o[k] = LT[k] instanceof Set ? [...LT[k]] : null));
+            armazenar.set(CHAVE_LT_FILTROS, JSON.stringify(o));
+          } catch (e) {
+            void e;
+          }
+        }
+        try {
+          const o = JSON.parse(armazenar.get(CHAVE_LT_FILTROS) || 'null');
+          if (o) {
+            LT_MSEL.forEach(k => (LT[k] = Array.isArray(o[k]) ? new Set(o[k]) : null));
+            LT.dia = Array.isArray(o.dia) ? o.dia : [];
+            LT.busca = String(o.busca || '');
+            if (o.ordem && typeof o.ordem === 'object') LT.ordem = { col: String(o.ordem.col || ''), dir: Number(o.ordem.dir) || 0 };
+          }
+        } catch (e) {
+          void e;
+        }
+        window.addEventListener('pagehide', lt_guardar_filtros);
+        document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && lt_guardar_filtros());
         const CHAVE_LT_COLS = 'kw_lt_cols_v1';
         const slug = h => 'k_' + nrm(h).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
         const FOTO_COLS = ['Fotos da atividade', 'Outras fotos', 'Foto do formulário de interferências', 'Fotos da ordem de serviço', 'Fotos da FAE'];
@@ -31375,6 +31400,7 @@
           document.getElementById('lt_f_dia').classList.toggle('filtro_ativo', !!(LT.dia && LT.dia.length));
           document.getElementById('lt_f_busca').classList.toggle('filtro_ativo', !!LT.busca);
           document.getElementById('btn_lt_limpar').disabled = !lt_filtrado();
+          lt_guardar_filtros();
           const info = document.getElementById('lt_info');
           info.textContent = '';
           if (!b) {
@@ -34302,6 +34328,13 @@
             })
           );
           const dia = document.getElementById('lt_f_dia');
+          if (LT.dia && LT.dia.length) {
+            const l = LT.dia.map(d => String(d).split('/').reverse().join('-')).sort();
+            dia.dataset.sel = l.join(',');
+            dia.value = dp_resumo(l);
+            dia.title = l.map(dp_br).join(', ');
+          }
+          if (LT.busca) document.getElementById('lt_f_busca').value = LT.busca;
           dia.addEventListener('input', () => {
             LT.dia = dia.value ? (dia.dataset.sel || '').split(',').filter(Boolean).map(br_de_iso) : [];
             lt_render();
@@ -34318,6 +34351,8 @@
             dia.dataset.sel = '';
             dia.title = '';
             document.getElementById('lt_f_busca').value = '';
+            LT.ordem = { col: '', dir: 0 };
+            armazenar.set(CHAVE_LT_FILTROS, '');
             lt_render();
           });
           document.getElementById('btn_lt_atualizar').addEventListener('click', async () => {
