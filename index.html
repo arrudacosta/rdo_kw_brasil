@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.56.0</title>
+    <title>Gerência de campo | PHCode - 5.56.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12691,7 +12691,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -31239,7 +31239,7 @@
           const t = lt_todas();
           const fim = t.findIndex(c => /^vers[aã]o$/i.test(c[0]));
           const base = (fim > 0 ? t.slice(0, fim + 1) : t.slice(0, 30)).filter(c => !/^(pasta de fotos|clima do dia|url da imagem do clima|nuvens|ponto orvalho|precipita|umidade|temperatura|velocidade)/i.test(nrm(c[0])));
-          const extra = t.filter(c => /^(motivo da recusa|or[cç]amento atribu[ií]do|lan[cç]ado no dia)$/i.test(nrm(c[0])));
+          const extra = t.filter(c => /^(motivo da recusa|or[cç]amento atribu[ií]do|lan[cç]ado no dia|intervalos de interfer[eê]ncia)$/i.test(nrm(c[0])));
           return base.map(c => c[1]).concat(extra.map(c => c[1]));
         }
         const lt_linhas_base = () => ((B() && B().rows) || []).filter(r => campo(r, 'ID'));
@@ -31383,6 +31383,17 @@
                 e.title = s + (s === 'Recusado' && mot ? ': ' + mot : '');
                 return e;
               }
+              const col_iv = todas.find(t => t[1] === c);
+              if (col_iv && /^intervalos de interfer/i.test(nrm(col_iv[0]))) {
+                // horas de interferência do dia (soma dos intervalos) e quantos intervalos
+                const L = ed_ler_intervalos(campo(r, col_iv[0]));
+                const e = document.createElement('span');
+                if (!L.length) return (e.className = 'orc_cinza'), (e.textContent = '—'), e;
+                const min = L.reduce((s, it) => s + (ed_dur(it) || 0), 0);
+                e.innerHTML = `<b>${ed_hm(min)}</b> <small class="orc_cinza">· ${L.length} intervalo${L.length > 1 ? 's' : ''}</small>`;
+                e.title = L.map(it => `${it.ini}–${it.fim} (${ed_hm(ed_dur(it) || 0)})${it.motivo ? ' · ' + it.motivo : ''}`).join('\n');
+                return e;
+              }
               if (c === 'lanc_dia') {
                 const e = document.createElement('span');
                 if (!campo(r, 'Orçamento atribuído').trim()) return (e.className = 'orc_cinza'), (e.textContent = '—'), (e.title = 'Sem orçamento atribuído'), e;
@@ -31426,6 +31437,8 @@
                 const x = lt_lanc_de(r);
                 return x ? (x.v || (x.zero ? 0 : -0.5)) : -1;
               }
+              const col_iv = todas.find(t => t[1] === c);
+              if (col_iv && /^intervalos de interfer/i.test(nrm(col_iv[0]))) return ed_ler_intervalos(campo(r, col_iv[0])).reduce((s, it) => s + (ed_dur(it) || 0), 0);
               const col = todas.find(t => t[1] === c);
               const v = col ? campo(r, col[0]).trim() : '';
               const d = /^(\d{2})\/(\d{2})\/(\d{4})(.*)$/.exec(v);
