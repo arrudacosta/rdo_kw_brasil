@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.51.1</title>
+    <title>Gerência de campo | PHCode - 5.51.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12349,7 +12349,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -20236,10 +20236,11 @@
           ev => {
             const o = aberto();
             if (!o) return;
-            // calendário e menus que abrem por cima da janela rolam normalmente
-            const pop = ev.target.closest && ev.target.closest('.dp_pop, .orc_menu_ctx, .dg_menu, .fmt_menu');
-            if (pop && !o.contains(pop)) return rola(ev.target, ev.deltaY, pop) || ev.preventDefault();
-            if (!o.contains(ev.target) || !rola(ev.target, ev.deltaY, o)) ev.preventDefault();
+            // o que está fora da janela e recebe a roda está desenhado por cima dela (o fundo escuro cobre a página):
+            // calendário, menus e janelas abertas a partir dela (ex.: Lançar produção, visualizador de PDF e de fotos)
+            // rolam normalmente; só não passa a rolagem para a página de trás
+            if (!o.contains(ev.target)) return rola(ev.target, ev.deltaY, document.body) || ev.preventDefault();
+            if (!rola(ev.target, ev.deltaY, o)) ev.preventDefault();
           },
           { passive: false }
         );
