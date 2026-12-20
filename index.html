@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.54.0</title>
+    <title>Gerência de campo | PHCode - 5.54.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4835,7 +4835,8 @@
       html .vl_ed #tela_orc_novo {
         margin: 0;
       }
-      body.vl_ed_ativo .overlay:not(.on_card_ed) {
+      /* janelas abertas durante a edição ficam por cima; as que já estavam abertas (ex.: edição do RDO) ficam atrás */
+      body.vl_ed_ativo .overlay:not(.on_card_ed):not(.vl_ed_atras) {
         z-index: 95;
       }
       body.vl_ed_ativo .orc_menu_ctx,
@@ -12629,7 +12630,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23179,6 +23180,7 @@
         VL_ED.prox = t.nextSibling;
         VL_ED.tela = tela_atual;
         VL_ED.titulo = $('#barra_titulo').textContent;
+        document.querySelectorAll('.overlay').forEach(o => o.classList.add('vl_ed_atras'));
         $('#vl_ed').append(t);
         t.classList.remove('oculto');
         $('#vl_janela').classList.add('vl_editando');
@@ -23199,6 +23201,7 @@
         $('#barra_titulo').textContent = VL_ED.titulo;
         $('#vl_janela').classList.remove('vl_editando');
         document.body.classList.remove('vl_ed_ativo');
+        document.querySelectorAll('.vl_ed_atras').forEach(o => o.classList.remove('vl_ed_atras'));
         // orçamento salvo (ou revisão nova): recarrega a lista e as linhas da versão válida
         try {
           await buscar_orcamentos(true);
