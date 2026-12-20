@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.54.2</title>
+    <title>Gerência de campo | PHCode - 5.55.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -7448,6 +7448,58 @@
       .ed_chip button:hover {
         color: #d93b3b;
       }
+      .ed_intv_l {
+        display: grid;
+        grid-template-columns: 90px 90px 70px minmax(0, 1fr) 30px;
+        gap: 8px;
+        align-items: end;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--borda);
+      }
+      .ed_intv_l label,
+      .ed_intv_dur {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .ed_intv_l small {
+        font-size: 11.5px;
+        color: var(--sub, #5f666d);
+      }
+      .ed_intv_dur b {
+        height: 34px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+      }
+      .ed_intv_l.ed_erro input {
+        border-color: #c0392b;
+      }
+      .ed_intv_del {
+        height: 34px;
+        border: 0;
+        background: none;
+        font-size: 20px;
+        color: var(--sub, #5f666d);
+        cursor: pointer;
+      }
+      .ed_intv_del:hover {
+        color: #c0392b;
+      }
+      .ed_intv_add {
+        align-self: flex-start;
+        margin-top: 8px;
+      }
+      @media (max-width: 700px) {
+        .ed_intv_l {
+          grid-template-columns: 1fr 1fr 1fr 30px;
+        }
+        .ed_intv_mot {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+      }
       .ed_chip_add {
         border: 1px dashed var(--borda);
         background: none;
@@ -12630,7 +12682,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.55.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -31447,6 +31499,7 @@
             interf: sim(campo(r, 'Houve interferência?')),
             causadores: causadores_de(r),
             desc_interf: campo(r, 'Descritivo das interferências'),
+            intervalos: ed_ler_intervalos(campo(r, 'Intervalos de interferência')),
             descricao: campo(r, 'Descrição geral')
           };
           ED.orig = JSON.stringify(ED.f);
@@ -31550,7 +31603,41 @@
               return ed_mudou(true);
             }
           });
+          cx.addEventListener('click', ev => {
+            if (ev.target.closest('[data-intv-add]')) {
+              (ED.f.intervalos = ED.f.intervalos || []).push({ ini: '', fim: '', motivo: '' });
+              ed_render_dados();
+              ed_mudou();
+              const ls = ED.cx.querySelectorAll('[data-intv] [data-intv-c="ini"]');
+              if (ls.length) ls[ls.length - 1].focus();
+              return;
+            }
+            const del = ev.target.closest('[data-intv-del]');
+            if (del) {
+              ED.f.intervalos.splice(+del.dataset.intvDel, 1);
+              ed_render_dados();
+              ed_mudou();
+            }
+          });
           cx.addEventListener('input', ev => {
+            const ii = ev.target.closest('[data-intv-c]');
+            if (ii) {
+              const i = +ii.closest('[data-intv]').dataset.intv,
+                k = ii.dataset.intvC;
+              let v = ii.value;
+              if (ii.dataset.mask === 'hora') {
+                const n = v.replace(/\D/g, '').slice(0, 4);
+                v = n.length > 2 ? n.slice(0, 2) + ':' + n.slice(2) : n;
+                if (v !== ii.value) ii.value = v;
+              }
+              ED.f.intervalos[i][k] = v;
+              const d = ED.cx.querySelector(`[data-intv-dur="${i}"]`);
+              const m = ed_dur(ED.f.intervalos[i]);
+              if (d) d.textContent = m === null ? '—' : ed_hm(m);
+              const tit = ED.cx.querySelector('.ed_intv > span');
+              if (tit) tit.textContent = 'Intervalos de interferência · total ' + ed_hm(ED.f.intervalos.reduce((s, it) => s + (ed_dur(it) || 0), 0));
+              return ed_mudou();
+            }
             const i = ev.target.closest('[data-ed-campo]');
             if (!i) return;
             const k = i.dataset.edCampo;
@@ -31663,6 +31750,64 @@
           void v;
           ed_mudou(false);
         }
+        /* Intervalos de interferência do RDO (início, fim, motivo): preenchidos olhando o formulário de interferência.
+         * Guardados na coluna "Intervalos de interferência" do RDO ("09:00-15:30 (6h30) · motivo", um por linha)
+         * e na aba "Interferências" (uma linha por intervalo, com a quantidade de N1, N2 e N3 da equipe do RDO). */
+        function ed_ler_intervalos(t) {
+          return String(t || '')
+            .split(/\n+/)
+            .map(l => /^\s*(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\([^)]*\))?\s*(?:·\s*)?(.*)$/.exec(l))
+            .filter(Boolean)
+            .map(m => ({ ini: m[1].padStart(5, '0'), fim: m[2].padStart(5, '0'), motivo: m[3].trim() }));
+        }
+        const ed_min = h => {
+          const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '').trim());
+          return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null;
+        };
+        // duração em minutos (passando da meia-noite, conta até o fim no dia seguinte)
+        const ed_dur = it => {
+          const a = ed_min(it.ini),
+            b = ed_min(it.fim);
+          if (a === null || b === null) return null;
+          return b >= a ? b - a : b + 1440 - a;
+        };
+        const ed_hm = m => Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0');
+        function ed_html_intervalos() {
+          const L = ED.f.intervalos || [];
+          const e = (ED.erros || {}).intervalos || {};
+          const tot = L.reduce((s, it) => s + (ed_dur(it) || 0), 0);
+          return `<div class="dg_campo ed_largo ed_intv"><span>Intervalos de interferência${L.length ? ` · total ${ed_hm(tot)}` : ''}</span>
+            ${L.map(
+              (it, i) => `<div class="ed_intv_l${e[i] ? ' ed_erro' : ''}" data-intv="${i}">
+              <label><small>Início</small><input type="text" data-intv-c="ini" data-mask="hora" placeholder="hh:mm" inputmode="numeric" value="${esc_pdf(it.ini)}" autocomplete="off" /></label>
+              <label><small>Fim</small><input type="text" data-intv-c="fim" data-mask="hora" placeholder="hh:mm" inputmode="numeric" value="${esc_pdf(it.fim)}" autocomplete="off" /></label>
+              <div class="ed_intv_dur"><small>Duração</small><b data-intv-dur="${i}">${ed_dur(it) === null ? '—' : ed_hm(ed_dur(it))}</b></div>
+              <label class="ed_intv_mot"><small>Motivo</small><input type="text" data-intv-c="motivo" placeholder="Ex.: falta da matriz de bloqueio" value="${esc_pdf(it.motivo)}" autocomplete="off" /></label>
+              <button type="button" class="ed_intv_del" data-intv-del="${i}" title="Remover intervalo" aria-label="Remover intervalo">×</button></div>`
+            ).join('')}
+            <button type="button" class="ed_chip_add ed_intv_add" data-intv-add="1">+ Adicionar intervalo</button></div>`;
+        }
+        // quantidade de N1, N2 e N3 na equipe do RDO (supervisor + integrantes, pela Classificação dos Dados)
+        function ed_niveis_equipe() {
+          const D = dados();
+          const achar = n => {
+            const k = nrm(n).toLowerCase();
+            return (D.colab || []).find(o => nrm(o.nome).toLowerCase() === k || nrm(o.completo).toLowerCase() === k);
+          };
+          const q = { n1: 0, n2: 0, n3: 0 },
+            vistos = new Set();
+          [ED.f.supervisor].concat(ED.f.integrantes || []).forEach(n => {
+            n = String(n || '').trim();
+            if (!n) return;
+            const o = achar(n);
+            const k = nrm(o ? o.nome : n).toLowerCase();
+            if (vistos.has(k)) return;
+            vistos.add(k);
+            const m = /n\s*([123])\b/i.exec(nrm((o && o.classe) || ''));
+            if (m) q['n' + m[1]]++;
+          });
+          return q;
+        }
         function ed_render_dados() {
           const f = ED.f;
           const e = ED.erros || {};
@@ -31701,6 +31846,7 @@
               ${sn('Houve interferência?', 'interf')}
               ${f.interf ? chips('Causador das interferências', 'causadores', 'ed_largo3') : ''}
               ${f.interf ? area('Descritivo das interferências', 'desc_interf') : ''}
+              ${f.interf ? ed_html_intervalos() : ''}
             </div>
             <div class="ed_sec">Descrição</div>
             <div class="ed_grade">${area('Descrição geral', 'descricao')}</div>`;
@@ -32067,6 +32213,10 @@
           ['supervisor', 'area', 'subarea', 'os', 'titulo', 'descricao'].forEach(k => !String(f[k] || '').trim() && (e[k] = 1));
           ['chegada', 'sala', 'liberacao', 'almoco'].concat(f.extra ? ['saida'] : []).forEach(k => !hora_ok(f[k]) && (e[k] = 1));
           if (f.extra && !f.saida) e.saida = 1;
+          if (f.interf)
+            (f.intervalos || []).forEach((it, i) => {
+              if (ed_min(it.ini) === null || ed_min(it.fim) === null || !String(it.motivo || '').trim()) (e.intervalos = e.intervalos || {})[i] = 1;
+            });
           ED.erros = e;
           return !Object.keys(e).length;
         }
@@ -32119,6 +32269,8 @@
             interferencia: f.interf ? 'Sim' : 'Não',
             causadores: f.interf ? f.causadores : [],
             descInterferencia: f.interf ? f.desc_interf : '',
+            intervalos: f.interf ? (f.intervalos || []).map(it => ({ ini: it.ini, fim: it.fim, motivo: String(it.motivo || '').trim(), minutos: ed_dur(it) })) : [],
+            niveis: ed_niveis_equipe(),
             descricao: f.descricao,
             manter,
             fotos,
