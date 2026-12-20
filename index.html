@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.53.1</title>
+    <title>Gerência de campo | PHCode - 5.54.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -4805,6 +4805,45 @@
         display: grid;
         grid-template-columns: 340px minmax(0, 1fr);
         grid-template-rows: auto auto minmax(0, 1fr) auto;
+      }
+      /* edição do orçamento dentro da janela de lançamentos */
+      .vl_ed {
+        display: none;
+      }
+      .vl_editando .vl_so_lanc,
+      .vl_editando > .vl_info,
+      .vl_editando > .vl_corpo,
+      .vl_editando > .vlr_rod {
+        display: none !important;
+      }
+      .vl_editando > .vl_ed {
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: 2 / 5;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 12px 14px;
+        background: var(--fundo, #eef1ee);
+      }
+      .vl_editando > .vl_ed {
+        flex: 1 1 auto;
+      }
+      .vl_com_rdo.vl_editando > .vl_ed {
+        grid-column: 2;
+      }
+      html .vl_ed #tela_orc_novo {
+        margin: 0;
+      }
+      body.vl_ed_ativo .overlay:not(.on_card_ed) {
+        z-index: 95;
+      }
+      body.vl_ed_ativo .orc_menu_ctx,
+      body.vl_ed_ativo .orc_msel_pop {
+        z-index: 96;
+      }
+      body.vl_ed_ativo .prog_modal {
+        z-index: 97;
       }
       .vl_com_rdo > .vlr_rod {
         grid-column: 2;
@@ -12590,7 +12629,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.53.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -19279,9 +19318,15 @@
           armazenar.set(CHAVE_ON_ED, JSON.stringify(ed));
           ov.classList.add('oculto');
           if (orc_visual_id) fechar_visual_orc();
+          if (VL_ED.pedido) {
+            VL_ED.pedido = false;
+            vl_mostrar_editor();
+            return;
+          }
           on_ed_origem = tela_atual;
           ir_para('orcNovo');
         } catch (e) {
+          VL_ED.pedido = false;
           ov.classList.add('oculto');
           alert('Não foi possível abrir o orçamento para edição (' + e.message + ').');
         }
@@ -19302,6 +19347,7 @@
       /* Sai da edição voltando no histórico (a edição foi aberta a partir de Orçamentos feitos): assim o Voltar
        * de cima não passa de novo pela tela de orçamento. */
       function on_sair_edicao() {
+        if (VL_ED.ativo) return vl_sair_editor();
         if (history.state && history.state.tela === 'orcNovo' && on_ed_origem === 'orcFeitos') {
           on_ed_origem = '';
           history.back();
@@ -22608,7 +22654,7 @@
         const fundo = document.createElement('div');
         fundo.id = 'vl_fundo';
         fundo.className = 'orc_visual_fundo pv_fundo oculto';
-        fundo.addEventListener('click', () => vl_fechar());
+        fundo.addEventListener('click', () => !VL_ED.ativo && vl_fechar());
         const j = document.createElement('aside');
         j.id = 'vl_janela';
         j.className = 'orc_visual pv_janela vl_janela oculto';
@@ -22617,21 +22663,24 @@
           <div class="orc_visual_topo">
             <span class="orc_visual_nome"><span class="pv_titulo" id="vl_titulo">Lançamento de valores</span><span class="orc_st oculto" id="vl_status"></span></span>
             <span class="pdf_ferr">
-              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
-              <button type="button" class="btn orc_btn_cinza vl_sem_btn" id="vl_sem" title="Escolher o dia do lançamento"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
-              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="vl_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
-              <button type="button" class="btn_redondo orc_engrenagem" id="vl_cfg" title="Casas decimais" aria-label="Casas decimais" aria-haspopup="listbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
-              <button type="button" class="btn orc_btn_cinza" id="vl_atualizar">Atualizar</button>
-              <button type="button" class="btn orc_btn_cinza vl_salvar" id="vl_salvar">Salvar</button>
+              <button type="button" class="btn orc_btn_cinza vl_so_lanc" id="vl_editar_orc" title="Editar o orçamento aqui mesmo">Editar orçamento</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q vl_so_lanc" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
+              <button type="button" class="btn orc_btn_cinza vl_sem_btn vl_so_lanc" id="vl_sem" title="Escolher o dia do lançamento"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q vl_so_lanc" id="vl_prox" title="Próximo dia" aria-label="Próximo dia">›</button>
+              <button type="button" class="btn_redondo orc_engrenagem vl_so_lanc" id="vl_cfg" title="Casas decimais" aria-label="Casas decimais" aria-haspopup="listbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.22 10.39 L22.11 10.68 L22.11 13.32 L19.22 13.61 L18.25 15.96 L20.09 18.22 L18.22 20.09 L15.96 18.25 L13.61 19.22 L13.32 22.11 L10.68 22.11 L10.39 19.22 L8.04 18.25 L5.78 20.09 L3.91 18.22 L5.75 15.96 L4.78 13.61 L1.89 13.32 L1.89 10.68 L4.78 10.39 L5.75 8.04 L3.91 5.78 L5.78 3.91 L8.04 5.75 L10.39 4.78 L10.68 1.89 L13.32 1.89 L13.61 4.78 L15.96 5.75 L18.22 3.91 L20.09 5.78 L18.25 8.04Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"></path></svg></button>
+              <button type="button" class="btn orc_btn_cinza vl_so_lanc" id="vl_atualizar">Atualizar</button>
+              <button type="button" class="btn orc_btn_cinza vl_salvar vl_so_lanc" id="vl_salvar">Salvar</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="vl_fechar">Fechar</button>
             </span>
           </div>
           <div class="vl_rdo oculto" id="vl_rdo"></div>
           <div class="vl_info" id="vl_info"></div>
           <div class="vl_corpo" id="vl_corpo"></div>
-          <div class="vlr_rod oculto" id="vl_rdo_rod"></div>`;
+          <div class="vlr_rod oculto" id="vl_rdo_rod"></div>
+          <div class="vl_ed" id="vl_ed"></div>`;
         document.body.append(fundo, j);
-        $('#vl_fechar').addEventListener('click', () => vl_fechar());
+        $('#vl_fechar').addEventListener('click', () => (VL_ED.ativo ? on_cancelar_edicao() : vl_fechar()));
+        $('#vl_editar_orc').addEventListener('click', () => vl_editar_orc());
         $('#vl_cfg').addEventListener('click', ev => {
           ev.stopPropagation();
           const velho = $('#vl_casas_menu');
@@ -22735,7 +22784,7 @@
           }
         });
         document.addEventListener('keydown', e => {
-          if (e.key === 'Escape' && $('#vl_janela') && !$('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) vl_fechar();
+          if (e.key === 'Escape' && !VL_ED.ativo && $('#vl_janela') && !$('#vl_janela').classList.contains('oculto') && !document.querySelector('.modal_conf, #prog_modal')) vl_fechar();
         });
       }
       async function vl_abrir(o, semana, rdo, exato) {
@@ -23110,6 +23159,63 @@
         VL.sujo = Object.keys(VL.reat).length > 0;
         VL.seg = nova;
         vl_render();
+      }
+      /* ===== Editar o orçamento dentro do Lançar produção / Lançamento de valores =====
+       * A tela de edição de orçamento (a mesma de Orçamentos feitos › Editar) abre no lugar das linhas, com o painel do RDO
+       * ainda à esquerda. Ao salvar ou cancelar, volta para os lançamentos, já com o orçamento atualizado. */
+      const VL_ED = { ativo: false, pai: null, prox: null, tela: '', titulo: '' };
+      async function vl_editar_orc() {
+        if (VL_ED.ativo || !VL.ver) return;
+        if (VL.sujo && !(await modal_confirmar({ titulo: 'Editar o orçamento?', texto: 'Os lançamentos digitados e ainda não salvos serão perdidos.', sim: 'Editar mesmo assim', nao: 'Voltar' }))) return;
+        if (on && on.edicao && on.edicao.codigo !== VL.ver.id && !(await modal_confirmar({ titulo: 'Já existe uma edição aberta', texto: `A edição do ${on.edicao.codigo} que estava aberta será descartada.`, sim: 'Continuar', nao: 'Voltar' }))) return;
+        VL_ED.pedido = true;
+        await abrir_edicao_orc(VL.ver);
+      }
+      // chamado por abrir_edicao_orc no lugar de ir para a tela Novo orçamento
+      function vl_mostrar_editor() {
+        const t = $('#tela_orc_novo');
+        VL_ED.ativo = true;
+        VL_ED.pai = t.parentNode;
+        VL_ED.prox = t.nextSibling;
+        VL_ED.tela = tela_atual;
+        VL_ED.titulo = $('#barra_titulo').textContent;
+        $('#vl_ed').append(t);
+        t.classList.remove('oculto');
+        $('#vl_janela').classList.add('vl_editando');
+        document.body.classList.add('vl_ed_ativo');
+        tela_atual = 'orcNovo';
+        abrir_orc_novo();
+        if (navigator.onLine && Date.now() - cm_lista_t > 300000) cm_carregar_lista();
+        requestAnimationFrame(on_ajustar_altura);
+      }
+      // volta para os lançamentos (depois de salvar ou cancelar a edição)
+      async function vl_sair_editor() {
+        if (!VL_ED.ativo) return;
+        const t = $('#tela_orc_novo');
+        t.classList.add('oculto');
+        VL_ED.pai.insertBefore(t, VL_ED.prox);
+        VL_ED.ativo = false;
+        tela_atual = VL_ED.tela;
+        $('#barra_titulo').textContent = VL_ED.titulo;
+        $('#vl_janela').classList.remove('vl_editando');
+        document.body.classList.remove('vl_ed_ativo');
+        // orçamento salvo (ou revisão nova): recarrega a lista e as linhas da versão válida
+        try {
+          await buscar_orcamentos(true);
+        } catch (e) {}
+        if (!VL.o) return;
+        VL.ver = vl_versao_valida(VL.o);
+        $('#vl_titulo').textContent = (VL.rdo && VL.rdo.id ? 'Lançar produção · ' : 'Lançamento de valores · ') + VL.ver.id;
+        const st = $('#vl_status');
+        st.className = 'orc_st ' + classe_status(VL.ver.status);
+        st.textContent = VL.ver.status || 'Sem status';
+        VL.edit = {};
+        if (VL.rdo) VL.rdo.q = {};
+        VL.reat = {};
+        VL.remover = new Set();
+        VL.sujo = false;
+        vl_render();
+        vl_carregar(true);
       }
       async function vl_fechar(forcar) {
         const j = $('#vl_janela');
