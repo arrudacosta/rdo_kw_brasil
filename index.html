@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.51.0</title>
+    <title>Gerência de campo | PHCode - 5.51.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12349,7 +12349,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.51.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14370,6 +14370,14 @@
       function montar_blocos_orc(itens, qqp) {
         const blocos = [];
         let atual = null;
+        // a coluna "Linha da QQP" guarda a posição de cada linha no orçamento (reordenada pelo usuário):
+        // quando todas as linhas têm o número, a ordem segue ele, mesmo que a Base tenha as linhas em outra ordem
+        const n_lin = it => Number(String(it.linha === null || it.linha === undefined ? '' : it.linha).trim().replace(',', '.'));
+        if (itens.length && itens.every(it => n_lin(it) > 0))
+          itens = itens
+            .map((it, i) => ({ it, i }))
+            .sort((a, b) => n_lin(a.it) - n_lin(b.it) || a.i - b.i)
+            .map(x => x.it);
         itens.forEach(it => {
           const cod = String(it.qqp === null || it.qqp === undefined ? '' : it.qqp).trim();
           const desc = String(it.item || '').trim();
@@ -22826,8 +22834,10 @@
         if (de_novo) (VL.edit = {}), (VL.reat = {}), (VL.remover = new Set()), (VL.sujo = false), VL.rdo && (VL.rdo.q = {});
         vl_render();
         try {
-          const det_local = !de_novo && det_guardado(VL.ver.id);
-          const [det, lanc] = await Promise.all([det_local && det_local.itens ? det_local : buscar_det_orc(VL.ver.id), vl_buscar_lanc(VL.base)]);
+          // as linhas do orçamento vêm sempre do banco de dados (a cópia guardada no aparelho pode ter a ordem antiga);
+          // sem conseguir buscar, usa a cópia guardada
+          const det_local = det_guardado(VL.ver.id);
+          const [det, lanc] = await Promise.all([buscar_det_orc(VL.ver.id).catch(e => (det_local && det_local.itens ? det_local : Promise.reject(e))), vl_buscar_lanc(VL.base)]);
           if (vez !== VL.vez) return;
           VL.linhas = vl_montar_linhas(det);
           VL.lanc = lanc;
