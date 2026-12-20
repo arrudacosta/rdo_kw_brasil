@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.57.3</title>
+    <title>Gerência de campo | PHCode - 5.58.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12728,7 +12728,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.57.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.58.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -31263,6 +31263,7 @@
             LTL.buscando = false;
             LTL.ver++;
             lt_render();
+            lg_render();
           }
           if (!orc_guardados()) buscar_orcamentos(true).then(lt_render, () => {});
         }
@@ -33537,7 +33538,8 @@
           ['equipe', 'Pessoas na equipe', 'Total por dia e média por supervisor'],
           ['recusas', 'Verificação e recusa de RDO', 'Situação dos RDOs e recusas por supervisor'],
           ['envios', 'RDOs enviados', 'Quantidade por dia e por supervisor'],
-          ['atraso_envio', 'Envio fora do prazo', 'RDOs enviados depois das 10h do dia seguinte']
+          ['atraso_envio', 'Envio fora do prazo', 'RDOs enviados depois das 10h do dia seguinte'],
+          ['producao', 'Produção por supervisor', 'Valor lançado (R$) dos RDOs de cada supervisor, conforme os filtros']
         ];
         const hm = t => {
           const m = /(\d{1,2}):(\d{2})/.exec(String(t || ''));
@@ -33964,6 +33966,51 @@
               (fora.length
                 ? bloco('Maiores atrasos', `<table class="lg_tab"><thead><tr><th>Atividade</th><th>Supervisor</th><th>Enviado em</th><th>Depois do prazo</th></tr></thead><tbody>${lista}</tbody></table>`)
                 : '')
+            );
+          },
+          producao(L) {
+            // usa os mesmos filtros do topo (Dia da atividade com vários dias, Supervisor, Área…)
+            const topo = '';
+            if (!PM.em) {
+              lt_lanc_carregar(false);
+              return topo + `<div class="lg_vazio">${LTL.erro ? 'Não foi possível buscar os lançamentos (' + lg_esc(LTL.erro) + ').' : 'Buscando os lançamentos de produção no banco de dados…'}</div>`;
+            }
+            if (!LT_LC || LT_LC.ver !== LTL.ver) (LT_LC = lt_lanc_mapa()), (LT_LC.ver = LTL.ver);
+            const P = L;
+            const dias = lg_dias(P);
+            // valor de cada RDO = o que foi lançado no orçamento dele, no dia dele (cada orçamento+dia conta uma vez só)
+            const visto = new Set(),
+              VAL = new Map();
+            P.forEach(r => {
+              const x = lt_lanc_de(r);
+              if (!x) return VAL.set(r, 0);
+              const k = base_orc(x.orc) + '|' + iso_br(campo(r, 'Data da atividade'));
+              VAL.set(r, visto.has(k) ? 0 : x.v);
+              visto.add(k);
+            });
+            const val = r => VAL.get(r) || 0;
+            const rs_ = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+            const curto = v => (Math.abs(v) >= 1e6 ? n1(v / 1e6) + ' mi' : Math.abs(v) >= 1e3 ? n1(v / 1e3) + ' mil' : String(Math.round(v)));
+            const total = P.reduce((t, r) => t + val(r), 0);
+            const com = P.filter(r => val(r) > 0);
+            const g = agrupar(P, r => sup_nome(r) || '—');
+            const itens = [...g.entries()].map(([nome, rs]) => {
+              const v = rs.reduce((t, r) => t + val(r), 0);
+              const n = rs.filter(r => val(r) > 0).length;
+              return { rot: nome, v, txt: rs_(v), sub: n + ' de ' + rs.length + ' RDO(s) com lançamento' + (total ? ' · ' + ((v / total) * 100).toFixed(1).replace('.', ',') + '%' : ''), cor: COR.bom, rs, det: r => (val(r) ? rs_(val(r)) : 'sem lançamento') };
+            });
+            const pontos = por_dia(P, rs => rs.reduce((t, r) => t + val(r), 0)).map(p => ({ k: p.k, rot: p.rot, rs: p.rs, vals: { v: p.v } }));
+            return (
+              topo +
+              `<div class="lg_destaque"><span>Produção total</span><b>${rs_(total)}</b><small>${dias.length ? (dias.length === 1 ? br_de_iso(dias[0]) : br_de_iso(dias[0]) + ' a ' + br_de_iso(dias[dias.length - 1]) + ' · ' + dias.length + ' dia(s)') : ''} · ${P.length} RDO(s)</small></div>` +
+              kpis([
+                ['RDOs com lançamento', com.length + ' de ' + P.length, P.length ? Math.round((com.length / P.length) * 100) + '%' : ''],
+                ['Média por RDO com lançamento', com.length ? rs_(total / com.length) : '—', ''],
+                ['Supervisores', String(g.size), '']
+              ]) +
+              bloco('Produção por supervisor', g_barras(itens, { limite: 40 })) +
+              bloco('Produção por dia', g_tempo({ pontos, series: [{ k: 'v', nome: 'Produção', cor: COR.bom, tipo: 'coluna', filtro: r => val(r) > 0, det: r => rs_(val(r)) }], fmt: curto, min0: true }))
             );
           },
           envios(L) {
