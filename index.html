@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.52.0</title>
+    <title>Gerência de campo | PHCode - 5.52.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6000,6 +6000,42 @@
         width: min(1040px, 96vw);
         max-width: none !important;
       }
+      /* Fechar boletim: altura da tela toda menos 50px em cima e embaixo; a lista de orçamentos ocupa o espaço que sobra */
+      html .pm_fbm:not(.pm_cfg_qqp_cx) .box {
+        width: min(1248px, 96vw);
+        height: calc(100vh - 100px);
+        height: calc(100dvh - 100px);
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      html .pm_fbm:not(.pm_cfg_qqp_cx) .pm_fbm_corpo {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: stretch;
+      }
+      html .pm_fbm:not(.pm_cfg_qqp_cx) .pm_fbm_esq {
+        min-height: 0;
+      }
+      html .pm_fbm:not(.pm_cfg_qqp_cx) .pm_fbm_lista {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        margin-bottom: 0;
+      }
+      html .pm_fbm:not(.pm_cfg_qqp_cx) .pm_fbm_ct {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        min-height: 0;
+      }
+      @media (max-width: 700px) {
+        html .pm_fbm:not(.pm_cfg_qqp_cx) .box {
+          height: auto;
+          max-height: 92vh;
+          overflow-y: auto;
+        }
+      }
       .pm_fbm_corpo {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 340px;
@@ -6110,6 +6146,29 @@
         display: flex;
         justify-content: space-between;
         margin: 2px 2px -4px;
+      }
+      /* rodapé das janelas do boletim: texto à esquerda, botão estreito à direita */
+      html .pm_fbm .on_ced_botoes,
+      html .pm_cfg_ct .on_ced_botoes {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      html .pm_fbm .on_ced_botoes .btn.prim,
+      html .pm_cfg_ct .on_ced_botoes .btn.prim {
+        flex: 0 0 auto;
+        width: auto;
+        margin-left: auto;
+        padding-left: 100px;
+        padding-right: 100px;
+      }
+      @media (max-width: 700px) {
+        html .pm_fbm .on_ced_botoes .btn.prim,
+        html .pm_cfg_ct .on_ced_botoes .btn.prim {
+          padding-left: 28px;
+          padding-right: 28px;
+        }
       }
       .pm_fbm_cab {
         display: flex;
@@ -12506,7 +12565,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.52.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.52.2</div>
     </div>
 
     <nav class="nav" id="nav">
