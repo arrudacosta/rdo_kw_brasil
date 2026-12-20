@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.56.3</title>
+    <title>Gerência de campo | PHCode - 5.57.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5002,6 +5002,17 @@
         display: flex;
         align-items: center;
       }
+      /* barra de progresso no fundo do Saldo | % (mesmo padrão do % executado da Medição) */
+      .vlr_pbar {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        background: linear-gradient(90deg, color-mix(in srgb, #6aa84f 48%, transparent) var(--pm_p), color-mix(in srgb, #6aa84f 22%, transparent) var(--pm_p));
+        border-radius: 6px;
+        padding: 3px 8px;
+        text-align: center;
+        white-space: nowrap;
+      }
       .vlr_cab i,
       .vlr_saldo i {
         font-style: normal;
@@ -5038,6 +5049,32 @@
         line-height: 1;
         color: var(--sub);
         white-space: nowrap;
+        pointer-events: none;
+      }
+      .vl_bloq_lbl {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-right: 4px;
+        font-size: 13px;
+        color: var(--titulo);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      html .vl_bloq_lbl input[type='checkbox'].chk_redondo {
+        width: 18px;
+        height: 18px;
+        min-height: 0;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+      }
+      /* linha com 100% ou mais já lançado, com a caixa "Bloquear 100% lançados" marcada: apagada e sem edição */
+      .vlr_it.vlr_bloq,
+      .vl_lin.vlr_bloq {
+        opacity: 0.2;
+      }
+      .vlr_bloq input.vl_inp {
         pointer-events: none;
       }
       .vlr_it.vlr_passou {
@@ -12691,7 +12728,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.57.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -22730,6 +22767,7 @@
           <div class="orc_visual_topo">
             <span class="orc_visual_nome"><span class="pv_titulo" id="vl_titulo">Lançamento de valores</span><span class="orc_st oculto" id="vl_status"></span></span>
             <span class="pdf_ferr">
+              <label class="vl_bloq_lbl vl_so_lanc" title="Apaga as linhas que já têm 100% ou mais lançado e não deixa editar o Atual delas"><input type="checkbox" class="chk_redondo" id="vl_bloq_100" /><span>Bloquear 100% lançados</span></label>
               <button type="button" class="btn orc_btn_cinza vl_so_lanc" id="vl_editar_orc" title="Editar o orçamento aqui mesmo">Editar orçamento</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q vl_so_lanc" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
               <button type="button" class="btn orc_btn_cinza vl_sem_btn vl_so_lanc" id="vl_sem" title="Escolher o dia do lançamento"><b id="vl_sem_n"></b><span id="vl_sem_d"></span></button>
@@ -22750,6 +22788,11 @@
         $('#vl_fechar').addEventListener('click', () => (VL_ED.ativo ? on_cancelar_edicao() : vl_fechar()));
         $('#vl_editar_orc').addEventListener('click', () => vl_editar_orc());
         $('#vl_zero').addEventListener('click', () => vl_salvar_zero());
+        $('#vl_bloq_100').checked = armazenar.get('kw_vl_bloq_100') === '1';
+        $('#vl_bloq_100').addEventListener('change', ev => {
+          armazenar.set('kw_vl_bloq_100', ev.target.checked ? '1' : '');
+          vl_render();
+        });
         $('#vl_cfg').addEventListener('click', ev => {
           ev.stopPropagation();
           const velho = $('#vl_casas_menu');
@@ -23087,6 +23130,8 @@
           sal.classList.toggle('vl_pronto', VL.sujo);
         }
       }
+      // linha já 100% lançada (antes deste dia) e a caixa "Bloquear 100% lançados" marcada
+      const vl_bloq = (total, ja) => armazenar.get('kw_vl_bloq_100') === '1' && total > 0 && ja >= total - 1e-9;
       function vl_rdo_celulas(l) {
         const total = Number(l.qtd) || 0,
           ja = vl_rdo_ja(l.chave),
@@ -23107,7 +23152,7 @@
         inp.title = fx;
         row.querySelector('.vlr_acum').textContent = vl_q(k.acum);
         row.querySelector('.vlr_acum').dataset.v = k.acum;
-        row.querySelector('.vlr_saldo').innerHTML = `${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%`;
+        row.querySelector('.vlr_saldo').innerHTML = `<span class="vlr_pbar" style="--pm_p:${Math.max(0, Math.min(100, k.pct))}%">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%</span>`;
         row.classList.toggle('vlr_passou', vl_rdo_passou(l));
         vl_rdo_pintar_total();
       }
@@ -23156,7 +23201,8 @@
             const mostra = q === undefined ? (v ? vl_q(v) : '') : !String(q).trim() ? '' : isNaN(v) ? q : vl_q(v);
             const k = vl_rdo_celulas(l);
             const fx = vl_rdo_fx_txt(l.chave);
-            h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
+            const bloq = vl_bloq(k.total, k.ja);
+            h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}${bloq ? ' vlr_bloq' : ''}" data-ch="${esc_pdf(l.chave)}"${bloq ? ' title="Já tem 100% ou mais lançado"' : ''}>
               <span class="vlr_cod vlr_idx">${n_grp}.${i + 1}</span>
               <span class="vlr_desc" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
               <span class="vlr_n vlr_ref">${esc_pdf(vl_q_txt(l.it_qtd) || '—')}</span>
@@ -23164,9 +23210,9 @@
               <span class="vlr_n vlr_ref">${esc_pdf(vl_q_txt(l.it_dias))}</span>
               <span class="vlr_n vlr_ref" data-v="${k.total}">${vl_q(k.total)}</span>
               <span class="vlr_n vlr_div vlr_ref" data-v="${k.ja}" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
-              <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}" autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
+              <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}"${bloq ? ' disabled' : ''} autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
               <span class="vlr_n vlr_acum vlr_ref" data-v="${k.acum}">${vl_q(k.acum)}</span>
-              <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%</span>
+              <span class="vlr_n vlr_saldo"><span class="vlr_pbar" style="--pm_p:${Math.max(0, Math.min(100, k.pct))}%">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%</span></span>
             </div>`;
           });
           h += '</div>';
@@ -23447,7 +23493,7 @@
         row.querySelector('.c_esta').textContent = c.ok ? vl_q(c.esta) : '—';
         row.querySelector('.c_acum').textContent = vl_q(c.acum);
         row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
-        row.querySelector('.c_pct').textContent = vl_n(c.pct, 2) + '%';
+        row.querySelector('.c_pct').innerHTML = `<span class="vlr_pbar" style="--pm_p:${Math.max(0, Math.min(100, c.pct))}%">${vl_n(c.pct, 2)}%</span>`;
         row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
       }
       function vl_pintar_rodape() {
@@ -23472,7 +23518,7 @@
         row.querySelector('.vl_inp').title = c.ok ? '' : 'Conta inválida';
         row.querySelector('.c_acum').textContent = vl_q(c.acum);
         row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
-        row.querySelector('.c_pct').textContent = vl_n(c.pct, 2) + '%';
+        row.querySelector('.c_pct').innerHTML = `<span class="vlr_pbar" style="--pm_p:${Math.max(0, Math.min(100, c.pct))}%">${vl_n(c.pct, 2)}%</span>`;
         row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
         const fx = row.querySelector('.vl_fx');
         const raw = vl_formula_semana(ch);
@@ -23548,17 +23594,18 @@
           let mostra = VL.edit[l.chave] !== undefined ? (isNaN(c.esta) ? raw : vl_q(c.esta)) : raw && !isNaN(c.esta) ? vl_q(c.esta) : '';
           if (VL.rdo) mostra = VL.rdo.q[l.chave] === undefined ? '' : isNaN(vl_rdo_dia(l.chave)) ? VL.rdo.q[l.chave] : vl_q(vl_rdo_dia(l.chave));
           const sems = vl_semanas_de(l.chave);
-          h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}" data-g="${l.g}">
+          const bloq = vl_bloq(c.total, c.antes);
+          h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}${bloq ? ' vlr_bloq' : ''}" data-ch="${esc_pdf(l.chave)}" data-g="${l.g}"${bloq ? ' title="Já tem 100% ou mais lançado"' : ''}>
             <span class="c_item" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
             <span class="c_qtd">${esc_pdf(vl_q_txt(l.it_qtd) || '—')}</span>
             <span class="c_qpu">${esc_pdf(vl_q_txt(l.it_qpu) || '—')}</span>
             <span class="c_dias">${esc_pdf(vl_q_txt(l.it_dias) || '—')}</span>
             <span class="c_total">${vl_q(c.total)}<small>${esc_pdf(l.unidade || '')}</small></span>
             <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
-            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade ${VL.rdo ? 'feita neste RDO' : 'desta semana'} em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${VL.rdo ? vl_rdo_fx(l.chave, c) : /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
+            <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0"${bloq ? ' disabled' : ''} autocomplete="off" aria-label="Quantidade ${VL.rdo ? 'feita neste RDO' : 'desta semana'} em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${VL.rdo ? vl_rdo_fx(l.chave, c) : /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
             <span class="c_acum">${vl_q(c.acum)}</span>
             <span class="c_saldo">${vl_q(c.saldo)}</span>
-            <span class="c_pct">${vl_n(c.pct, 2)}%</span>
+            <span class="c_pct"><span class="vlr_pbar" style="--pm_p:${Math.max(0, Math.min(100, c.pct))}%">${vl_n(c.pct, 2)}%</span></span>
             <span class="c_rs">${c.rs ? vl_rs(c.rs) : '—'}</span>
           </div>`;
         });
