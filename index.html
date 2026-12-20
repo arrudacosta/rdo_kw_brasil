@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.54.1</title>
+    <title>Gerência de campo | PHCode - 5.54.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12630,7 +12630,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.54.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23203,7 +23203,10 @@
         document.body.classList.remove('vl_ed_ativo');
         document.querySelectorAll('.vl_ed_atras').forEach(o => o.classList.remove('vl_ed_atras'));
         // orçamento salvo (ou revisão nova): recarrega a lista e as linhas da versão válida
+        // (a gravação já disparou uma busca da lista: espera ela terminar e busca de novo, para vir a versão nova)
+        $('#vl_corpo').innerHTML = '<p class="ajuda" style="padding:16px">Buscando o orçamento válido no banco de dados…</p>';
         try {
+          for (let i = 0; orc_buscando && i < 150; i++) await new Promise(r => setTimeout(r, 200));
           await buscar_orcamentos(true);
         } catch (e) {}
         if (!VL.o) return;
