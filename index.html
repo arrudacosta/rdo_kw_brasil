@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.56.1</title>
+    <title>Gerência de campo | PHCode - 5.56.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12691,7 +12691,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.56.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -22616,6 +22616,11 @@
         if (Math.abs(v) < lim) v = 0; // sem "-0"
         return v.toLocaleString('pt-BR', n === null ? { maximumFractionDigits: 4 } : { minimumFractionDigits: n, maximumFractionDigits: n });
       };
+      // texto do orçamento (Qtd., por unid., Dias): se for número, segue as casas decimais da engrenagem; senão fica como está
+      const vl_q_txt = t => {
+        const x = String(t == null ? '' : t).trim();
+        return /^-?\d{1,3}(\.\d{3})*(,\d+)?$|^-?\d+(,\d+)?$/.test(x) ? vl_q(valor_num(x)) : x;
+      };
       const vl_rs = x => (Number(x) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       // valor digitado: número (vírgula decimal) ou conta começando com "=" (ou só a conta, ex.: 10*2+3)
       function vl_valor(t) {
@@ -23102,7 +23107,7 @@
         inp.title = fx;
         row.querySelector('.vlr_acum').textContent = vl_q(k.acum);
         row.querySelector('.vlr_acum').dataset.v = k.acum;
-        row.querySelector('.vlr_saldo').innerHTML = `${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%`;
+        row.querySelector('.vlr_saldo').innerHTML = `${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%`;
         row.classList.toggle('vlr_passou', vl_rdo_passou(l));
         vl_rdo_pintar_total();
       }
@@ -23154,14 +23159,14 @@
             h += `<div class="vlr_it${vl_rdo_passou(l) ? ' vlr_passou' : ''}" data-ch="${esc_pdf(l.chave)}">
               <span class="vlr_cod vlr_idx">${n_grp}.${i + 1}</span>
               <span class="vlr_desc" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
-              <span class="vlr_n vlr_ref">${esc_pdf(l.it_qtd || '—')}</span>
-              <span class="vlr_n vlr_ref">${esc_pdf(l.it_qpu || '—')}</span>
-              <span class="vlr_n vlr_ref">${esc_pdf(String(l.it_dias || '').trim() || '')}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(vl_q_txt(l.it_qtd) || '—')}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(vl_q_txt(l.it_qpu) || '—')}</span>
+              <span class="vlr_n vlr_ref">${esc_pdf(vl_q_txt(l.it_dias))}</span>
               <span class="vlr_n vlr_ref" data-v="${k.total}">${vl_q(k.total)}</span>
               <span class="vlr_n vlr_div vlr_ref" data-v="${k.ja}" title="${esc_pdf(vl_semanas_de(l.chave).join('\n') || 'Nada lançado ainda')}">${vl_q(k.ja)}</span>
               <span class="vlr_n vlr_atual"><input type="text" inputmode="decimal" class="vl_inp${k.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" title="${esc_pdf(fx)}" autocomplete="off" aria-label="Quantidade feita neste dia em ${esc_pdf(un || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vlr_fx">${esc_pdf(fx)}</small></span>
               <span class="vlr_n vlr_acum vlr_ref" data-v="${k.acum}">${vl_q(k.acum)}</span>
-              <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 0)}%</span>
+              <span class="vlr_n vlr_saldo">${vl_q(k.saldo)}<i>|</i>${vl_n(k.pct, 2)}%</span>
             </div>`;
           });
           h += '</div>';
@@ -23442,7 +23447,7 @@
         row.querySelector('.c_esta').textContent = c.ok ? vl_q(c.esta) : '—';
         row.querySelector('.c_acum').textContent = vl_q(c.acum);
         row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
-        row.querySelector('.c_pct').textContent = vl_n(c.pct, 1) + '%';
+        row.querySelector('.c_pct').textContent = vl_n(c.pct, 2) + '%';
         row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
       }
       function vl_pintar_rodape() {
@@ -23467,7 +23472,7 @@
         row.querySelector('.vl_inp').title = c.ok ? '' : 'Conta inválida';
         row.querySelector('.c_acum').textContent = vl_q(c.acum);
         row.querySelector('.c_saldo').textContent = vl_q(c.saldo);
-        row.querySelector('.c_pct').textContent = vl_n(c.pct, 1) + '%';
+        row.querySelector('.c_pct').textContent = vl_n(c.pct, 2) + '%';
         row.querySelector('.c_rs').textContent = c.rs ? vl_rs(c.rs) : '—';
         const fx = row.querySelector('.vl_fx');
         const raw = vl_formula_semana(ch);
@@ -23545,15 +23550,15 @@
           const sems = vl_semanas_de(l.chave);
           h += `<div class="vl_lin${c.passou ? ' vl_passou' : ''}" data-ch="${esc_pdf(l.chave)}" data-g="${l.g}">
             <span class="c_item" title="${esc_pdf(l.item)}">${esc_pdf(l.item || '—')}</span>
-            <span class="c_qtd">${esc_pdf(l.it_qtd || '—')}</span>
-            <span class="c_qpu">${esc_pdf(l.it_qpu || '—')}</span>
-            <span class="c_dias">${esc_pdf(l.it_dias || '—')}</span>
+            <span class="c_qtd">${esc_pdf(vl_q_txt(l.it_qtd) || '—')}</span>
+            <span class="c_qpu">${esc_pdf(vl_q_txt(l.it_qpu) || '—')}</span>
+            <span class="c_dias">${esc_pdf(vl_q_txt(l.it_dias) || '—')}</span>
             <span class="c_total">${vl_q(c.total)}<small>${esc_pdf(l.unidade || '')}</small></span>
             <span class="c_antes" title="${esc_pdf(sems.join('\n') || 'Nenhum lançamento')}">${vl_q(c.antes)}${c.depois ? `<small>+ ${vl_q(c.depois)} depois</small>` : ''}</span>
             <span class="c_esta"><input type="text" inputmode="decimal" class="vl_inp${c.ok ? '' : ' vl_erro'}" data-ch="${esc_pdf(l.chave)}" value="${esc_pdf(mostra)}" placeholder="0" autocomplete="off" aria-label="Quantidade ${VL.rdo ? 'feita neste RDO' : 'desta semana'} em ${esc_pdf(l.unidade || 'unidade')} · ${esc_pdf(l.item)}" /><small class="vl_fx">${VL.rdo ? vl_rdo_fx(l.chave, c) : /^\s*=|[+*/()xX×÷^]/.test(raw) && c.ok ? '= ' + vl_q(c.esta) : ''}</small>${vl_bm_nota(l.chave)}</span>
             <span class="c_acum">${vl_q(c.acum)}</span>
             <span class="c_saldo">${vl_q(c.saldo)}</span>
-            <span class="c_pct">${vl_n(c.pct, 1)}%</span>
+            <span class="c_pct">${vl_n(c.pct, 2)}%</span>
             <span class="c_rs">${c.rs ? vl_rs(c.rs) : '—'}</span>
           </div>`;
         });
