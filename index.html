@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.53.0</title>
+    <title>Gerência de campo | PHCode - 5.53.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8528,6 +8528,15 @@
         font-weight: 700;
         color: var(--cor);
       }
+      .dp_dia.dp_lanc {
+        box-shadow: inset 0 0 0 2px #e8912d;
+        background: rgba(232, 145, 45, 0.13);
+        font-weight: 700;
+        color: #b35f00;
+      }
+      .dp_dia.dp_lanc:hover {
+        background: rgba(232, 145, 45, 0.24);
+      }
       .dp_dia.dp_sel {
         background: var(--cor);
         color: #fff;
@@ -12581,7 +12590,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.53.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.53.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -20328,6 +20337,7 @@
           const dw = new Date(ano, mes, d).getDay();
           const cls = ['dp_dia'];
           if (k === hoje) cls.push('dp_hoje');
+          if (DP.marc && DP.marc.has(k)) cls.push('dp_lanc');
           if (sel.has(k)) cls.push('dp_sel');
           if (dw === 0 || dw === 6) cls.push('dp_fds');
           h += `<button type="button" class="${cls.join(' ')}" data-dp="${k}">${d}</button>`;
@@ -20339,6 +20349,8 @@
         dp_fechar();
         const multi = dp_multi(inp);
         const sel = new Set(multi ? dp_sel(inp) : [dp_valor_iso(inp)].filter(Boolean));
+        // dias destacados (anel laranja), ex.: dias que já têm lançamento — input.dataset.marcados = "aaaa-mm-dd,..."
+        DP.marc = new Set(String(inp.dataset.marcados || '').split(',').filter(Boolean));
         const hoje = dp_iso(new Date());
         const foco = [...sel].sort().slice(-1)[0] || hoje;
         const fa = Number(foco.slice(0, 4)),
@@ -22661,6 +22673,8 @@
         const bsem = $('#vl_sem');
         bsem.addEventListener('click', () => {
           bsem.value = vl_iso(VL.dia);
+          // dias com lançamento neste orçamento ficam destacados no calendário
+          bsem.dataset.marcados = [...new Set((VL.lanc || []).filter(x => Math.abs(Number(x.qtd) || 0) > 1e-9).map(x => String(x.dia || x.ini || '').slice(0, 10)).filter(Boolean))].join(',');
           dp_abrir(bsem);
         });
         bsem.addEventListener('change', () => {
