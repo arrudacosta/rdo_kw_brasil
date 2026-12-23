@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.63.3</title>
+    <title>Gerência de campo | PHCode - 5.64.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12912,7 +12912,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.63.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24218,7 +24218,7 @@
         const L = LINHAS.map(l => {
           const qtd = Number(l.qtd) || 0,
             feito = feito_de(l.chave);
-          return { cod: l.cod, desc: l.descricao, item: l.item, unid: l.unidade, qtd, feito, pct: qtd ? (feito / qtd) * 100 : 0, v_qtd: qtd * (Number(l.preco) || 0), v_feito: feito * (Number(l.preco) || 0) };
+          return { cod: l.cod, nb: l.g, desc: l.descricao, item: l.item, unid: l.unidade, qtd, feito, pct: qtd ? (feito / qtd) * 100 : 0, v_qtd: qtd * (Number(l.preco) || 0), v_feito: feito * (Number(l.preco) || 0) };
         });
         const tot = L.reduce((s, l) => ((s.orc += l.v_qtd), (s.feito += l.v_feito), s), { orc: 0, feito: 0 });
         const dias = LANC.filter(x => !sem(x) && x.dia).map(x => x.dia).sort();
@@ -24273,7 +24273,8 @@
           l.innerHTML = html;
           return l;
         };
-        const q = v => vl_q(v);
+        const casas = pv_casas('kw_vli_casas', 2);
+        const q = v => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
         nova_folha();
         // dados do orçamento
         corpo.append(titulo_secao('Dados do orçamento'));
@@ -24290,8 +24291,8 @@
         corpo.append(cx);
         // execução por linha, no layout da planilha do orçamento: linha da QQP (verde) e os itens dela embaixo;
         // continua na folha seguinte repetindo o cabeçalho
-        const COLS = [13, 56, 56, 12, 20, 20, 18.4];
-        const cab = ['QQP', 'Descrição da QQP', 'Descrição do item', 'Unid.', 'Qtd. total', 'Qtd. feita', '% feito'].map(t => cel(t)).join('');
+        const COLS = [14, 100, 14, 22, 22, 20];
+        const cab = ['QQP', 'Descrição', 'Unid.', 'Qtd. total', 'Qtd. feita', '% feito'].map(t => cel(t)).join('');
         const tit = titulo_secao('Execução por linha');
         corpo.append(tit);
         let t = document.createElement('div');
@@ -24311,17 +24312,18 @@
           t.append(lin(COLS, cab, 'op_cab'));
           corpo.append(t);
         };
+        // um bloco para cada linha do orçamento (como no orçamento: a mesma QQP pode aparecer várias vezes)
         const grupos = [];
         L.forEach(l => {
           let g = grupos[grupos.length - 1];
-          if (!g || g.g !== l.g) grupos.push((g = { g: l.g, cod: l.cod, desc: l.desc, unid: l.unid, itens: [] }));
+          if (!g || g.nb !== l.nb) grupos.push((g = { nb: l.nb, cod: l.cod, desc: l.desc, unid: l.unid, itens: [] }));
           g.itens.push(l);
         });
         grupos.forEach((g, gi) => {
           const qt = g.itens.reduce((s, l) => s + l.qtd, 0),
             ft = g.itens.reduce((s, l) => s + l.feito, 0);
           const pc = qt ? (ft / qt) * 100 : 0;
-          const rh = lin(COLS, cel(g.cod) + cel(g.desc, 'op_esq') + cel('') + cel(g.unid) + cel(q(qt)) + cel(q(ft)) + cel(vl_n(pc, 2) + '%'), 'vli_qqp' + (ft > qt + 1e-9 ? ' vli_passou' : ''));
+          const rh = lin(COLS, cel(g.cod) + cel(g.desc, 'op_esq') + cel(g.unid) + cel(q(qt)) + cel(q(ft)) + cel(vl_n(pc, 2) + '%'), 'vli_qqp' + (ft > qt + 1e-9 ? ' vli_passou' : ''));
           t.append(rh);
           if (!cabe()) {
             rh.remove();
@@ -24329,7 +24331,7 @@
             t.append(rh);
           }
           g.itens.forEach((l, k) => {
-            const r = lin(COLS, cel((gi + 1) + '.' + (k + 1)) + cel('') + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.feito)) + cel(vl_n(l.pct, 2) + '%'), (k % 2 ? 'op_par' : '') + (l.feito > l.qtd + 1e-9 ? ' vli_passou' : ''));
+            const r = lin(COLS, cel(gi + 1 + '.' + (k + 1)) + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.feito)) + cel(vl_n(l.pct, 2) + '%'), (k % 2 ? 'op_par' : '') + (l.feito > l.qtd + 1e-9 ? ' vli_passou' : ''));
             t.append(r);
             if (!cabe()) {
               r.remove();
@@ -24385,6 +24387,8 @@
           titulo: 'Acompanhamento · ' + o.id,
           status: { txt: o.status || 'Orçamento', cls: classe_status(o.status || '') },
           nome: `Acompanhamento ${o.id}.pdf`,
+          casas: 'kw_vli_casas',
+          casas_padrao: 2,
           carregar: de_novo => vli_pdf(o, de_novo)
         });
       }
@@ -29173,7 +29177,8 @@
               <button type="button" class="btn orc_btn_cinza" id="pv_ajustar" title="Ajustar à largura">Ajustar</button>
               <button type="button" class="btn orc_btn_cinza" id="pv_girar" title="Girar 90°">Girar</button>
               ${OLHO_VALORES_BTN('pv_valores')}
-              <span class="pdf_cfg_box"><button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="pv_cfg" title="Sem configurações para este documento" aria-label="Configurações do PDF" disabled>${svg('btn_pdf_cfg')}</button></span>
+              <span class="pdf_cfg_box"><button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="pv_cfg" title="Sem configurações para este documento" aria-label="Configurações do PDF" aria-expanded="false" disabled>${svg('btn_pdf_cfg')}</button>
+                <span class="pdf_cfg oculto" id="pv_cfg_p"><label for="pv_casas">Casas decimais</label><select id="pv_casas">${Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i}</option>`).join('')}</select></span></span>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="pv_fechar">Fechar</button>
             </span>
           </div>
@@ -29196,6 +29201,23 @@
         $('#pv_baixar').addEventListener('click', pv_baixar);
         $('#pv_atualizar').addEventListener('click', () => pv_carregar(true));
         $('#pv_orient').addEventListener('click', ev => pdf_menu_orient(ev.currentTarget, () => pv_carregar(false)));
+        $('#pv_cfg').addEventListener('click', ev => {
+          ev.stopPropagation();
+          const p = $('#pv_cfg_p'),
+            abrir = p.classList.contains('oculto');
+          p.classList.toggle('oculto', !abrir);
+          $('#pv_cfg').setAttribute('aria-expanded', abrir);
+        });
+        $('#pv_cfg_p').addEventListener('click', ev => ev.stopPropagation());
+        document.addEventListener('click', () => {
+          $('#pv_cfg_p').classList.add('oculto');
+          $('#pv_cfg').setAttribute('aria-expanded', false);
+        });
+        $('#pv_casas').addEventListener('change', () => {
+          if (!PV.cfg || !PV.cfg.casas) return;
+          armazenar.set(PV.cfg.casas, $('#pv_casas').value);
+          pv_carregar(false);
+        });
         document.addEventListener('keydown', ev => ev.key === 'Escape' && !j.classList.contains('oculto') && pv_fechar());
         window.addEventListener('resize', () => !j.classList.contains('oculto') && pv_escala());
         // roda rola; Ctrl + roda dá zoom no ponto do cursor
@@ -29266,6 +29288,10 @@
         $('#pv_imprimir').disabled = !pronto;
         $('#pv_baixar').disabled = !pronto;
       }
+      const pv_casas = (chave, padrao) => {
+        const n = parseInt(armazenar.get(chave), 10);
+        return n >= 0 && n <= 10 ? n : padrao === undefined ? 2 : padrao;
+      };
       function pv_abrir(cfg) {
         pdf_orient(false);
         pv_montar();
@@ -29275,6 +29301,12 @@
         PV.zoom = 1;
         PV.giro = 0;
         $('#pv_titulo').textContent = cfg.titulo || '';
+        // engrenagem: só para documentos com casas decimais configuráveis
+        const bc = $('#pv_cfg');
+        bc.disabled = !cfg.casas;
+        bc.title = cfg.casas ? 'Configurações do PDF' : 'Sem configurações para este documento';
+        $('#pv_cfg_p').classList.add('oculto');
+        if (cfg.casas) $('#pv_casas').value = String(pv_casas(cfg.casas, cfg.casas_padrao));
         const st = $('#pv_status');
         st.className = 'orc_st ' + ((cfg.status && cfg.status.cls) || '');
         st.textContent = (cfg.status && cfg.status.txt) || '';
