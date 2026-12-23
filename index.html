@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.63.1</title>
+    <title>Gerência de campo | PHCode - 5.63.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5071,6 +5071,27 @@
       }
       .op_lin.vli_passou .op_c {
         color: #c0392b;
+      }
+      /* Acompanhamento do orçamento: dados do orçamento ocupam a largura; valores à direita, sem quebrar */
+      .op_caixa.vli_caixa .op_col1 {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+      }
+      .op_caixa.vli_caixa .op_col2 {
+        flex: none;
+        width: auto;
+        margin-left: 6mm;
+      }
+      .op_caixa.vli_caixa .op_col2 .op_rot {
+        width: 24mm;
+      }
+      .op_caixa.vli_caixa .op_col2 .op_val {
+        white-space: nowrap;
+      }
+      .op_lin.vli_qqp {
+        background: #daf2d0;
+        font-weight: 700;
       }
       .vl_bloq_lbl {
         display: inline-flex;
@@ -12891,7 +12912,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.63.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.63.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24262,14 +24283,15 @@
         const titulo = String(p.servico || o.descricao || '').trim();
         const br = d => (d ? vl_br(vl_de_iso(d), true) : '-');
         const cx = document.createElement('div');
-        cx.className = 'op_caixa';
+        cx.className = 'op_caixa vli_caixa';
         cx.innerHTML =
           `<div class="op_col op_col1">${campo('Orçamento:', o.id)}${campo('Área:', area)}${campo('Subárea:', subarea)}${campo('Título da atividade:', titulo)}</div>` +
           `<div class="op_col op_col2">${campo('Valor orçado:', vl_rs(tot.orc))}${campo('Executado:', vl_rs(tot.feito) + ' · ' + vl_n(tot.orc ? (tot.feito / tot.orc) * 100 : 0, 2) + '%')}${campo('Lançamentos:', dias.length ? br(dias[0]) + ' a ' + br(dias[dias.length - 1]) : 'nenhum')}</div>`;
         corpo.append(cx);
-        // execução por linha (continua na folha seguinte repetindo o cabeçalho)
-        const COLS = [12, 60, 52, 12, 20, 20, 19.4];
-        const cab = ['QQP', 'Descrição da QQP', 'Item', 'Unid.', 'Quantidade', 'Feito', '% feito'].map(t => cel(t)).join('');
+        // execução por linha, no layout da planilha do orçamento: linha da QQP (verde) e os itens dela embaixo;
+        // continua na folha seguinte repetindo o cabeçalho
+        const COLS = [13, 56, 56, 12, 20, 20, 18.4];
+        const cab = ['QQP', 'Descrição da QQP', 'Descrição do item', 'Unid.', 'Qtd. total', 'Qtd. feita', '% feito'].map(t => cel(t)).join('');
         const tit = titulo_secao('Execução por linha');
         corpo.append(tit);
         let t = document.createElement('div');
@@ -24282,18 +24304,43 @@
           nova_folha();
           corpo.append(tit, t);
         }
-        L.forEach((l, i) => {
-          const r = lin(COLS, cel(l.cod) + cel(l.desc, 'op_esq') + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.feito)) + cel(vl_n(l.pct, 2) + '%'), (i % 2 ? 'op_par' : '') + (l.feito > l.qtd + 1e-9 ? ' vli_passou' : ''));
-          t.append(r);
+        const nova_tab = () => {
+          nova_folha();
+          t = document.createElement('div');
+          t.className = 'op_tab';
+          t.append(lin(COLS, cab, 'op_cab'));
+          corpo.append(t);
+        };
+        const grupos = [];
+        L.forEach(l => {
+          let g = grupos[grupos.length - 1];
+          if (!g || g.g !== l.g) grupos.push((g = { g: l.g, cod: l.cod, desc: l.desc, unid: l.unid, itens: [] }));
+          g.itens.push(l);
+        });
+        grupos.forEach((g, gi) => {
+          const qt = g.itens.reduce((s, l) => s + l.qtd, 0),
+            ft = g.itens.reduce((s, l) => s + l.feito, 0);
+          const pc = qt ? (ft / qt) * 100 : 0;
+          const rh = lin(COLS, cel(g.cod) + cel(g.desc, 'op_esq') + cel('') + cel(g.unid) + cel(q(qt)) + cel(q(ft)) + cel(vl_n(pc, 2) + '%'), 'vli_qqp' + (ft > qt + 1e-9 ? ' vli_passou' : ''));
+          t.append(rh);
           if (!cabe()) {
-            r.remove();
-            nova_folha();
-            t = document.createElement('div');
-            t.className = 'op_tab';
-            t.append(lin(COLS, cab, 'op_cab'));
-            corpo.append(t);
-            t.append(r);
+            rh.remove();
+            nova_tab();
+            t.append(rh);
           }
+          g.itens.forEach((l, k) => {
+            const r = lin(COLS, cel((gi + 1) + '.' + (k + 1)) + cel('') + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.feito)) + cel(vl_n(l.pct, 2) + '%'), (k % 2 ? 'op_par' : '') + (l.feito > l.qtd + 1e-9 ? ' vli_passou' : ''));
+            t.append(r);
+            if (!cabe()) {
+              r.remove();
+              // a linha da QQP não fica sozinha no fim da folha
+              const so_cab = k === 0 && rh.parentNode === t;
+              if (so_cab) rh.remove();
+              nova_tab();
+              if (so_cab) t.append(rh);
+              t.append(r);
+            }
+          });
         });
         // registro fotográfico: 2 colunas x 3 linhas por folha, com a data e o RDO embaixo
         const GF = 3.9,
