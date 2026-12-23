@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.61.0</title>
+    <title>Gerência de campo | PHCode - 5.62.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6107,6 +6107,10 @@
       }
       .pm_f_sem span {
         white-space: nowrap;
+      }
+      /* Lançamentos executados com "Todas as datas": o dia fica apagado (clicar nele volta a usar a data) */
+      .lc_semana.lc_inativo {
+        opacity: 0.4;
       }
       html .orc_filtros_grade input[type='checkbox'].chk_redondo {
         width: 20px;
@@ -12528,6 +12532,7 @@
             <div><label class="q" for="lc_f_orc">Orçamento</label><button type="button" class="orc_msel" id="lc_f_orc" aria-haspopup="listbox"><span class="msel_txt">(todos)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div><label class="q" for="lc_f_area">Área</label><button type="button" class="orc_msel" id="lc_f_area" aria-haspopup="listbox"><span class="msel_txt">(todas)</span><svg class="msel_seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg></button></div>
             <div class="orc_f_largo"><label class="q" for="lc_f_qqp">Linha da QQP</label><input type="search" id="lc_f_qqp" placeholder="Nº da linha ou parte da descrição" autocomplete="off" /></div>
+            <div class="pm_f_sem_cx"><label class="pm_f_sem"><input type="checkbox" class="chk_redondo" id="lc_todas" /><span>Todas as datas</span></label></div>
           </div>
           <div class="orc_filtros_rodape">
             <span class="ajuda" id="lc_info"></span>
@@ -12855,7 +12860,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.61.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.62.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24675,6 +24680,7 @@
       const lc_hoje = () => vl_iso(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
       const LC = { dias: new Set([lc_hoje()]), orc: null, area: null, qqp: '', ordem: { col: '', dir: 0 }, buscando: false, erro: '' };
       let lc_mem = {}; // semana → { lista, em }
+      let lc_todas_mem = null; // "Todas as datas": { lista, em } de todos os lançamentos
       const CHAVE_LC_COLS = 'kw_lc_cols_v3';
       const LC_COLS = () => [
         ['Data', 'dia', '104px', 'c'],
@@ -24703,6 +24709,13 @@
       const lc_semanas = () => [...new Set([...LC.dias].map(d => vl_iso(vl_seg(vl_de_iso(d)))))].sort();
       function lc_lista() {
         const out = [];
+        if (LC.todas) {
+          ((lc_todas_mem && lc_todas_mem.lista) || []).forEach(x => {
+            const o = lc_orc_de(x.orc);
+            out.push(Object.assign({}, x, { _dia: lc_dia_de(x), orc_desc: o ? o.descricao : '', area: o ? o.setor : '', _o: o }));
+          });
+          return out;
+        }
         lc_semanas().forEach(k => {
           const g = lc_mem[k];
           ((g && g.lista) || []).forEach(x => {
@@ -24716,8 +24729,9 @@
       }
       const lc_ops = k => [...new Set(lc_lista().map(x => String(x[k] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
       const lc_filtrado = () => !!(LC.orc || LC.area || LC.qqp);
-      const lc_tem_tudo = () => lc_semanas().every(k => lc_mem[k]);
+      const lc_tem_tudo = () => (LC.todas ? !!lc_todas_mem : lc_semanas().every(k => lc_mem[k]));
       async function lc_carregar(forcar) {
+        if (LC.todas) return lc_carregar_todas(forcar);
         const faltam = lc_semanas().filter(k => forcar || !lc_mem[k] || Date.now() - lc_mem[k].em > 120000);
         if (!faltam.length) return lc_render();
         if (LC.buscando) return;
@@ -24747,8 +24761,41 @@
           else lc_carregar(false);
         }
       }
+      // "Todas as datas": busca todos os lançamentos de uma vez
+      async function lc_carregar_todas(forcar) {
+        if (!forcar && lc_todas_mem && Date.now() - lc_todas_mem.em < 120000) return lc_render();
+        if (LC.buscando) return;
+        LC.buscando = true;
+        LC.erro = '';
+        const b = $('#btn_lc_atualizar');
+        b.disabled = true;
+        b.textContent = 'Atualizando…';
+        lc_render();
+        try {
+          if (!orc_guardados()) buscar_orcamentos(true);
+          const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=lancamentosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=&_=' + Date.now();
+          const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+          if (!d.ok) throw new Error(d.erro || 'erro');
+          lc_todas_mem = { lista: lanc_exatos(d.lancamentos), em: Date.now() };
+        } catch (e) {
+          LC.erro = navigator.onLine ? 'Não foi possível buscar os lançamentos agora (' + e.message + ').' : 'Sem internet. Conecte-se para ver os lançamentos.';
+        } finally {
+          LC.buscando = false;
+          b.disabled = false;
+          b.textContent = 'Atualizar';
+          lc_render();
+        }
+      }
+      // marca/desmarca "Todas as datas"
+      function lc_set_todas(v) {
+        LC.todas = !!v;
+        $('#lc_todas').checked = LC.todas;
+        $('.lc_semana').classList.toggle('lc_inativo', LC.todas);
+        lc_carregar(false);
+      }
       // setas: um dia antes ou depois (a partir do último dia escolhido)
       function lc_dia(passo) {
+        if (LC.todas) return lc_set_todas(false); // clicar na data volta a usar a data que está ali
         const ult = [...LC.dias].sort().slice(-1)[0] || lc_hoje();
         const d = vl_de_iso(ult);
         LC.dias = new Set([vl_iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + passo))]);
@@ -24796,14 +24843,15 @@
           e.textContent = t;
           return e;
         };
-        info.append(dest(L.length + ' lançamento(s)'), ' em ', dest(n_orc + ' orçamento(s)'), ' · total ', dest(vl_rs(tot), true), ' · atualizado em ' + new Date(g.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+        const g_em = LC.todas ? lc_todas_mem.em : g.em;
+        info.append(dest(L.length + ' lançamento(s)'), ' em ', dest(n_orc + ' orçamento(s)'), LC.todas ? ' · todas as datas' : '', ' · total ', dest(vl_rs(tot), true), ' · atualizado em ' + new Date(g_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
         pg_tabela(box, {
           chave: CHAVE_LC_COLS,
           todas: LC_COLS(),
           padrao: LC_PADRAO,
           ordem: LC.ordem,
           linhas: L,
-          vazio: lc_lista().length ? 'Nenhum lançamento nesses filtros.' : LC.dias.size === 1 ? `Nenhum lançamento em ${r.datas}.` : `Nenhum lançamento nesses ${LC.dias.size} dias.`,
+          vazio: lc_lista().length ? 'Nenhum lançamento nesses filtros.' : LC.todas ? 'Nenhum lançamento no banco de dados.' : LC.dias.size === 1 ? `Nenhum lançamento em ${r.datas}.` : `Nenhum lançamento nesses ${LC.dias.size} dias.`,
           classe: x => (x._o ? classe_status(x._o.status) : ''),
           celula: (x, c) => {
             const el = (cls, t) => {
@@ -24853,6 +24901,7 @@
         `${x.orc} · QQP ${x.qqp}${x.item ? ' · ' + x.item : ''} · ${vl_q(x.qtd)} ${x.unid || ''} · ${vl_rs(x.valor)}`;
       async function lc_depois(msg_ok, P) {
         lc_mem = {};
+        lc_todas_mem = null;
         P.ok('lc');
         P.fim(msg_ok);
         lc_carregar(true);
@@ -24915,7 +24964,9 @@
         $('#lc_prox').addEventListener('click', () => lc_dia(1));
         // calendário do sistema com vários dias: filtra a cada clique e fecha clicando fora
         const bs = $('#lc_sem');
+        $('#lc_todas').addEventListener('change', ev => lc_set_todas(ev.target.checked));
         bs.addEventListener('click', () => {
+          if (LC.todas) lc_set_todas(false); // volta a usar a data e abre o calendário
           bs.dataset.sel = [...LC.dias].sort().join(',');
           dp_abrir(bs);
         });
