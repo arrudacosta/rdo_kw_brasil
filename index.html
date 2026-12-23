@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.59.0</title>
+    <title>Gerência de campo | PHCode - 5.60.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12822,7 +12822,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.59.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.60.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -22724,7 +22724,7 @@
               b.disabled = a.ok ? !a.ok(o) : false;
               const lig = a.ligada ? a.ligada(o) : false;
               if (lig) b.classList.add('ativa');
-              b.title = b.disabled ? a.rot + ' (em breve)' : lig && a.rot_ligada ? a.rot_ligada : a.rot;
+              b.title = b.disabled ? (a.rot_off ? a.rot_off(o) : a.rot + ' (em breve)') : lig && a.rot_ligada ? a.rot_ligada : a.rot;
               b.setAttribute('aria-label', a.rot);
               b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + a.d + '"></path></svg>';
               if (!b.disabled)
@@ -24753,10 +24753,85 @@
               d: ORC_ACOES.find(a => a[0] === 'Lançamento de valores')[2],
               ok: x => !!x._o,
               fazer: x => vl_abrir(x._o, x._dia || [...LC.dias].sort().slice(-1)[0], null, true)
+            },
+            {
+              rot: 'Mudar a data do lançamento',
+              d: 'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8.5 3v4M15.5 3v4M10 15h4M12.5 13l2 2-2 2',
+              ok: x => !x.bm && !!x.id,
+              rot_off: x => (x.bm ? 'Já está no ' + x.bm + ' (edite o boletim)' : 'Mudar a data'),
+              fazer: x => lc_mudar_data(x)
+            },
+            {
+              rot: 'Remover lançamento',
+              d: 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5',
+              ok: x => !x.bm && !!x.id,
+              rot_off: x => (x.bm ? 'Já está no ' + x.bm + ' (edite o boletim)' : 'Remover'),
+              fazer: x => lc_remover(x)
             }
           ],
           redesenhar: lc_render
         });
+      }
+      // linha exata do lançamento no banco de dados (o Id se repete quando há compensação de algo já cobrado)
+      const lc_alvo = x => ({ id: x.id, orc: x.orc, chave: x.chave, qtd: Number(x.qtd) || 0, valor: Number(x.valor) || 0, em: x.em || '' });
+      const lc_desc_lanc = x =>
+        `${x.orc} · QQP ${x.qqp}${x.item ? ' · ' + x.item : ''} · ${vl_q(x.qtd)} ${x.unid || ''} · ${vl_rs(x.valor)}`;
+      async function lc_depois(msg_ok, P) {
+        lc_mem = {};
+        P.ok('lc');
+        P.fim(msg_ok);
+        lc_carregar(true);
+      }
+      // transfere o lançamento para outro dia (some do dia atual e passa a existir só no dia escolhido)
+      function lc_mudar_data(x) {
+        const atual = x._dia || '';
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed lc_data';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>Mudar a data do lançamento</h2>
+          <p class="ajuda">${esc_pdf(lc_desc_lanc(x))}</p>
+          <p class="ajuda">Data atual: <b>${atual ? esc_pdf(vl_br(vl_de_iso(atual), true)) : '—'}</b>. O lançamento sai desse dia e passa a existir só no dia escolhido.</p>
+          <label class="on_campo"><span>Nova data</span><input type="date" id="lc_data_nova" value="${esc_pdf(atual)}" /></label>
+          <div class="on_ced_botoes"><span></span><button type="button" class="btn prim" id="lc_data_ok">Mudar data</button></div></div>`;
+        document.body.append(cx);
+        const inp = cx.querySelector('#lc_data_nova');
+        const ok = cx.querySelector('#lc_data_ok');
+        const pintar = () => (ok.disabled = !/^\d{4}-\d{2}-\d{2}$/.test(inp.value) || inp.value === atual);
+        inp.addEventListener('change', pintar);
+        inp.addEventListener('input', pintar);
+        pintar();
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape') cx.remove();
+        };
+        document.addEventListener('keydown', tecla);
+        cx.addEventListener('click', async ev => {
+          if (ev.target === cx) return cx.remove();
+          if (!ev.target.closest('#lc_data_ok') || ok.disabled) return;
+          const dia = inp.value;
+          const br = vl_br(vl_de_iso(dia), true);
+          cx.remove();
+          const P = prog_abrir('Mudando a data do lançamento', [['lc', `${x.orc} · QQP ${x.qqp} → ${br}`]]);
+          P.rodar('lc');
+          try {
+            await on_post({ acao: 'editarDataLancamento', alvo: lc_alvo(x), dia });
+            lc_depois('Lançamento transferido para ' + br + '.', P);
+          } catch (e) {
+            P.erro('Não foi possível mudar a data agora (' + e.message + ').');
+          }
+        });
+      }
+      async function lc_remover(x) {
+        if (!(await modal_confirmar({ titulo: 'Remover este lançamento?', texto: lc_desc_lanc(x) + (x._dia ? ' · ' + vl_br(vl_de_iso(x._dia), true) : '') + '. Ele sai do banco de dados.', sim: 'Remover', nao: 'Voltar' }))) return;
+        const P = prog_abrir('Removendo o lançamento', [['lc', `${x.orc} · QQP ${x.qqp} · ${vl_rs(x.valor)}`]]);
+        P.rodar('lc');
+        try {
+          await on_post({ acao: 'removerLancamento', alvo: lc_alvo(x) });
+          lc_depois('Lançamento removido.', P);
+        } catch (e) {
+          P.erro('Não foi possível remover o lançamento agora (' + e.message + ').');
+        }
       }
       (() => {
         const t = $('#tela_orc_lanc');
