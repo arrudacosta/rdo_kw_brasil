@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.62.0</title>
+    <title>Gerência de campo | PHCode - 5.62.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6111,6 +6111,16 @@
       /* Lançamentos executados com "Todas as datas": o dia fica apagado (clicar nele volta a usar a data) */
       .lc_semana.lc_inativo {
         opacity: 0.4;
+      }
+      /* Lançamentos executados: dia, orçamento, área, linha da QQP e "Todas as datas" na mesma altura */
+      html #tela_orc_lanc .orc_filtros_grade .orc_msel,
+      html #tela_orc_lanc #lc_f_qqp {
+        height: 40px;
+        min-height: 40px;
+        box-sizing: border-box;
+      }
+      #tela_orc_lanc .pm_f_sem {
+        min-height: 40px;
       }
       html .orc_filtros_grade input[type='checkbox'].chk_redondo {
         width: 20px;
@@ -12860,7 +12870,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.62.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.62.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24986,9 +24996,16 @@
           $('#lc_f_qqp').value = '';
           lc_render();
         });
+        // filtra 1,5 s depois de parar de digitar (com muitos lançamentos, filtrar a cada letra trava)
+        let lc_qqp_t = 0;
         $('#lc_f_qqp').addEventListener('input', e => {
-          LC.qqp = e.target.value.trim();
-          lc_render();
+          clearTimeout(lc_qqp_t);
+          const v = e.target.value.trim();
+          lc_qqp_t = setTimeout(() => {
+            if (v === LC.qqp) return;
+            LC.qqp = v;
+            lc_render();
+          }, v ? 1500 : 0);
         });
         [
           ['lc_f_orc', 'orc'],
