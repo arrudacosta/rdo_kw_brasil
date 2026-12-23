@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.58.0</title>
+    <title>Gerência de campo | PHCode - 5.59.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5774,6 +5774,92 @@
       .pm_kpi_forte .btn.prim:disabled {
         opacity: 0.45;
       }
+      /* Fechar boletim prévio (à esquerda) + Fechar boletim de medição */
+      .pm_kpi_bts {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      html .pm_kpi_bts .btn {
+        flex: 1 1 0;
+        margin-top: 0;
+        height: 36px;
+        min-height: 0;
+        border-radius: 999px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .pm_kpi_bts .btn:disabled {
+        opacity: 0.45;
+      }
+      .pm_bm_previa {
+        background: color-mix(in srgb, #e8a33d 9%, transparent);
+        border-radius: 8px;
+      }
+      /* Escolher o arquivo do boletim (Geral ou um contrato) */
+      .pm_arq .box {
+        width: min(560px, 94vw);
+      }
+      .pm_arq_lista {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      html .pm_arq_l {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-height: 0;
+        padding: 10px 14px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--titulo);
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+      }
+      .pm_arq_l:hover {
+        border-color: var(--cor);
+      }
+      .pm_arq_l span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pm_arq_l small {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .pm_arq_ico svg {
+        width: 20px;
+        height: 20px;
+        color: var(--cor);
+      }
+      /* Janela da planilha do boletim */
+      #bmv_janela .bmv_planilha {
+        display: block;
+      }
+      .bmv_abas {
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      .bmv_abas .orc_aba {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      .bmv_abas .orc_aba[style] {
+        box-shadow: inset 0 -3px 0 var(--bmv_tab);
+      }
+      #bmv_fundo {
+        z-index: 72;
+      }
+      #bmv_janela:not(.oculto) {
+        z-index: 73;
+      }
       .pm_sobe {
         color: #2e7d32;
         font-style: normal;
@@ -9051,6 +9137,14 @@
       }
       .pl_folha.oculto {
         display: none;
+      }
+      .pl_caixa.pl_cx_normal {
+        font-weight: 400;
+      }
+      .pl_tab td.pl_tem_des,
+      .pl_tab td.pl_tem_des .pl_in {
+        overflow: visible !important;
+        z-index: 1;
       }
       .pl_tab {
         zoom: var(--zoom_plan, 0.7);
@@ -12728,7 +12822,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.58.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.59.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15394,10 +15488,747 @@
        * O mesmo modelo (montar_modelo_plan) desenha a tela, a impressão e o arquivo .xlsx baixado.
        */
       const PLAN_XS = [[["Aptos Narrow",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",14.0,1,0,"000000"],null,{},["","center",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",0]],[["Arial",20.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,0,0,"3B7D23"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",1]],[["Arial",12.0,1,0,"FF0000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"FF0000"],"4EA72E",{"l":["thin","4EA72E"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["center","center",1]],[["Arial",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["left","center",1]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["right","center",0]],[["Arial",18.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thick","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",12.0,1,0,"FF0000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","A6A6A6"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,0,0,"000000"],null,{},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"FF0000"],"4EA72E",{"l":["thin","4EA72E"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"]},["","",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"b":["thin","BFBFBF"]},["","center",0]],[["Arial",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","center",0]]];
-      const PLAN_NF = {"ac": "_-* #,##0.00_-;\\-* #,##0.00_-;_-* \"-\"?_-;_-@_-", "d": "0.00", "i": "0", "rs": "_-\"R$\"\\ * #,##0.00_-;\\-\"R$\"\\ * #,##0.00_-;_-\"R$\"\\ * \"-\"??_-;_-@_-", "p": "0.00%"};
+      const PLAN_NF = {"rs3": "_-\"R$\"\\ * #,##0.000_-;\\-\"R$\"\\ * #,##0.000_-;_-\"R$\"\\ * \"-\"??_-;_-@_-", "d3": "#,##0.000", "o5": "00000", "t": "@", "ac": "_-* #,##0.00_-;\\-* #,##0.00_-;_-* \"-\"?_-;_-@_-", "d": "0.00", "i": "0", "rs": "_-\"R$\"\\ * #,##0.00_-;\\-\"R$\"\\ * #,##0.00_-;_-\"R$\"\\ * \"-\"??_-;_-@_-", "p": "0.00%"};
       const PLAN_ESTILOS = ["font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center;white-space:pre-wrap", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end;white-space:pre-wrap", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end", "font:700 20pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 12pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;background:#4EA72E;border-left:1px solid #4EA72E;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:left;--pl_v:center;white-space:pre-wrap", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:right;--pl_v:center", "font:700 18pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 12pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #A6A6A6;border-bottom:1px solid #4EA72E;--pl_v:flex-end", "font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #A6A6A6;--pl_v:flex-end", "font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;background:#4EA72E;border-left:1px solid #4EA72E;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;--pl_v:flex-end", "font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;--pl_v:flex-end", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-bottom:1px solid #BFBFBF;--pl_v:center", "font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:center"];
       const PLAN_MOD = {"orc":{"cols":[[32,0],[65,0],[102,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[1,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[4,"","PLANILHA DE QUANTITATIVOS"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[7,"","Local:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"5":[26.15,[[0,""],[7,"","Serviço:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"7":[26.15,[[0,""],[7,"","Obs:"],[8,""],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[12,""],[13,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"9":[40.0,[[0,""],[18,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[10,""],[8,""],[0,""]]],"10":[5.15,[[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"11":[35.5,[[0,""],[22,"","Item"],[22,"","QQP"],[23,"","Descrição"],[22,"","Qtd."],[22,"","Unid."],[23,"","R$ Unid."],[24,"","R$ Total"],[25,"","R$ acumulado"],[23,"","R$ medido no mês"],[23,"","Qtd. medido no mês"],[23,"","% medido no mês"],[0,""]]],"12":[30.0,[[26,"d"],[27,"i"],[27,""],[28,""],[27,"d"],[27,"d"],[27,"rs"],[29,"rs"],[30,"rs"],[27,"rs"],[27,"d"],[27,"p"],[26,"d"]]],"116":[40.0,[[3,"d"],[31,"i","TOTAL"],[10,""],[10,""],[10,""],[8,""],[32,"rs"],[8,""],[33,"rs"],[11,"rs"],[11,"d"],[11,"p"],[3,"d"]]],"117":[5.15,[[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"118":[30.0,[[0,""],[34,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"119":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"120":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"121":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"122":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"123":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"124":[30.0,[[0,""],[36,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[35,""],[0,""]]],"125":[30.0,[[0,""],[12,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[14,""],[13,""],[0,""]]],"126":[20.15,[[0,""],[1,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]]}},"mem":{"cols":[[32,0],[32,1],[167,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[0,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[0,""],[4,"","MEMORIAL DESCRITIVO"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[0,""],[7,"","Local:"],[9,"","Oficina Central - Tanque desmi"],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","KW_ORC_162_1226"],[13,""],[15,"","-"],[13,""],[0,""]]],"5":[26.15,[[0,""],[0,""],[7,"","Serviço:"],[9,"","Tratamento e pintura de chapas de tanque desmi (tampa e fundo)"],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","Oficina Central"],[13,""],[16,"","Alan Kauan"],[13,""],[0,""]]],"7":[26.15,[[0,""],[0,""],[7,"","Obs:"],[9,"","-"],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,"","-"],[13,""],[15,"","2026-12-08 00:00:00"],[13,""],[0,""]]],"9":[40.0,[[0,""],[0,""],[38,"","ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS."],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[40,""],[0,""]]],"10":[5.15,[[0,""],[0,""],[19,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[20,""],[21,""],[0,""]]],"11":[35.5,[[0,""],[41,""],[22,""],[42,""],[43,""],[43,""],[44,""],[22,""],[22,""],[22,""],[23,""],[23,""],[0,""]]],"12":[30.0,[[26,"d"],[26,"d"],[27,"i"],[28,"","Chapa circular de topo (Face A)"],[5,""],[5,""],[6,""],[27,"d"],[27,"d"],[27,"d"],[27,"d"],[27,""],[26,"d"]]],"2195":[30.0,[[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""]]]}},"proj":{"cols":[[32,0],[167,0],[621,0],[127,0],[127,0],[127,0],[185,0],[185,0],[185,0],[185,0],[185,0],[32,0]],"linhas":{"1":[20.15,[[0,""],[1,""],[2,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,""],[3,"ac"],[3,""],[0,""]]],"2":[80.15,[[0,""],[4,"","PROJETO / IMAGENS"],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[5,""],[6,""],[0,""]]],"3":[26.15,[[0,""],[7,"","Local:"],[9,""],[10,""],[10,""],[10,""],[8,""],[11,"","Nº do orçamento:"],[8,""],[11,"","Revisão:"],[8,""],[0,""]]],"4":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"5":[26.15,[[0,""],[7,"","Serviço:"],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Área/Local: "],[8,""],[11,"ac","Solicitante:"],[8,""],[0,""]]],"6":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[16,""],[13,""],[0,""]]],"7":[26.15,[[0,""],[7,"","Obs:"],[9,""],[10,""],[10,""],[10,""],[8,""],[17,"ac","Data da visita:"],[8,""],[11,"ac","Data de envio:"],[8,""],[0,""]]],"8":[30.0,[[0,""],[37,""],[12,""],[14,""],[14,""],[14,""],[13,""],[15,""],[13,""],[15,""],[13,""],[0,""]]],"9":[40.0,[[0,""],[38,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[39,""],[40,""],[0,""]]],"10":[5.15,[[0,""],[45,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[46,""],[47,""],[0,""]]],"11":[35.5,[[0,""],[48,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[50,"i"],[0,""]]],"78":[30.0,[[0,""],[48,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[49,"i"],[50,"i"],[0,""]]],"80":[30.0,[[0,""],[51,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[52,"i"],[53,"i"],[0,""]]],"81":[15,[[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""]]]}}};
       const PLAN_AVISO = 'ESTE É UM ORÇAMENTO PRÉVIO, COM BASE EM MODELAGEM 3D, E ESSA PROPOSTA NÃO CONTEMPLA LOGÍSTICA E TRANSPORTE DE EQUIPAMENTOS.';
+      /* ===== Arquivo do boletim de medição (.xlsx) — cópia do modelo "BM_04 - CZPE - 7.05 Industrial - REV_04.xlsm" =====
+       * Abas: QQP · Boletim Medição (vermelha) · Geral · Unificado · uma aba verde por orçamento (cópia da aba Orçamento).
+       * Um arquivo por contrato (CT) ou o "Geral" (todos os contratos). Serve para o boletim fechado e para a prévia.
+       * Valores com todas as casas do sistema; formato de 3 casas (R$ e quantidades), o máximo que o SAP aceita.
+       * Regras: claude/bm-xlsm-estrutura.md (projeto). */
+      const BM_XS = [[["Arial",10.0,1,0,"000000"],"FFFFFF",{},["center","center",1]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{},["left","center",1]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{},["center","center",1]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{},["left","center",0]],[["Arial",8.0,0,0,"000000"],null,{},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"l":["medium","000000"],"t":["medium","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{"t":["medium","000000"]},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"t":["medium","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{"r":["medium","000000"],"t":["medium","000000"]},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"l":["medium","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{},["center","",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"r":["medium","000000"]},["center","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["medium","000000"]},["","",0]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{"r":["medium","000000"]},["center","",0]],[["Arial",8.0,1,0,"000000"],null,{},["","",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["medium","000000"],"r":["medium","000000"]},["center","",0]],[["Arial",14.0,1,0,"000000"],null,{},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"r":["medium","000000"]},["","",0]],[["Arial",11.0,1,0,"000000"],"C0C0C0",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","000000"],"b":["thin","000000"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{},["","center",0]],[["Arial",8.0,0,0,"000000"],null,{},["center","center",0]],[["Arial",8.0,0,0,"000000"],null,{"r":["medium","000000"]},["","center",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["medium","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",8.0,0,0,"000000"],null,{},["left","center",0]],[["Arial",10.0,1,0,"000000"],"BFBFBF",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["left","center",1]],[["Arial",10.0,1,0,"000000"],"BFBFBF",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["left","center",0]],[["Arial",10.0,0,0,"467886"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["left","center",1]],[["Arial",10.0,0,0,"467886"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["left","center",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],"FFFF00",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],"FFFF00",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],"FFFFFF",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],"FFFFFF",{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],"FFFFFF",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",1]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["medium","000000"],"r":["medium","000000"]},["center","center",0]],[["Arial",9.0,1,0,"000000"],"C0C0C0",{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",9.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",9.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",1]],[["Arial",9.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",9.0,0,0,"000000"],null,{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["left","center",1]],[["Aptos Narrow",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",1]],[["Calibri",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["right","center",0]],[["Arial",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["right","center",0]],[["Aptos Narrow",9.0,0,0,"000000"],null,{"l":["medium","000000"]},["center","center",0]],[["Aptos Narrow",9.0,0,0,"000000"],"FFFFFF",{},["left","center",1]],[["Aptos Narrow",9.0,0,0,"000000"],null,{},["","center",0]],[["Arial",10.0,0,0,"000000"],null,{},["","center",0]],[["Aptos Narrow",11.0,1,0,"000000"],"47D45A",{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","center",0]],[["Arial",10.0,1,0,"000000"],null,{},["center","center",0]],[["Aptos Narrow",11.0,1,0,"000000"],null,{"r":["medium","000000"]},["","center",0]],[["Arial",8.0,1,0,"000000"],null,{},["center","center",0]],[["Arial",8.0,1,0,"000000"],null,{"r":["medium","000000"]},["center","center",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",1]],[["Arial",9.0,0,0,"000000"],null,{"l":["medium","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","",0]],[["Arial",9.0,0,0,"000000"],"4EA72E",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","center",0]],[["Arial",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",9.0,1,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","center",1]],[["Arial",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["medium","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",1]],[["Arial",9.0,1,0,"000000"],null,{},["","center",1]],[["Arial",9.0,0,0,"000000"],null,{},["center","center",1]],[["Arial",9.0,0,0,"000000"],null,{"r":["medium","000000"]},["center","center",1]],[["Arial",9.0,0,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["","center",0]],[["Arial",10.0,1,0,"000000"],"C0C0C0",{"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",9.0,1,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"]},["","center",0]],[["Arial",9.0,1,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",8.0,1,0,"000000"],null,{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",10.0,0,0,"000000"],null,{},["center","center",0]],[["Arial",9.0,1,0,"000000"],null,{},["","center",0]],[["Arial",9.0,0,0,"000000"],null,{},["","center",1]],[["Arial",9.0,1,0,"000000"],null,{},["center","center",0]],[["Arial",8.0,0,0,"000000"],null,{"l":["medium","000000"],"b":["medium","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{"b":["medium","000000"]},["","",0]],[["Arial",8.0,0,0,"000000"],null,{"b":["medium","000000"]},["center","",0]],[["Arial",8.0,0,0,"000000"],null,{"r":["medium","000000"],"b":["medium","000000"]},["","",0]],[["Arial",14.0,1,0,"000000"],null,{},["","center",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",1]],[["Arial",14.0,0,0,"000000"],null,{},["","",0]],[["Arial",20.0,1,0,"000000"],null,{"l":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","BFBFBF"]},["","",0]],[["Arial",20.0,1,0,"000000"],null,{"t":["thin","BFBFBF"]},["center","center",0]],[["Arial",20.0,1,0,"000000"],null,{"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"t":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"]},["","",0]],[["Arial",16.0,1,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["left","center",1]],[["Arial",16.0,1,0,"3B7D23"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["left","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","",0]],[["Arial",16.0,1,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"]},["","",0]],[["Arial",60.0,1,0,"3B7D23"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"b":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["","",0]],[["Arial",24.0,1,0,"FF0000"],null,{"b":["thin","BFBFBF"]},["center","center",1]],[["Arial",14.0,1,0,"FF0000"],"4EA72E",{"l":["thin","4EA72E"],"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"t":["thin","4EA72E"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",1]],[["Arial",11.0,0,0,"000000"],null,{},["","",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["left","center",1]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["right","center",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","4EA72E"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","4EA72E"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","BFBFBF"],"r":["thick","BFBFBF"],"t":["thin","4EA72E"],"b":["thin","BFBFBF"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"t":["thin","4EA72E"],"b":["thin","BFBFBF"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thick","BFBFBF"],"t":["thin","4EA72E"],"b":["thin","BFBFBF"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thick","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","4EA72E"],"b":["thin","BFBFBF"]},["center","center",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","BFBFBF"],"t":["thin","4EA72E"],"b":["thin","BFBFBF"]},["","",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["left","center",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thick","BFBFBF"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],null,{"l":["thin","A6A6A6"],"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["center","center",1]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"l":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"b":["thin","A6A6A6"]},["","",0]],[["Aptos Narrow",11.0,0,0,"000000"],null,{"r":["thin","A6A6A6"],"b":["thin","A6A6A6"]},["","",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",14.0,1,0,"000000"],"D9F2D0",{"l":["thick","A6A6A6"],"r":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","A6A6A6"]},["center","center",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thin","BFBFBF"],"t":["thin","BFBFBF"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",14.0,0,0,"000000"],null,{"l":["thick","A6A6A6"],"r":["thin","BFBFBF"],"t":["thin","A6A6A6"],"b":["thin","BFBFBF"]},["center","center",0]],[["Arial",8.0,1,0,"FFFFFF"],"00B050",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]],[["Arial",8.0,1,0,"FFFFFF"],"FF0000",{"l":["thin","000000"],"r":["thin","000000"],"t":["thin","000000"],"b":["thin","000000"]},["center","center",0]]];
+      const BM_ESTILOS = ["font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;text-align:center;--pl_v:center;white-space:pre-wrap","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;--pl_v:flex-end","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;text-align:left;--pl_v:center;white-space:pre-wrap","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;text-align:center;--pl_v:center;white-space:pre-wrap","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;text-align:left;--pl_v:center","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;border-top:2px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-top:2px solid #000000;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-top:2px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;border-top:2px solid #000000;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:flex-end","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-right:2px solid #000000;text-align:center;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:2px solid #000000;--pl_v:flex-end","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;border-right:2px solid #000000;text-align:center;--pl_v:flex-end","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;border-right:2px solid #000000;text-align:center;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;--pl_v:flex-end","font:700 11pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:2px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:flex-end","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:left;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#BFBFBF;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:left;--pl_v:center;white-space:pre-wrap","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#BFBFBF;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:left;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#467886;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:left;--pl_v:center;white-space:pre-wrap","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#467886;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:left;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFF00;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFF00;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;background:#FFFFFF;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;background:#FFFFFF;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#FFFFFF;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:2px solid #000000;border-right:2px solid #000000;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:left;--pl_v:center;white-space:pre-wrap","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:9pt Calibri,Carlito,Arial,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:right;--pl_v:center","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:right;--pl_v:center","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:2px solid #000000;text-align:center;--pl_v:center","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;background:#FFFFFF;text-align:left;--pl_v:center;white-space:pre-wrap","font:9pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center","font:700 11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;background:#47D45A;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center","font:700 11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:2px solid #000000;--pl_v:center","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;text-align:center;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:flex-end","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#4EA72E;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:center","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:center;white-space:pre-wrap","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:2px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center;white-space:pre-wrap","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center;white-space:pre-wrap","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;text-align:center;--pl_v:center;white-space:pre-wrap","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;--pl_v:center","font:700 10pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#C0C0C0;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;--pl_v:center","font:10pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center","font:9pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center;white-space:pre-wrap","font:700 9pt Arial,'Liberation Sans',Helvetica,sans-serif;text-align:center;--pl_v:center","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:2px solid #000000;border-bottom:2px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-bottom:2px solid #000000;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-bottom:2px solid #000000;text-align:center;--pl_v:flex-end","font:8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:2px solid #000000;border-bottom:2px solid #000000;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:center;white-space:pre-wrap","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end;white-space:pre-wrap","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end","font:700 20pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #BFBFBF;--pl_v:flex-end","font:700 20pt Arial,'Liberation Sans',Helvetica,sans-serif;border-top:1px solid #BFBFBF;text-align:center;--pl_v:center","font:700 20pt Arial,'Liberation Sans',Helvetica,sans-serif;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #BFBFBF;--pl_v:flex-end","font:700 16pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:left;--pl_v:center;white-space:pre-wrap","font:700 16pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:left;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:700 16pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center;white-space:pre-wrap","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;--pl_v:flex-end","font:700 60pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#3B7D23;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:700 24pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center;white-space:pre-wrap","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;color:#FF0000;background:#4EA72E;border-left:1px solid #4EA72E;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center;white-space:pre-wrap","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-top:1px solid #4EA72E;border-bottom:1px solid #4EA72E;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center;white-space:pre-wrap","font:11pt Arial,'Liberation Sans',Helvetica,sans-serif;--pl_v:flex-end","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:left;--pl_v:center;white-space:pre-wrap","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:right;--pl_v:center","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #4EA72E;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #4EA72E;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #BFBFBF;border-right:3px solid #BFBFBF;border-top:1px solid #4EA72E;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-top:1px solid #4EA72E;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:3px solid #BFBFBF;border-top:1px solid #4EA72E;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:3px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #4EA72E;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #BFBFBF;border-top:1px solid #4EA72E;border-bottom:1px solid #BFBFBF;--pl_v:flex-end","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:left;--pl_v:center","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #BFBFBF;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #A6A6A6;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center;white-space:pre-wrap","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-left:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-bottom:1px solid #A6A6A6;--pl_v:flex-end","font:11pt 'Aptos Narrow','Arial Narrow',Arial,sans-serif;border-right:1px solid #A6A6A6;border-bottom:1px solid #A6A6A6;--pl_v:flex-end","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:700 14pt Arial,'Liberation Sans',Helvetica,sans-serif;background:#D9F2D0;border-left:3px solid #A6A6A6;border-right:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #A6A6A6;text-align:center;--pl_v:center","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #BFBFBF;border-top:1px solid #BFBFBF;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:14pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:3px solid #A6A6A6;border-right:1px solid #BFBFBF;border-top:1px solid #A6A6A6;border-bottom:1px solid #BFBFBF;text-align:center;--pl_v:center","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;color:#FFFFFF;background:#00B050;--pl_v:center","font:700 8pt Arial,'Liberation Sans',Helvetica,sans-serif;border-left:1px solid #000000;border-right:1px solid #000000;border-top:1px solid #000000;border-bottom:1px solid #000000;text-align:center;color:#FFFFFF;background:#FF0000;--pl_v:center"];
+      const BM_MOD = {"bm_qqp":{"cols":[[60,0],[143,0],[441,0],[120,0],[120,0],[120,0],[163,0],[92,0],[59,1]],"linhas":{"1":[20.15,[[0,"","Item"],[0,"","Área"],[0,"","Descrição"],[0,"","Unidade"],[0,"","Quantidade"],[0,"","Preço unitário"],[0,"","Preço total"],[1,"","CR"],[2,""]]],"2":[20.15,[[1,""],[1,"","INDUSTRIAL"],[3,"","MOBILIZAÇÃO"],[1,"t","Verba Única"],[4,"i"],[1,"rs3"],[4,"rs3"],[5,"","C/ZPE - 7.05 "],[2,""]]]}},"bm_bol":{"cols":[[31,0],[109,0],[191,0],[162,0],[151,0],[59,0],[111,0],[108,0],[125,0],[157,0],[31,0]],"linhas":{"1":[12.0,[[6,""],[7,""],[8,""],[8,""],[8,""],[8,""],[9,""],[8,""],[8,""],[10,""],[6,""]]],"2":[13.0,[[6,""],[11,""],[6,""],[6,""],[6,""],[6,""],[12,""],[6,""],[13,"","MÊS DA MEDIÇÃO"],[14,""],[6,""]]],"3":[12.5,[[6,""],[11,""],[6,""],[6,""],[6,""],[6,""],[12,""],[6,""],[15,"t","NOVEMBRO"],[14,""],[16,"t"]]],"4":[18.0,[[2,""],[17,"","MEDIÇÃO DE SERVIÇOS"],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[14,""],[18,""]]],"5":[33.65,[[6,""],[11,""],[6,""],[6,""],[6,""],[6,""],[12,""],[6,""],[6,""],[19,""],[6,""]]],"6":[33.65,[[6,""],[20,"","ÁREA GESTORA"],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[22,""],[6,""]]],"7":[14.5,[[6,""],[23,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[22,""],[6,""]]],"8":[6.0,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"9":[12.75,[[6,""],[27,"","CONTATOS"],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[28,""],[6,""]]],"10":[5.25,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"11":[12.75,[[6,""],[29,"","FORNECEDOR"],[21,""],[21,""],[21,""],[22,""],[30,"","RESPONSAVEL PELA MEDIÇÃO"],[21,""],[21,""],[22,""],[6,""]]],"12":[18.75,[[31,""],[32,"","Nome:"],[33,"","Daiverson da Silva Rocetto"],[21,""],[21,""],[22,""],[34,"","Nome:"],[35,"","Caroline Sousa"],[21,""],[22,""],[31,""]]],"13":[16.5,[[6,""],[32,"","E-mail Contato:"],[36,"","daiverson.rocetto@kwbrasil.com.br"],[21,""],[21,""],[22,""],[34,"","Contato (e-mail):"],[37,"","caroline.sousa@arcelormittal.com"],[21,""],[22,""],[6,""]]],"14":[17.25,[[6,""],[32,"","Telefone:"],[33,"","55 22 99761-4086"],[21,""],[21,""],[22,""],[34,"","Telefone:"],[35,"","85 3104 - 8647"],[21,""],[22,""],[6,""]]],"15":[5.25,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"16":[5.25,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"17":[12.75,[[6,""],[29,"","CONTRATO"],[22,""],[30,"","CONTA RAZAO (Opcional)"],[22,""],[30,"","CENTRO"],[21,""],[22,""],[38,"","EMPRESA"],[28,""],[6,""]]],"18":[17.25,[[25,""],[39,"t","5700079252"],[22,""],[40,"t","Operacional - C/ZPE - 7.05"],[22,""],[41,"","AP00"],[21,""],[22,""],[42,"","KW BRASIL LTDA"],[28,""],[25,""]]],"19":[23.25,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"20":[12.75,[[6,""],[29,"","ESCOPO:"],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[22,""],[6,""]]],"21":[66.0,[[6,""],[43,"","Estabelecer requisitos necessários para apresentação de propostas de execução de serviços de inspeção, montagem, desmontagem e manutenção de coberturas e tapamentos laterais, limpeza de calhas e torre de resfriamento, fabricação, manutenção, jateamento e pintura industrial (tratamento anticorrosivo) em estruturas metálicas a serem executados na área da ArcelorMittal Pecém com uso principalmente de alpinismo industrial."],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[21,""],[22,""],[6,""]]],"22":[12.5,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"23":[12.75,[[6,""],[44,"","DETALHAMENTO DO PAGAMENTO"],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[14,""],[6,""]]],"24":[12.5,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[25,""],[24,""],[24,""],[26,""],[6,""]]],"25":[27.0,[[6,""],[45,"","ITEM"],[46,"","DESCRIÇÃO"],[21,""],[21,""],[22,""],[47,"","Unidade"],[46,"","Quantidade"],[46,"","Preço Unitário"],[48,"","VALOR"],[6,""]]],"26":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"27":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"28":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"29":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"30":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"31":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"32":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"33":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"34":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"35":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"36":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"37":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"38":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"39":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"40":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"41":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"42":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"43":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"44":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"45":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"46":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"47":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"48":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"49":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"50":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"51":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"52":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"53":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"54":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"55":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"56":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"57":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"58":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"59":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"60":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"61":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"62":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"63":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"64":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"65":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"66":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"67":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"68":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"69":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"70":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"71":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"72":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"73":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"74":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"75":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"76":[15.0,[[6,""],[49,""],[50,""],[21,""],[21,""],[22,""],[51,""],[52,"d3"],[53,"rs3"],[54,"rs3"],[6,""]]],"77":[22.0,[[6,""],[55,""],[56,""],[56,""],[56,""],[56,""],[57,""],[58,""],[30,"","Total"],[59,"rs3"],[6,""]]],"78":[22.0,[[6,""],[55,""],[56,""],[56,""],[56,""],[56,""],[57,""],[58,""],[60,""],[61,"rs3"],[6,""]]],"79":[22.0,[[6,""],[55,""],[56,""],[56,""],[56,""],[56,""],[57,""],[58,""],[60,""],[61,"rs3"],[6,""]]],"80":[6.0,[[6,""],[11,""],[24,""],[25,""],[25,""],[25,""],[25,""],[58,""],[62,""],[63,"rs3"],[6,""]]],"81":[26.25,[[6,""],[29,"","Ordem"],[64,"","PEP/Diagrama Rede"],[30,"","Valor total"],[30,"","Valor do mês"],[30,"","% total"],[30,"","% cobrado"],[2,""],[30,"","OBSERVAÇÕES"],[22,""],[6,""]]],"82":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_06_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[2,""],[69,"","Periodo:"],[70,"","01/10 A 31/10/2026"],[2,""]]],"83":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_09_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[2,""],[69,"","Efetivo Direto:"],[70,"","18 PESSOAS"],[2,""]]],"84":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_11_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[2,""],[69,"","Efetivo Indireto:"],[70,"","12 PESSOAS"],[2,""]]],"85":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_13_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[72,""],[73,""],[2,""]]],"86":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_14_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[72,""],[73,""],[2,""]]],"87":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_15_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[72,""],[73,"rs3"],[2,""]]],"88":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_16_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[72,""],[73,""],[2,""]]],"89":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_22_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"90":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_23_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"91":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_33_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"92":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_60_0826"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"93":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_75_0926"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"94":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_90_1026"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"95":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_92_1026"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"96":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_93_1026"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"97":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_127_1126"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"98":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_149_1126"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"99":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_151_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"100":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_152_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"101":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_155_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"102":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_156_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"103":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_158_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"104":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_165_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"105":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_166_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"106":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_159_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"107":[15.0,[[6,""],[65,"o5"],[66,"","KW_ORC_160_1226"],[67,"rs3"],[67,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"108":[15.0,[[6,""],[65,"o5"],[66,""],[74,"rs3"],[74,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"109":[15.0,[[6,""],[65,"o5"],[66,""],[74,"rs3"],[74,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"110":[15.0,[[6,""],[65,"o5"],[66,""],[74,"rs3"],[74,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"111":[15.0,[[6,""],[65,"o5"],[66,""],[74,"rs3"],[74,"rs3"],[68,"p"],[68,"p"],[71,""],[71,""],[73,""],[2,""]]],"112":[15.0,[[6,""],[11,""],[75,"","Total"],[76,"rs3"],[76,"rs3"],[77,"p"],[77,"p"],[71,"rs3"],[71,"rs3"],[73,""],[2,""]]],"113":[24.75,[[6,""],[11,""],[12,""],[78,""],[22,""],[24,""],[79,"d3"],[71,""],[71,""],[73,""],[2,""]]],"114":[23.15,[[6,""],[11,""],[12,""],[2,""],[2,""],[80,"p"],[79,""],[81,""],[81,""],[73,""],[6,""]]],"115":[6.75,[[6,""],[11,""],[12,""],[24,""],[24,""],[24,""],[82,""],[82,""],[82,""],[73,""],[6,""]]],"116":[12.65,[[6,""],[11,""],[58,""],[62,""],[2,""],[58,""],[79,""],[58,""],[58,""],[73,""],[6,""]]],"117":[9.75,[[6,""],[11,""],[24,""],[24,""],[24,""],[24,""],[82,""],[82,""],[82,""],[73,""],[2,""]]],"118":[13.0,[[6,""],[83,""],[84,""],[84,""],[84,""],[84,""],[85,""],[84,""],[84,""],[86,""],[6,""]]],"119":[21.0,[[6,""],[12,""],[6,""],[6,""],[6,""],[6,""],[12,""],[6,""],[6,""],[6,""],[6,""]]],"120":[21.0,[[6,""],[12,""],[6,""],[6,""],[6,""],[6,""],[12,""],[6,""],[2,""],[6,""],[6,""]]]}},"bm_geral":{"cols":[[32,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[158,0],[183,0],[174,0],[183,0],[158,0],[158,0],[32,0]],"linhas":{"1":[20.15,[[2,""],[87,""],[88,""],[88,""],[88,""],[88,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,"d3"],[89,""],[2,""]]],"2":[55.0,[[2,""],[90,""],[91,""],[91,""],[91,""],[92,"","MERORIAL DESCRITIVO"],[91,""],[91,""],[91,""],[91,""],[91,""],[91,""],[91,""],[91,""],[91,""],[93,""],[91,""],[91,""],[94,""],[2,""]]],"3":[35.25,[[2,""],[95,""],[2,""],[2,""],[2,""],[96,"d3","Empresa:"],[97,"","KW BRASIL LTDA"],[98,""],[99,""],[96,"d3","Responsável contratada:"],[99,""],[97,"","Jordano Santos Barbosa"],[98,""],[99,""],[100,"d3","Medição Nº:"],[2,""],[2,""],[2,""],[101,""],[2,""]]],"4":[35.25,[[2,""],[95,""],[2,""],[2,""],[2,""],[96,"d3","Nº contrato:"],[97,""],[98,""],[99,""],[96,"d3","Responsável ArcelorMittal:"],[99,""],[97,"","Ana Caroline Sousa"],[98,""],[99,""],[102,"t","04"],[2,""],[2,""],[2,""],[101,""],[2,""]]],"5":[35.25,[[2,""],[95,""],[2,""],[2,""],[2,""],[96,"d3","CNPJ:"],[97,"","02.920.183/0006"],[98,""],[99,""],[96,"d3","Período de medição\ndos serviços:"],[94,""],[97,"","01/11/2026 à 12/10/2026"],[91,""],[94,""],[103,""],[2,""],[2,""],[2,""],[101,""],[2,""]]],"6":[35.25,[[2,""],[95,""],[2,""],[2,""],[2,""],[96,"d3","Início:"],[97,""],[96,"d3","Término:"],[97,""],[104,""],[105,""],[104,""],[106,""],[105,""],[107,""],[2,""],[2,""],[2,""],[101,""],[2,""]]],"7":[55.0,[[2,""],[104,""],[106,""],[106,""],[106,""],[108,"","-"],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[106,""],[105,""],[2,""]]],"8":[4.5,[[2,""],[109,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[111,""],[2,""]]],"9":[30.0,[[2,""],[112,"","Item"],[113,"","Descrição"],[91,""],[91,""],[94,""],[112,"","Previsto global"],[98,""],[98,""],[99,""],[113,"","Custo\ntotal"],[112,"","Realizado"],[98,""],[98,""],[98,""],[98,""],[99,""],[112,"","Saldo"],[94,""],[2,""]]],"10":[30.0,[[2,""],[103,""],[95,""],[2,""],[2,""],[101,""],[112,"","Unid."],[112,"","Quantidade"],[113,"","Preço\nunitáro"],[113,"","Valor\ntotal"],[103,""],[112,"","Quantidades"],[98,""],[99,""],[112,"","Valores (R$)"],[98,""],[99,""],[104,""],[105,""],[2,""]]],"11":[30.0,[[2,""],[107,""],[104,""],[106,""],[106,""],[105,""],[107,""],[107,""],[107,""],[107,""],[107,""],[112,"","Anterior"],[112,"","Atual"],[112,"","Acumulada"],[112,"","Anterior"],[112,"","Atual"],[112,"","Acumulada"],[112,"","R$"],[112,"","%"],[2,""]]],"12":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"13":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"14":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"15":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"16":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"17":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"18":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"19":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"20":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"21":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"22":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"23":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"24":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"25":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"26":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"27":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"28":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"29":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"30":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"31":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"32":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"33":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"34":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"35":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"36":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"37":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"38":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"39":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"40":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"41":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"42":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"43":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"44":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"45":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"46":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"47":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"48":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"49":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"50":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"51":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"52":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"53":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"54":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"55":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"56":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"57":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"58":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"59":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"60":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"61":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"62":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"63":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"64":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"65":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"66":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"67":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"68":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"69":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"70":[30.0,[[114,"d3"],[115,"i"],[116,""],[98,""],[98,""],[99,""],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"d3","-"],[115,"d3"],[115,"d3"],[115,"d3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"rs3"],[115,"p"],[114,"d3"]]],"71":[33.0,[[114,"d3"],[117,"i","Totais medição"],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[98,""],[99,""],[115,"rs3"],[115,"rs3"],[115,"rs3"],[118,"rs3"],[119,""],[114,"d3"]]],"72":[4.5,[[2,""],[109,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[111,""],[2,""]]],"73":[30.0,[[2,""],[120,"","Informações contratuais"],[121,""],[121,""],[121,""],[121,""],[122,""],[123,"","Histórico"],[121,""],[121,""],[121,""],[121,""],[121,""],[121,""],[121,""],[121,""],[121,""],[121,""],[124,""],[2,""]]],"74":[30.0,[[114,"d3"],[125,"i","Contrato geral"],[98,""],[98,""],[99,""],[115,"rs3"],[99,""],[126,"d3","BM 01"],[115,"rs3"],[99,""],[126,"d3","BM 05"],[115,"rs3"],[99,""],[126,"d3","BM 09"],[115,"rs3"],[99,""],[126,"d3","BM 13"],[115,"rs3"],[99,""],[114,"d3"]]],"75":[30.0,[[114,"d3"],[125,"i","Faturamento na medição"],[98,""],[98,""],[99,""],[115,"rs3"],[99,""],[126,"d3","BM 02"],[115,"rs3"],[99,""],[126,"d3","BM 06"],[115,"rs3"],[99,""],[126,"d3","BM 10"],[115,"rs3"],[99,""],[126,"d3","BM 14"],[115,"rs3"],[99,""],[114,"d3"]]],"76":[30.0,[[114,"d3"],[125,"i","Faturamento acumulado até a medição"],[98,""],[98,""],[99,""],[115,"rs3"],[99,""],[126,"d3","BM 03"],[115,"rs3"],[99,""],[126,"d3","BM 07"],[115,"rs3"],[99,""],[126,"d3","BM 11"],[115,"rs3"],[99,""],[126,"d3","BM 15"],[115,"rs3"],[99,""],[114,"d3"]]],"77":[30.0,[[114,"d3"],[125,"i","Saldo contratual"],[98,""],[98,""],[99,""],[115,"rs3"],[99,""],[126,"d3","BM 04"],[115,"rs3"],[99,""],[126,"d3","BM 08"],[115,"rs3"],[99,""],[126,"d3","BM 12"],[115,"rs3"],[99,""],[126,"d3","BM 16"],[115,"rs3"],[99,""],[114,"d3"]]],"78":[5.15,[[2,""],[109,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[110,""],[111,""],[2,""]]],"79":[30.0,[[2,""],[127,"t"],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"80":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"81":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"82":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"83":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"84":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"85":[30.0,[[2,""],[129,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[2,""],[128,""],[2,""]]],"86":[30.0,[[2,""],[130,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[131,""],[132,""],[2,""]]],"87":[20.15,[[2,""],[87,""],[88,""],[88,""],[88,""],[88,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,""],[89,"d3"],[89,""],[2,""]]]}},"bm_unif":{"cols":[[32,0],[319,0],[95,0],[717,0],[192,0],[192,0],[192,0],[192,0],[192,0],[192,0],[192,0],[192,0],[32,0]],"linhas":{"1":[20.15,[[2,""],[88,""],[87,"i"],[88,""],[88,""],[88,""],[88,""],[89,""],[89,""],[89,""],[89,""],[89,""],[2,""]]],"2":[48.65,[[2,""],[112,"","Codigo"],[112,"i","QQP"],[112,"","Descrição"],[112,"","Qtd."],[112,"","Unid."],[112,"","R$ Unid."],[133,"","R$ Total"],[134,"","R$ acumulado"],[112,"","R$ medido no mês"],[112,"","Qtd. medido no mês"],[112,"","% medido no mês"],[2,""]]],"3":[30.0,[[114,"d3"],[116,"","KW_ORC_01_0826"],[115,"i"],[116,"","TRATAMENTO MECANICO ST3"],[115,"d3"],[115,"d3","M²"],[115,"rs3"],[135,"rs3"],[136,"rs3"],[115,"rs3"],[115,"d3"],[115,"p"],[114,"d3"]]]}}};
+      const BM_S_OK = 137,
+        BM_S_ERRO = 138;
+      (() => {
+        const ofs = PLAN_XS.length;
+        PLAN_XS.push(...BM_XS);
+        PLAN_ESTILOS.push(...BM_ESTILOS);
+        Object.entries(BM_MOD).forEach(([k, m]) => {
+          Object.values(m.linhas).forEach(l => l[1].forEach(c => (c[0] += ofs)));
+          PLAN_MOD[k] = m;
+        });
+        BM_MOD._ofs = ofs;
+      })();
+      const BM_FIXO = {
+        empresa: 'KW BRASIL LTDA',
+        contrato_geral: '5800046397',
+        cnpj: '02.920.183/0006',
+        inicio: '10/08/2026',
+        termino: '10/11/2027',
+        fornecedor: 'Daiverson da Silva Rocetto',
+        responsavel: 'Caroline Sousa',
+        centro: 'AP00',
+        ef_direto: '18 PESSOAS',
+        ef_indireto: '12 PESSOAS'
+      };
+      const BM_MESES = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+      const BM_TAB_VERDE = '4EA72E',
+        BM_TAB_VERMELHA = 'FF0000';
+      const bm_br = iso => (/^\d{4}-\d{2}-\d{2}/.test(String(iso || '')) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : String(iso || ''));
+      const bm_num = n => Number((/(\d+)\s*$/.exec(String(n || '')) || [])[1]) || 0;
+      // QQP com quantidade e total contratados (sempre do banco de dados de orçamentos)
+      async function bm_qqp() {
+        const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=qqp&chave=' + encodeURIComponent(CHAVE) + '&_=' + Date.now();
+        const d = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+        if (!d.ok || !Array.isArray(d.qqp)) throw new Error(d.erro || 'resposta sem a QQP');
+        if (!d.qqp.some(q => q.qtd !== undefined)) throw new Error('o servidor ainda não manda a quantidade da QQP — atualize o Codigo.gs');
+        return d.qqp
+          .map(q => Object.assign({}, q, { k: on_cod_chave(q.cod), ctk: pm_ct_norm(q.ct), qtd: Number(q.qtd) || 0, preco: Number(q.preco) || 0, total: Number(q.total) || 0 }))
+          .sort((a, b) => (Number(a.k) || 0) - (Number(b.k) || 0) || pm_nat(a.k, b.k));
+      }
+      /* Junta tudo o que o arquivo precisa.
+       * fonte: { tipo: 'bm' | 'previa', numero, de, ate, orcs: [bases] }
+       * Medição: bm = lançamentos marcados com o número; prévia = livres, no período, nos orçamentos da prévia.
+       * Anterior: BMs fechados antes (bm: os de número menor; prévia: todos os fechados). */
+      async function bm_dados(fonte, passo) {
+        const Q = await bm_qqp();
+        passo && passo('qqp');
+        const qm = {};
+        Q.forEach(q => (qm[q.k] = q));
+        const ordem = PM.bms.map(b => b.numero).sort(pm_nat);
+        const antes = new Set(fonte.tipo === 'bm' ? ordem.slice(0, ordem.indexOf(fonte.numero)) : ordem);
+        const orcs_fonte = new Set((fonte.orcs || []).map(base_orc));
+        const sem = x => String(x.chave) === '__sem_producao__';
+        const LM = PM.lanc.filter(x => {
+          if (sem(x)) return false;
+          if (fonte.tipo === 'bm') return x.bm === fonte.numero;
+          const dia = pm_dia_lanc(x);
+          return !x.bm && orcs_fonte.has(base_orc(x.orc)) && dia && dia >= fonte.de && dia <= fonte.ate;
+        });
+        const LA = PM.lanc.filter(x => !sem(x) && x.bm && antes.has(x.bm));
+        // orçamentos da medição (todos os contratos)
+        const bases = new Set([...orcs_fonte, ...LM.map(x => base_orc(x.orc))]);
+        const lista = pm_orcamentos();
+        const orcs = [...bases].sort(pm_nat).map(k => lista.find(o => o.base === k) || { id: k, base: k, descricao: '' });
+        // linhas de cada orçamento (versão válida)
+        const det = {};
+        let feitos = 0;
+        const fila = orcs.slice();
+        await Promise.all(
+          Array.from({ length: Math.min(4, fila.length) }, async () => {
+            while (fila.length) {
+              const o = fila.shift();
+              let d = null;
+              try {
+                d = await buscar_det_orc(o.id);
+              } catch (e) {
+                d = det_guardado(o.id);
+                if (!d) throw new Error('não foi possível carregar o ' + o.id + ' (' + e.message + ')');
+              }
+              det[o.base] = d;
+              feitos++;
+              passo && passo('orcs', (feitos / orcs.length) * 100);
+            }
+          })
+        );
+        // somas por orçamento e linha da QQP
+        const soma = (L, campo) => {
+          const m = {};
+          L.forEach(x => {
+            const k = base_orc(x.orc) + '|' + on_cod_chave(x.qqp);
+            m[k] = (m[k] || 0) + (Number(x[campo]) || 0);
+          });
+          return m;
+        };
+        const S = { mes_rs: soma(LM, 'valor'), mes_q: soma(LM, 'qtd'), ant_rs: soma(LA, 'valor'), ant_q: soma(LA, 'qtd') };
+        const por_q = (L, campo) => {
+          const m = {};
+          L.forEach(x => {
+            const k = on_cod_chave(x.qqp);
+            m[k] = (m[k] || 0) + (Number(x[campo]) || 0);
+          });
+          return m;
+        };
+        const G = { mes_rs: por_q(LM, 'valor'), mes_q: por_q(LM, 'qtd'), ant_rs: por_q(LA, 'valor'), ant_q: por_q(LA, 'qtd') };
+        // blocos (linhas) de cada orçamento; lançamento numa QQP que não está no orçamento vira uma linha a mais
+        const blocos = {};
+        orcs.forEach(o => {
+          const d = det[o.base] || { itens: [], qqp: {} };
+          const B = d.itens.length ? montar_blocos_orc(d.itens, d.qqp || {}).sort((a, b) => a.ordem - b.ordem) : [];
+          const vistos = new Set();
+          const L = B.map(b => {
+            const k = on_cod_chave(b.cod);
+            const pri = !vistos.has(k);
+            vistos.add(k);
+            const ch = o.base + '|' + k;
+            return {
+              k,
+              cod: b.cod,
+              descricao: b.descricao,
+              qtd: b.qtd,
+              unidade: b.unidade,
+              preco: qm[k] ? qm[k].preco : b.preco,
+              valor: Number(b.valor) || 0,
+              ant_rs: pri ? S.ant_rs[ch] || 0 : 0,
+              mes_rs: pri ? S.mes_rs[ch] || 0 : 0,
+              mes_q: pri ? S.mes_q[ch] || 0 : 0
+            };
+          });
+          Object.keys(Object.assign({}, S.mes_rs, S.ant_rs))
+            .filter(ch => ch.startsWith(o.base + '|') && !vistos.has(ch.slice(o.base.length + 1)))
+            .forEach(ch => {
+              const k = ch.slice(o.base.length + 1),
+                q = qm[k] || {};
+              L.push({ k, cod: k, descricao: q.descricao || '', qtd: 0, unidade: q.unidade || '', preco: q.preco || 0, valor: 0, ant_rs: S.ant_rs[ch] || 0, mes_rs: S.mes_rs[ch] || 0, mes_q: S.mes_q[ch] || 0 });
+            });
+          blocos[o.base] = L;
+        });
+        // valor de cada BM fechado (histórico)
+        const hist = {};
+        PM.bms.forEach(b => {
+          if (fonte.tipo === 'bm' && !antes.has(b.numero) && b.numero !== fonte.numero) return;
+          hist[bm_num(b.numero)] = PM.lanc.filter(x => x.bm === b.numero && !sem(x)).reduce((s, x) => s + (Number(x.valor) || 0), 0);
+        });
+        const numero = fonte.tipo === 'bm' ? fonte.numero : fonte.numero || pm_prox_numero();
+        return { fonte, numero, n_med: bm_num(numero), Q, qm, LM, LA, orcs, det, blocos, G, hist };
+      }
+      // período e mês do arquivo
+      function bm_periodo(D) {
+        const f = D.fonte;
+        let de = f.de,
+          ate = f.ate;
+        if (!de || !ate) {
+          const dias = D.LM.map(pm_dia_lanc).filter(Boolean).sort();
+          de = de || dias[0] || '';
+          ate = ate || dias[dias.length - 1] || '';
+        }
+        return { de, ate, mes: ate ? BM_MESES[Number(ate.slice(5, 7)) - 1] || '' : '' };
+      }
+      // Monta o modelo (abas) do arquivo. ct: { k, numero, descricao } ou null (Geral, todos os contratos)
+      async function bm_modelo(D, ct) {
+        const per = bm_periodo(D);
+        const no_ct = cod => !ct || (D.qm[cod] && D.qm[cod].ctk === ct.k);
+        const bl = (mod, n, nova) => plan_linha(mod, n, nova === undefined ? n : nova);
+        const V = (l, col, v, f) => {
+          const c = l.c[col_idx(col)];
+          c.v = v;
+          if (f !== undefined) c.f = f;
+          return c;
+        };
+        const FX = (l, col, fx, v, f) => Object.assign(V(l, col, v, f), { fx });
+        const folhas = [];
+        const n_txt = String(D.n_med).padStart(2, '0');
+        const [lkw, lam] = await carregar_logos_op();
+
+        // ---------- QQP ----------
+        {
+          const L = [bl('bm_qqp', 1)];
+          D.Q.forEach((q, i) => {
+            const l = bl('bm_qqp', 2, 2 + i);
+            V(l, 'A', Number(q.k) || q.k, 'i');
+            V(l, 'B', q.area);
+            V(l, 'C', q.descricao);
+            V(l, 'D', q.unidade, 't');
+            V(l, 'E', q.qtd, 'd3');
+            V(l, 'F', q.preco, 'rs3');
+            V(l, 'G', q.total, 'rs3');
+            V(l, 'H', q.ct, 't');
+            L.push(l);
+          });
+          folhas.push({ aba: 'qqp', nome: 'QQP', mod: 'bm_qqp', linhas: L, mescl: [], desenhos: [], area: [0, 7], ate: 1 + D.Q.length, zoom: 85, z_tela: 0.85 });
+        }
+
+        // ---------- Boletim Medição ----------
+        const linhas_ct = D.Q.filter(q => no_ct(q.k));
+        const orcs_ct = D.orcs.filter(o => (D.blocos[o.base] || []).some(b => no_ct(b.k)));
+        let bol_tot = { j: 0, e: 0 };
+        {
+          const L = [];
+          for (let n = 1; n <= 25; n++) L.push(bl('bm_bol', n));
+          V(L[2], 'I', per.mes, 't');
+          V(L[17], 'B', ct ? ct.numero : PM_CTS_PADRAO.map(c => c.numero).join(' / '), 't');
+          V(L[17], 'D', ct ? ct.descricao : 'GERAL', 't');
+          V(L[17], 'F', BM_FIXO.centro, 't');
+          V(L[17], 'I', BM_FIXO.empresa, 't');
+          V(L[11], 'C', BM_FIXO.fornecedor);
+          V(L[11], 'H', BM_FIXO.responsavel);
+          const m = ['B4:J4', 'B6:J6', 'B7:J7', 'B9:J9', 'B11:F11', 'G11:J11', 'C12:F12', 'H12:J12', 'C13:F13', 'H13:J13', 'C14:F14', 'H14:J14', 'B17:C17', 'D17:E17', 'F17:H17', 'I17:J17', 'B18:C18', 'D18:E18', 'F18:H18', 'I18:J18', 'B20:J20', 'B21:J21', 'B23:J23', 'I2:J2', 'I3:J3', 'C25:F25'];
+          // detalhamento do pagamento: todas as linhas do contrato; sem valor → linha oculta
+          const r0 = 26;
+          linhas_ct.forEach((q, i) => {
+            const l = bl('bm_bol', 26, r0 + i);
+            const v = D.G.mes_rs[q.k] || 0;
+            V(l, 'B', Number(q.k) || q.k);
+            V(l, 'C', String(q.descricao || '').split('µ').map(t => t.toUpperCase()).join('µ'));
+            V(l, 'G', q.unidade, 't');
+            V(l, 'H', q.qtd, 'd3');
+            V(l, 'I', q.preco, 'rs3');
+            V(l, 'J', v, 'rs3');
+            if (Math.abs(v) < 1e-9) l.oculta = 1;
+            bol_tot.j += v;
+            L.push(l);
+            m.push(`C${r0 + i}:F${r0 + i}`);
+          });
+          const fim_det = r0 + Math.max(linhas_ct.length, 1) - 1;
+          if (!linhas_ct.length) L.push(bl('bm_bol', 26, r0));
+          const d1 = fim_det - 76;
+          const lt = bl('bm_bol', 77, 77 + d1);
+          FX(lt, 'J', `SUM(J${r0}:J${fim_det})`, bol_tot.j, 'rs3');
+          L.push(lt);
+          for (let n = 78; n <= 81; n++) L.push(bl('bm_bol', n, n + d1));
+          m.push(`I${81 + d1}:J${81 + d1}`);
+          // orçamentos do boletim que têm linhas deste contrato
+          const r1 = 82 + d1;
+          const tot_e = orcs_ct.reduce((s, o) => s + D.blocos[o.base].filter(b => no_ct(b.k)).reduce((t, b) => t + b.mes_rs, 0), 0);
+          const nl = Math.max(orcs_ct.length, 3);
+          const r_tot = r1 + nl;
+          for (let i = 0; i < nl; i++) {
+            const l = bl('bm_bol', i < 3 ? 82 + i : 85, r1 + i);
+            const o = orcs_ct[i];
+            const r = r1 + i;
+            if (o) {
+              const B = D.blocos[o.base];
+              const total = B.reduce((s, b) => s + b.valor, 0);
+              const mes = B.filter(b => no_ct(b.k)).reduce((s, b) => s + b.mes_rs, 0);
+              V(l, 'B', i + 1, 'o5');
+              V(l, 'C', o.base, 't');
+              V(l, 'D', total, 'rs3');
+              V(l, 'E', mes, 'rs3');
+              FX(l, 'F', `IFERROR(E${r}/$E$${r_tot},0)`, tot_e ? mes / tot_e : 0);
+              FX(l, 'G', `IFERROR(E${r}/D${r},0)`, total ? mes / total : 0);
+              bol_tot.e += mes;
+            } else ['B', 'C', 'D', 'E', 'F', 'G'].forEach(c => V(l, c, ''));
+            if (i === 0) (V(l, 'I', 'Periodo:'), V(l, 'J', `${bm_br(per.de).slice(0, 5)} A ${bm_br(per.ate)}`, 't'));
+            if (i === 1) (V(l, 'I', 'Efetivo Direto:'), V(l, 'J', BM_FIXO.ef_direto, 't'));
+            if (i === 2) (V(l, 'I', 'Efetivo Indireto:'), V(l, 'J', BM_FIXO.ef_indireto, 't'));
+            L.push(l);
+          }
+          const d2 = r_tot - 112;
+          const l112 = bl('bm_bol', 112, r_tot);
+          V(l112, 'C', 'Total');
+          FX(l112, 'D', `SUM(D${r1}:D${r_tot - 1})`, orcs_ct.reduce((s, o) => s + D.blocos[o.base].reduce((t, b) => t + b.valor, 0), 0), 'rs3');
+          FX(l112, 'E', `SUM(E${r1}:E${r_tot - 1})`, bol_tot.e, 'rs3');
+          V(l112, 'F', '');
+          V(l112, 'G', '');
+          L.push(l112);
+          // conferência: total dos orçamentos (valor do mês) = total do detalhamento
+          const ok = Math.abs(bol_tot.e - bol_tot.j) < 1e-9;
+          const l113 = bl('bm_bol', 113, 113 + d2);
+          const c113 = FX(l113, 'D', `IF(ABS(E${r_tot}-J${77 + d1})<0.000000001,"Valor da Medição OK","Valor Divergente do Total da Medição")`, ok ? 'Valor da Medição OK' : 'Valor Divergente do Total da Medição');
+          c113.s = BM_MOD._ofs + (ok ? BM_S_OK : BM_S_ERRO);
+          l113.c[col_idx('E')].s = c113.s;
+          L.push(l113);
+          for (let n = 114; n <= 120; n++) L.push(bl('bm_bol', n, n + d2));
+          m.push(`D${113 + d2}:E${113 + d2}`, `D${116 + d2}:E${116 + d2}`);
+          const desenhos = [];
+          if (lam) desenhos.push({ tipo: 'img', cel: 'B2', src: lam.src, nome: 'Logo ArcelorMittal', x: 30, y: 2, w: Math.round(60 * lam.r), h: 60 });
+          folhas.push({
+            aba: 'bol',
+            nome: 'Boletim Medição',
+            mod: 'bm_bol',
+            linhas: L,
+            mescl: m,
+            desenhos,
+            area: [1, 9],
+            ate: 118 + d2,
+            tab: BM_TAB_VERMELHA,
+            zoom: 100,
+            z_tela: 1,
+            recalc: 1,
+            cf: [{ ref: `D${113 + d2}:E${113 + d2}`, regras: [{ valor: 'Valor da Medição OK', fundo: '00B050' }, { valor: 'Valor Divergente do Total da Medição', fundo: 'FF0000' }] }]
+          });
+        }
+
+        // ---------- Geral (memorial) ----------
+        {
+          const L = [];
+          for (let n = 1; n <= 11; n++) L.push(bl('bm_geral', n));
+          V(L[1], 'F', 'MEMORIAL DESCRITIVO');
+          V(L[2], 'G', BM_FIXO.empresa);
+          V(L[2], 'L', BM_FIXO.fornecedor);
+          V(L[3], 'G', BM_FIXO.contrato_geral, 't');
+          V(L[3], 'L', BM_FIXO.responsavel);
+          V(L[3], 'O', n_txt, 't');
+          V(L[4], 'G', BM_FIXO.cnpj, 't');
+          V(L[4], 'L', `${bm_br(per.de)} à ${bm_br(per.ate)}`, 't');
+          V(L[5], 'G', BM_FIXO.inicio, 't');
+          V(L[5], 'I', BM_FIXO.termino, 't');
+          V(L[6], 'F', ct ? ct.descricao : 'GERAL');
+          V(L[9], 'I', 'Preço\nunitário');
+          const m = ['B2:E7', 'F2:O2', 'F7:O7', 'G3:I3', 'G4:I4', 'G5:I5', 'J3:K3', 'J4:K4', 'J5:K6', 'L3:N3', 'L4:N4', 'L5:N6', 'O4:O6', 'P2:S7', 'B8:S8', 'B9:B11', 'C9:F11', 'G9:J9', 'G10:G11', 'H10:H11', 'I10:I11', 'J10:J11', 'K9:K11', 'L9:Q9', 'L10:N10', 'O10:Q10', 'R9:S10'];
+          const r0 = 12;
+          D.Q.forEach((q, i) => {
+            const r = r0 + i;
+            const l = bl('bm_geral', 12, r);
+            const aq = D.G.ant_q[q.k] || 0,
+              mq = D.G.mes_q[q.k] || 0,
+              ar = D.G.ant_rs[q.k] || 0,
+              mr = D.G.mes_rs[q.k] || 0;
+            const tot = q.total || q.qtd * q.preco;
+            const saldo = tot - (ar + mr);
+            V(l, 'B', Number(q.k) || q.k, 'i');
+            V(l, 'C', q.descricao);
+            V(l, 'G', q.unidade, 't');
+            V(l, 'H', q.qtd, 'd3');
+            V(l, 'I', q.preco, 'rs3');
+            V(l, 'J', tot, 'rs3');
+            V(l, 'K', '-');
+            V(l, 'L', aq, 'd3');
+            V(l, 'M', mq, 'd3');
+            FX(l, 'N', `L${r}+M${r}`, aq + mq, 'd3');
+            V(l, 'O', ar, 'rs3');
+            V(l, 'P', mr, 'rs3');
+            FX(l, 'Q', `O${r}+P${r}`, ar + mr, 'rs3');
+            FX(l, 'R', `J${r}-Q${r}`, saldo, 'rs3');
+            FX(l, 'S', `IFERROR(IF(R${r}/J${r}<=0,"Esgotado",R${r}/J${r}),"Esgotado")`, tot && saldo / tot > 0 ? saldo / tot : 'Esgotado', 'p');
+            L.push(l);
+            m.push(`C${r}:F${r}`);
+          });
+          const fim = r0 + D.Q.length - 1;
+          const d = fim - 70;
+          const sm = c => D.Q.reduce((s, q) => s + c(q), 0);
+          const s_ant = sm(q => D.G.ant_rs[q.k] || 0),
+            s_mes = sm(q => D.G.mes_rs[q.k] || 0),
+            s_tot = sm(q => q.total || q.qtd * q.preco);
+          const lt = bl('bm_geral', 71, 71 + d);
+          V(lt, 'B', 'Totais medição');
+          FX(lt, 'O', `SUM(O${r0}:O${fim})`, s_ant, 'rs3');
+          FX(lt, 'P', `SUM(P${r0}:P${fim})`, s_mes, 'rs3');
+          FX(lt, 'Q', `SUM(Q${r0}:Q${fim})`, s_ant + s_mes, 'rs3');
+          FX(lt, 'R', `SUM(R${r0}:R${fim})`, s_tot - s_ant - s_mes, 'rs3');
+          L.push(lt);
+          L.push(bl('bm_geral', 72, 72 + d), bl('bm_geral', 73, 73 + d));
+          // informações contratuais e histórico BM 01…BM 16
+          const info = [
+            ['Contrato geral', `SUM(J${r0}:J${fim})`, s_tot],
+            ['Faturamento na medição', `SUM(P${r0}:P${fim})`, s_mes],
+            ['Faturamento acumulado até a medição', `SUM(Q${r0}:Q${fim})`, s_ant + s_mes],
+            ['Saldo contratual', `F${74 + d}-F${76 + d}`, s_tot - s_ant - s_mes]
+          ];
+          for (let k = 0; k < 4; k++) {
+            const r = 74 + k + d;
+            const l = bl('bm_geral', 74 + k, r);
+            V(l, 'B', info[k][0]);
+            FX(l, 'F', info[k][1], info[k][2], 'rs3');
+            [
+              ['H', 'I'],
+              ['K', 'L'],
+              ['N', 'O'],
+              ['Q', 'R']
+            ].forEach(([cr, cv], g) => {
+              const n = g * 4 + k + 1;
+              V(l, cr, 'BM ' + String(n).padStart(2, '0'));
+              if (n === D.n_med) FX(l, cv, `P${71 + d}`, s_mes, 'rs3');
+              else V(l, cv, n < D.n_med ? D.hist[n] || 0 : 0, 'rs3');
+            });
+            L.push(l);
+            m.push(`B${r}:E${r}`, `F${r}:G${r}`, `I${r}:J${r}`, `L${r}:M${r}`, `O${r}:P${r}`, `R${r}:S${r}`);
+          }
+          for (let n = 78; n <= 87; n++) L.push(bl('bm_geral', n, n + d));
+          m.push(`B${71 + d}:N${71 + d}`, `R${71 + d}:S${71 + d}`, `B${72 + d}:S${72 + d}`, `B${73 + d}:G${73 + d}`, `H${73 + d}:S${73 + d}`, `B${78 + d}:S${78 + d}`, `B${79 + d}:S${86 + d}`);
+          const desenhos = [];
+          if (lkw) desenhos.push({ tipo: 'img', cel: 'B2', src: lkw.src, nome: 'Logo KW', x: 113, y: 80, w: Math.round(160 * lkw.r), h: 160 });
+          if (lam) {
+            const w = Math.round(160 * lam.r);
+            const larg = PLAN_MOD.bm_geral.cols.slice(1, 19).reduce((s, c) => s + c[0], 0);
+            desenhos.push({ tipo: 'img', cel: 'B2', src: lam.src, nome: 'Logo ArcelorMittal', x: larg - w - 40, y: 80, w, h: 160 });
+          }
+          ['KW BRASIL', 'Fiscalização - ArcelorMittal', 'Operador de contrato', 'Gestor de contrato'].forEach((nome, i) =>
+            desenhos.push({ tipo: 'texto', normal: 1, pt: 12, cel: 'B' + (79 + d), nome: 'Assinatura ' + nome, x: 48 + i * 743, y: 137, w: 706, h: 151, linhas: ['__________________________________________________________', nome, 'Data:'] })
+          );
+          folhas.push({ aba: 'geral', nome: 'Geral', mod: 'bm_geral', linhas: L, mescl: m, desenhos, area: [1, 18], ate: 86 + d, paisagem: 1, zoom: 55, z_tela: 0.55, rodape: '&RPágina &P de &N' });
+        }
+
+        // ---------- Unificado: todas as linhas de todos os orçamentos da medição ----------
+        {
+          const L = [bl('bm_unif', 1), bl('bm_unif', 2)];
+          let r = 3;
+          D.orcs.forEach(o =>
+            (D.blocos[o.base] || []).forEach(b => {
+              const l = bl('bm_unif', 3, r);
+              V(l, 'B', o.base, 't');
+              V(l, 'C', Number(b.k) || b.k, 'i');
+              V(l, 'D', b.descricao);
+              V(l, 'E', b.qtd, 'd3');
+              V(l, 'F', b.unidade, 't');
+              V(l, 'G', b.preco, 'rs3');
+              V(l, 'H', b.valor, 'rs3');
+              V(l, 'I', b.ant_rs, 'rs3');
+              V(l, 'J', b.mes_rs, 'rs3');
+              V(l, 'K', b.mes_q, 'd3');
+              FX(l, 'L', `IFERROR((I${r}+J${r})/H${r},0)`, b.valor ? (b.ant_rs + b.mes_rs) / b.valor : 0);
+              L.push(l);
+              r++;
+            })
+          );
+          folhas.push({ aba: 'unif', nome: 'Unificado', mod: 'bm_unif', linhas: L, mescl: [], desenhos: [], area: [2, 11], ate: Math.max(r - 1, 2), paisagem: 1, zoom: 70, z_tela: 0.7, rodape: '&RPágina &P de &N' });
+        }
+
+        // ---------- uma aba por orçamento do contrato (cópia da aba Orçamento) ----------
+        for (const o of orcs_ct) {
+          const d = D.det[o.base];
+          if (!d || !d.itens.length) continue;
+          const mod_o = await montar_modelo_plan(o, d, null);
+          const f = mod_o.folhas.find(x => x.aba === 'orcamento');
+          if (!f) continue;
+          const B = D.blocos[o.base];
+          const lt = f.linhas.find(l => l.c[col_idx('B')].v === 'TOTAL');
+          const s = { i: 0, j: 0, k: 0, g: 0 };
+          let n_b = 0;
+          f.linhas.forEach(l => {
+            if (l.vazia || l.n < 12 || (lt && l.n >= lt.n) || n_b >= B.length) return;
+            const b = B[n_b++];
+            V(l, 'E', b.qtd, 'd3');
+            V(l, 'G', b.preco, 'rs3');
+            V(l, 'H', b.valor, 'rs3');
+            V(l, 'I', b.ant_rs, 'rs3');
+            V(l, 'J', b.mes_rs, 'rs3');
+            V(l, 'K', b.mes_q, 'd3');
+            FX(l, 'L', `IFERROR((I${l.n}+J${l.n})/H${l.n},0)`, b.valor ? (b.ant_rs + b.mes_rs) / b.valor : 0);
+            s.i += b.ant_rs;
+            s.j += b.mes_rs;
+            s.k += b.mes_q;
+            s.g += b.valor;
+          });
+          if (lt) {
+            const fim = 11 + Math.max(n_b, 1);
+            FX(lt, 'G', `SUM(H12:H${fim})`, s.g, 'rs3');
+            FX(lt, 'I', `SUM(I12:I${fim})`, s.i, 'rs3');
+            FX(lt, 'J', `SUM(J12:J${fim})`, s.j, 'rs3');
+            FX(lt, 'K', `SUM(K12:K${fim})`, s.k, 'd3');
+            FX(lt, 'L', `IFERROR((I${lt.n}+J${lt.n})/G${lt.n},0)`, s.g ? (s.i + s.j) / s.g : 0);
+          }
+          f.linhas.sort((a, b) => a.n - b.n);
+          folhas.push(Object.assign(f, { aba: 'orc_' + o.base, nome: o.base.slice(0, 31), tab: BM_TAB_VERDE, zoom: 70, z_tela: 0.7, rodape: '&RPágina &P de &N' }));
+        }
+        folhas.forEach(f => (f.mesclas ? null : plan_mesclar(f)));
+        const nome = `${String(D.numero).replace(/^BM-?/i, 'BM_')} - ${ct ? ct.descricao : 'Geral'}${D.fonte.tipo === 'previa' ? ' - PRÉVIA' : ''}`;
+        return { id: nome, nome, folhas, ativa: 1, recalcular: 1, total_bol: bol_tot };
+      }
+      /* ---- Janela da planilha do boletim (mesma aparência do "Visualizar planilha"): abas embaixo, zoom, imprimir e baixar ---- */
+      const BMV = { modelo: null, aba: '', zoom: {}, rol: {}, cfg: null, vez: 0 };
+      function bmv_montar() {
+        if ($('#bmv_janela')) return;
+        const svg = id => ($('#' + id) ? $('#' + id).innerHTML : '');
+        const fundo = document.createElement('div');
+        fundo.id = 'bmv_fundo';
+        fundo.className = 'orc_visual_fundo pv_fundo oculto';
+        fundo.addEventListener('click', bmv_fechar);
+        const j = document.createElement('aside');
+        j.id = 'bmv_janela';
+        j.className = 'orc_visual pv_janela oculto';
+        j.setAttribute('aria-label', 'Planilha do boletim de medição');
+        j.innerHTML = `
+          <div class="orc_visual_topo">
+            <span class="orc_visual_nome"><span class="pv_titulo" id="bmv_titulo"></span><span class="orc_st" id="bmv_status"></span></span>
+            <span class="pdf_ferr">
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar pv_sem_fill" id="bmv_imprimir" title="Imprimir" aria-label="Imprimir">${svg('btn_pdf_imprimir')}</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg pdf_btn_baixar pv_sem_fill" id="bmv_baixar" title="Baixar a planilha (.xlsx)" aria-label="Baixar a planilha (.xlsx)">${svg('btn_pdf_baixar')}</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="bmv_atualizar" title="Atualizar com o banco de dados" aria-label="Atualizar com o banco de dados">${svg('btn_pdf_atualizar')}</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="bmv_menos" title="Diminuir o zoom">−</button>
+              <span class="pdf_zoom_txt" id="bmv_zoom_txt">100%</span>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="bmv_mais" title="Aumentar o zoom">+</button>
+              <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="bmv_fechar">Fechar</button>
+            </span>
+          </div>
+          <div class="orc_planilha bmv_planilha" id="bmv_planilha"></div>
+          <div class="orc_abas bmv_abas" role="tablist" id="bmv_abas"></div>`;
+        document.body.append(fundo, j);
+        $('#bmv_fechar').addEventListener('click', bmv_fechar);
+        $('#bmv_baixar').addEventListener('click', bmv_baixar);
+        $('#bmv_imprimir').addEventListener('click', bmv_imprimir);
+        $('#bmv_atualizar').addEventListener('click', () => BMV.cfg && bmv_carregar(true));
+        $('#bmv_menos').addEventListener('click', () => bmv_passo(-1));
+        $('#bmv_mais').addEventListener('click', () => bmv_passo(1));
+        $('#bmv_abas').addEventListener('click', ev => {
+          const b = ev.target.closest('[data-bmv-aba]');
+          if (b) bmv_trocar(b.dataset.bmvAba);
+        });
+        const c = $('#bmv_planilha');
+        c.addEventListener(
+          'wheel',
+          ev => {
+            if (!ev.ctrlKey) return;
+            ev.preventDefault();
+            const r = c.getBoundingClientRect();
+            bmv_zoom(bmv_z() * (ev.deltaY < 0 ? 1.1 : 1 / 1.1), ev.clientX - r.left, ev.clientY - r.top);
+          },
+          { passive: false }
+        );
+        let arr = null;
+        c.addEventListener('pointerdown', ev => {
+          if (ev.button !== 0 || ev.pointerType === 'touch') return;
+          arr = { x: ev.clientX, y: ev.clientY, l: c.scrollLeft, t: c.scrollTop, id: ev.pointerId };
+          c.setPointerCapture(ev.pointerId);
+          c.classList.add('arrastando');
+          ev.preventDefault();
+        });
+        c.addEventListener('pointermove', ev => {
+          if (!arr || ev.pointerId !== arr.id) return;
+          c.scrollLeft = arr.l - (ev.clientX - arr.x);
+          c.scrollTop = arr.t - (ev.clientY - arr.y);
+        });
+        const soltar = ev => {
+          if (!arr || ev.pointerId !== arr.id) return;
+          arr = null;
+          c.classList.remove('arrastando');
+        };
+        c.addEventListener('pointerup', soltar);
+        c.addEventListener('pointercancel', soltar);
+        document.addEventListener('keydown', ev => ev.key === 'Escape' && !$('#bmv_janela').classList.contains('oculto') && !document.querySelector('.overlay:not(.oculto)') && bmv_fechar());
+      }
+      const bmv_z = () => BMV.zoom[BMV.aba] || 1;
+      function bmv_aplicar_zoom() {
+        const c = $('#bmv_planilha');
+        c.style.setProperty('--zoom_plan', bmv_z().toFixed(3));
+        $('#bmv_zoom_txt').textContent = Math.round(bmv_z() * 100) + '%';
+      }
+      function bmv_zoom(novo, mx, my) {
+        const c = $('#bmv_planilha');
+        if (mx === undefined) (mx = c.clientWidth / 2), (my = c.clientHeight / 2);
+        const z0 = bmv_z(),
+          z = Math.max(0.25, Math.min(4, novo));
+        const px = (c.scrollLeft + mx) / z0,
+          py = (c.scrollTop + my) / z0;
+        BMV.zoom[BMV.aba] = z;
+        bmv_aplicar_zoom();
+        c.scrollLeft = px * z - mx;
+        c.scrollTop = py * z - my;
+      }
+      const bmv_passo = dir => {
+        const i = PLAN_ZOOMS.findIndex(z => z >= bmv_z() - 0.001);
+        bmv_zoom(PLAN_ZOOMS[Math.max(0, Math.min(PLAN_ZOOMS.length - 1, (i < 0 ? PLAN_ZOOMS.length - 1 : i) + dir))]);
+      };
+      function bmv_trocar(aba) {
+        const c = $('#bmv_planilha');
+        if (BMV.aba) BMV.rol[BMV.aba] = [c.scrollLeft, c.scrollTop];
+        BMV.aba = aba;
+        c.querySelectorAll('.pl_folha').forEach(f => f.classList.toggle('oculto', f.dataset.aba !== aba));
+        document.querySelectorAll('#bmv_abas [data-bmv-aba]').forEach(b => {
+          const sim = b.dataset.bmvAba === aba;
+          b.classList.toggle('ativa', sim);
+          b.setAttribute('aria-selected', sim);
+        });
+        bmv_aplicar_zoom();
+        const [x, y] = BMV.rol[aba] || [0, 0];
+        c.scrollLeft = x;
+        c.scrollTop = y;
+      }
+      function bmv_desenhar(modelo) {
+        plan_css();
+        BMV.modelo = modelo;
+        const c = $('#bmv_planilha');
+        modelo.folhas.forEach(f => BMV.zoom[f.aba] === undefined && (BMV.zoom[f.aba] = f.z_tela || 0.7));
+        c.innerHTML = modelo.folhas.map(f => `<div class="pl_folha oculto" data-aba="${esc_pdf(f.aba)}">${plan_folha(f)}</div>`).join('');
+        $('#bmv_abas').innerHTML = modelo.folhas
+          .map(f => `<button type="button" class="orc_aba" role="tab" aria-selected="false" data-bmv-aba="${esc_pdf(f.aba)}"${f.tab ? ` style="--bmv_tab:#${f.tab}"` : ''}>${esc_pdf(f.nome)}</button>`)
+          .join('');
+        const quer = modelo.folhas.some(f => f.aba === BMV.aba) ? BMV.aba : (modelo.folhas[modelo.ativa || 0] || modelo.folhas[0]).aba;
+        BMV.aba = '';
+        bmv_trocar(quer);
+      }
+      /* cfg: { titulo, status, nome, carregar(de_novo) → modelo } */
+      function bmv_abrir(cfg) {
+        bmv_montar();
+        BMV.cfg = cfg;
+        BMV.modelo = null;
+        BMV.aba = '';
+        BMV.zoom = {};
+        BMV.rol = {};
+        $('#bmv_titulo').textContent = cfg.titulo || '';
+        const st = $('#bmv_status');
+        st.className = 'orc_st ' + ((cfg.status && cfg.status.cls) || '');
+        st.textContent = (cfg.status && cfg.status.txt) || '';
+        st.classList.toggle('oculto', !cfg.status);
+        $('#bmv_janela').classList.remove('oculto');
+        $('#bmv_fundo').classList.remove('oculto');
+        document.body.style.overflow = 'hidden';
+        bmv_carregar(false);
+      }
+      async function bmv_carregar(de_novo) {
+        const cfg = BMV.cfg;
+        const vez = ++BMV.vez;
+        const b = $('#bmv_atualizar');
+        b.classList.add('girando');
+        b.disabled = true;
+        ['#bmv_baixar', '#bmv_imprimir'].forEach(s => ($(s).disabled = true));
+        if (!BMV.modelo) $('#bmv_planilha').innerHTML = '<div class="pdf_vazio"><div class="spin"></div><span id="bmv_msg">Montando a planilha do boletim…</span></div>';
+        try {
+          const modelo = await cfg.carregar(de_novo, t => vez === BMV.vez && $('#bmv_msg') && ($('#bmv_msg').textContent = t));
+          if (vez !== BMV.vez || BMV.cfg !== cfg) return;
+          bmv_desenhar(modelo);
+          ['#bmv_baixar', '#bmv_imprimir'].forEach(s => ($(s).disabled = false));
+        } catch (e) {
+          if (vez !== BMV.vez) return;
+          console.error(e);
+          $('#bmv_planilha').innerHTML = `<div class="pdf_vazio">Não foi possível montar a planilha (${esc_pdf(e.message)}).</div>`;
+        } finally {
+          if (vez === BMV.vez) {
+            b.classList.remove('girando');
+            b.disabled = false;
+          }
+        }
+      }
+      function bmv_fechar() {
+        const j = $('#bmv_janela');
+        if (!j || j.classList.contains('oculto')) return;
+        BMV.cfg = null;
+        BMV.modelo = null;
+        BMV.vez++;
+        j.classList.add('oculto');
+        $('#bmv_fundo').classList.add('oculto');
+        $('#bmv_planilha').innerHTML = '';
+        document.body.style.overflow = '';
+      }
+      async function bmv_baixar() {
+        const b = $('#bmv_baixar');
+        if (!BMV.modelo || b.classList.contains('gerando')) return;
+        b.classList.add('gerando');
+        try {
+          await entregar_arquivo(await gerar_xlsx_plan(BMV.modelo), limpar_nome_arquivo(BMV.modelo.nome) + '.xlsx');
+        } catch (e) {
+          alert('Não foi possível gerar a planilha agora (' + e.message + ').');
+        } finally {
+          b.classList.remove('gerando');
+        }
+      }
+      // imprime as abas como o Excel: cada aba numa folha A4 (Geral e Unificado deitadas), ajustada à largura
+      function bmv_imprimir() {
+        const M = BMV.modelo;
+        if (!M) return;
+        const partes = M.folhas.map(f => {
+          const cols = PLAN_MOD[f.mod].cols;
+          let larg = 0;
+          for (let i = f.area[0]; i <= f.area[1]; i++) if (!cols[i][1]) larg += cols[i][0];
+          const z = (Math.round(((f.paisagem ? 281 : 194) / 25.4) * 96) / larg).toFixed(4);
+          return `<section class="${f.paisagem ? 'deitada' : ''}" style="--z:${z}">${plan_folha(Object.assign({}, f, { linhas: f.linhas.filter(l => l.n <= f.ate) }), { impressao: 1 })}</section>`;
+        });
+        const regras = PLAN_ESTILOS.map((c, i) => `.pl_tab td.pl_s${i}{${c}}`).join('\n');
+        const html =
+          '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' +
+          esc_pdf(M.nome) +
+          '</title><style>@page{size:A4 portrait;margin:8mm}@page deitada{size:A4 landscape;margin:8mm}section.deitada{page:deitada}html,body{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+          'section{break-after:page}section:last-child{break-after:auto}' +
+          '.pl_tab{zoom:var(--z);border-collapse:collapse;table-layout:fixed;width:max-content;color:#000}' +
+          '.pl_tab tr{break-inside:avoid}.pl_tab td{padding:0;overflow:hidden;white-space:nowrap;line-height:1.15;vertical-align:top;position:relative}' +
+          '.pl_in{position:relative;display:flex;flex-direction:column;justify-content:var(--pl_v,flex-end);padding:0 3px;overflow:hidden}.pl_dir .pl_in{text-align:right}' +
+          '.pl_rs{display:flex;justify-content:space-between;gap:6px;padding:0 4px}.pl_img{position:absolute;display:block;object-fit:contain}' +
+          '.pl_caixa{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;font:12pt Aptos,Calibri,Arial,sans-serif;white-space:pre}td.pl_tem_des,td.pl_tem_des .pl_in{overflow:visible!important;z-index:1}' +
+          regras +
+          '</style></head><body>' +
+          partes.join('') +
+          '</body></html>';
+        let fr = document.getElementById('pdf_imp_quadro');
+        if (fr) fr.remove();
+        fr = document.createElement('iframe');
+        fr.id = 'pdf_imp_quadro';
+        fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+        document.body.append(fr);
+        const d = fr.contentDocument;
+        d.open();
+        d.write(html);
+        d.close();
+        Promise.all([...d.images].map(i => (i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r))))).then(() => {
+          fr.contentWindow.focus();
+          fr.contentWindow.print();
+        });
+      }
+      /* ---- Baixar: escolher o arquivo (Geral ou um contrato) de um boletim fechado ou de uma prévia ---- */
+      function pm_bm_arquivos(fonte) {
+        const nome = fonte.tipo === 'previa' ? 'Prévia ' + fonte.numero : fonte.numero;
+        const cts = pm_cts();
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed pm_arq';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9.5h16M4 14.5h16M10 4v16"></path></svg>';
+        cx.innerHTML = `<div class="box"><h2>Arquivo do ${esc_pdf(nome)}</h2><p class="ajuda">${esc_pdf(fonte.tipo === 'previa' ? 'Prévia (não fecha o boletim)' : 'Boletim fechado')} · de ${esc_pdf(bm_br(fonte.de))} a ${esc_pdf(bm_br(fonte.ate))}. Escolha o arquivo:</p>
+          <div class="pm_arq_lista">
+            <button type="button" class="pm_arq_l" data-arq="geral"><span><b>Geral</b><small>Todos os contratos num arquivo só</small></span><i class="pm_arq_ico" title="Ver a planilha">${ico}</i></button>
+            ${cts.map(c => `<button type="button" class="pm_arq_l" data-arq="${esc_pdf(c.k)}"><span><b>CT ${esc_pdf(c.numero)}</b><small>${esc_pdf(c.descricao)}</small></span><i class="pm_arq_ico" title="Ver a planilha">${ico}</i></button>`).join('')}
+          </div></div>`;
+        document.body.append(cx);
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape') cx.remove();
+        };
+        document.addEventListener('keydown', tecla);
+        cx.addEventListener('click', ev => {
+          if (ev.target === cx) return cx.remove();
+          const b = ev.target.closest('[data-arq]');
+          if (!b) return;
+          const ct = b.dataset.arq === 'geral' ? null : cts.find(c => c.k === b.dataset.arq);
+          cx.remove();
+          let D = null;
+          bmv_abrir({
+            titulo: `${nome} · ${ct ? 'CT ' + ct.numero + ' - ' + ct.descricao : 'Geral'}`,
+            status: fonte.tipo === 'previa' ? { cls: 'st_pend', txt: 'Prévia' } : { cls: 'st_ok', txt: 'Fechado' },
+            carregar: async (de_novo, msg) => {
+              if (!D || de_novo) {
+                msg && msg('Buscando a QQP e os orçamentos…');
+                D = await bm_dados(fonte, (k, v) => msg && msg(k === 'orcs' ? `Carregando os orçamentos… ${Math.round(v || 0)}%` : 'Carregando os orçamentos…'));
+              }
+              msg && msg('Montando as abas…');
+              return bm_modelo(D, ct);
+            }
+          });
+        });
+      }
+      const pm_fonte_bm = b => ({ tipo: 'bm', numero: b.numero, de: b.ini, ate: b.fim, orcs: String(b.orcs || '').split(',').map(s => s.trim()).filter(Boolean) });
+      const pm_fonte_previa = p => ({ tipo: 'previa', numero: p.numero, de: p.ini, ate: p.fim, orcs: String(p.orcs || '').split(',').map(s => s.trim()).filter(Boolean) });
       let vis_modo = 'pdf', // 'pdf' ou 'planilha'
         plan_aba = 'orcamento',
         plan_zoom = 0.7, // a planilha original está com 70% de zoom
@@ -15430,12 +16261,16 @@
         if (v === null || v === undefined) return '';
         if (typeof v === 'object') return esc_pdf(String(v.texto)); // texto que não deve virar número (ex.: item "1.1")
         const n = plan_num(v);
-        if (fmt === 'rs' || fmt === 'ac') {
+        const f3 = x => x.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+        if (fmt === 'rs' || fmt === 'ac' || fmt === 'rs3') {
           if (n === null) return esc_pdf(String(v));
-          const txt = n === 0 ? '-' : f2(n);
-          return `<span class="pl_rs${fmt === 'rs' ? ' pl_moeda' : ''}">${fmt === 'rs' ? '<span>R$</span>' : '<span></span>'}<span>${txt}${n === 0 ? '&nbsp;&nbsp;' : ''}</span></span>`;
+          const txt = n === 0 ? '-' : fmt === 'rs3' ? f3(n) : f2(n);
+          return `<span class="pl_rs${fmt !== 'ac' ? ' pl_moeda' : ''}">${fmt !== 'ac' ? '<span>R$</span>' : '<span></span>'}<span>${txt}${n === 0 ? '&nbsp;&nbsp;' : ''}</span></span>`;
         }
         if (n === null) return esc_pdf(String(v));
+        if (fmt === 't') return esc_pdf(String(v));
+        if (fmt === 'd3') return esc_pdf(f3(n));
+        if (fmt === 'o5') return esc_pdf(String(Math.round(n)).padStart(5, '0'));
         if (fmt === 'i') return esc_pdf(Math.round(n).toLocaleString('pt-BR'));
         if (fmt === 'd') return esc_pdf(f2(n));
         if (fmt === 'p') return esc_pdf(f2(n * 100) + '%');
@@ -15473,7 +16308,7 @@
       function plan_desenho_html(d) {
         const pos = `left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px`;
         if (d.tipo === 'img') return `<img class="pl_img${d.foto ? ' pl_foto' : ''}" alt="" src="${d.src}" style="${pos}">`;
-        return `<div class="pl_caixa" style="${pos}">${d.linhas.map(t => `<span>${esc_pdf(t)}</span>`).join('')}</div>`;
+        return `<div class="pl_caixa${d.normal ? ' pl_cx_normal' : ''}" style="${pos}">${d.linhas.map(t => `<span>${esc_pdf(t)}</span>`).join('')}</div>`;
       }
       /* Monta a tabela da folha.
        * op.impressao: sem letras/números, sem grade, só as colunas da área de impressão e sem as linhas vazias do fim. */
@@ -15496,7 +16331,7 @@
         }
         h += '<tbody>';
         linhas.forEach(l => {
-          if (op.impressao && l.vazia) return;
+          if ((op.impressao && l.vazia) || l.oculta) return;
           const px = pt_px(l.h);
           h += `<tr style="height:${px}px">${cab ? `<th>${l.n}</th>` : ''}`;
           vis.forEach(i => {
@@ -15506,9 +16341,10 @@
             const grade = op.impressao || /background/.test(est) ? '' : ' pl_g';
             const num = typeof c.v !== 'object' && plan_num(c.v) !== null && !/text-align/.test(est) ? ' pl_dir' : '';
             const alt = c.alt || px;
-            const dentro = plan_valor(c.f, c.v) + (desenhos[col_letra(i) + l.n] || '');
+            const des = desenhos[col_letra(i) + l.n] || '';
+            const dentro = plan_valor(c.f, c.v) + des;
             h +=
-              `<td class="pl_s${c.s}${grade}${num}"${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}>` +
+              `<td class="pl_s${c.s}${grade}${num}${des ? ' pl_tem_des' : ''}"${c.cs > 1 ? ` colspan="${c.cs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''}>` +
               `<div class="pl_in" style="height:${alt - 1}px">${dentro}</div></td>`;
           });
           h += '</tr>';
@@ -15934,6 +16770,7 @@
       // formato de número da planilha com as casas decimais escolhidas na engrenagem
       const nf_casas = fmt => {
         const f = PLAN_NF[fmt] || '';
+        if (fmt === 'rs3' || fmt === 'd3' || fmt === 'o5' || fmt === 't') return f; // casas fixas (boletim de medição)
         const c = casas_pdf;
         return f.replace(/0\.00/g, c ? '0.' + '0'.repeat(c) : '0');
       };
@@ -15965,6 +16802,7 @@
             const cod = nf_casas(f);
             if (cod === '0') ni = 1;
             else if (cod === '0.00') ni = 2;
+            else if (cod === '@') ni = 49;
             else ni = 164 + idx_de(fmts, cod);
           }
           const alin = al[0] || al[1] || al[2] ? `<alignment${al[0] ? ` horizontal="${al[0]}"` : ''}${al[1] ? ` vertical="${al[1]}"` : ''}${al[2] ? ' wrapText="1"' : ''}/>` : '';
@@ -15974,6 +16812,7 @@
           return (mapa_xf[k] = xfs.length - 1);
         };
         xf(0, ''); // estilo padrão em 0
+        const dxfs = [];
         const arqs = [];
         const midias = [];
         const tipos_img = new Set();
@@ -15992,11 +16831,19 @@
           linhas.forEach(l => {
             for (let r = ant + 1; r < l.n; r++) dados += `<row r="${r}" hidden="1"/>`;
             ant = l.n;
-            dados += `<row r="${l.n}" ht="${l.h}" customHeight="1">`;
+            dados += `<row r="${l.n}" ht="${l.h}" customHeight="1"${l.oculta ? ' hidden="1"' : ''}>`;
             l.c.forEach((c, i) => {
               const ref = col_letra(i) + l.n;
               const s = xf(c.s, c.f);
               const v = c.v;
+              if (c.fx) {
+                // fórmula (o Excel recalcula; o valor guardado aparece até lá)
+                const nv = typeof v === 'number' ? v : plan_num(v);
+                if (nv !== null && nv !== undefined && typeof v !== 'object') dados += `<c r="${ref}" s="${s}"><f>${xml_esc(c.fx)}</f><v>${nv}</v></c>`;
+                else dados += `<c r="${ref}" s="${s}" t="str"><f>${xml_esc(c.fx)}</f><v>${xml_esc(v === null || v === undefined ? '' : typeof v === 'object' ? v.texto : v)}</v></c>`;
+                return;
+              }
+              if (c.f === 't' && v !== null && v !== undefined && v !== '' && typeof v !== 'object') return void (dados += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml_esc(String(v))}</t></is></c>`);
               if (v === null || v === undefined || v === '') return void (dados += `<c r="${ref}" s="${s}"/>`);
               const n = plan_num(v);
               if (n !== null && typeof v !== 'object') dados += `<c r="${ref}" s="${s}"><v>${n}</v></c>`;
@@ -16006,6 +16853,17 @@
           });
           dados += '</sheetData>';
           const mescl = f.mesclas.length ? `<mergeCells count="${f.mesclas.length}">${f.mesclas.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+          // cores condicionais (ex.: "Valor da Medição OK" verde / divergente vermelho)
+          let cond = '',
+            prio = 1;
+          (f.cf || []).forEach(cf => {
+            cond += `<conditionalFormatting sqref="${cf.ref}">`;
+            cf.regras.forEach(r => {
+              dxfs.push(`<dxf><font><color rgb="FF${r.letra || 'FFFFFF'}"/></font><fill><patternFill patternType="solid"><fgColor rgb="FF${r.fundo}"/><bgColor rgb="FF${r.fundo}"/></patternFill></fill></dxf>`);
+              cond += `<cfRule type="cellIs" dxfId="${dxfs.length - 1}" priority="${prio++}" operator="equal"><formula>"${xml_esc(r.valor)}"</formula></cfRule>`;
+            });
+            cond += '</conditionalFormatting>';
+          });
           // desenhos: posição em pixels a partir da célula onde estão ancorados
           const ns = linhas.map(l => l.n),
             alt_n = {};
@@ -16032,7 +16890,7 @@
               rels_des += `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/imagem${midias.length}.${im.ext}"/>`;
               desenho += `<xdr:oneCellAnchor>${de}${ext}<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id_d + 1}" name="${xml_esc(d.nome || 'Imagem')}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(d.w * EMU)}" cy="${Math.round(d.h * EMU)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
             } else {
-              const ps = d.linhas.map(t => `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="pt-BR" sz="1200" b="1"><a:latin typeface="Aptos"/></a:rPr><a:t>${xml_esc(t)}</a:t></a:r></a:p>`).join('');
+              const ps = d.linhas.map(t => `<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="pt-BR" sz="${d.pt ? d.pt * 100 : 1200}" b="${d.normal ? 0 : 1}"><a:latin typeface="Aptos"/></a:rPr><a:t>${xml_esc(t)}</a:t></a:r></a:p>`).join('');
               desenho += `<xdr:oneCellAnchor>${de}${ext}<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="${id_d + 1}" name="${xml_esc(d.nome || 'Texto')}"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(d.w * EMU)}" cy="${Math.round(d.h * EMU)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr><xdr:txBody><a:bodyPr vertOverflow="clip" horzOverflow="clip" wrap="square" rtlCol="0" anchor="ctr"/><a:lstStyle/>${ps}</xdr:txBody></xdr:sp><xdr:clientData/></xdr:oneCellAnchor>`;
             }
             id_d++;
@@ -16052,9 +16910,10 @@
           arqs.push([
             `xl/worksheets/sheet${n_aba}.xml`,
             `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-              `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="70" zoomScaleNormal="70" workbookViewId="0"${fi2 === 0 ? ' tabSelected="1"' : ''}/></sheetViews>` +
-              `<sheetFormatPr defaultRowHeight="15"/>${xml_cols}${dados}${mescl}` +
-              `<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" fitToHeight="0" orientation="portrait"/>` +
+              `<sheetPr>${f.tab ? `<tabColor rgb="FF${f.tab}"/>` : ''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="${f.zoom || 70}" zoomScaleNormal="${f.zoom || 70}" workbookViewId="0"${fi2 === (modelo.ativa || 0) ? ' tabSelected="1"' : ''}/></sheetViews>` +
+              `<sheetFormatPr defaultRowHeight="15"/>${xml_cols}${dados}${mescl}${cond}` +
+              `<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="${f.rodape ? '0.5' : '0.3'}" header="0" footer="${f.rodape ? '0.2' : '0'}"/><pageSetup paperSize="9" fitToHeight="0" orientation="${f.paisagem ? 'landscape' : 'portrait'}"/>` +
+              (f.rodape ? `<headerFooter><oddFooter>${xml_esc(f.rodape)}</oddFooter></headerFooter>` : '') +
               `${desenho ? '<drawing r:id="rId1"/>' : ''}</worksheet>`
           ]);
           abas_xml.push({ nome: f.nome, area: `'${f.nome}'!$${col_letra(f.area[0])}$1:$${col_letra(f.area[1])}$${f.ate}` });
@@ -16066,13 +16925,15 @@
             (fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xml_esc(f)}"/>`).join('')}</numFmts>` : '') +
             `<fonts count="${fontes.length}">${fontes.join('')}</fonts><fills count="${preench.length}">${preench.join('')}</fills><borders count="${bordas.length}">${bordas.join('')}</borders>` +
             `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>` +
-            `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+            `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+            (dxfs.length ? `<dxfs count="${dxfs.length}">${dxfs.join('')}</dxfs>` : '') +
+            `</styleSheet>`
         ]);
         arqs.push([
           'xl/workbook.xml',
-          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>` +
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="${modelo.ativa || 0}"/></bookViews><sheets>` +
             abas_xml.map((a, i) => `<sheet name="${xml_esc(a.nome)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') +
-            `</sheets><definedNames>${abas_xml.map((a, i) => `<definedName name="_xlnm.Print_Area" localSheetId="${i}">${xml_esc(a.area)}</definedName>`).join('')}</definedNames></workbook>`
+            `</sheets><definedNames>${abas_xml.map((a, i) => `<definedName name="_xlnm.Print_Area" localSheetId="${i}">${xml_esc(a.area)}</definedName>`).join('')}</definedNames>${modelo.recalcular ? '<calcPr calcId="191029" fullCalcOnLoad="1"/>' : ''}</workbook>`
         ]);
         arqs.push([
           'xl/_rels/workbook.xml.rels',
@@ -16632,6 +17493,7 @@
           PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
           PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
+          PM.previas = Array.isArray(d.previas) ? d.previas : [];
           PM.em = Date.now();
         } catch (e) {
           ORC_COB.erro = 'Não foi possível buscar o que já foi cobrado (' + e.message + ').';
@@ -24046,6 +24908,7 @@
           PM.lanc = lanc_exatos(d.lancamentos);
           PM.bms = d.boletins || [];
           PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
+          PM.previas = Array.isArray(d.previas) ? d.previas : [];
           PM.em = Date.now();
           if (so) await so;
         } catch (e) {
@@ -24118,12 +24981,13 @@
           ra = vl_rotulo(ant);
         const delta = e_ant ? ((e_hoje - e_ant) / e_ant) * 100 : 0;
         kp.innerHTML = `
-          <div class="pm_kpi pm_kpi_forte"><span>Pode cobrar hoje</span><b>${vl_rs(acobrar)}</b><small>Feito e ainda não cobrado · ${n_acobrar} orçamento(s)</small><button type="button" class="btn prim" id="btn_pm_fechar_bm"${acobrar > 0.005 ? '' : ' disabled'}>Fechar boletim de medição</button></div>
+          <div class="pm_kpi pm_kpi_forte"><span>Pode cobrar hoje</span><b>${vl_rs(acobrar)}</b><small>Feito e ainda não cobrado · ${n_acobrar} orçamento(s)</small><span class="pm_kpi_bts"><button type="button" class="btn orc_btn_cinza" id="btn_pm_previa_bm"${acobrar > 0.005 ? '' : ' disabled'}>Fechar boletim prévio</button><button type="button" class="btn prim" id="btn_pm_fechar_bm"${acobrar > 0.005 ? '' : ' disabled'}>Fechar boletim de medição</button></span></div>
           <div class="pm_kpi"><span>Executado nesta semana</span><b>${vl_rs(e_hoje)}</b><small>${rh.curto} · ${rh.datas}${e_ant ? ` · <i class="${delta >= 0 ? 'pm_sobe' : 'pm_desce'}">${delta >= 0 ? '▲' : '▼'} ${vl_n(Math.abs(delta), 0)}%</i>` : ''}</small></div>
           <div class="pm_kpi"><span>Executado na semana passada</span><b>${vl_rs(e_ant)}</b><small>${ra.curto} · ${ra.datas}</small></div>
           <div class="pm_kpi"><span>Já cobrado</span><b>${vl_rs(cobrado)}</b><small>${PM.bms.length} boletim(ns) fechado(s) no sistema</small></div>
           <div class="pm_kpi"><span>Falta executar</span><b>${vl_rs(orcado - exec)}</b><small>Executado ${vl_n(orcado ? (exec / orcado) * 100 : 0, 1)}% de ${vl_rs(orcado)}</small><span class="pm_barra"><i class="pm_b_cob" style="width:${orcado ? Math.min(100, (cobrado / orcado) * 100) : 0}%"></i><i class="pm_b_acob" style="width:${orcado ? Math.max(0, Math.min(100 - (cobrado / orcado) * 100, (acobrar / orcado) * 100)) : 0}%"></i></span></div>`;
         $('#btn_pm_fechar_bm').addEventListener('click', () => pm_abrir_fechar());
+        $('#btn_pm_previa_bm').addEventListener('click', () => pm_abrir_fechar(null, { previa: true }));
         // gráfico semanal
         const S = pm_semanas(L);
         const mx = Math.max(1, ...S.map(w => w.exec));
@@ -24153,14 +25017,14 @@
           </div>`;
         // boletins
         bl.innerHTML = `<div class="pm_graf_topo"><h3>Boletins de medição</h3></div>${
-          PM.bms.length
+          PM.bms.length || (PM.previas || []).length
             ? `<div class="pm_bm_lista">${PM.bms
                 .slice()
                 .sort((a, b) => pm_nat(a.numero, b.numero))
                 .map(
-                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}${b.versao > 1 ? `<small class="pm_bm_ver">versão ${b.versao}</small>` : ''}</b><span>${esc_pdf(pm_bm_periodo(b))}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="pm_bm_info" data-pm-editar="${esc_pdf(b.numero)}" title="Editar boletim (gera a versão ${(b.versao || 1) + 1})" aria-label="Editar boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="pm_bm_info" disabled title="Baixar (em breve)" aria-label="Baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div>`
+                  b => `<div class="pm_bm"><b>${esc_pdf(b.numero)}${b.versao > 1 ? `<small class="pm_bm_ver">versão ${b.versao}</small>` : ''}</b><span>${esc_pdf(pm_bm_periodo(b))}<small>Fechado em ${esc_pdf(b.em)} · ${b.orcs.split(',').filter(Boolean).length} orçamento(s)${b.obs ? ' · ' + esc_pdf(b.obs) : ''}</small></span><b class="pm_bm_v">${vl_rs(b.valor)}</b><button type="button" class="pm_bm_info" data-pm-info="${esc_pdf(b.numero)}" title="Detalhes do boletim" aria-label="Detalhes do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></svg></button><button type="button" class="pm_bm_info" data-pm-editar="${esc_pdf(b.numero)}" title="Editar boletim (gera a versão ${(b.versao || 1) + 1})" aria-label="Editar boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="pm_bm_info" data-pm-baixar="${esc_pdf(b.numero)}" title="Arquivo do boletim (.xlsx)" aria-label="Arquivo do boletim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div>`
                 )
-                .join('')}</div>`
+                .join('')}${pm_previas_html()}</div>`
             : '<p class="ajuda pm_bm_vazio">Nenhum boletim fechado no sistema ainda. Os boletins feitos antes (fora do sistema) não aparecem aqui.</p>'
         }`;
         // tabela por orçamento
@@ -24216,7 +25080,8 @@
       // ---- Fechar boletim de medição ----
       function pm_prox_numero() {
         const ns = PM.bms.map(b => Number((/(\d+)\s*$/.exec(b.numero) || [])[1]) || 0);
-        return 'BM' + String((ns.length ? Math.max(...ns) : 3) + 1).padStart(2, '0'); // BM01 a BM03 foram feitos fora do sistema
+        const pre = PM.bms.some(b => /^BM-/i.test(b.numero)) ? 'BM-' : 'BM';
+        return pre + String((ns.length ? Math.max(...ns) : 3) + 1).padStart(2, '0'); // BM01 a BM03 foram feitos fora do sistema
       }
       /* Contratos do resumo do boletim: os 4 contratos, pela coluna CT da QQP (C/ZPE 7.05, S/ZPE 7.05, S/ZPE 7.10, C/ZPE 7.10).
        * Cada contrato pode ter subitens (ex.: Coqueria, HH), cadastrados na engrenagem do "Fechar boletim de medição"
@@ -24606,9 +25471,45 @@
         document.addEventListener('keydown', tecla, true);
         setTimeout(() => cx.querySelector('#pm_cq_busca').focus(), 50);
       }
+      // prévias na lista de boletins (abaixo dos fechados)
+      function pm_previas_html() {
+        const ico = {
+          editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+          baixar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>',
+          excluir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
+        };
+        return (PM.previas || [])
+          .slice()
+          .sort((a, b) => pm_nat(a.numero, b.numero))
+          .map(
+            p =>
+              `<div class="pm_bm pm_bm_previa"><b>${esc_pdf(p.numero)}<small class="pm_bm_ver">prévia</small></b><span>De ${esc_pdf(bm_br(p.ini))} a ${esc_pdf(bm_br(p.fim))}<small>Prévia gerada em ${esc_pdf(p.em)} · ${p.orcs.split(',').filter(Boolean).length} orçamento(s) · não fecha o boletim</small></span><b class="pm_bm_v">${vl_rs(p.valor)}</b>` +
+              `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="excluir" title="Excluir a prévia" aria-label="Excluir a prévia">${ico.excluir}</button>` +
+              `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="editar" title="Refazer a prévia" aria-label="Refazer a prévia">${ico.editar}</button>` +
+              `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="baixar" title="Arquivo da prévia (.xlsx)" aria-label="Arquivo da prévia">${ico.baixar}</button></div>`
+          )
+          .join('');
+      }
+      async function pm_excluir_previa(p) {
+        if (!(await modal_confirmar({ titulo: `Excluir a prévia do ${p.numero}?`, texto: 'Só apaga a prévia. Nenhum lançamento muda.', sim: 'Excluir', nao: 'Voltar' }))) return;
+        const P = prog_abrir('Excluindo a prévia do ' + p.numero, [['pv', 'Prévia ' + p.numero]]);
+        P.rodar('pv');
+        try {
+          const j = await on_post({ acao: 'excluirPrevia', numero: p.numero });
+          if (Array.isArray(j.previas)) PM.previas = j.previas;
+          P.ok('pv');
+          P.fim('Prévia excluída.');
+          pm_render();
+        } catch (e) {
+          P.erro('Não foi possível excluir a prévia agora (' + e.message + ').');
+        }
+      }
       /* Fechar um boletim novo, ou editar um já fechado (edit_num): na edição os lançamentos desse boletim voltam a
        * contar como "a cobrar", a janela abre com o período, os orçamentos e a observação dele, e salvar gera a próxima versão. */
-      function pm_abrir_fechar(edit_num) {
+      function pm_abrir_fechar(edit_num, op) {
+        const previa = !!(op && op.previa);
+        const num_prev = previa ? pm_prox_numero() : '';
+        const pv_ant = previa ? (PM.previas || []).find(p => p.numero === num_prev) : null;
         if (!on_qqp.carregada || !on_qqp.lista.some(q => q.ct)) on_carregar_qqp().then(() => document.querySelector('.pm_fbm') && document.querySelector('.pm_fbm')._desenhar && document.querySelector('.pm_fbm')._desenhar());
         const bm_ed = edit_num ? PM.bms.find(b => b.numero === edit_num) : null;
         if (edit_num && !bm_ed) return;
@@ -24624,14 +25525,20 @@
           F.de = (/^semana/i.test(bm_ed.semana || '') ? dias[0] : bm_ed.ini) || dias[0] || bm_ed.ini || F.de;
           F.ate = bm_ed.fim || dias[dias.length - 1] || F.ate;
         }
+        // prévia já feita para este número: abre com o período e os orçamentos dela
+        if (pv_ant) {
+          if (pv_ant.ini) F.de = pv_ant.ini;
+          if (pv_ant.fim) F.ate = pv_ant.fim;
+          F.pv_orcs = new Set(String(pv_ant.orcs || '').split(',').map(s => base_orc(s.trim())).filter(Boolean));
+        }
         if (F.de > F.ate) F.ate = F.de;
         const cx = document.createElement('div');
         cx.className = 'overlay on_card_ed pm_fbm';
         cx.setAttribute('role', 'dialog');
         cx.setAttribute('aria-modal', 'true');
-        cx.innerHTML = `<div class="box"><div class="pm_fbm_cab"><h2>${bm_ed ? 'Editar boletim de medição ' + esc_pdf(bm_ed.numero) + ` <small class="pm_bm_ver">versão ${bm_ed.versao || 1} → ${(bm_ed.versao || 1) + 1}</small>` : 'Fechar boletim de medição'}</h2><button type="button" class="pm_fbm_cfg" id="pm_fbm_cfg" title="Subitens dos contratos" aria-label="Subitens dos contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        cx.innerHTML = `<div class="box"><div class="pm_fbm_cab"><h2>${bm_ed ? 'Editar boletim de medição ' + esc_pdf(bm_ed.numero) + ` <small class="pm_bm_ver">versão ${bm_ed.versao || 1} → ${(bm_ed.versao || 1) + 1}</small>` : previa ? 'Fechar boletim prévio <small class="pm_bm_ver">não fecha o boletim</small>' : 'Fechar boletim de medição'}</h2><button type="button" class="pm_fbm_cfg" id="pm_fbm_cfg" title="Subitens dos contratos" aria-label="Subitens dos contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
           <div class="pm_fbm_topo">
-            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="${bm_ed ? esc_pdf(bm_ed.numero) : ''}"${bm_ed ? ' readonly' : ''} placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
+            <label class="on_campo"><span>Número</span><input type="text" id="pm_fbm_num" value="${bm_ed ? esc_pdf(bm_ed.numero) : previa ? esc_pdf(num_prev) : ''}"${bm_ed || previa ? ' readonly' : ''} placeholder="Ex.: ${esc_pdf(pm_prox_numero())}" autocomplete="off" /></label>
             <label class="on_campo pm_fbm_dia"><span>Cobrar o que foi feito de</span><input type="date" id="pm_fbm_de" value="${F.de}" /></label>
             <label class="on_campo pm_fbm_dia"><span>até</span><input type="date" id="pm_fbm_ate" value="${F.ate}" /></label>
           </div>
@@ -24640,7 +25547,7 @@
           <div class="pm_fbm_lista" id="pm_fbm_lista"></div></div>
           <aside class="pm_fbm_ct" id="pm_fbm_ct"></aside></div>
           <label class="on_campo"><span>Observação</span><input type="text" id="pm_fbm_obs" placeholder="Opcional" autocomplete="off" value="${bm_ed ? esc_pdf(bm_ed.obs || '') : ''}" /></label>
-          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">${bm_ed ? 'Salvar versão ' + ((bm_ed.versao || 1) + 1) : 'Fechar boletim'}</button></div></div>`;
+          <div class="on_ced_botoes"><span class="pm_fbm_total" id="pm_fbm_total"></span><button type="button" class="btn prim" id="pm_fbm_ok">${bm_ed ? 'Salvar versão ' + ((bm_ed.versao || 1) + 1) : previa ? 'Fechar prévia' : 'Fechar boletim'}</button></div></div>`;
         document.body.append(cx);
         const desenhar = () => {
           const de = F.de,
@@ -24665,6 +25572,11 @@
           if (bm_ed && !F.ini_fora) {
             F.ini_fora = true;
             ks.forEach(k => !bm_orcs.has(k) && F.fora.add(k));
+          }
+          // prévia refeita: começa com os orçamentos da prévia anterior marcados
+          if (F.pv_orcs && !F.ini_fora) {
+            F.ini_fora = true;
+            ks.forEach(k => !F.pv_orcs.has(k) && F.fora.add(k));
           }
           const desc = k => (L.find(o => o.base === k) || {}).descricao || '';
           cx.querySelector('#pm_fbm_lista').innerHTML = ks.length
@@ -24740,6 +25652,24 @@
             else (F.lista_ks || []).forEach(k => F.fora.add(k));
             return desenhar();
           }
+          if (ev.target.closest('#pm_fbm_ok') && previa) {
+            const br = d => vl_br(vl_de_iso(d), true);
+            const obs = cx.querySelector('#pm_fbm_obs').value.trim();
+            cx.remove();
+            const P = prog_abrir('Fechando a prévia do ' + num_prev, [['pv', `${F.ks.length} orçamento(s) · de ${br(F.de)} a ${br(F.ate)} · ${vl_rs(F.tot)}`]]);
+            P.rodar('pv');
+            try {
+              const j = await on_post({ acao: 'salvarPrevia', numero: num_prev, de: F.de, ate: F.ate, orcs: F.ks, valor: F.tot, obs });
+              if (Array.isArray(j.previas)) PM.previas = j.previas;
+              else throw new Error('o servidor ainda não grava prévias — atualize o Codigo.gs');
+              P.ok('pv');
+              P.fim('Prévia do ' + num_prev + ' pronta. Ela está na lista de boletins; o botão de baixar gera os arquivos.');
+              pm_render();
+            } catch (e) {
+              P.erro('Não foi possível fechar a prévia agora (' + e.message + ').');
+            }
+            return;
+          }
           if (ev.target.closest('#pm_fbm_ok')) {
             const num = bm_ed ? bm_ed.numero : cx.querySelector('#pm_fbm_num').value.trim().toUpperCase();
             if (!num) return cx.querySelector('#pm_fbm_num').focus();
@@ -24755,6 +25685,7 @@
               const j = await on_post({ acao: bm_ed ? 'editarBoletim' : 'fecharBoletim', numero: num, de: F.de, ate: F.ate, orcs: F.ks, obs });
               PM.lanc = lanc_exatos(j.lancamentos);
               PM.bms = j.boletins || [];
+              if (Array.isArray(j.previas)) PM.previas = j.previas;
               PM.em = Date.now();
               P.ok('bm');
               P.fim(bm_ed ? `${num} · versão ${nv} salva.` : num + ' fechado.');
@@ -24908,6 +25839,7 @@
           const j = await on_post({ acao: 'reabrirBoletim', numero: num });
           PM.lanc = lanc_exatos(j.lancamentos);
           PM.bms = j.boletins || [];
+          if (Array.isArray(j.previas)) PM.previas = j.previas;
           PM.em = Date.now();
           P.ok('bm');
           P.fim(num + ' reaberto.');
@@ -24980,6 +25912,19 @@
           if (inf) return pm_bm_detalhe(inf.dataset.pmInfo);
           const ed = ev.target.closest('[data-pm-editar]');
           if (ed) return pm_abrir_fechar(ed.dataset.pmEditar);
+          const bx = ev.target.closest('[data-pm-baixar]');
+          if (bx) {
+            const b = PM.bms.find(x => x.numero === bx.dataset.pmBaixar);
+            return b && pm_bm_arquivos(pm_fonte_bm(b));
+          }
+          const pv = ev.target.closest('[data-pm-previa]');
+          if (pv) {
+            const p = (PM.previas || []).find(x => x.numero === pv.dataset.pmPrevia);
+            if (!p) return;
+            if (pv.dataset.op === 'baixar') return pm_bm_arquivos(pm_fonte_previa(p));
+            if (pv.dataset.op === 'editar') return pm_abrir_fechar(null, { previa: true });
+            if (pv.dataset.op === 'excluir') return pm_excluir_previa(p);
+          }
 
         });
         const cols = $('#btn_pm_cols');
@@ -31255,6 +32200,7 @@
             PM.lanc = lanc_exatos(d.lancamentos);
             PM.bms = d.boletins || [];
             PM.contratos = Array.isArray(d.contratos) ? d.contratos : null;
+            PM.previas = Array.isArray(d.previas) ? d.previas : [];
             PM.em = Date.now();
             LTL.erro = '';
           } catch (e) {
