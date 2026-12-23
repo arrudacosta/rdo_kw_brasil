@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.60.0</title>
+    <title>Gerência de campo | PHCode - 5.60.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5777,12 +5777,19 @@
       /* Fechar boletim prévio (à esquerda) + Fechar boletim de medição */
       .pm_kpi_bts {
         display: flex;
+        align-items: center;
         gap: 8px;
         margin-top: 6px;
       }
-      html .pm_kpi_bts .btn {
+      html .pm_kpi_forte .pm_kpi_bts .btn,
+      html .pm_kpi_forte .pm_kpi_bts .btn.prim {
         flex: 1 1 0;
-        margin-top: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 12px;
+        line-height: 1;
+        margin: 0;
         height: 36px;
         min-height: 0;
         border-radius: 999px;
@@ -12822,7 +12829,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.60.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.60.1</div>
     </div>
 
     <nav class="nav" id="nav">
