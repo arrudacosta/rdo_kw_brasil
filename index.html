@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.62.1</title>
+    <title>Gerência de campo | PHCode - 5.63.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5050,6 +5050,27 @@
         color: var(--sub);
         white-space: nowrap;
         pointer-events: none;
+      }
+      html .vl_info_btn {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        min-height: 0;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: 0;
+        color: var(--titulo);
+        cursor: pointer;
+      }
+      .vl_info_btn svg {
+        width: 22px;
+        height: 22px;
+      }
+      .op_lin.vli_passou .op_c {
+        color: #c0392b;
       }
       .vl_bloq_lbl {
         display: inline-flex;
@@ -12870,7 +12891,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.62.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.63.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -23719,6 +23740,7 @@
           <div class="orc_visual_topo">
             <span class="orc_visual_nome"><span class="pv_titulo" id="vl_titulo">Lançamento de valores</span><span class="orc_st oculto" id="vl_status"></span></span>
             <span class="pdf_ferr">
+              <button type="button" class="btn_redondo vl_info_btn" id="vl_info" title="Informações do orçamento (PDF com as quantidades, o que já foi feito e fotos dos RDOs)" aria-label="Informações do orçamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.01"/></svg></button>
               <label class="vl_bloq_lbl vl_so_lanc" title="Apaga as linhas que já têm 100% ou mais lançado e não deixa editar o Atual delas"><input type="checkbox" class="chk_redondo" id="vl_bloq_100" /><span>Bloquear 100% lançados</span></label>
               <button type="button" class="btn orc_btn_cinza vl_so_lanc" id="vl_editar_orc" title="Editar o orçamento aqui mesmo">Editar orçamento</button>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q vl_so_lanc" id="vl_ant" title="Dia anterior" aria-label="Dia anterior">‹</button>
@@ -23739,6 +23761,7 @@
         document.body.append(fundo, j);
         $('#vl_fechar').addEventListener('click', () => (VL_ED.ativo ? on_cancelar_edicao() : vl_fechar()));
         $('#vl_editar_orc').addEventListener('click', () => vl_editar_orc());
+        $('#vl_info').addEventListener('click', vli_abrir);
         $('#vl_zero').addEventListener('click', () => vl_salvar_zero());
         $('#vl_bloq_100').checked = armazenar.get('kw_vl_bloq_100') === '1';
         $('#vl_bloq_100').addEventListener('change', ev => {
@@ -24091,6 +24114,233 @@
           atual = isNaN(v) ? 0 : v,
           acum = ja + atual;
         return { total, ja, atual, ok: !isNaN(v), acum, saldo: total - acum, pct: total ? (acum / total) * 100 : 0 };
+      }
+      /* ===== Lançamento de valores › botão (i): PDF "Acompanhamento do orçamento" na janela padrão de PDF =====
+       * Cabeçalho com o orçamento, Área, Subárea e Título da atividade (do próprio orçamento); quantidade de cada linha,
+       * o que já foi feito (lançamentos gravados) e o %; registro fotográfico com até 18 fotos da atividade dos RDOs
+       * do orçamento, espalhadas do primeiro ao último RDO (6 por folha). */
+      const VLI_MAX_FOTOS = 18;
+      function vli_fotos_rdos(base) {
+        const b = window.lote_api && window.lote_api.base();
+        const rows = (b && b.rows) || [];
+        const nrm = s => sem_acento(String(s == null ? '' : s)).replace(/\s+/g, ' ').trim().toLowerCase();
+        const cp = (r, nome) => {
+          if (r[nome] !== undefined) return String(r[nome] || '');
+          const k = Object.keys(r).find(x => nrm(x) === nrm(nome));
+          return k ? String(r[k] || '') : '';
+        };
+        const fid_de = u => {
+          const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+          return m ? m[1] : '';
+        };
+        const iso = d => {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(d || '');
+          return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+        };
+        const todas = [],
+          vistos = new Set();
+        rows
+          .filter(r => cp(r, 'ID') && base_orc(cp(r, 'Orçamento atribuído').trim()) === base)
+          .map(r => ({ r, d: iso(cp(r, 'Data da atividade')) }))
+          .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0))
+          .forEach(({ r, d }) =>
+            (cp(r, 'Fotos da atividade').match(/https?:\/\/[^\s,]+/g) || []).forEach(u => {
+              const f = fid_de(u);
+              if (f && !vistos.has(f)) vistos.add(f), todas.push({ fid: f, dia: d, id: cp(r, 'ID') });
+            })
+          );
+        if (todas.length <= VLI_MAX_FOTOS) return { fotos: todas, n: todas.length };
+        // espalhadas no período: do primeiro ao último RDO
+        const idx = new Set();
+        for (let i = 0; i < VLI_MAX_FOTOS; i++) idx.add(Math.round((i * (todas.length - 1)) / (VLI_MAX_FOTOS - 1)));
+        return { fotos: [...idx].sort((a, b) => a - b).map(i => todas[i]), n: todas.length };
+      }
+      async function vli_baixar_fotos(fotos) {
+        const out = new Array(fotos.length).fill(null);
+        let i = 0;
+        await Promise.all(
+          Array.from({ length: Math.min(4, fotos.length) }, async () => {
+            while (i < fotos.length) {
+              const k = i++;
+              try {
+                const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(fotos[k].fid);
+                const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+                if (j.ok && j.base64) out[k] = Object.assign({}, fotos[k], { base64: j.base64, mime: j.mime || 'image/jpeg' });
+              } catch (e) {
+                void e;
+              }
+            }
+          })
+        );
+        return out.filter(Boolean);
+      }
+      async function vli_pdf(de_novo) {
+        const o = VL.o;
+        if (!o) throw new Error('nenhum orçamento aberto');
+        const base = base_orc(o.id);
+        let det = det_guardado(o.id);
+        if (!det || de_novo) det = await buscar_det_orc(o.id);
+        const p = (det && det.itens && det.itens[0]) || {};
+        // RDOs (para as fotos)
+        if (!window.lote_api.base() || de_novo) {
+          try {
+            await (de_novo ? window.lote_api.recarregar() : window.lote_api.carregar());
+          } catch (e) {
+            void e;
+          }
+        }
+        const { fotos: escolhidas, n: n_fotos } = vli_fotos_rdos(base);
+        const fotos = await vli_baixar_fotos(escolhidas);
+        // linhas: quantidade, feito (lançamentos gravados) e %
+        const sem = x => String(x.chave) === '__sem_producao__';
+        const feito_de = ch => VL.lanc.filter(x => !sem(x) && vl_chave_de(x) === ch).reduce((s, x) => s + (Number(x.qtd) || 0), 0);
+        const L = VL.linhas.map(l => {
+          const qtd = Number(l.qtd) || 0,
+            feito = feito_de(l.chave);
+          return { cod: l.cod, desc: l.descricao, item: l.item, unid: l.unidade, qtd, feito, pct: qtd ? (feito / qtd) * 100 : 0, v_qtd: qtd * (Number(l.preco) || 0), v_feito: feito * (Number(l.preco) || 0) };
+        });
+        const tot = L.reduce((s, l) => ((s.orc += l.v_qtd), (s.feito += l.v_feito), s), { orc: 0, feito: 0 });
+        const dias = VL.lanc.filter(x => !sem(x) && x.dia).map(x => x.dia).sort();
+
+        await carregar_fontes_pdf();
+        const [lkw, lam] = await carregar_logos_op();
+        const med = medidor_op();
+        med.innerHTML = '';
+        const folhas = [];
+        let corpo = null,
+          folha = null;
+        const nova_folha = () => {
+          const el = document.createElement('div');
+          el.className = 'pdf_pag op_pag' + (ocultar_valores ? ' op_sem_valor' : '') + pdf_cls_or();
+          const h_l = 14.1;
+          let fim_kw = OP.x0,
+            ini_am = OP.x1,
+            html = '';
+          if (lkw) {
+            const w = lkw.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            fim_kw = OP.x0 + w;
+          }
+          if (lam) {
+            const w = lam.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            ini_am = OP.x1 - w;
+          }
+          const meio = (fim_kw + ini_am) / 2;
+          html += txt_base('ACOMPANHAMENTO DO ORÇAMENTO', meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+          html += txt_base(o.id, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+          html += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+          html += `<div class="op_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm"></div>`;
+          el.innerHTML = html;
+          med.append(el);
+          folhas.push(el);
+          folha = el;
+          corpo = el.querySelector('.op_corpo');
+        };
+        const cabe = () => altura_mm(corpo) <= OP_AREA + 0.05;
+        const titulo_secao = t => {
+          const d = document.createElement('div');
+          d.className = 'op_titulo';
+          d.innerHTML = `<span class="op_barra"></span><span>${esc_pdf(t)}</span>`;
+          return d;
+        };
+        const cel = (v, cls = '') => `<div class="op_c ${cls}">${sem_quebra(v === null || v === undefined ? '' : v)}</div>`;
+        const lin = (cols, html, cls) => {
+          const l = document.createElement('div');
+          l.className = 'op_lin' + (cls ? ' ' + cls : '');
+          l.style.gridTemplateColumns = cols.map(x => x + 'fr').join(' ');
+          l.innerHTML = html;
+          return l;
+        };
+        const q = v => vl_q(v);
+        nova_folha();
+        // dados do orçamento
+        corpo.append(titulo_secao('Dados do orçamento'));
+        const campo = (rot, val) => `<div class="op_campo"><div class="op_rot" style="width:33mm">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val || '-')}</div></div>`;
+        const area = String(o.setor || p.area || '').trim();
+        const subarea = String(p.local || p.area || '').trim();
+        const titulo = String(p.servico || o.descricao || '').trim();
+        const br = d => (d ? vl_br(vl_de_iso(d), true) : '-');
+        const cx = document.createElement('div');
+        cx.className = 'op_caixa';
+        cx.innerHTML =
+          `<div class="op_col op_col1">${campo('Orçamento:', o.id)}${campo('Área:', area)}${campo('Subárea:', subarea)}${campo('Título da atividade:', titulo)}</div>` +
+          `<div class="op_col op_col2">${campo('Valor orçado:', vl_rs(tot.orc))}${campo('Executado:', vl_rs(tot.feito) + ' · ' + vl_n(tot.orc ? (tot.feito / tot.orc) * 100 : 0, 2) + '%')}${campo('Lançamentos:', dias.length ? br(dias[0]) + ' a ' + br(dias[dias.length - 1]) : 'nenhum')}</div>`;
+        corpo.append(cx);
+        // execução por linha (continua na folha seguinte repetindo o cabeçalho)
+        const COLS = [12, 60, 52, 12, 20, 20, 19.4];
+        const cab = ['QQP', 'Descrição da QQP', 'Item', 'Unid.', 'Quantidade', 'Feito', '% feito'].map(t => cel(t)).join('');
+        const tit = titulo_secao('Execução por linha');
+        corpo.append(tit);
+        let t = document.createElement('div');
+        t.className = 'op_tab';
+        t.append(lin(COLS, cab, 'op_cab'));
+        corpo.append(t);
+        if (!cabe()) {
+          tit.remove();
+          t.remove();
+          nova_folha();
+          corpo.append(tit, t);
+        }
+        L.forEach((l, i) => {
+          const r = lin(COLS, cel(l.cod) + cel(l.desc, 'op_esq') + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.feito)) + cel(vl_n(l.pct, 2) + '%'), (i % 2 ? 'op_par' : '') + (l.feito > l.qtd + 1e-9 ? ' vli_passou' : ''));
+          t.append(r);
+          if (!cabe()) {
+            r.remove();
+            nova_folha();
+            t = document.createElement('div');
+            t.className = 'op_tab';
+            t.append(lin(COLS, cab, 'op_cab'));
+            corpo.append(t);
+            t.append(r);
+          }
+        });
+        // registro fotográfico: 2 colunas x 3 linhas por folha, com a data e o RDO embaixo
+        const GF = 3.9,
+          LEG = 4.6,
+          WF = (OP_W - GF) / 2,
+          HF = (OP_AREA - 2 * GF) / 3 - LEG;
+        for (let i = 0; i < fotos.length; i += 6) {
+          nova_folha();
+          corpo.append(titulo_secao(i ? 'Registro fotográfico (continuação)' : `Registro fotográfico · ${fotos.length} de ${n_fotos} foto(s) dos RDOs`));
+          const y0 = OP.topo + altura_mm(corpo) + 1.5;
+          const hf = (OP.limite - y0 - 2 * GF) / 3 - LEG;
+          fotos.slice(i, i + 6).forEach((f, k) => {
+            const x = OP.x0 + (k % 2) * (WF + GF),
+              y = y0 + Math.floor(k / 2) * (hf + LEG + GF);
+            folha.insertAdjacentHTML(
+              'beforeend',
+              `<img class="op_foto" alt="" src="data:${f.mime};base64,${f.base64}" style="left:${x.toFixed(2)}mm;top:${y.toFixed(2)}mm;width:${WF.toFixed(2)}mm;height:${hf.toFixed(2)}mm">` +
+                txt_base(`${br(f.dia)} · ${f.id}`, x + WF / 2, y + hf + 3.4, 7.2, 400, OP.cinza_txt, 'center')
+            );
+          });
+          void HF;
+        }
+        // rodapé (mesmo do PDF do orçamento)
+        const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
+        folhas.forEach((f, i) =>
+          f.insertAdjacentHTML(
+            'beforeend',
+            `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(`KW Brasil · Acompanhamento do orçamento ${o.id}`, OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
+          )
+        );
+        const pags = [];
+        for (const f of folhas) pags.push(await folha_em_imagem(f, 2.5));
+        med.innerHTML = '';
+        const falhou = escolhidas.length - fotos.length;
+        return { folhas: pags, aviso: falhou > 0 ? `${falhou} foto(s) não puderam ser baixadas.` : '' };
+      }
+      function vli_abrir() {
+        const o = VL.o;
+        if (!o) return;
+        pv_abrir({
+          titulo: 'Acompanhamento · ' + o.id,
+          status: { txt: o.status || 'Orçamento', cls: classe_status(o.status || '') },
+          nome: `Acompanhamento ${o.id}.pdf`,
+          carregar: vli_pdf
+        });
       }
       function vl_rdo_atualizar(ch) {
         const l = VL.linhas.find(x => x.chave === ch);
