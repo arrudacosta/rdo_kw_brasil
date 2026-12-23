@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.60.1</title>
+    <title>Gerência de campo | PHCode - 5.61.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -9198,6 +9198,31 @@
         background-image: linear-gradient(to right, transparent calc(100% - 1px), #e1e1e1 calc(100% - 1px)),
           linear-gradient(to bottom, transparent calc(100% - 1px), #e1e1e1 calc(100% - 1px));
       }
+      /* engrenagem › "Exibir linhas de grade" desmarcado: só o layout da planilha */
+      body.pl_sem_grade .pl_tab td.pl_g {
+        background-image: none;
+      }
+      .pl_cfg_grade {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-top: 4px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #orc_visual[data-modo='planilha'] .pl_cfg_grade,
+      #bmv_janela .pl_cfg_grade {
+        display: flex;
+      }
+      html .pl_cfg_grade input[type='checkbox'].chk_redondo {
+        width: 18px;
+        height: 18px;
+        min-height: 0;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+      }
       .pl_in {
         position: relative;
         display: flex;
@@ -12445,6 +12470,7 @@
                       <option value="3">3</option>
                       <option value="4">4</option>
                     </select>
+                    <label class="pl_cfg_grade"><input type="checkbox" class="chk_redondo" data-pl-grade checked /><span>Exibir linhas de grade</span></label>
                   </span>
                 </span>
                 <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="btn_orc_visual_fechar">Fechar</button>
@@ -12829,7 +12855,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.60.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.61.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15518,6 +15544,21 @@
           PLAN_MOD[k] = m;
         });
         BM_MOD._ofs = ofs;
+        // tabela de orçamentos do Boletim (PEP, Valor total, Valor do mês): sem o verde que veio no modelo
+        const sem_fundo = {};
+        for (let n = 82; n <= 111; n++)
+          [2, 3, 4].forEach(i => {
+            const c = BM_MOD.bm_bol.linhas[n] && BM_MOD.bm_bol.linhas[n][1][i];
+            if (!c || !PLAN_XS[c[0]][1]) return;
+            if (sem_fundo[c[0]] === undefined) {
+              const x = JSON.parse(JSON.stringify(PLAN_XS[c[0]]));
+              x[1] = null;
+              PLAN_XS.push(x);
+              PLAN_ESTILOS.push(PLAN_ESTILOS[c[0]].replace(/;background:#[0-9A-Fa-f]{6}/, ''));
+              sem_fundo[c[0]] = PLAN_XS.length - 1;
+            }
+            c[0] = sem_fundo[c[0]];
+          });
       })();
       const BM_FIXO = {
         empresa: 'KW BRASIL LTDA',
@@ -15967,6 +16008,18 @@
       }
       /* ---- Janela da planilha do boletim (mesma aparência do "Visualizar planilha"): abas embaixo, zoom, imprimir e baixar ---- */
       const BMV = { modelo: null, aba: '', zoom: {}, rol: {}, cfg: null, vez: 0 };
+      // linhas de grade das janelas de planilha (marcado = mostra); fica guardado neste aparelho
+      const CHAVE_PL_GRADE = 'kw_pl_grade';
+      function pl_grade_pintar() {
+        const sem = armazenar.get(CHAVE_PL_GRADE) === '0';
+        document.body.classList.toggle('pl_sem_grade', sem);
+        document.querySelectorAll('[data-pl-grade]').forEach(i => (i.checked = !sem));
+      }
+      document.addEventListener('change', ev => {
+        if (!ev.target.matches || !ev.target.matches('[data-pl-grade]')) return;
+        armazenar.set(CHAVE_PL_GRADE, ev.target.checked ? '1' : '0');
+        pl_grade_pintar();
+      });
       function bmv_montar() {
         if ($('#bmv_janela')) return;
         const svg = id => ($('#' + id) ? $('#' + id).innerHTML : '');
@@ -15988,6 +16041,8 @@
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="bmv_menos" title="Diminuir o zoom">−</button>
               <span class="pdf_zoom_txt" id="bmv_zoom_txt">100%</span>
               <button type="button" class="btn orc_btn_cinza pdf_btn_q" id="bmv_mais" title="Aumentar o zoom">+</button>
+              <span class="pdf_cfg_box"><button type="button" class="btn orc_btn_cinza pdf_btn_q pdf_btn_cfg" id="bmv_cfg" title="Configurações da planilha" aria-label="Configurações da planilha" aria-expanded="false">${svg('btn_pdf_cfg')}</button>
+                <span class="pdf_cfg oculto" id="bmv_cfg_p"><label class="pl_cfg_grade"><input type="checkbox" class="chk_redondo" data-pl-grade checked /><span>Exibir linhas de grade</span></label></span></span>
               <button type="button" class="btn orc_btn_cinza pdf_btn_fechar" id="bmv_fechar">Fechar</button>
             </span>
           </div>
@@ -15995,6 +16050,19 @@
           <div class="orc_abas bmv_abas" role="tablist" id="bmv_abas"></div>`;
         document.body.append(fundo, j);
         $('#bmv_fechar').addEventListener('click', bmv_fechar);
+        $('#bmv_cfg').addEventListener('click', ev => {
+          ev.stopPropagation();
+          const p = $('#bmv_cfg_p'),
+            abrir = p.classList.contains('oculto');
+          p.classList.toggle('oculto', !abrir);
+          $('#bmv_cfg').setAttribute('aria-expanded', abrir);
+        });
+        $('#bmv_cfg_p').addEventListener('click', ev => ev.stopPropagation());
+        document.addEventListener('click', () => {
+          $('#bmv_cfg_p').classList.add('oculto');
+          $('#bmv_cfg').setAttribute('aria-expanded', false);
+        });
+        pl_grade_pintar();
         $('#bmv_baixar').addEventListener('click', bmv_baixar);
         $('#bmv_imprimir').addEventListener('click', bmv_imprimir);
         $('#bmv_atualizar').addEventListener('click', () => BMV.cfg && bmv_carregar(true));
@@ -26820,6 +26888,7 @@
         });
         // Engrenagem: casas decimais dos números do PDF (fica guardado neste aparelho)
         $('#pdf_casas').value = String(casas_pdf);
+        pl_grade_pintar();
         $('#btn_pdf_cfg').addEventListener('click', ev => {
           ev.stopPropagation();
           const p = $('#pdf_cfg'),
