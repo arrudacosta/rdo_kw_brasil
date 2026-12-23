@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.64.2</title>
+    <title>Gerência de campo | PHCode - 5.64.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5844,6 +5844,8 @@
       .pm_bm_previa {
         background: color-mix(in srgb, #e8a33d 9%, transparent);
         border-radius: 8px;
+        padding-left: 12px;
+        padding-right: 4px;
       }
       /* Escolher o arquivo do boletim (Geral ou um contrato) */
       .pm_arq .box {
@@ -12912,7 +12914,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -26005,7 +26007,7 @@
           .sort((a, b) => pm_nat(a.numero, b.numero))
           .map(
             p =>
-              `<div class="pm_bm pm_bm_previa"><b>${esc_pdf(p.numero)}<small class="pm_bm_ver">prévia</small></b><span>De ${esc_pdf(bm_br(p.ini))} a ${esc_pdf(bm_br(p.fim))}<small>Prévia gerada em ${esc_pdf(p.em)} · ${p.orcs.split(',').filter(Boolean).length} orçamento(s) · não fecha o boletim</small></span><b class="pm_bm_v">${vl_rs(p.valor)}</b>` +
+              `<div class="pm_bm pm_bm_previa"><b>${esc_pdf(p.numero)}<small class="pm_bm_ver">prévia</small></b><span>De ${esc_pdf(bm_br(p.ini))} a ${esc_pdf(bm_br(p.fim))}<small>Prévia gerada em ${esc_pdf(p.em)} · ${p.orcs.split(',').filter(Boolean).length} orçamento(s)</small></span><b class="pm_bm_v">${vl_rs(p.valor)}</b>` +
               `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="excluir" title="Excluir a prévia" aria-label="Excluir a prévia">${ico.excluir}</button>` +
               `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="editar" title="Refazer a prévia" aria-label="Refazer a prévia">${ico.editar}</button>` +
               `<button type="button" class="pm_bm_info" data-pm-previa="${esc_pdf(p.numero)}" data-op="baixar" title="Arquivo da prévia (.xlsx)" aria-label="Arquivo da prévia">${ico.baixar}</button></div>`
