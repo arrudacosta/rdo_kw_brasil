@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.64.1</title>
+    <title>Gerência de campo | PHCode - 5.64.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12912,7 +12912,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24220,7 +24220,7 @@
             feito = feito_de(l.chave);
           return { cod: l.cod, nb: l.g, desc: l.descricao, item: l.item, unid: l.unidade, qtd, feito, pct: qtd ? (feito / qtd) * 100 : 0, v_qtd: qtd * (Number(l.preco) || 0), v_feito: feito * (Number(l.preco) || 0) };
         });
-        const tot = L.reduce((s, l) => ((s.orc += l.v_qtd), (s.feito += l.v_feito), s), { orc: 0, feito: 0 });
+        const tot = L.reduce((s, l) => ((s.orc += l.v_qtd), (s.feito += l.v_feito), (s.q += l.qtd), (s.qf += l.feito), s), { orc: 0, feito: 0, q: 0, qf: 0 });
         const dias = LANC.filter(x => !sem(x) && x.dia).map(x => x.dia).sort();
 
         await carregar_fontes_pdf();
@@ -24290,7 +24290,7 @@
         cx.className = 'op_caixa vli_caixa';
         cx.innerHTML =
           `<div class="op_col op_col1">${campo('Orçamento:', o.id)}${campo('Área:', area)}${campo('Subárea:', subarea)}${campo('Título da atividade:', titulo)}</div>` +
-          `<div class="op_col op_col2">${campo_rs('Valor orçado:', tot.orc)}${campo_rs('Executado:', tot.feito, ' · ' + vl_n(tot.orc ? (tot.feito / tot.orc) * 100 : 0, 2) + '%')}${campo('Lançamentos:', dias.length ? br(dias[0]) + ' a ' + br(dias[dias.length - 1]) : 'nenhum')}</div>`;
+          `<div class="op_col op_col2">${campo_rs('Valor orçado:', tot.orc)}${campo_rs('Executado:', tot.feito, ' · ' + vl_n(tot.q ? (tot.qf / tot.q) * 100 : 0, 2) + '%')}${campo('Lançamentos:', dias.length ? br(dias[0]) + ' a ' + br(dias[dias.length - 1]) : 'nenhum')}</div>`;
         corpo.append(cx);
         // execução por linha, no layout da planilha do orçamento: linha da QQP (verde) e os itens dela embaixo;
         // continua na folha seguinte repetindo o cabeçalho
