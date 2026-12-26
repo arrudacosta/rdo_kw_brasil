@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.64.3</title>
+    <title>Gerência de campo | PHCode - 5.64.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12914,7 +12914,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -30641,6 +30641,16 @@
       <li>Toque em <b>Compartilhar</b> <span aria-hidden="true">(o quadrado com a seta para cima)</span>.</li>
       <li>Role e toque em <b>Adicionar à Tela de Início</b>, depois em <b>Adicionar</b>.</li>
       <li>Abra o app pelo novo ícone <b>RDO</b>.</li></ol>`);
+          return;
+        }
+        // Safari no Mac não tem a janela de instalação: instala pelo "Adicionar ao Dock" (Safari 17, macOS Sonoma ou mais novo)
+        const ua = navigator.userAgent;
+        if (/Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/i.test(ua)) {
+          passos_portao(`<b>Para instalar no Mac pelo Safari:</b><ol>
+      <li>Na barra de menus, clique em <b>Arquivo → Adicionar ao Dock…</b> (ou no botão <b>Compartilhar</b> <span aria-hidden="true">(o quadrado com a seta para cima)</span> → <b>Adicionar ao Dock</b>).</li>
+      <li>Confira o nome <b>RDO</b> e clique em <b>Adicionar</b>.</li>
+      <li>Abra o app pelo ícone <b>RDO</b> no Dock ou no Launchpad.</li></ol>
+      <p style="margin:8px 0 0">Se a opção não aparecer, o Safari é anterior à versão 17 (macOS Sonoma). Nesse caso, abra este endereço no <b>Chrome</b> ou no <b>Edge</b> e instale pelo ícone na barra de endereço.</p>`);
           return;
         }
         const android = /Android/i.test(navigator.userAgent);
