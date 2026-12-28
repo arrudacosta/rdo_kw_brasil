@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.68.0</title>
+    <title>Gerência de campo | PHCode - 5.68.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12621,9 +12621,9 @@
 
             <div class="card" data-q="fotos_os">
               <span class="q">Carregue a folha de espelho (capa da ordem de serviço) <span class="req">*</span></span>
-              <p class="ajuda">Até 5 fotos.</p>
-              <button type="button" class="btn_up" data-fotos="os">⬆ Adicionar fotos</button>
-              <input type="file" accept="image/*" multiple class="oculto" data-input="os" />
+              <p class="ajuda">Até 5 fotos, tiradas na hora com a câmera (fotos da galeria não são aceitas).</p>
+              <button type="button" class="btn_up" data-fotos="os">📷 Tirar foto</button>
+              <input type="file" accept="image/*" capture="environment" class="oculto" data-input="os" data-so-camera="1" />
               <div class="limite" data-limite="os"></div>
               <div class="fotos_grid" data-grid="os"></div>
               <div class="erro_msg">Adicione pelo menos uma foto da folha de espelho da ordem de serviço.</div>
@@ -12631,9 +12631,9 @@
 
             <div class="card" data-q="fotos_fae">
               <span class="q">Fotos da FAE</span>
-              <p class="ajuda">Carregue as fotos da FAE da atividade (até 5).</p>
-              <button type="button" class="btn_up" data-fotos="fae">⬆ Adicionar fotos</button>
-              <input type="file" accept="image/*" multiple class="oculto" data-input="fae" />
+              <p class="ajuda">Tire as fotos da FAE da atividade com a câmera (até 5). Fotos da galeria não são aceitas.</p>
+              <button type="button" class="btn_up" data-fotos="fae">📷 Tirar foto</button>
+              <input type="file" accept="image/*" capture="environment" class="oculto" data-input="fae" data-so-camera="1" />
               <div class="limite" data-limite="fae"></div>
               <div class="fotos_grid" data-grid="fae"></div>
             </div>
@@ -13489,7 +13489,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.68.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.68.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -28865,8 +28865,18 @@
         $$('[data-input]').forEach(inp =>
           inp.addEventListener('change', () => {
             const tipo = inp.dataset.input;
-            const fs = [...inp.files];
+            let fs = [...inp.files];
             inp.value = '';
+            /* Ordem de serviço e FAE: só foto tirada na hora pela câmera. O campo já abre a câmera direto;
+             * se mesmo assim vier uma foto antiga (da galeria), ela é recusada. */
+            if (inp.dataset.soCamera) {
+              const agora = Date.now();
+              const antigas = fs.filter(f => !f.lastModified || agora - f.lastModified > 10 * 60 * 1000);
+              if (antigas.length) {
+                fs = fs.filter(f => !antigas.includes(f));
+                alert('Use a câmera para tirar a foto na hora: fotos da galeria não são aceitas na ' + (tipo === 'fae' ? 'FAE' : 'ordem de serviço') + '.');
+              }
+            }
             if (fs.length) adicionar_fotos(tipo, fs);
           })
         );
