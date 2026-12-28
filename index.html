@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.65.0</title>
+    <title>Gerência de campo | PHCode - 5.65.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13002,7 +13002,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.65.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.65.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -16677,7 +16677,8 @@
               try {
                 const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(f.fid);
                 const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
-                if (j.ok && j.base64) (f.base64 = j.base64), (f.mime = j.mime || 'image/jpeg');
+                const rz = j.ok && j.base64 ? await foto_reduzir(j.base64, j.mime) : null;
+                if (rz) (f.base64 = rz.base64), (f.mime = rz.mime);
                 else falhas.n++;
               } catch (e) {
                 falhas.n++;
@@ -17861,7 +17862,7 @@
             i.onerror = () => rej(new Error('svg'));
             i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
           });
-          await new Promise(r => setTimeout(r, 30));
+          await new Promise(r => setTimeout(r, /op_foto|op_proj/.test(xml) ? 120 : 30));
           c.drawImage(img, 0, 0, cv.width, cv.height);
           const jpg = cv.toDataURL('image/jpeg', 0.9); // no iPhone isso pode falhar: aí usa o html2canvas
           return { jpg, w: cv.width, h: cv.height, links: [] };
@@ -24849,6 +24850,27 @@
         for (let i = 0; i < VLI_MAX_FOTOS; i++) idx.add(Math.round((i * (todas.length - 1)) / (VLI_MAX_FOTOS - 1)));
         return { fotos: [...idx].sort((a, b) => a - b).map(i => todas[i]), n: todas.length };
       }
+      /* Foto do RDO reduzida para o PDF (lado maior até 1400 px, JPEG): foto grande do celular não aparecia na folha
+       * (a página vira imagem e o navegador não desenha fotos muito pesadas dentro dela). null = não abriu. */
+      async function foto_reduzir(b64, mime) {
+        try {
+          const im = new Image();
+          im.src = 'data:' + (mime || 'image/jpeg') + ';base64,' + b64;
+          await im.decode();
+          const M = 1400,
+            r = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight));
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(im.naturalWidth * r));
+          cv.height = Math.max(1, Math.round(im.naturalHeight * r));
+          const c = cv.getContext('2d');
+          c.fillStyle = '#fff';
+          c.fillRect(0, 0, cv.width, cv.height);
+          c.drawImage(im, 0, 0, cv.width, cv.height);
+          return { mime: 'image/jpeg', base64: cv.toDataURL('image/jpeg', 0.82).split(',')[1] };
+        } catch (e) {
+          return null;
+        }
+      }
       async function vli_baixar_fotos(fotos) {
         const out = new Array(fotos.length).fill(null);
         let i = 0;
@@ -24859,7 +24881,8 @@
               try {
                 const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(fotos[k].fid);
                 const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
-                if (j.ok && j.base64) out[k] = Object.assign({}, fotos[k], { base64: j.base64, mime: j.mime || 'image/jpeg' });
+                const rz = j.ok && j.base64 ? await foto_reduzir(j.base64, j.mime) : null;
+                if (rz) out[k] = Object.assign({}, fotos[k], rz);
               } catch (e) {
                 void e;
               }
