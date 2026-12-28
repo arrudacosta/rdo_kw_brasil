@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.68.1</title>
+    <title>Gerência de campo | PHCode - 5.69.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -10460,6 +10460,128 @@
         margin-right: 2.6mm;
         box-shadow: inset 0 0 0 0.15mm rgba(0, 0, 0, 0.18);
       }
+      .op_pag .sw_int_res {
+        font-size: 3mm;
+        color: #686a6f;
+        margin: -1mm 0 5mm;
+      }
+      .op_pag .sw_int_res b {
+        color: #38761d;
+      }
+      .op_pag .sw_int {
+        display: flex;
+        flex-direction: column;
+        gap: 7mm;
+      }
+      .op_pag .sw_int.sw_int_lado {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+      .op_pag .sw_int_graf {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5mm;
+      }
+      .op_pag .sw_int_lado .sw_int_graf {
+        flex: none;
+        width: 118mm;
+      }
+      .op_pag .sw_int_leg {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2.4mm 6mm;
+      }
+      .op_pag .sw_int_leg span {
+        display: flex;
+        align-items: baseline;
+        gap: 1.6mm;
+        font-size: 2.8mm;
+        color: #434343;
+      }
+      .op_pag .sw_int_leg i {
+        display: inline-block;
+        width: 3mm;
+        height: 3mm;
+        border-radius: 0.8mm;
+        align-self: center;
+      }
+      .op_pag .sw_int_leg b {
+        color: #434343;
+      }
+      .op_pag .sw_int_leg small {
+        font-size: 2.3mm;
+        color: #8a8c90;
+      }
+      .op_pag .sw_int_causas {
+        flex: 1;
+        min-width: 0;
+      }
+      .op_pag .sw_int_ct {
+        font-size: 3.6mm;
+        font-weight: 700;
+        color: #434343;
+        margin-bottom: 2.4mm;
+      }
+      .op_pag .sw_int_causa {
+        display: flex;
+        gap: 3mm;
+        padding: 3mm 0;
+        border-bottom: 0.25mm solid #ececec;
+      }
+      .op_pag .sw_int_causa em {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 6.4mm;
+        height: 6.4mm;
+        border-radius: 50%;
+        background: #eef5ea;
+        color: #38761d;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 2.9mm;
+      }
+      .op_pag .sw_int_causa p {
+        margin: 0;
+        font-size: 2.8mm;
+        line-height: 1.35;
+        color: #434343;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .op_pag .sw_int_causa small {
+        display: flex;
+        align-items: center;
+        gap: 1.4mm;
+        margin-top: 1.2mm;
+        font-size: 2.35mm;
+        color: #8a8c90;
+      }
+      .op_pag .sw_int_causa small i {
+        display: inline-block;
+        width: 2.4mm;
+        height: 2.4mm;
+        border-radius: 0.6mm;
+      }
+      .op_pag .sw_int_vazio {
+        font-size: 3mm;
+        color: #8a8c90;
+        padding: 6mm 0;
+      }
+      .op_c.sw_dir {
+        justify-content: flex-end;
+        text-align: right;
+        padding-right: 1.6mm;
+        white-space: nowrap;
+      }
+      .op_c.sw_pdf_sem {
+        font-weight: 700;
+      }
       .op_tab:has(+ .op_total) > .op_lin:last-child {
         border-bottom: 0.5mm solid #434343;
       }
@@ -13489,7 +13611,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.68.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -27835,6 +27957,260 @@
         h += `<div class="sw_rod"><span>Total da semana</span><span></span><span></span><span></span><span></span><span></span><span></span><b>${vl_rs(tot)}</b><span></span></div></div>`;
         corpo.innerHTML = h;
       }
+      /* ---- Executado na semana em PDF (botão "Ver a semana" da Medição): uma linha por orçamento com o orçado,
+       * o valor da semana, % do orçado, acumulado até a semana e % acumulado; no fim, o total (faturamento) da semana. */
+      async function sw_pdf_montar(ini) {
+        const seg = vl_seg(vl_de_iso(ini) || new Date());
+        ini = vl_iso(seg);
+        const rt = vl_rotulo(seg);
+        const orcs = pm_filtradas();
+        const por_base = {};
+        orcs.forEach(o => (por_base[o.base] = o));
+        const L = PM.lanc.filter(x => x.ini === ini && por_base[base_orc(x.orc)]);
+        const ag = {},
+          acum = {};
+        L.forEach(x => {
+          const k = base_orc(x.orc);
+          ag[k] = (ag[k] || 0) + (Number(x.valor) || 0);
+        });
+        PM.lanc.filter(x => x.ini <= ini && por_base[base_orc(x.orc)]).forEach(x => (acum[base_orc(x.orc)] = (acum[base_orc(x.orc)] || 0) + (Number(x.valor) || 0)));
+        const ks = Object.keys(ag).sort((a, b) => ag[b] - ag[a] || pm_nat(a, b));
+        const tot = ks.reduce((s, k) => s + ag[k], 0);
+        await carregar_fontes_pdf();
+        const [lkw, lam] = await carregar_logos_op();
+        const med = medidor_op();
+        med.innerHTML = '';
+        const folhas = [];
+        let corpo = null;
+        const nova_folha = () => {
+          const el = document.createElement('div');
+          el.className = 'pdf_pag op_pag' + pdf_cls_or();
+          const h_l = 14.1;
+          let fim_kw = OP.x0,
+            ini_am = OP.x1,
+            html = '';
+          if (lkw) {
+            const w = lkw.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            fim_kw = OP.x0 + w;
+          }
+          if (lam) {
+            const w = lam.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            ini_am = OP.x1 - w;
+          }
+          const meio = (fim_kw + ini_am) / 2;
+          html += txt_base('EXECUTADO NA SEMANA', meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+          html += txt_base(`${rt.curto} · ${rt.datas}`, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+          html += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+          html += `<div class="op_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm"></div>`;
+          el.innerHTML = html;
+          med.append(el);
+          folhas.push(el);
+          corpo = el.querySelector('.op_corpo');
+        };
+        const cabe = () => altura_mm(corpo) <= OP_AREA + 0.05;
+        const cel = (v, cls = '') => `<div class="op_c ${cls}">${sem_quebra(v === null || v === undefined ? '' : v)}</div>`;
+        const lin = (cols, html, cls) => {
+          const l = document.createElement('div');
+          l.className = 'op_lin' + (cls ? ' ' + cls : '');
+          l.style.gridTemplateColumns = cols.map(x => x + 'fr').join(' ');
+          l.innerHTML = html;
+          return l;
+        };
+        const campo = (rot, val, w) => `<div class="op_campo"><div class="op_rot" style="width:${w || 33}mm">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val || '-')}</div></div>`;
+        const titulo = t => {
+          const d = document.createElement('div');
+          d.className = 'op_titulo';
+          d.innerHTML = `<span class="op_barra"></span><span>${esc_pdf(t)}</span>`;
+          return d;
+        };
+        nova_folha();
+        corpo.append(titulo('Executado na semana'));
+        const cx = document.createElement('div');
+        cx.className = 'op_caixa vli_caixa';
+        cx.innerHTML =
+          `<div class="op_col op_col1">${campo('Semana:', rt.curto.replace('Semana ', ''))}${campo('Período:', rt.datas)}${campo('Orçamentos:', String(ks.length))}</div>` +
+          `<div class="op_col op_col2">${campo('Faturamento da semana:', vl_rs(tot), 42)}${pm_filtrado() ? campo('Filtro:', 'com os filtros da tela Medição', 42) : ''}</div>`;
+        corpo.append(cx);
+        corpo.append(titulo('Por orçamento'));
+        const C = [35, 58, 25, 25, 24, 14, 26, 15];
+        const cab = () => lin(C, ['Orçamento', 'Descrição', 'Área', 'Orçado', 'Nesta\nsemana', '% do\norçado', 'Acumulado\naté a semana', '%\nacumulado'].map(x => cel(x)).join(''), 'op_cab');
+        let tab = document.createElement('div');
+        tab.className = 'op_tab';
+        tab.append(cab());
+        corpo.append(tab);
+        const por = r => {
+          tab.append(r);
+          if (cabe()) return;
+          r.remove();
+          nova_folha();
+          tab = document.createElement('div');
+          tab.className = 'op_tab';
+          tab.append(cab());
+          corpo.append(tab);
+          tab.append(r);
+        };
+        if (!ks.length) por(lin([1], cel(`Nada lançado na ${rt.curto} (${rt.datas}).`, 'op_esq')));
+        ks.forEach((k, i) => {
+          const o = por_base[k];
+          const pct = o.orcado ? (ag[k] / o.orcado) * 100 : 0,
+            pa = o.orcado ? ((acum[k] || 0) / o.orcado) * 100 : 0;
+          por(lin(C, cel(o.id) + cel(o.descricao || '—', 'op_esq') + cel(o.setor || '—') + cel(vl_rs(o.orcado), 'sw_dir') + cel(vl_rs(ag[k]), 'sw_dir sw_pdf_sem') + cel(vl_n(pct, 1) + '%') + cel(vl_rs(acum[k] || 0), 'sw_dir') + cel(vl_n(pa, 1) + '%'), i % 2 ? 'op_par' : ''));
+        });
+        if (ks.length) por(lin(C, cel('Total da semana', 'op_esq') + cel('') + cel('') + cel('') + cel(vl_rs(tot), 'sw_dir') + cel('') + cel('') + cel(''), 'vli_qqp'));
+        // ---------- interferências da semana: sempre em folha nova ----------
+        const I = await sw_interferencias(seg);
+        nova_folha();
+        corpo.append(titulo('Interferências da semana'));
+        const resumo = document.createElement('div');
+        resumo.className = 'sw_int_res';
+        resumo.innerHTML = I.total
+          ? `<b>${I.com}</b> de ${I.total} RDO(s) da semana tiveram interferência (${vl_n(I.total ? (I.com / I.total) * 100 : 0, 0)}%)${I.horas ? ` · ${esc_pdf(I.horas)} de interferência` : ''}.`
+          : 'Nenhum RDO na semana.';
+        corpo.append(resumo);
+        const caixa = document.createElement('div');
+        caixa.className = 'sw_int' + (PDF_PAISAGEM ? ' sw_int_lado' : '');
+        if (!I.causadores.length) {
+          caixa.innerHTML = `<div class="sw_int_vazio">Nenhuma interferência registrada nos RDOs da ${esc_pdf(rt.curto)}.</div>`;
+        } else {
+          const D = PDF_PAISAGEM ? 104 : 96;
+          caixa.innerHTML =
+            `<div class="sw_int_graf">${sw_rosca(I.causadores, D)}<div class="sw_int_leg">${I.causadores
+              .map(c => `<span><i style="background:${c.cor}"></i>${esc_pdf(c.nome)}<b>${vl_n(c.pct, 1)}%</b><small>${c.n} RDO(s)</small></span>`)
+              .join('')}</div></div>` +
+            `<div class="sw_int_causas"><div class="sw_int_ct">Principais causas</div>${I.causas
+              .map(
+                (c, i) =>
+                  `<div class="sw_int_causa"><em>${i + 1}</em><div><p>${esc_pdf(c.texto)}</p><small><i style="background:${c.cor}"></i>${esc_pdf(c.causador)} · ${c.n} RDO(s)${c.dias ? ' · ' + esc_pdf(c.dias) : ''}</small></div></div>`
+              )
+              .join('')}</div>`;
+        }
+        corpo.append(caixa);
+        // rodapé
+        const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
+        folhas.forEach((fl, i) =>
+          fl.insertAdjacentHTML(
+            'beforeend',
+            `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(`KW Brasil · Executado na semana · ${rt.curto} (${rt.datas})`, OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
+          )
+        );
+        const pags = [];
+        for (const fl of folhas) pags.push(await folha_em_imagem(fl, 2.5));
+        med.innerHTML = '';
+        return { folhas: pags };
+      }
+      // interferências dos RDOs da semana (segunda a domingo), sem os recusados: por causador e as causas mais comuns
+      const SW_CORES = ['#38761d', '#f6a73b', '#1f5f8b', '#a64d79', '#6aa84f', '#c0504d', '#8e7cc3', '#999999'];
+      async function sw_interferencias(seg) {
+        if (!window.lote_api.base()) {
+          try {
+            await window.lote_api.carregar();
+          } catch (e) {
+            void e;
+          }
+        }
+        const b = window.lote_api.base();
+        const rows = (b && b.rows) || [];
+        const nrm = t => sem_acento(String(t == null ? '' : t)).replace(/\s+/g, ' ').trim().toLowerCase();
+        const cp = (r, nome) => {
+          if (r[nome] !== undefined) return String(r[nome] == null ? '' : r[nome]);
+          const k = Object.keys(r).find(x => nrm(x) === nrm(nome));
+          return k ? String(r[k] == null ? '' : r[k]) : '';
+        };
+        const de = vl_iso(seg),
+          ate = vl_iso(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 6));
+        const iso = t => {
+          const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(t || '').trim());
+          return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+        };
+        const R = rows
+          .map(r => ({ dia: iso(cp(r, 'Data da atividade')), st: cp(r, 'Status da verificação'), sim: /^sim/i.test(cp(r, 'Houve interferência?').trim()), caus: cp(r, 'Causador das interferências'), desc: cp(r, 'Descritivo das interferências').trim(), horas: cp(r, 'Horas de interferência').trim() }))
+          .filter(r => r.dia >= de && r.dia <= ate && !/^recusad/i.test(r.st));
+        const C = R.filter(r => r.sim);
+        // causadores (um RDO pode citar mais de um)
+        const cont = {};
+        C.forEach(r =>
+          (r.caus.split(/[,;\n]+/).map(x => x.trim()).filter(x => x && x !== '-').length ? r.caus.split(/[,;\n]+/).map(x => x.trim()).filter(x => x && x !== '-') : ['Não informado']).forEach(c => {
+            const k = nrm(c);
+            (cont[k] = cont[k] || { nome: c, n: 0 }).n++;
+          })
+        );
+        const soma = Object.values(cont).reduce((s, c) => s + c.n, 0);
+        const causadores = Object.values(cont)
+          .sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'))
+          .map((c, i) => Object.assign(c, { pct: soma ? (c.n / soma) * 100 : 0, cor: SW_CORES[i % SW_CORES.length] }));
+        const cor_de = nome => {
+          const c = causadores.find(x => nrm(x.nome) === nrm(nome));
+          return c ? c.cor : '#999999';
+        };
+        // causas: descrições iguais (sem acento/maiúsculas/pontuação) contam juntas; as 5 mais comuns
+        const ca = {};
+        C.forEach(r => {
+          if (!r.desc || r.desc === '-') return;
+          const k = nrm(r.desc).replace(/[^\w ]+/g, '');
+          const e = (ca[k] = ca[k] || { texto: r.desc, causador: (r.caus.split(/[,;\n]+/)[0] || 'Não informado').trim(), n: 0, dias: [] });
+          e.n++;
+          e.dias.push(r.dia);
+        });
+        const causas = Object.values(ca)
+          .sort((a, b) => b.n - a.n || b.texto.length - a.texto.length)
+          .slice(0, 5)
+          .map(c => Object.assign(c, { cor: cor_de(c.causador), dias: [...new Set(c.dias)].sort().map(d => d.slice(8, 10) + '/' + d.slice(5, 7)).join(', ') }));
+        // horas de interferência somadas (hh:mm)
+        let min = 0;
+        C.forEach(r => {
+          const m = /^(\d+):(\d{2})/.exec(r.horas);
+          if (m) min += Number(m[1]) * 60 + Number(m[2]);
+          else if (/^\d+([.,]\d+)?$/.test(r.horas)) min += Number(r.horas.replace(',', '.')) * 60;
+        });
+        return { total: R.length, com: C.length, causadores, causas, horas: min ? Math.floor(min / 60) + 'h' + String(Math.round(min % 60)).padStart(2, '0') : '' };
+      }
+      // gráfico de rosca (SVG) com o % de cada causador escrito sobre o anel; D = diâmetro em mm
+      function sw_rosca(cs, D) {
+        const R = 50,
+          r = 30,
+          cx = 50,
+          cy = 50;
+        let a0 = -Math.PI / 2,
+          h = '';
+        const pt = (rr, a) => [(cx + rr * Math.cos(a)).toFixed(3), (cy + rr * Math.sin(a)).toFixed(3)];
+        const tot = cs.reduce((s, c) => s + c.n, 0) || 1;
+        if (cs.length === 1) h += `<circle cx="50" cy="50" r="40" fill="none" stroke="${cs[0].cor}" stroke-width="20"/>`;
+        else
+          cs.forEach(c => {
+            const a1 = a0 + (c.n / tot) * Math.PI * 2;
+            const g = a1 - a0 > Math.PI ? 1 : 0;
+            const [x0, y0] = pt(R, a0),
+              [x1, y1] = pt(R, a1),
+              [x2, y2] = pt(r, a1),
+              [x3, y3] = pt(r, a0);
+            h += `<path d="M${x0} ${y0}A${R} ${R} 0 ${g} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${g} 0 ${x3} ${y3}Z" fill="${c.cor}" stroke="#fff" stroke-width="0.8"/>`;
+            a0 = a1;
+          });
+        a0 = -Math.PI / 2;
+        cs.forEach(c => {
+          const a1 = a0 + (c.n / tot) * Math.PI * 2;
+          if (c.pct >= 5) {
+            const [x, y] = pt((R + r) / 2, (a0 + a1) / 2);
+            h += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="InterPDF, sans-serif" font-size="6.2" font-weight="700" fill="#fff">${vl_n(c.pct, 0)}%</text>`;
+          }
+          a0 = a1;
+        });
+        h += `<text x="50" y="47" text-anchor="middle" font-family="InterPDF, sans-serif" font-size="11" font-weight="700" fill="#434343">${tot}</text><text x="50" y="57" text-anchor="middle" font-family="InterPDF, sans-serif" font-size="4.6" fill="#8a8c90">citações</text>`;
+        return `<svg class="sw_rosca" viewBox="0 0 100 100" style="width:${D}mm;height:${D}mm">${h}</svg>`;
+      }
+      function sw_pdf(ini) {
+        const rt = vl_rotulo(vl_seg(vl_de_iso(ini) || new Date()));
+        pv_abrir({
+          titulo: `Executado na semana · ${rt.curto}`,
+          status: { cls: 'st_ok', txt: rt.datas },
+          nome: `Executado na semana ${rt.curto} (${rt.datas.replace(/\//g, '-')}).pdf`,
+          carregar: () => sw_pdf_montar(ini)
+        });
+      }
       async function pm_reabrir(num) {
         if (!(await modal_confirmar({ titulo: 'Reabrir o ' + num + '?', texto: 'Os lançamentos desse boletim voltam a ficar "a cobrar" e o boletim sai da lista.', sim: 'Reabrir', nao: 'Voltar' }))) return;
         const P = prog_abrir('Reabrindo o ' + num, [['bm', 'Tirando a marca dos lançamentos']]);
@@ -27883,11 +28259,11 @@
         });
         t.addEventListener('dblclick', ev => {
           const s = ev.target.closest('[data-pm-s]');
-          if (s) sw_abrir(s.dataset.pmS);
+          if (s) sw_pdf(s.dataset.pmS);
         });
         t.addEventListener('click', ev => {
           const ab = ev.target.closest('[data-pm-abrir-sem]');
-          if (ab) return sw_abrir(ab.dataset.pmAbrirSem);
+          if (ab) return sw_pdf(ab.dataset.pmAbrirSem);
           const s = ev.target.closest('[data-pm-s]');
           if (s) return (PM.sel = s.dataset.pmS), pm_render();
           const pw = ev.target.closest('[data-pm-w]');
