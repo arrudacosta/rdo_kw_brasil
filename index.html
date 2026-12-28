@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.66.1</title>
+    <title>Gerência de campo | PHCode - 5.66.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13404,7 +13404,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.66.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.66.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17300,13 +17300,14 @@
               }</div></div>`
           );
           // registro fotográfico: sempre em folha nova, 6 por folha
-          for (let i = 0; i < A.fotos.length; i += 6) {
+          const FP = PDF_PAISAGEM ? 4 : 6; // fotos por folha: em paisagem 2 x 2 (maiores)
+          for (let i = 0; i < A.fotos.length; i += FP) {
             nova_folha();
             const tt = titulo(i ? `Registro fotográfico · ${o.id} (continuação)` : `Registro fotográfico · ${o.id}`, i ? '' : `${A.fotos.length} de ${A.n_fotos} foto(s) dos RDOs do período`);
             if (!i) marca(tt, 'Registro fotográfico', 1, `${A.fotos.length} de ${A.n_fotos} foto(s)`);
             const y0 = OP.topo + altura_mm(corpo) + 1.5;
-            const hf = (OP.limite - y0 - 2 * GF) / 3 - LEG;
-            A.fotos.slice(i, i + 6).forEach((ft, k) => {
+            const hf = (OP.limite - y0 - (FP / 2 - 1) * GF) / (FP / 2) - LEG;
+            A.fotos.slice(i, i + FP).forEach((ft, k) => {
               const x = OP.x0 + (k % 2) * (WF + GF),
                 y = y0 + Math.floor(k / 2) * (hf + LEG + GF);
               folha.insertAdjacentHTML(
@@ -25457,12 +25458,13 @@
           LEG = 4.6,
           WF = (OP_W - GF) / 2,
           HF = (OP_AREA - 2 * GF) / 3 - LEG;
-        for (let i = 0; i < fotos.length; i += 6) {
+        const FP = PDF_PAISAGEM ? 4 : 6; // fotos por folha: em paisagem 2 x 2 (maiores)
+        for (let i = 0; i < fotos.length; i += FP) {
           nova_folha();
           corpo.append(titulo_secao(i ? 'Registro fotográfico (continuação)' : `Registro fotográfico · ${fotos.length} de ${n_fotos} foto(s) dos RDOs`));
           const y0 = OP.topo + altura_mm(corpo) + 1.5;
-          const hf = (OP.limite - y0 - 2 * GF) / 3 - LEG;
-          fotos.slice(i, i + 6).forEach((f, k) => {
+          const hf = (OP.limite - y0 - (FP / 2 - 1) * GF) / (FP / 2) - LEG;
+          fotos.slice(i, i + FP).forEach((f, k) => {
             const x = OP.x0 + (k % 2) * (WF + GF),
               y = y0 + Math.floor(k / 2) * (hf + LEG + GF);
             folha.insertAdjacentHTML(
