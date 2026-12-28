@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.69.1</title>
+    <title>Gerência de campo | PHCode - 5.69.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13611,7 +13611,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -18741,6 +18741,14 @@
             y = f.y * mm,
             w = f.w * mm,
             h = f.h * mm;
+          if (f.inteira) {
+            // logo: inteiro, centralizado na caixa (contain)
+            const k = Math.min(w / im.naturalWidth, h / im.naturalHeight);
+            const dw = im.naturalWidth * k,
+              dh = im.naturalHeight * k;
+            c.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+            continue;
+          }
           const r = Math.min(im.naturalWidth / w, im.naturalHeight / h);
           const sw = w * r,
             sh = h * r;
@@ -18761,10 +18769,11 @@
         copia.style.cssText = 'position:relative;left:0;top:0;transform:none;box-shadow:none;margin:0';
         /* Fotos (.op_foto) são desenhadas direto na imagem da página, depois: dentro da página convertida, o navegador
          * nem sempre desenha fotos (fotos grandes, Safari) e elas saíam em branco. */
-        const fotos = [...copia.querySelectorAll('img.op_foto')]
+        // logos (.op_logo) também: na primeira abertura eles às vezes ainda não estavam prontos e saíam em branco
+        const fotos = [...copia.querySelectorAll('img.op_foto, img.op_logo')]
           .map(im => {
             const st = im.style;
-            const r = { src: im.getAttribute('src') || '', x: parseFloat(st.left), y: parseFloat(st.top), w: parseFloat(st.width), h: parseFloat(st.height) };
+            const r = { src: im.getAttribute('src') || '', x: parseFloat(st.left), y: parseFloat(st.top), w: parseFloat(st.width), h: parseFloat(st.height), inteira: im.classList.contains('op_logo') };
             if (!/^data:/.test(r.src) || !/mm$/.test(st.left) || !isFinite(r.x + r.y + r.w + r.h)) return null;
             im.remove();
             return r;
@@ -28073,12 +28082,17 @@
         const cx = document.createElement('div');
         cx.className = 'op_caixa vli_caixa';
         cx.innerHTML =
-          `<div class="op_col op_col1">${campo('Semana:', rt.curto.replace('Semana ', ''))}${campo('Período:', rt.datas)}${campo('Orçamentos:', String(ks.length))}</div>` +
-          `<div class="op_col op_col2">${campo('Faturamento da semana:', vl_rs(tot), 42)}${pm_filtrado() ? campo('Filtro:', 'com os filtros da tela Medição', 42) : ''}</div>`;
+          `<div class="op_col op_col1">${campo('Semana:', rt.curto.replace('Semana ', ''))}${campo('Orçamentos:', String(ks.length))}${pm_filtrado() ? campo('Filtro:', 'com os filtros da tela Medição') : ''}</div>` +
+          `<div class="op_col op_col2">${campo('Período:', rt.datas, 42)}${campo('Faturamento da semana:', '', 42).replace('<div class="op_val">-</div>', `<div class="op_val"><span class="op_rs"><span>R$ </span><span>${vl_n(tot)}</span></span></div>`)}</div>`;
         corpo.append(cx);
         corpo.append(titulo('Por orçamento'));
-        const C = [35, 58, 25, 25, 24, 14, 26, 15];
-        const cab = () => lin(C, ['Orçamento', 'Descrição', 'Área', 'Orçado', 'Nesta\nsemana', '% do\norçado', 'Acumulado\naté a semana', '%\nacumulado'].map(x => cel(x)).join(''), 'op_cab');
+        const C = [38, 52, 24, 26, 24, 14, 26, 17];
+        const cab = () => {
+          const l = lin(C, ['Orçamento', 'Descrição', 'Área', 'Orçado', 'Nesta\nsemana', '% do\norçado', 'Acumulado\naté a semana', '%\nacumulado'].map(x => cel(x)).join(''), 'op_cab');
+          l.style.background = OP.cab; // cabeçalho verde-claro, como no PDF do orçamento
+          return l;
+        };
+        const rs = (v, cls = '') => `<div class="op_c op_rs ${cls}"><span>R$</span><span>${vl_n(v)}</span></div>`;
         let tab = document.createElement('div');
         tab.className = 'op_tab';
         tab.append(cab());
@@ -28099,9 +28113,18 @@
           const o = por_base[k];
           const pct = o.orcado ? (ag[k] / o.orcado) * 100 : 0,
             pa = o.orcado ? ((acum[k] || 0) / o.orcado) * 100 : 0;
-          por(lin(C, cel(o.id) + cel(o.descricao || '—', 'op_esq') + cel(o.setor || '—') + cel(vl_rs(o.orcado), 'sw_dir') + cel(vl_rs(ag[k]), 'sw_dir sw_pdf_sem') + cel(vl_n(pct, 1) + '%') + cel(vl_rs(acum[k] || 0), 'sw_dir') + cel(vl_n(pa, 1) + '%'), i % 2 ? 'op_par' : ''));
+          por(lin(C, cel(o.id) + cel(o.descricao || '—', 'op_esq') + cel(o.setor || '—') + rs(o.orcado) + rs(ag[k], 'sw_pdf_sem') + cel(vl_n(pct, 1) + '%') + rs(acum[k] || 0) + cel(vl_n(pa, 1) + '%'), i % 2 ? 'op_par' : ''));
         });
-        if (ks.length) por(lin(C, cel('Total da semana', 'op_esq') + cel('') + cel('') + cel('') + cel(vl_rs(tot), 'sw_dir') + cel('') + cel('') + cel(''), 'vli_qqp'));
+        // total como no PDF do orçamento: fora da tabela, com o valor em verde embaixo da coluna "Nesta semana"
+        if (ks.length) {
+          const l = lin(C, '<div class="op_c op_total_rot" style="grid-column:1 / span 4">Total da semana</div>' + rs(tot, 'op_total_val') + '<div class="op_c" style="grid-column:6 / span 3"></div>', 'op_total');
+          tab.after(l);
+          if (!cabe()) {
+            l.remove();
+            nova_folha();
+            corpo.append(l);
+          }
+        }
         // ---------- interferências da semana: sempre em folha nova ----------
         const I = await sw_interferencias(seg);
         nova_folha();
