@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.69.2</title>
+    <title>Gerência de campo | PHCode - 5.69.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -12679,9 +12679,9 @@
                 </p>
                 <div id="bloco_foto_form" class="oculto" style="margin-top: 12px">
                   <span class="q">Foto do formulário de interferências <span class="req">*</span></span>
-                  <p class="ajuda">Carregue a foto do formulário de interferência.</p>
-                  <button type="button" class="btn_up" data-fotos="interferencia">⬆ Adicionar foto</button>
-                  <input type="file" accept="image/*" multiple class="oculto" data-input="interferencia" />
+                  <p class="ajuda">Tire a foto do formulário de interferência com a câmera (fotos da galeria não são aceitas).</p>
+                  <button type="button" class="btn_up" data-fotos="interferencia">📷 Tirar foto</button>
+                  <input type="file" accept="image/*" capture="environment" class="oculto" data-input="interferencia" data-so-camera="1" />
                   <div class="limite" data-limite="interferencia"></div>
                   <div class="fotos_grid" data-grid="interferencia"></div>
                 </div>
@@ -13611,7 +13611,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -29316,7 +29316,7 @@
               const antigas = fs.filter(f => f.lastModified > 0 && agora - f.lastModified > 10 * 60 * 1000); // sem data (alguns celulares) não dá para saber: aceita
               if (antigas.length) {
                 fs = fs.filter(f => !antigas.includes(f));
-                alert('Use a câmera para tirar a foto na hora: fotos da galeria não são aceitas na ' + (tipo === 'fae' ? 'FAE' : 'ordem de serviço') + '.');
+                alert('Use a câmera para tirar a foto na hora: fotos da galeria não são aceitas na ' + ({ fae: 'FAE', os: 'ordem de serviço', interferencia: 'foto do formulário de interferência' }[tipo] || 'este campo') + '.');
               }
             }
             if (fs.length) adicionar_fotos(tipo, fs);
