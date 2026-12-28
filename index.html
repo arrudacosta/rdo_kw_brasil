@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.69.3</title>
+    <title>Gerência de campo | PHCode - 5.70.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8851,6 +8851,76 @@
         background: #e7f3e7;
         color: #2e6b2e;
       }
+      .ed_rec {
+        position: relative;
+        display: inline-block;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      html .ed_rec_btn {
+        min-height: 0;
+        padding: 3px 10px;
+        border: 1px solid #f0c9c5;
+        border-radius: 999px;
+        background: #fcf1f0;
+        color: #b3261e;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      html .ed_rec_btn:hover {
+        background: #f9e3e1;
+      }
+      .ed_rec_pop {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: min(420px, 80vw);
+        padding: 14px 16px;
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        background: var(--card);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        color: var(--titulo);
+        font-size: 13.5px;
+        white-space: normal;
+      }
+      .ed_rec_pop.oculto {
+        display: none;
+      }
+      .ed_rec_pop > b {
+        font-size: 13px;
+      }
+      .ed_rec_i {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .ed_rec_i em {
+        flex: none;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: #fcf1f0;
+        color: #b3261e;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .ed_rec_i > span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        line-height: 1.35;
+      }
+      .ed_rec_i small {
+        color: var(--sub);
+        font-size: 12px;
+      }
       html .ed_rodape [data-ed='apagar'] {
         background: none;
         color: #b3261e;
@@ -13611,7 +13681,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.70.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -35035,6 +35105,7 @@
             r['Motivo da recusa'] = status === 'Recusado' ? motivo : '';
             r['Verificação em'] = f.quando || '';
             r['Verificado'] = status === 'Verificado' ? 'TRUE' : 'FALSE';
+            if (typeof f.historico === 'string') r['Histórico de recusas'] = f.historico;
             P.ok('v');
             P.fim(status === 'Verificado' ? 'RDO verificado.' : status === 'Recusado' ? 'RDO recusado. O supervisor vai ver o motivo no app.' : 'RDO voltou para pendente de verificação.');
             lt_render();
@@ -35206,6 +35277,10 @@
           let fora = false;
           cx.addEventListener('pointerdown', ev => (fora = ev.target === cx));
           cx.addEventListener('click', ev => {
+            // balão das recusas: abre/fecha no botão; clicar em qualquer outro lugar fecha
+            const pop = cx.querySelector('.ed_rec_pop');
+            if (ev.target.closest('[data-ed-rec]')) return pop && pop.classList.toggle('oculto');
+            if (pop && !ev.target.closest('.ed_rec_pop')) pop.classList.add('oculto');
             if (ev.target === cx && fora) return ed_fechar();
             const a = ev.target.closest('[data-ed]');
             if (a) return ed_acao(a.dataset.ed, a);
@@ -35394,13 +35469,37 @@
           }
           lt_render();
         }
+        /* Recusas de cada versão do RDO: coluna "Histórico de recusas" ("V.1 | dd/mm/aaaa hh:mm | motivo", uma por linha).
+         * RDO recusado antes dessa coluna existir: usa o "Motivo da recusa" (se já foi corrigido, foi a versão anterior). */
+        function recusas_de(r) {
+          const out = String(campo(r, 'Histórico de recusas') || '')
+            .split(/\n+/)
+            .map(l => l.split(' | '))
+            .filter(p => p.length >= 3 && p[2].trim())
+            .map(p => ({ ver: p[0].trim(), quando: p[1].trim(), motivo: p.slice(2).join(' | ').trim() }));
+          const mot = String(campo(r, 'Motivo da recusa') || '').trim();
+          if (mot && !out.some(x => x.motivo === mot)) {
+            const n = Number((/(\d+)/.exec(campo(r, 'Versão') || '') || [])[1]) || 1;
+            const ver = status_de(r) === 'Recusado' || n < 2 ? 'V.' + n : 'V.' + (n - 1);
+            const q = String(campo(r, 'Verificação em') || '');
+            out.push({ ver, quando: /^\d{2}\/\d{2}\/\d{4}/.test(q) ? q : '', motivo: mot });
+          }
+          const nv = v => Number((/(\d+)/.exec(v) || [])[1]) || 0;
+          return out.sort((a, b) => nv(a.ver) - nv(b.ver));
+        }
         function ed_render_topo() {
           if (!ED.cx || !ED.r) return;
           const r = ED.r;
           const s = status_de(r);
           const mot = campo(r, 'Motivo da recusa');
           const quando = campo(r, 'Verificação em');
-          ED.cx.querySelector('#ed_topo').innerHTML = `<div><h2>RDO ${esc_pdf(campo(r, 'ID'))}</h2><p class="on_ced_sub">${esc_pdf(sup_nome(r))} · enviado em ${esc_pdf(campo(r, 'Carimbo de data/hora') || '—')} · ${esc_pdf(campo(r, 'Versão') || 'V.1')}</p></div><div class="ed_st"><span class="orc_st ${classe_verif(s)}">${esc_pdf(s)}</span>${quando ? `<small>${esc_pdf(quando)}</small>` : ''}${s === 'Recusado' && mot ? `<small class="ed_mot">Motivo: ${esc_pdf(mot)}</small>` : ''}</div>`;
+          const recs = recusas_de(r);
+          const bt_rec = recs.length
+            ? `<span class="ed_rec"><button type="button" class="ed_rec_btn" data-ed-rec title="Ver por que este RDO foi recusado em cada versão">Recusas (${recs.length})</button><span class="ed_rec_pop oculto" role="tooltip"><b>Recusas deste RDO</b>${recs
+                .map(x => `<span class="ed_rec_i"><em>${esc_pdf(x.ver)}</em><span>${esc_pdf(x.motivo)}${x.quando ? `<small>recusado em ${esc_pdf(x.quando)}</small>` : ''}</span></span>`)
+                .join('')}</span></span>`
+            : '';
+          ED.cx.querySelector('#ed_topo').innerHTML = `<div><h2>RDO ${esc_pdf(campo(r, 'ID'))}</h2><p class="on_ced_sub">${esc_pdf(sup_nome(r))} · enviado em ${esc_pdf(campo(r, 'Carimbo de data/hora') || '—')} · ${esc_pdf(campo(r, 'Versão') || 'V.1')}${bt_rec}</p></div><div class="ed_st"><span class="orc_st ${classe_verif(s)}">${esc_pdf(s)}</span>${quando ? `<small>${esc_pdf(quando)}</small>` : ''}${s === 'Recusado' && mot ? `<small class="ed_mot">Motivo: ${esc_pdf(mot)}</small>` : ''}</div>`;
           const v = ED.cx.querySelector('[data-ed="verificar"]');
           void v;
           ed_mudou(false);
@@ -35960,6 +36059,7 @@
           r['Motivo da recusa'] = ED.st === 'Recusado' ? ED.mot : '';
           r['Verificação em'] = f.quando || '';
           r['Verificado'] = ED.st === 'Verificado' ? 'TRUE' : 'FALSE';
+          if (typeof f.historico === 'string') r['Histórico de recusas'] = f.historico;
         }
         async function ed_salvar_status() {
           const P = prog_abrir('RDO ' + campo(ED.r, 'ID'), [['v', ROT_ST[ED.st]]]);
