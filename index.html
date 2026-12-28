@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.67.3</title>
+    <title>Gerência de campo | PHCode - 5.67.4</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13481,7 +13481,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.4</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -17395,6 +17395,7 @@
             dias,
             semanas,
             fotos,
+            todas,
             n_fotos: todas.length
           };
         });
@@ -17409,33 +17410,41 @@
           e.orcs[o] = (e.orcs[o] || 0) + 1;
         });
         const equipes = Object.values(eq).sort((a, c) => c.rdos - a.rdos || pm_nat(a.sup, c.sup));
-        // baixa as fotos (todas as atividades juntas)
-        const fila = [];
-        ORCS.forEach(A => A.fotos.forEach((f, i) => fila.push([A, i])));
-        let feitas = 0,
-          i0 = 0;
+        /* Baixa as fotos (todas as atividades juntas). Foto que não vier é trocada por outra do mesmo orçamento
+         * (a mais próxima na ordem dos dias), até completar as escolhidas ou acabar as fotos dos RDOs. */
+        let feitas = 0;
+        const total = ORCS.reduce((s, A) => s + A.fotos.length, 0);
         const falhas = { n: 0 };
-        msg(fila.length ? `Baixando as fotos dos RDOs… 0 de ${fila.length}` : 'Montando o PDF…');
+        msg(total ? `Baixando as fotos dos RDOs… 0 de ${total}` : 'Montando o PDF…');
+        const filas = ORCS.map(A => {
+          const esc = new Set(A.fotos.map(f => f.fid));
+          // reservas: as não escolhidas, da mais perto para a mais longe das escolhidas
+          return { A, quer: A.fotos.length, ok: [], fila: A.fotos.slice(), reserva: A.todas.filter(f => !esc.has(f.fid)) };
+        });
+        const trabalho = [];
+        filas.forEach(F => F.fila.forEach(f => trabalho.push([F, f])));
+        let i0 = 0;
         await Promise.all(
-          Array.from({ length: Math.min(6, fila.length) }, async () => {
-            while (i0 < fila.length) {
-              const [A, i] = fila[i0++];
-              const f = A.fotos[i];
-              try {
-                const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(f.fid);
-                const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
-                const rz = j.ok && j.base64 ? await foto_reduzir(j.base64, j.mime) : null;
-                if (rz) (f.base64 = rz.base64), (f.mime = rz.mime);
-                else falhas.n++;
-              } catch (e) {
+          Array.from({ length: Math.min(6, trabalho.length) }, async () => {
+            while (i0 < trabalho.length) {
+              const [F, f] = trabalho[i0++];
+              let rz = await foto_rdo(f.fid),
+                ft = f;
+              while (!rz && F.reserva.length) {
                 falhas.n++;
+                ft = F.reserva.splice(Math.floor(F.reserva.length / 2), 1)[0];
+                rz = await foto_rdo(ft.fid);
               }
-              msg(`Baixando as fotos dos RDOs… ${++feitas} de ${fila.length}`);
+              if (rz) F.ok.push(Object.assign({}, ft, rz));
+              else falhas.n++;
+              msg(`Baixando as fotos dos RDOs… ${++feitas} de ${total}`);
             }
           })
         );
-        ORCS.forEach(A => (A.fotos = A.fotos.filter(f => f.base64)));
-        return { D, per, ORCS, RDO, equipes, falhas: falhas.n, n_fotos: RDO.reduce((s, r) => s + r.urls.length, 0) };
+        // na ordem dos dias
+        filas.forEach(F => (F.A.fotos = F.ok.sort((a, c) => (a.dia < c.dia ? -1 : a.dia > c.dia ? 1 : pm_nat(a.id, c.id)))));
+        const sem_foto = ORCS.filter(A => A.n_fotos && !A.fotos.length).length;
+        return { D, per, ORCS, RDO, equipes, falhas: falhas.n, sem_foto, n_fotos: RDO.reduce((s, r) => s + r.urls.length, 0) };
       }
       async function apr_pdf(X) {
         const { D, per, ORCS, RDO, equipes } = X;
@@ -17666,7 +17675,7 @@
         const pags = [];
         for (const fl of folhas) pags.push(await folha_em_imagem(fl, 2.5));
         med.innerHTML = '';
-        return { folhas: pags, capitulos, aviso: X.falhas > 0 ? `${X.falhas} foto(s) não puderam ser baixadas.` : '' };
+        return { folhas: pags, capitulos, aviso: X.sem_foto ? `${X.sem_foto} orçamento(s) ficaram sem fotos: as fotos dos RDOs não puderam ser baixadas.` : '' };
       }
       // painel lateral com os capítulos; clicar leva até a página
       function apr_lado_pintar(lado, caps) {
@@ -25596,10 +25605,11 @@
       }
       /* Foto do RDO reduzida para o PDF (lado maior até 1400 px, JPEG): foto grande do celular não aparecia na folha
        * (a página vira imagem e o navegador não desenha fotos muito pesadas dentro dela). null = não abriu. */
-      async function foto_reduzir(b64, mime) {
+      const foto_reduzir = (b64, mime) => foto_reduzir_src('data:' + (mime || 'image/jpeg') + ';base64,' + b64);
+      async function foto_reduzir_src(src) {
         try {
           const im = new Image();
-          im.src = 'data:' + (mime || 'image/jpeg') + ';base64,' + b64;
+          im.src = src;
           await im.decode();
           const M = 1400,
             r = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight));
@@ -25615,6 +25625,35 @@
           return null;
         }
       }
+      /* Foto de um RDO (id do arquivo no Drive), já reduzida para o PDF. Primeiro a miniatura direta do Drive
+       * (rápida e leve); se não vier, pelo banco de dados (pede a versão reduzida, com uma nova tentativa). null = não veio. */
+      async function foto_rdo(fid) {
+        try {
+          const r = await fetch(`https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=w1400`, { cache: 'force-cache' });
+          if (r.ok && /^image\//i.test(r.headers.get('content-type') || '')) {
+            const url = URL.createObjectURL(await r.blob());
+            const rz = await foto_reduzir_src(url);
+            URL.revokeObjectURL(url);
+            if (rz) return rz;
+          }
+        } catch (e) {
+          void e;
+        }
+        for (let t = 0; t < 2; t++) {
+          try {
+            const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&lado=1400&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(fid);
+            const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+            if (j.ok && j.base64) {
+              const rz = await foto_reduzir(j.base64, j.mime);
+              if (rz) return rz;
+            }
+            if (j && j.ok === false && /não é uma imagem/i.test(j.erro || '')) return null;
+          } catch (e) {
+            void e;
+          }
+        }
+        return null;
+      }
       async function vli_baixar_fotos(fotos) {
         const out = new Array(fotos.length).fill(null);
         let i = 0;
@@ -25622,14 +25661,8 @@
           Array.from({ length: Math.min(4, fotos.length) }, async () => {
             while (i < fotos.length) {
               const k = i++;
-              try {
-                const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(fotos[k].fid);
-                const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
-                const rz = j.ok && j.base64 ? await foto_reduzir(j.base64, j.mime) : null;
-                if (rz) out[k] = Object.assign({}, fotos[k], rz);
-              } catch (e) {
-                void e;
-              }
+              const rz = await foto_rdo(fotos[k].fid);
+              if (rz) out[k] = Object.assign({}, fotos[k], rz);
             }
           })
         );
