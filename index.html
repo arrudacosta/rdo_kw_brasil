@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.64.4</title>
+    <title>Gerência de campo | PHCode - 5.65.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5068,6 +5068,94 @@
       .vl_info_btn svg {
         width: 22px;
         height: 22px;
+      }
+      /* Apresentação de atividades do BM */
+      .pm_arq_apr {
+        margin-top: 6px;
+      }
+      .op_c.apr_bm {
+        color: #38761d;
+        font-weight: 700;
+      }
+      .op_lin.apr_sub .op_c {
+        font-weight: 700;
+        background: #f3f3f3;
+      }
+      .op_lin.apr_prod .op_c {
+        background: #fbf3e4;
+        color: #7a5a1e;
+        font-style: italic;
+      }
+      .op_pag .apr_nota {
+        margin: 1.6mm 0 3.9mm;
+        font-size: 2.4mm;
+        line-height: 1.3;
+        color: #8a8c90;
+      }
+      .apr_lado {
+        padding: 12px 10px;
+      }
+      .apr_lado_t {
+        padding: 0 8px 8px;
+        font-weight: 700;
+        color: var(--titulo);
+      }
+      .apr_lado_vazio {
+        margin: 0;
+        padding: 0 8px;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      html .apr_cap {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        min-height: 0;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--titulo);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      html .apr_cap + .apr_cap:not(.apr_cap_sub) {
+        margin-top: 6px;
+      }
+      .apr_cap:hover {
+        background: var(--cor_sug);
+      }
+      .apr_cap.ativo {
+        background: var(--cor_sug_ativo);
+      }
+      .apr_cap span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .apr_cap small {
+        color: var(--sub);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .apr_cap i {
+        flex: none;
+        font-style: normal;
+        color: var(--sub);
+        font-size: 12px;
+      }
+      html .apr_cap.apr_cap_sub {
+        padding: 5px 10px 5px 26px;
+      }
+      .apr_cap.apr_cap_sub b {
+        font-weight: 400;
+        font-size: 13px;
       }
       .op_lin.vli_passou .op_c {
         color: #c0392b;
@@ -12914,7 +13002,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.64.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.65.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -16331,10 +16419,12 @@
         cx.setAttribute('role', 'dialog');
         cx.setAttribute('aria-modal', 'true');
         const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9.5h16M4 14.5h16M10 4v16"></path></svg>';
+        const ico_apr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M12 16v4M8 20h8M7 12.5l3-3 2.5 2.5L17 7.5"></path></svg>';
         cx.innerHTML = `<div class="box"><h2>Arquivo do ${esc_pdf(nome)}</h2><p class="ajuda">${esc_pdf(fonte.tipo === 'previa' ? 'Prévia (não fecha o boletim)' : 'Boletim fechado')} · de ${esc_pdf(bm_br(fonte.de))} a ${esc_pdf(bm_br(fonte.ate))}. Escolha o arquivo:</p>
           <div class="pm_arq_lista">
             <button type="button" class="pm_arq_l" data-arq="geral"><span><b>Geral</b><small>Todos os contratos num arquivo só</small></span><i class="pm_arq_ico" title="Ver a planilha">${ico}</i></button>
             ${cts.map(c => `<button type="button" class="pm_arq_l" data-arq="${esc_pdf(c.k)}"><span><b>CT ${esc_pdf(c.numero)}</b><small>${esc_pdf(c.descricao)}</small></span><i class="pm_arq_ico" title="Ver a planilha">${ico}</i></button>`).join('')}
+            <button type="button" class="pm_arq_l pm_arq_apr" data-arq="apresentacao"><span><b>Apresentação de atividades</b><small>Todos os contratos · quantidades, % e fotos dos RDOs do período</small></span><i class="pm_arq_ico" title="Ver o PDF">${ico_apr}</i></button>
           </div></div>`;
         document.body.append(cx);
         const tecla = ev => {
@@ -16346,6 +16436,7 @@
           if (ev.target === cx) return cx.remove();
           const b = ev.target.closest('[data-arq]');
           if (!b) return;
+          if (b.dataset.arq === 'apresentacao') return cx.remove(), apr_abrir(fonte, nome);
           const ct = b.dataset.arq === 'geral' ? null : cts.find(c => c.k === b.dataset.arq);
           cx.remove();
           let D = null;
@@ -16365,6 +16456,586 @@
       }
       const pm_fonte_bm = b => ({ tipo: 'bm', numero: b.numero, de: b.ini, ate: b.fim, orcs: String(b.orcs || '').split(',').map(s => s.trim()).filter(Boolean) });
       const pm_fonte_previa = p => ({ tipo: 'previa', numero: p.numero, de: p.ini, ate: p.fim, orcs: String(p.orcs || '').split(',').map(s => s.trim()).filter(Boolean) });
+      /* ===================== Apresentação de atividades do BM =====================
+       * PDF que vai junto com o boletim: todos os orçamentos do BM (todos os contratos juntos), só quantidades
+       * e % (nada em R$), o que foi feito em cada semana (descrição dos RDOs) e as fotos dos RDOs do período.
+       * Anterior = BMs fechados antes; Neste BM = lançamentos do boletim; Acumulado = os dois. */
+      const APR_MAX_FOTOS = 15;
+      const apr_iso_dia = t => {
+        const s = String(t || '');
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s);
+        if (m) return m[3] + '-' + m[2] + '-' + m[1];
+        return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : '';
+      };
+      const apr_iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const apr_dm = iso => (iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : '');
+      // semana de segunda a domingo e o número dela no ano (ISO)
+      function apr_semana(iso) {
+        const d = new Date(iso + 'T12:00:00');
+        const seg = new Date(d);
+        seg.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        const dom = new Date(seg);
+        dom.setDate(seg.getDate() + 6);
+        const qui = new Date(seg);
+        qui.setDate(seg.getDate() + 3);
+        const d0 = Math.round((qui - new Date(qui.getFullYear(), 0, 1, 12)) / 864e5);
+        return { k: apr_iso(seg), n: Math.floor(d0 / 7) + 1, de: apr_iso(seg), ate: apr_iso(dom) };
+      }
+      // "03/11 a 05/11, 07/11"
+      function apr_dias_txt(dias) {
+        const u = [...new Set(dias)].sort();
+        const out = [];
+        let ini = null,
+          ant = null;
+        const prox = a => {
+          const d = new Date(a + 'T12:00:00');
+          d.setDate(d.getDate() + 1);
+          return apr_iso(d);
+        };
+        u.forEach(x => {
+          if (ant && prox(ant) === x) return void (ant = x);
+          if (ini) out.push(ini === ant ? apr_dm(ini) : apr_dm(ini) + ' a ' + apr_dm(ant));
+          ini = ant = x;
+        });
+        if (ini) out.push(ini === ant ? apr_dm(ini) : apr_dm(ini) + ' a ' + apr_dm(ant));
+        return out.join(', ');
+      }
+      async function apr_dados(fonte, msg, de_novo) {
+        msg('Buscando a QQP e os orçamentos…');
+        const D = await bm_dados(fonte, (k, v) => msg(k === 'orcs' ? `Carregando os orçamentos… ${Math.round(v || 0)}%` : 'Carregando os orçamentos…'));
+        const per = bm_periodo(D);
+        msg('Carregando os RDOs…');
+        if (!window.lote_api.base() || de_novo) {
+          try {
+            await (de_novo ? window.lote_api.recarregar() : window.lote_api.carregar());
+          } catch (e) {
+            void e;
+          }
+        }
+        const b = window.lote_api.base();
+        const rows = (b && b.rows) || [];
+        const nrm = s => sem_acento(String(s == null ? '' : s)).replace(/\s+/g, ' ').trim().toLowerCase();
+        const cp = (r, nome) => {
+          if (r[nome] !== undefined) return String(r[nome] == null ? '' : r[nome]);
+          const k = Object.keys(r).find(x => nrm(x) === nrm(nome));
+          return k ? String(r[k] == null ? '' : r[k]) : '';
+        };
+        const fid_de = u => {
+          const m = /\/d\/([\w-]{20,})/.exec(u) || /[?&]id=([\w-]{20,})/.exec(u);
+          return m ? m[1] : '';
+        };
+        const bases = new Set(D.orcs.map(o => o.base));
+        // RDOs do período nos orçamentos do boletim (os recusados ficam de fora)
+        const RDO = rows
+          .map(r => ({
+            id: cp(r, 'ID').trim(),
+            dia: apr_iso_dia(cp(r, 'Data da atividade').trim()),
+            base: base_orc(cp(r, 'Orçamento atribuído').trim()),
+            sup: cp(r, 'Supervisor').trim() || 'Sem supervisor',
+            desc: (cp(r, 'Descrição geral').trim() || cp(r, 'Título da atividade').trim()).replace(/\s+\n/g, '\n'),
+            os: cp(r, 'Número da OS').trim(),
+            ef: Number(String(cp(r, 'Qtd. integrantes')).replace(',', '.')) || 0,
+            st: cp(r, 'Status da verificação').trim(),
+            urls: cp(r, 'Fotos da atividade').match(/https?:\/\/[^\s,]+/g) || []
+          }))
+          .filter(x => x.id && x.dia && per.de && per.ate && x.dia >= per.de && x.dia <= per.ate && x.base && bases.has(x.base) && !/^recusad/i.test(x.st))
+          .sort((a, c) => (a.dia < c.dia ? -1 : a.dia > c.dia ? 1 : pm_nat(a.id, c.id)));
+        const cts = {};
+        pm_cts().forEach(c => (cts[c.k] = c));
+        const ORCS = D.orcs.map(o => {
+          const det = D.det[o.base] || { itens: [] };
+          const p = (det.itens && det.itens[0]) || {};
+          const L = (det.itens && det.itens.length ? vl_montar_linhas(det) : []).map(l => ({
+            chave: l.chave,
+            g: l.g,
+            cod: l.cod,
+            k: on_cod_chave(l.cod),
+            desc: l.descricao,
+            item: l.item,
+            unid: l.unidade,
+            qtd: Number(l.qtd) || 0,
+            ant: 0,
+            mes: 0
+          }));
+          const por_ch = {};
+          L.forEach(l => (por_ch[l.chave] = l));
+          // lançamento de uma linha que mudou: vai para a primeira linha da mesma QQP; QQP fora do orçamento vira uma linha a mais
+          const lugar = x => {
+            if (x.chave && por_ch[x.chave]) return por_ch[x.chave];
+            const k = on_cod_chave(x.qqp);
+            let l = L.find(y => y.k === k);
+            if (!l) {
+              const q = D.qm[k] || {};
+              l = { chave: x.chave, g: 'x' + k, cod: x.qqp, k, desc: q.descricao || '', item: q.descricao || '', unid: q.unidade || '', qtd: 0, ant: 0, mes: 0 };
+              L.push(l);
+            }
+            if (x.chave) por_ch[x.chave] = l;
+            return l;
+          };
+          D.LA.filter(x => base_orc(x.orc) === o.base).forEach(x => (lugar(x).ant += Number(x.qtd) || 0));
+          const LMo = D.LM.filter(x => base_orc(x.orc) === o.base);
+          LMo.forEach(x => (lugar(x).mes += Number(x.qtd) || 0));
+          const s = L.reduce((a, l) => ((a.q += l.qtd), (a.ant += l.ant), (a.mes += l.mes), a), { q: 0, ant: 0, mes: 0 });
+          const pc = v => (s.q ? (v / s.q) * 100 : 0);
+          // contratos: das linhas cobradas neste BM (sem cobrança, das linhas do orçamento)
+          const ct_de = ls => [...new Set(ls.map(l => (D.qm[l.k] ? D.qm[l.k].ctk : '')).filter(k => cts[k]))];
+          let ck = ct_de(L.filter(l => l.mes));
+          if (!ck.length) ck = ct_de(L);
+          const R = RDO.filter(r => r.base === o.base);
+          const sups = {};
+          R.forEach(r => (sups[r.sup] = (sups[r.sup] || 0) + 1));
+          const efs = R.map(r => r.ef).filter(Boolean);
+          // semanas: RDOs (o que foi feito) e o que foi lançado (a produção pode ser lançada só no fim da semana)
+          const sem = {};
+          const semana = dia => {
+            const w = apr_semana(dia);
+            return sem[w.k] || (sem[w.k] = Object.assign(w, { rdos: [], lanc: {} }));
+          };
+          R.forEach(r => semana(r.dia).rdos.push(r));
+          LMo.forEach(x => {
+            const dia = pm_dia_lanc(x);
+            if (!dia) return;
+            const l = lugar(x);
+            const w = semana(dia);
+            const k = l.k + '|' + l.unid;
+            const e = w.lanc[k] || (w.lanc[k] = { cod: l.cod, desc: l.desc, unid: l.unid, q: 0 });
+            e.q += Number(x.qtd) || 0;
+          });
+          const semanas = Object.values(sem)
+            .sort((a, c) => (a.k < c.k ? -1 : 1))
+            .map(w => {
+              const gr = [];
+              const idx = {};
+              w.rdos.forEach(r => {
+                const k = r.sup + '|' + nrm(r.desc);
+                if (idx[k] === undefined) (idx[k] = gr.length), gr.push({ sup: r.sup, desc: r.desc, dias: [] });
+                gr[idx[k]].dias.push(r.dia);
+              });
+              return Object.assign(w, { grupos: gr, prod: Object.values(w.lanc).filter(e => Math.abs(e.q) > 1e-9) });
+            });
+          // fotos dos RDOs do período, espalhadas do primeiro ao último dia
+          const todas = [],
+            vistos = new Set();
+          R.forEach(r =>
+            r.urls.forEach(u => {
+              const f = fid_de(u);
+              if (f && !vistos.has(f)) vistos.add(f), todas.push({ fid: f, dia: r.dia, id: r.id, sup: r.sup });
+            })
+          );
+          let fotos = todas;
+          if (todas.length > APR_MAX_FOTOS) {
+            const ix = new Set();
+            for (let i = 0; i < APR_MAX_FOTOS; i++) ix.add(Math.round((i * (todas.length - 1)) / (APR_MAX_FOTOS - 1)));
+            fotos = [...ix].sort((a, c) => a - c).map(i => todas[i]);
+          }
+          const os = [...new Set(R.map(r => r.os).filter(v => v && v !== '-'))];
+          const dias = [...new Set(R.map(r => r.dia))].sort();
+          return {
+            o,
+            area: String(o.setor || p.area || '').trim(),
+            subarea: String(p.local || p.area || '').trim(),
+            titulo: String(p.servico || o.descricao || '').trim(),
+            L,
+            sem_linhas: !det.itens || !det.itens.length,
+            pa: pc(s.ant),
+            pm: pc(s.mes),
+            pac: pc(s.ant + s.mes),
+            cts: ck.map(k => cts[k].numero),
+            R,
+            sups,
+            ef: efs.length ? efs.reduce((a, v) => a + v, 0) / efs.length : 0,
+            os: os.length ? os.join(' · ') : String(p.os || '').trim(),
+            dias,
+            semanas,
+            fotos,
+            n_fotos: todas.length
+          };
+        });
+        // equipes no período
+        const eq = {};
+        RDO.forEach(r => {
+          const e = eq[r.sup] || (eq[r.sup] = { sup: r.sup, rdos: 0, dias: new Set(), efs: [], orcs: {} });
+          e.rdos++;
+          e.dias.add(r.dia);
+          if (r.ef) e.efs.push(r.ef);
+          const o = (D.orcs.find(x => x.base === r.base) || {}).id || r.base;
+          e.orcs[o] = (e.orcs[o] || 0) + 1;
+        });
+        const equipes = Object.values(eq).sort((a, c) => c.rdos - a.rdos || pm_nat(a.sup, c.sup));
+        // baixa as fotos (todas as atividades juntas)
+        const fila = [];
+        ORCS.forEach(A => A.fotos.forEach((f, i) => fila.push([A, i])));
+        let feitas = 0,
+          i0 = 0;
+        const falhas = { n: 0 };
+        msg(fila.length ? `Baixando as fotos dos RDOs… 0 de ${fila.length}` : 'Montando o PDF…');
+        await Promise.all(
+          Array.from({ length: Math.min(6, fila.length) }, async () => {
+            while (i0 < fila.length) {
+              const [A, i] = fila[i0++];
+              const f = A.fotos[i];
+              try {
+                const url = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivoBase64&chave=' + encodeURIComponent(CHAVE) + '&fid=' + encodeURIComponent(f.fid);
+                const j = await (await fetch(url, { redirect: 'follow', cache: 'no-store' })).json();
+                if (j.ok && j.base64) (f.base64 = j.base64), (f.mime = j.mime || 'image/jpeg');
+                else falhas.n++;
+              } catch (e) {
+                falhas.n++;
+              }
+              msg(`Baixando as fotos dos RDOs… ${++feitas} de ${fila.length}`);
+            }
+          })
+        );
+        ORCS.forEach(A => (A.fotos = A.fotos.filter(f => f.base64)));
+        return { D, per, ORCS, RDO, equipes, falhas: falhas.n, n_fotos: RDO.reduce((s, r) => s + r.urls.length, 0) };
+      }
+      async function apr_pdf(X) {
+        const { D, per, ORCS, RDO, equipes } = X;
+        const f = D.fonte;
+        const nn = String(D.n_med || bm_num(D.numero)).padStart(2, '0');
+        const tit_bm = (f.tipo === 'previa' ? 'Prévia do boletim de medição ' : 'Boletim de medição ') + nn;
+        const periodo = `${bm_br(per.de)} a ${bm_br(per.ate)}`;
+        await carregar_fontes_pdf();
+        const [lkw, lam] = await carregar_logos_op();
+        const med = medidor_op();
+        med.innerHTML = '';
+        const folhas = [];
+        let corpo = null,
+          folha = null;
+        const nova_folha = () => {
+          const el = document.createElement('div');
+          el.className = 'pdf_pag op_pag' + pdf_cls_or();
+          const h_l = 14.1;
+          let fim_kw = OP.x0,
+            ini_am = OP.x1,
+            html = '';
+          if (lkw) {
+            const w = lkw.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lkw.src}" style="left:${OP.x0}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            fim_kw = OP.x0 + w;
+          }
+          if (lam) {
+            const w = lam.r * h_l;
+            html += `<img class="op_logo" alt="" src="${lam.src}" style="left:${(OP.x1 - w).toFixed(2)}mm;top:11.1mm;width:${w.toFixed(2)}mm;height:${h_l}mm">`;
+            ini_am = OP.x1 - w;
+          }
+          const meio = (fim_kw + ini_am) / 2;
+          html += txt_base('APRESENTAÇÃO DE ATIVIDADES', meio, 16.4, 12.9, 700, OP.cinza_txt, 'center');
+          html += txt_base(`${tit_bm} · Período de medição: ${periodo}`, meio, 23.9, 7.9, 400, OP.cinza_txt, 'center');
+          html += `<div class="op_r" style="left:${OP.x0}mm;top:33.3mm;width:${OP_W}mm;height:0.6mm;background:${OP.verde}"></div>`;
+          html += `<div class="op_corpo" style="left:${OP.x0}mm;top:${OP.topo}mm;width:${OP_W}mm"></div>`;
+          el.innerHTML = html;
+          med.append(el);
+          folhas.push(el);
+          folha = el;
+          corpo = el.querySelector('.op_corpo');
+        };
+        const cabe = () => altura_mm(corpo) <= OP_AREA + 0.05;
+        // começa numa folha nova se sobrar menos que mm no fim da atual
+        const garantir = mm => {
+          if (OP_AREA - altura_mm(corpo) < mm) nova_folha();
+        };
+        const caps = [];
+        const marca = (el, t, nivel, sub) => caps.push({ el, t, nivel, sub: sub || '' });
+        const titulo_secao = t => {
+          const d = document.createElement('div');
+          d.className = 'op_titulo';
+          d.innerHTML = `<span class="op_barra"></span><span>${esc_pdf(t)}</span>`;
+          return d;
+        };
+        const secao = (t, folga) => {
+          garantir(folga || 30);
+          const d = titulo_secao(t);
+          if (corpo.childElementCount && !corpo.lastElementChild.classList.contains('op_caixa')) d.style.marginTop = '4mm';
+          corpo.append(d);
+          return d;
+        };
+        const cel = (v, cls = '', st = '') => `<div class="op_c ${cls}"${st ? ` style="${st}"` : ''}>${sem_quebra(v === null || v === undefined ? '' : v)}</div>`;
+        const lin = (cols, html, cls) => {
+          const l = document.createElement('div');
+          l.className = 'op_lin' + (cls ? ' ' + cls : '');
+          l.style.gridTemplateColumns = cols.map(x => x + 'fr').join(' ');
+          l.innerHTML = html;
+          return l;
+        };
+        // tabela que continua na folha seguinte repetindo o cabeçalho
+        const tabela = (cols, cab) => {
+          const T = { cab: cab ? cab.map(x => cel(x)).join('') : '' };
+          T.abrir = () => {
+            T.t = document.createElement('div');
+            T.t.className = 'op_tab';
+            if (T.cab) T.t.append(lin(cols, T.cab, 'op_cab'));
+            corpo.append(T.t);
+          };
+          T.abrir();
+          // junto: linha que não pode ficar sozinha no fim da folha (ex.: a linha da QQP)
+          T.add = (r, junto) => {
+            T.t.append(r);
+            if (cabe()) return;
+            r.remove();
+            const so = junto && junto.parentNode === T.t && T.t.lastElementChild === junto;
+            if (so) junto.remove();
+            nova_folha();
+            T.abrir();
+            if (so) T.t.append(junto);
+            T.t.append(r);
+          };
+          return T;
+        };
+        const caixa = html => {
+          const cx = document.createElement('div');
+          cx.className = 'op_caixa vli_caixa';
+          cx.innerHTML = html;
+          corpo.append(cx);
+          if (!cabe()) {
+            cx.remove();
+            nova_folha();
+            corpo.append(cx);
+          }
+          return cx;
+        };
+        const campo = (rot, val, w) => `<div class="op_campo"><div class="op_rot" style="width:${w || 33}mm">${esc_pdf(rot)}</div><div class="op_val">${sem_quebra(val || '-')}</div></div>`;
+        const casas = pv_casas('kw_apr_casas', 2);
+        const q = v => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        const pct = v => vl_n(v, 2) + '%';
+        // % com a barra de progresso no fundo da célula
+        const cel_pc = v => cel(pct(v), 'apr_pc', `background:linear-gradient(90deg,#d9ead3 ${Math.max(0, Math.min(100, v)).toFixed(2)}%,transparent ${Math.max(0, Math.min(100, v)).toFixed(2)}%)`);
+        const cts_txt = [...new Set(ORCS.flatMap(A => A.cts))].sort(pm_nat);
+
+        // ---------- 1. Resumo do boletim ----------
+        nova_folha();
+        marca(secao('Resumo do boletim'), 'Resumo do boletim', 0, `${ORCS.length} orçamento(s) · ${RDO.length} RDO(s)`);
+        const dias_bm = new Set(RDO.map(r => r.dia));
+        caixa(
+          `<div class="op_col op_col1">${campo('Boletim:', tit_bm)}${campo('Período:', periodo)}${campo('Contratos:', cts_txt.join(' · ') || '-')}${campo('Situação:', f.tipo === 'previa' ? 'Prévia (boletim ainda não fechado)' : 'Boletim fechado')}</div>` +
+            `<div class="op_col op_col2">${campo('Orçamentos:', String(ORCS.length), 30)}${campo('RDOs no período:', String(RDO.length), 30)}${campo('Dias com RDO:', String(dias_bm.size), 30)}${campo('Equipes:', String(equipes.length), 30)}${campo('Fotos nos RDOs:', String(X.n_fotos), 30)}</div>`
+        );
+        marca(secao('Orçamentos do boletim'), 'Orçamentos do boletim', 1);
+        const CR = [24, 66, 30, 10, 17, 17, 22];
+        let T = tabela(CR, ['Orçamento', 'Descrição', 'Área', 'RDOs', 'Anterior', 'Neste BM', 'Acumulado']);
+        ORCS.forEach((A, i) => T.add(lin(CR, cel(A.o.id) + cel(A.titulo || A.o.descricao || '-', 'op_esq') + cel(A.area || '-') + cel(String(A.R.length)) + cel(pct(A.pa)) + cel(pct(A.pm), A.pm ? 'apr_bm' : '') + cel_pc(A.pac), i % 2 ? 'op_par' : '')));
+        const nota = t => {
+          const n = document.createElement('div');
+          n.className = 'apr_nota';
+          n.textContent = t;
+          corpo.append(n);
+          if (!cabe()) {
+            n.remove();
+            nova_folha();
+            corpo.append(n);
+          }
+        };
+        nota('Percentuais pela soma das quantidades das linhas do orçamento. Anterior: boletins já fechados · Neste BM: lançamentos deste boletim · Acumulado: os dois juntos.');
+        if (equipes.length) {
+          marca(secao('Equipes no período'), 'Equipes no período', 1);
+          const CE = [40, 10, 10, 15, 111];
+          T = tabela(CE, ['Equipe (supervisor)', 'RDOs', 'Dias', 'Efetivo\nmédio', 'Orçamentos atendidos (nº de RDOs)']);
+          equipes.forEach((e, i) =>
+            T.add(
+              lin(
+                CE,
+                cel(e.sup, 'op_esq') +
+                  cel(String(e.rdos)) +
+                  cel(String(e.dias.size)) +
+                  cel(e.efs.length ? vl_n(e.efs.reduce((a, v) => a + v, 0) / e.efs.length, 1) : '-') +
+                  cel(
+                    Object.entries(e.orcs)
+                      .sort((a, c) => c[1] - a[1] || pm_nat(a[0], c[0]))
+                      .map(([k, n]) => `${k} (${n})`)
+                      .join(' · '),
+                    'op_esq'
+                  ),
+                i % 2 ? 'op_par' : ''
+              )
+            )
+          );
+        }
+
+        // ---------- 2. Um capítulo para cada orçamento ----------
+        const GF = 3.9,
+          LEG = 4.6,
+          WF = (OP_W - GF) / 2;
+        ORCS.forEach(A => {
+          const o = A.o;
+          nova_folha();
+          marca(secao(`Orçamento ${o.id}`), o.id, 0, A.titulo || o.descricao || '');
+          const eqs = Object.entries(A.sups)
+            .sort((a, c) => c[1] - a[1] || pm_nat(a[0], c[0]))
+            .map(([s, n]) => `${s} (${n})`)
+            .join(' · ');
+          caixa(
+            `<div class="op_col op_col1">${campo('Orçamento:', o.id)}${campo('Área:', A.area)}${campo('Subárea:', A.subarea)}${campo('Título da atividade:', A.titulo)}${campo('OS:', A.os)}${campo('Equipes (RDOs):', eqs || 'nenhum RDO no período')}</div>` +
+              `<div class="op_col op_col2">${campo('Contrato(s):', A.cts.join(' · ') || '-', 31)}${campo('RDOs no período:', String(A.R.length), 31)}${campo('Atuação:', A.dias.length ? bm_br(A.dias[0]) + ' a ' + bm_br(A.dias[A.dias.length - 1]) : '-', 31)}${campo('Efetivo médio:', A.ef ? vl_n(A.ef, 1) + ' pessoa(s)' : '-', 31)}${campo('Anterior:', pct(A.pa), 31)}${campo('Neste BM:', pct(A.pm), 31)}${campo('Acumulado:', pct(A.pac), 31)}</div>`
+          );
+          // execução por linha: linha da QQP (verde) e os itens dela embaixo
+          marca(secao('Execução por linha'), 'Execução por linha', 1);
+          const COLS = [13, 76, 11, 19, 19, 19, 19, 15];
+          T = tabela(COLS, ['QQP', 'Descrição', 'Unid.', 'Qtd. total', 'Anterior', 'Neste BM', 'Acumulado', '%']);
+          if (!A.L.length) T.add(lin([1], cel('Linhas do orçamento não encontradas.', 'op_esq')));
+          const grupos = [];
+          A.L.forEach(l => {
+            let g = grupos[grupos.length - 1];
+            if (!g || g.g !== l.g) grupos.push((g = { g: l.g, cod: l.cod, desc: l.desc, unid: l.unid, itens: [] }));
+            g.itens.push(l);
+          });
+          grupos.forEach((g, gi) => {
+            const s = g.itens.reduce((a, l) => ((a.q += l.qtd), (a.ant += l.ant), (a.mes += l.mes), a), { q: 0, ant: 0, mes: 0 });
+            const ac = s.ant + s.mes;
+            const rh = lin(COLS, cel(g.cod) + cel(g.desc, 'op_esq') + cel(g.unid) + cel(q(s.q)) + cel(q(s.ant)) + cel(q(s.mes)) + cel(q(ac)) + cel(pct(s.q ? (ac / s.q) * 100 : 0)), 'vli_qqp' + (ac > s.q + 1e-9 ? ' vli_passou' : ''));
+            T.add(rh);
+            g.itens.forEach((l, k) => {
+              const a = l.ant + l.mes;
+              T.add(
+                lin(COLS, cel(gi + 1 + '.' + (k + 1)) + cel(l.item, 'op_esq') + cel(l.unid) + cel(q(l.qtd)) + cel(q(l.ant)) + cel(q(l.mes), l.mes ? 'apr_bm' : '') + cel(q(a)) + cel(pct(l.qtd ? (a / l.qtd) * 100 : 0)), (k % 2 ? 'op_par' : '') + (a > l.qtd + 1e-9 ? ' vli_passou' : '')),
+                k === 0 ? rh : null
+              );
+            });
+          });
+          // o que foi feito em cada semana (descrição dos RDOs) e o que foi lançado na semana
+          marca(secao('Atividades executadas por semana'), 'Atividades por semana', 1);
+          if (!A.semanas.length) nota('Nenhum RDO nem lançamento deste orçamento no período do boletim.');
+          A.semanas.forEach(w => {
+            garantir(24);
+            const CW = [24, 34, 137];
+            const de = w.de < per.de ? per.de : w.de,
+              ate = w.ate > per.ate ? per.ate : w.ate;
+            const n_dias = new Set(w.rdos.map(r => r.dia)).size;
+            T = tabela(CW, null);
+            const rh = lin([1], cel(`Semana ${w.n} · ${apr_dm(de)} a ${apr_dm(ate)} · ${w.rdos.length} RDO(s) em ${n_dias} dia(s)`, 'op_esq'), 'vli_qqp');
+            T.add(rh);
+            const cab = lin(CW, cel('Dia(s)') + cel('Equipe') + cel('Atividade executada', 'op_esq'), 'apr_sub');
+            T.add(cab, rh);
+            w.grupos.forEach((g, i) => T.add(lin(CW, cel(apr_dias_txt(g.dias)) + cel(g.sup) + cel(g.desc || '-', 'op_esq'), i % 2 ? 'op_par' : ''), i === 0 ? cab : null));
+            if (!w.grupos.length) T.add(lin([1], cel('Sem RDO deste orçamento na semana.', 'op_esq')), cab);
+            if (w.prod.length)
+              T.add(
+                lin(
+                  [1],
+                  cel(
+                    'Produção lançada na semana: ' +
+                      w.prod
+                        .sort((a, c) => pm_nat(a.cod, c.cod))
+                        .map(e => `QQP ${e.cod} ${e.desc} · ${q(e.q)} ${e.unid}`.replace(/\s+/g, ' ').trim())
+                        .join('; '),
+                    'op_esq'
+                  ),
+                  'apr_prod'
+                )
+              );
+            const esp = document.createElement('div');
+            esp.style.height = '3mm';
+            corpo.append(esp);
+          });
+          // registro fotográfico: 2 colunas x 3 linhas por folha, com a data, a equipe e o RDO embaixo
+          for (let i = 0; i < A.fotos.length; i += 6) {
+            nova_folha();
+            const tt = titulo_secao(i ? `Registro fotográfico · ${o.id} (continuação)` : `Registro fotográfico · ${o.id} · ${A.fotos.length} de ${A.n_fotos} foto(s)`);
+            corpo.append(tt);
+            if (!i) marca(tt, 'Registro fotográfico', 1, `${A.fotos.length} de ${A.n_fotos} foto(s)`);
+            const y0 = OP.topo + altura_mm(corpo) + 1.5;
+            const hf = (OP.limite - y0 - 2 * GF) / 3 - LEG;
+            A.fotos.slice(i, i + 6).forEach((ft, k) => {
+              const x = OP.x0 + (k % 2) * (WF + GF),
+                y = y0 + Math.floor(k / 2) * (hf + LEG + GF);
+              folha.insertAdjacentHTML(
+                'beforeend',
+                `<img class="op_foto" alt="" src="data:${ft.mime};base64,${ft.base64}" style="left:${x.toFixed(2)}mm;top:${y.toFixed(2)}mm;width:${WF.toFixed(2)}mm;height:${hf.toFixed(2)}mm">` +
+                  txt_base(`${bm_br(ft.dia)} · ${ft.sup} · ${ft.id}`, x + WF / 2, y + hf + 3.4, 7.2, 400, OP.cinza_txt, 'center')
+              );
+            });
+          }
+        });
+        // rodapé (mesmo do PDF do orçamento)
+        const gerado = `Gerado em ${new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} por PHCode`;
+        folhas.forEach((fl, i) =>
+          fl.insertAdjacentHTML(
+            'beforeend',
+            `<div class="op_r" style="left:${OP.x0}mm;top:${(pdf_alt_mm() - 15.9).toFixed(2)}mm;width:${OP_W}mm;height:0.2mm;background:#dedede"></div>` +
+              txt_base(`KW Brasil · Apresentação de atividades · ${tit_bm}`, OP.x0, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt) +
+              txt_base(`${gerado} · ${i + 1}/${folhas.length}`, OP.x1, pdf_alt_mm() - 10.4, 7.9, 400, OP.cinza_txt, 'right')
+          )
+        );
+        const capitulos = caps.map(c => ({ t: c.t, nivel: c.nivel, sub: c.sub, pag: Math.max(0, folhas.indexOf(c.el.closest('.op_pag'))) }));
+        const pags = [];
+        for (const fl of folhas) pags.push(await folha_em_imagem(fl, 2.5));
+        med.innerHTML = '';
+        return { folhas: pags, capitulos, aviso: X.falhas > 0 ? `${X.falhas} foto(s) não puderam ser baixadas.` : '' };
+      }
+      // painel lateral com os capítulos; clicar leva até a página
+      function apr_lado_pintar(lado, caps) {
+        if (!caps) return (lado.innerHTML = '<div class="apr_lado_t">Capítulos</div><p class="apr_lado_vazio">Montando a apresentação…</p>');
+        lado.innerHTML =
+          '<div class="apr_lado_t">Capítulos</div>' +
+          caps
+            .map(
+              (c, i) =>
+                `<button type="button" class="apr_cap${c.nivel ? ' apr_cap_sub' : ''}" data-cap="${i}" data-pag="${c.pag}"><span><b>${esc_pdf(c.t)}</b>${c.sub ? `<small>${esc_pdf(c.sub)}</small>` : ''}</span><i>p. ${c.pag + 1}</i></button>`
+            )
+            .join('');
+      }
+      function apr_abrir(fonte, nome) {
+        let X = null,
+          caps = null;
+        const lado = document.createElement('div');
+        lado.className = 'apr_lado';
+        apr_lado_pintar(lado, null);
+        const ir = pag => {
+          const p = document.querySelectorAll('#pv_folha .pdf_giro')[pag];
+          if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        };
+        lado.addEventListener('click', ev => {
+          const b = ev.target.closest('[data-pag]');
+          if (!b) return;
+          clicado = Number(b.dataset.cap);
+          lado.querySelectorAll('.apr_cap').forEach((x, i) => x.classList.toggle('ativo', i === clicado));
+          ir(Number(b.dataset.pag));
+        });
+        // marca o capítulo da página que está na tela
+        let folha = null,
+          clicado = -1;
+        const espiar = () => {
+          if (!folha) return;
+          if (PV.cfg !== cfg) return folha.removeEventListener('scroll', espiar);
+          const ps = [...folha.querySelectorAll('.pdf_giro')];
+          if (!ps.length || !caps) return;
+          const topo = folha.getBoundingClientRect().top + 60;
+          let atual = 0;
+          ps.forEach((p, i) => p.getBoundingClientRect().top <= topo && (atual = i));
+          let ativo = -1;
+          caps.forEach((c, i) => c.pag <= atual && (ativo = i));
+          // capítulo clicado continua marcado enquanto a página dele estiver na tela
+          if (clicado >= 0 && caps[clicado] && caps[clicado].pag === atual) ativo = clicado;
+          lado.querySelectorAll('.apr_cap').forEach((b, i) => b.classList.toggle('ativo', i === ativo));
+        };
+        const msg = t => {
+          const v = document.querySelector('#pv_folha .pdf_vazio');
+          if (v) v.innerHTML = '<div class="spin"></div>' + esc_pdf(t);
+        };
+        const cfg = {
+          titulo: `Apresentação de atividades · ${nome}`,
+          status: fonte.tipo === 'previa' ? { cls: 'st_pend', txt: 'Prévia' } : { cls: 'st_ok', txt: 'Fechado' },
+          nome: `Apresentação de atividades ${nome}.pdf`,
+          casas: 'kw_apr_casas',
+          casas_padrao: 2,
+          lado,
+          carregar: async de_novo => {
+            caps = null;
+            apr_lado_pintar(lado, null);
+            if (!X || de_novo) X = await apr_dados(fonte, msg, de_novo);
+            msg('Montando as páginas…');
+            const r = await apr_pdf(X);
+            caps = r.capitulos;
+            return r;
+          },
+          ao_carregar: () => {
+            apr_lado_pintar(lado, caps);
+            espiar();
+          }
+        };
+        pv_abrir(cfg);
+        folha = $('#pv_folha');
+        folha.addEventListener('scroll', espiar, { passive: true });
+      }
       let vis_modo = 'pdf', // 'pdf' ou 'planilha'
         plan_aba = 'orcamento',
         plan_zoom = 0.7, // a planilha original está com 70% de zoom
