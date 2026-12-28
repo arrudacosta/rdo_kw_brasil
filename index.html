@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.67.1</title>
+    <title>Gerência de campo | PHCode - 5.67.3</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13481,7 +13481,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.3</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15451,9 +15451,10 @@
         return partes.map(p => '=?UTF-8?B?' + eml_b64_txt(p) + '?=').join('\r\n ');
       }
       // destinatários de sempre (Para); o que for mudado na janela fica guardado para o próximo e-mail
-      const CHAVE_EML_DEST = 'kw_eml_dest_v1';
+      const CHAVE_EML_DEST = 'kw_eml_dest_v2';
       const EML_PARA_PADRAO = 'josiane.dias@arcelormittal.com; alan.trajano@arcelormittal.com; alex.ssantos@arcelormittal.com; afranio.martins@arcelormittal.com';
-      let eml_dest = { para: EML_PARA_PADRAO, cc: '' };
+      const EML_CC_PADRAO = 'daiverson.rocetto@kwbrasil.com.br; jhonata.silva@kwbrasil.com.br';
+      let eml_dest = { para: EML_PARA_PADRAO, cc: EML_CC_PADRAO };
       try {
         const g = JSON.parse(armazenar.get(CHAVE_EML_DEST) || 'null');
         if (g && typeof g.para === 'string') eml_dest = { para: g.para, cc: String(g.cc || '') };
@@ -15525,24 +15526,33 @@
           obs = vz(p.obs);
         let onde = local || area;
         if (local && area && !sem_acento(local).toLowerCase().includes(sem_acento(area).toLowerCase())) onde = `${area} - ${local}`;
-        const l = ['Prezados,', ''];
+        const l = ['Prezados,'];
         // "Tratamento e pintura…" vira "tratamento e pintura…" no meio da frase (siglas como "PCI" ficam)
         const serv_f = serv && !/^[A-ZÀ-Ý]{2}/.test(serv) ? serv.charAt(0).toLowerCase() + serv.slice(1) : serv;
-        l.push(`Segue anexo orçamento referente à atuação de ${serv_f || 'serviço'}${onde ? ` em ${onde}` : ''}.`);
+        l.push(`Segue anexo, orçamento referente à atuação de ${serv_f || 'serviço'}${onde ? ` em ${onde}` : ''}.`);
         const dv = eml_data_br((vis && vis.data) || p.visita);
         if (dv) {
           const pres = eml_lista(vis && vis.presentes);
           l.push('', `Conforme visita realizada no dia ${dv}${pres ? `, com a presença de ${pres}` : ''}.`);
         }
         if (obs) l.push('', `Observações: ${obs}`);
-        l.push('', 'Fico à disposição para qualquer esclarecimento.', '', 'Atenciosamente,');
+        l.push('', '', '', 'Atenciosamente,');
         return l.join('\n');
       }
       const eml_html = txt =>
         `<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Aptos,Arial,sans-serif;font-size:11pt;color:#000">` +
         txt
-          .split(/\n{2,}/)
-          .map(par => `<p style="margin:0 0 11pt">${esc_pdf(par).replace(/\n/g, '<br>')}</p>`)
+          .split(/(\n{2,})/)
+          .map((par, i) =>
+            i % 2
+              ? // linhas em branco a mais viram espaço (como no e-mail do Outlook)
+                '<p style="margin:0">&nbsp;</p>'.repeat(par.length - 2)
+              : `<p style="margin:0 0 11pt">${par
+                  .split('\n')
+                  // "Prezados," e "Atenciosamente," em negrito
+                  .map(ln => (/^\s*(prezad[oa]s?|atenciosamente)\s*,?\s*$/i.test(ln) ? `<b>${esc_pdf(ln)}</b>` : esc_pdf(ln)))
+                  .join('<br>')}</p>`
+          )
           .join('') +
         '</body></html>';
       async function eml_abrir(o) {
