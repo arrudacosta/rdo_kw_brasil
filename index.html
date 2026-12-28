@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.69.0</title>
+    <title>Gerência de campo | PHCode - 5.69.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13611,7 +13611,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.69.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14347,37 +14347,80 @@
       }
 
       /* ---------- Fotos ---------- */
-      function comprimir(file) {
-        return new Promise((resolve, reject) => {
-          const url = URL.createObjectURL(file);
-          const img = new Image();
-          img.onload = () => {
-            try {
-              let w = img.naturalWidth,
-                h = img.naturalHeight;
-              const k = Math.min(1, FOTO_LADO_MAX / Math.max(w, h));
-              w = Math.round(w * k);
-              h = Math.round(h * k);
-              const c = document.createElement('canvas');
-              c.width = w;
-              c.height = h;
-              const ctx = c.getContext('2d');
-              ctx.fillStyle = '#fff';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              resolve(c.toDataURL('image/jpeg', FOTO_QUALIDADE));
-            } catch (e) {
-              reject(e);
-            } finally {
-              URL.revokeObjectURL(url);
-            }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(url);
-            reject(new Error('formato não suportado'));
-          };
-          img.src = url;
+      /* Reduz a foto (lado maior até FOTO_LADO_MAX) para JPEG. Tenta, nesta ordem: createImageBitmap, imagem pelo
+       * endereço temporário (blob) e imagem pelo conteúdo do arquivo (data URL) — alguns celulares e o app instalado
+       * falham em um deles. Se nenhum abrir mas o arquivo for um JPEG de verdade, ele vai como está (sem reduzir). */
+      const ler_data_url = file =>
+        new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = () => rej(fr.error || new Error('leitura'));
+          fr.readAsDataURL(file);
         });
+      const abrir_img = src =>
+        new Promise((res, rej) => {
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = () => rej(new Error('formato não suportado'));
+          img.src = src;
+        });
+      function desenhar_jpeg(fonte, w0, h0) {
+        const k = Math.min(1, FOTO_LADO_MAX / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * k)),
+          h = Math.max(1, Math.round(h0 * k));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(fonte, 0, 0, w, h);
+        const u = c.toDataURL('image/jpeg', FOTO_QUALIDADE);
+        if (!/^data:image\/jpeg;base64,./.test(u)) throw new Error('canvas vazio');
+        return u;
+      }
+      async function comprimir(file) {
+        let erro = null;
+        if (window.createImageBitmap) {
+          try {
+            const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            try {
+              return desenhar_jpeg(bmp, bmp.width, bmp.height);
+            } finally {
+              if (bmp.close) bmp.close();
+            }
+          } catch (e) {
+            erro = e;
+          }
+        }
+        const url = URL.createObjectURL(file);
+        try {
+          const img = await abrir_img(url);
+          return desenhar_jpeg(img, img.naturalWidth, img.naturalHeight);
+        } catch (e) {
+          erro = e;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        let du = '';
+        try {
+          du = await ler_data_url(file);
+          const img = await abrir_img(du);
+          return desenhar_jpeg(img, img.naturalWidth, img.naturalHeight);
+        } catch (e) {
+          erro = e;
+        }
+        // último recurso: JPEG que o navegador não conseguiu abrir vai como está (até 12 MB)
+        try {
+          const cab = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+          if (cab[0] === 0xff && cab[1] === 0xd8 && cab[2] === 0xff && file.size <= 12 * 1024 * 1024) {
+            du = du || (await ler_data_url(file));
+            return 'data:image/jpeg;base64,' + du.split(',')[1];
+          }
+        } catch (e) {
+          void e;
+        }
+        throw erro || new Error('formato não suportado');
       }
 
       /* Grava a localização (GPS) e a data em que a foto foi tirada dentro do JPEG reduzido (EXIF),
@@ -14484,7 +14527,7 @@
             }
             fotos[tipo].push(u);
           } catch (e) {
-            falhas.push(f.name);
+            falhas.push(f.name + (e && e.message ? ' (' + e.message + ')' : ''));
           }
           processando[tipo]--;
           atualizar_fotos(tipo);
@@ -29247,7 +29290,7 @@
              * se mesmo assim vier uma foto antiga (da galeria), ela é recusada. */
             if (inp.dataset.soCamera) {
               const agora = Date.now();
-              const antigas = fs.filter(f => !f.lastModified || agora - f.lastModified > 10 * 60 * 1000);
+              const antigas = fs.filter(f => f.lastModified > 0 && agora - f.lastModified > 10 * 60 * 1000); // sem data (alguns celulares) não dá para saber: aceita
               if (antigas.length) {
                 fs = fs.filter(f => !antigas.includes(f));
                 alert('Use a câmera para tirar a foto na hora: fotos da galeria não são aceitas na ' + (tipo === 'fae' ? 'FAE' : 'ordem de serviço') + '.');
