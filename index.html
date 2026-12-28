@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.66.2</title>
+    <title>Gerência de campo | PHCode - 5.67.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -6336,6 +6336,83 @@
         border-radius: 8px;
         padding-left: 12px;
         padding-right: 4px;
+      }
+      /* Enviar orçamento por e-mail */
+      .eml_card .box {
+        width: min(640px, 94vw);
+      }
+      .eml_corpo {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .eml_campo {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .eml_campo span,
+      .eml_rot {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--titulo);
+      }
+      .eml_campo input,
+      .eml_campo textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .eml_campo textarea {
+        resize: vertical;
+        min-height: 180px;
+        line-height: 1.45;
+        font: inherit;
+      }
+      .eml_anexos {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .eml_anexo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+        background: var(--card);
+        cursor: pointer;
+      }
+      .eml_anexo.sem {
+        opacity: 0.55;
+        cursor: default;
+      }
+      .eml_anexo span {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .eml_anexo b {
+        font-weight: 600;
+        color: var(--titulo);
+      }
+      .eml_anexo small {
+        color: var(--sub);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .eml_nota {
+        margin: 0;
+      }
+      .eml_card .botoes {
+        display: flex;
+        justify-content: flex-end;
+      }
+      html .eml_card .botoes .btn {
+        width: auto;
+        min-width: 160px;
       }
       /* Escolher o arquivo do boletim (Geral ou um contrato) */
       .pm_arq .box {
@@ -13404,7 +13481,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.66.2</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -15336,7 +15413,7 @@
         ['Editar orçamento', 'Editar', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', 'editar'],
         ['Dados gerais (status, datas e dados de todas as versões)', 'Dados gerais', 'M4 6h10M4 12h7M4 18h10M17 4v4M15 6h4M14 10v4M12 12h4M17 16v4M15 18h4', 'dados'],
         ['Visualizar orçamento', 'Visualizar orçamento', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'visualizar'],
-        ['Enviar por e-mail', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5'],
+        ['Enviar por e-mail (gera o e-mail com os anexos para abrir no Outlook)', 'Enviar por e-mail', 'M4 5.5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM3.5 6.5l8.5 6.5 8.5-6.5', 'email'],
         ['Isolar este orçamento e as versões dele', 'Isolar', 'M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', 'isolar'],
         ['Informações (quantidades, o que já foi feito e fotos dos RDOs, em PDF)', 'Informações', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.01', 'info'],
         ['Lançamento de valores', 'Valores', 'M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.7 4.5 3.3 4.5 1.8 4.5 3.7-2 3.5-4.5 3.5-4.5-1.3-4.5-3', 'valores']
@@ -15353,6 +15430,253 @@
         else if (acao === 'planilha') abrir_visual_orc(o, 'planilha');
         else if (acao === 'valores') vl_abrir(o);
         else if (acao === 'info') vli_abrir(o);
+        else if (acao === 'email') eml_abrir(o);
+      }
+      /* ===================== Enviar orçamento por e-mail =====================
+       * Gera um arquivo .eml (rascunho, cabeçalho X-Unsent) que o Outlook abre como e-mail novo, já com
+       * assunto, texto e anexos: planilha (.xlsx), PDF do orçamento e o relatório de visita anexado (se houver).
+       * Nada sai do aparelho: o envio é feito pelo próprio Outlook do usuário. */
+      const eml_b64_txt = s => btoa(unescape(encodeURIComponent(s)));
+      // cabeçalho com acento: palavras codificadas (=?UTF-8?B?…?=) de até ~45 bytes, sem quebrar caractere
+      function eml_cab(s) {
+        s = String(s || '');
+        if (/^[\x20-\x7e]*$/.test(s)) return s;
+        const partes = [];
+        let atual = '';
+        for (const ch of s) {
+          if (unescape(encodeURIComponent(atual + ch)).length > 45) partes.push(atual), (atual = '');
+          atual += ch;
+        }
+        if (atual) partes.push(atual);
+        return partes.map(p => '=?UTF-8?B?' + eml_b64_txt(p) + '?=').join('\r\n ');
+      }
+      // destinatários de sempre (Para); o que for mudado na janela fica guardado para o próximo e-mail
+      const CHAVE_EML_DEST = 'kw_eml_dest_v1';
+      const EML_PARA_PADRAO = 'josiane.dias@arcelormittal.com; alan.trajano@arcelormittal.com; alex.ssantos@arcelormittal.com; afranio.martins@arcelormittal.com';
+      let eml_dest = { para: EML_PARA_PADRAO, cc: '' };
+      try {
+        const g = JSON.parse(armazenar.get(CHAVE_EML_DEST) || 'null');
+        if (g && typeof g.para === 'string') eml_dest = { para: g.para, cc: String(g.cc || '') };
+      } catch (e) {
+        void e;
+      }
+      const eml_enderecos = t =>
+        String(t || '')
+          .split(/[;,]+/)
+          .map(x => x.trim())
+          .filter(Boolean)
+          .map(x => eml_cab(x))
+          .join(', ');
+      const eml_linhas = b64 => b64.replace(/.{1,76}/g, '$&\r\n');
+      async function eml_montar({ para, cc, assunto, html, anexos }) {
+        const lim = 'kw_' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+        const p = [
+          'X-Unsent: 1',
+          'MIME-Version: 1.0',
+          'Date: ' + new Date().toUTCString().replace('GMT', '+0000'),
+          ...(para ? ['To: ' + eml_enderecos(para)] : []),
+          ...(cc ? ['Cc: ' + eml_enderecos(cc)] : []),
+          'Subject: ' + eml_cab(assunto),
+          `Content-Type: multipart/mixed; boundary="${lim}"`,
+          '',
+          `--${lim}`,
+          'Content-Type: text/html; charset="UTF-8"',
+          'Content-Transfer-Encoding: base64',
+          '',
+          eml_linhas(eml_b64_txt(html))
+        ];
+        for (const a of anexos) {
+          const nome = eml_cab(a.nome);
+          p.push(
+            `--${lim}`,
+            `Content-Type: ${a.mime}; name="${nome}"`,
+            `Content-Disposition: attachment; filename="${nome}"`,
+            'Content-Transfer-Encoding: base64',
+            '',
+            eml_linhas(a.base64 || (await on_blob_b64(a.blob)))
+          );
+        }
+        p.push(`--${lim}--`, '');
+        return new Blob([p.join('\r\n')], { type: 'message/rfc822' });
+      }
+      // "A, B e C"
+      const eml_lista = t => {
+        const l = String(t || '')
+          .split(/[\n;,]+/)
+          .map(s => s.trim())
+          .filter(s => s && s !== '-');
+        return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0] || '';
+      };
+      const eml_data_br = t => {
+        const s = String(t || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10).split('-').reverse().join('/');
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+        return m ? m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[3] : '';
+      };
+      // texto padrão: "Prezados, segue anexo orçamento referente à atuação de …"
+      function eml_texto(p, vis) {
+        const vz = t => {
+          t = String(t == null ? '' : t).trim();
+          return t === '-' ? '' : t;
+        };
+        const serv = vz(p.servico),
+          local = vz(p.local),
+          area = vz(p.area),
+          obs = vz(p.obs);
+        let onde = local || area;
+        if (local && area && !sem_acento(local).toLowerCase().includes(sem_acento(area).toLowerCase())) onde = `${area} - ${local}`;
+        const l = ['Prezados,', ''];
+        // "Tratamento e pintura…" vira "tratamento e pintura…" no meio da frase (siglas como "PCI" ficam)
+        const serv_f = serv && !/^[A-ZÀ-Ý]{2}/.test(serv) ? serv.charAt(0).toLowerCase() + serv.slice(1) : serv;
+        l.push(`Segue anexo orçamento referente à atuação de ${serv_f || 'serviço'}${onde ? ` em ${onde}` : ''}.`);
+        const dv = eml_data_br((vis && vis.data) || p.visita);
+        if (dv) {
+          const pres = eml_lista(vis && vis.presentes);
+          l.push('', `Conforme visita realizada no dia ${dv}${pres ? `, com a presença de ${pres}` : ''}.`);
+        }
+        if (obs) l.push('', `Observações: ${obs}`);
+        l.push('', 'Fico à disposição para qualquer esclarecimento.', '', 'Atenciosamente,');
+        return l.join('\n');
+      }
+      const eml_html = txt =>
+        `<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Aptos,Arial,sans-serif;font-size:11pt;color:#000">` +
+        txt
+          .split(/\n{2,}/)
+          .map(par => `<p style="margin:0 0 11pt">${esc_pdf(par).replace(/\n/g, '<br>')}</p>`)
+          .join('') +
+        '</body></html>';
+      async function eml_abrir(o) {
+        const cx = document.createElement('div');
+        cx.className = 'overlay on_card_ed eml_card';
+        cx.setAttribute('role', 'dialog');
+        cx.setAttribute('aria-modal', 'true');
+        cx.innerHTML = `<div class="box"><h2>Enviar por e-mail</h2><p class="ajuda">${esc_pdf(o.id)}</p><div class="eml_corpo"><div class="pdf_vazio"><div class="spin"></div>Carregando o orçamento…</div></div></div>`;
+        document.body.append(cx);
+        const tecla = ev => {
+          if (!cx.isConnected) return document.removeEventListener('keydown', tecla);
+          if (ev.key === 'Escape') cx.remove();
+        };
+        document.addEventListener('keydown', tecla);
+        cx.addEventListener('click', ev => ev.target === cx && cx.remove());
+        let det, mid, arq;
+        try {
+          const url_arq = SCRIPT_URL + (SCRIPT_URL.includes('?') ? '&' : '?') + 'acao=arquivosOrcamento&chave=' + encodeURIComponent(CHAVE) + '&id=' + encodeURIComponent(o.id) + '&_=' + Date.now();
+          [det, mid, arq] = await Promise.all([
+            buscar_det_orc(o.id),
+            orc_midias_mem[o.id] ? Promise.resolve(orc_midias_mem[o.id]) : buscar_midias_orc(o.id),
+            fetch(url_arq, { redirect: 'follow', cache: 'no-store' })
+              .then(r => r.json())
+              .catch(() => ({}))
+          ]);
+          orc_midias_mem[o.id] = mid;
+        } catch (e) {
+          if (cx.isConnected) cx.querySelector('.eml_corpo').innerHTML = `<div class="pdf_vazio">Não foi possível carregar o orçamento agora (${esc_pdf(e.message)}).</div>`;
+          return;
+        }
+        if (!cx.isConnected) return;
+        if (!det || !det.itens || !det.itens.length) return void (cx.querySelector('.eml_corpo').innerHTML = '<div class="pdf_vazio">Este orçamento ainda não tem itens no banco de dados.</div>');
+        completar_datas_orc(o, det);
+        const p = det.itens[0] || {};
+        const rev = String(p.rev == null ? '' : p.rev).trim();
+        const base = String(p.id || o.id).trim();
+        const codigo = limpar_nome_arquivo(rev && rev !== '-' ? base + '_' + rev : base);
+        // visita anexada: o protocolo (VIS-…) está no nome do PDF; com ele acha a visita (data e presentes)
+        const pdf_vis = ((arq && arq.visita) || [])[0];
+        const tem_vis = !!(mid && mid.visita && mid.visita.base64);
+        let vis = null;
+        const vis_id = pdf_vis ? (/VIS-\d{8}-\w+/i.exec(pdf_vis.nome || '') || [])[0] || '' : '';
+        if (vis_id) {
+          vis = on_vis_lista().find(v => v.id === vis_id) || null;
+          if (!vis) {
+            try {
+              await atualizar_vis_rel(false);
+            } catch (e) {
+              void e;
+            }
+            vis = on_vis_lista().find(v => v.id === vis_id) || null;
+          }
+        }
+        if (!cx.isConnected) return;
+        const vz = t => {
+          t = String(t == null ? '' : t).trim();
+          return t === '-' ? '' : t;
+        };
+        const assunto = [codigo, vz(p.area) || vz(o.setor), vz(p.servico) || vz(o.descricao)].filter(Boolean).join(' - ');
+        const nome_vis = pdf_vis && pdf_vis.nome ? (/\.pdf$/i.test(pdf_vis.nome) ? pdf_vis.nome : pdf_vis.nome + '.pdf') : `Relatório de visita - ${codigo}.pdf`;
+        const anexos = [
+          { k: 'xlsx', rot: 'Planilha do orçamento', nome: codigo + '.xlsx', tem: true },
+          { k: 'pdf', rot: 'PDF do orçamento', nome: codigo + '.pdf', tem: true, sub: 'Quantitativo, memorial, fotos e projetos' },
+          { k: 'vis', rot: 'Relatório de visita', nome: nome_vis, tem: tem_vis, sub: tem_vis ? (vis ? `Visita de ${eml_data_br(vis.data)}` : 'PDF anexado ao orçamento') : 'Este orçamento não tem relatório de visita' }
+        ];
+        cx.querySelector('.eml_corpo').innerHTML =
+          `<label class="eml_campo"><span>Para</span><input type="text" id="eml_para" autocomplete="off" placeholder="E-mails separados por ponto e vírgula" value="${esc_pdf(eml_dest.para)}"></label>` +
+          `<label class="eml_campo"><span>Cc</span><input type="text" id="eml_cc" autocomplete="off" placeholder="E-mails separados por ponto e vírgula" value="${esc_pdf(eml_dest.cc)}"></label>` +
+          `<label class="eml_campo"><span>Assunto</span><input type="text" id="eml_assunto" autocomplete="off" value="${esc_pdf(assunto)}"></label>` +
+          `<label class="eml_campo"><span>Mensagem</span><textarea id="eml_texto" rows="9">${esc_pdf(eml_texto(p, vis))}</textarea></label>` +
+          `<div class="eml_anexos"><span class="eml_rot">Anexos</span>${anexos
+            .map(
+              a =>
+                `<label class="eml_anexo${a.tem ? '' : ' sem'}"><input type="checkbox" value="${a.k}"${a.tem ? ' checked' : ' disabled'}><span><b>${esc_pdf(a.rot)}</b><small>${esc_pdf(a.tem ? a.nome : a.sub)}${a.tem && a.sub ? ' · ' + esc_pdf(a.sub) : ''}</small></span></label>`
+            )
+            .join('')}</div>` +
+          `<p class="ajuda eml_nota">Baixa um e-mail pronto (.eml). Abra o arquivo: o Outlook mostra o e-mail novo com o assunto, o texto e os anexos, para você revisar e enviar.</p>` +
+          `<div class="botoes"><button type="button" class="btn prim" id="eml_gerar">Gerar e-mail</button></div>`;
+        cx.querySelector('#eml_gerar').addEventListener('click', async () => {
+          const marc = new Set([...cx.querySelectorAll('.eml_anexo input:checked')].map(i => i.value));
+          const para = cx.querySelector('#eml_para').value.trim();
+          const cc = cx.querySelector('#eml_cc').value.trim();
+          // os destinatários ficam guardados para o próximo e-mail
+          eml_dest = { para, cc };
+          armazenar.set(CHAVE_EML_DEST, JSON.stringify(eml_dest));
+          const assunto_f = cx.querySelector('#eml_assunto').value.trim() || assunto;
+          const texto = cx.querySelector('#eml_texto').value;
+          cx.remove();
+          const etapas = [];
+          if (marc.has('xlsx')) etapas.push(['xlsx', 'Planilha do orçamento']);
+          if (marc.has('pdf')) etapas.push(['pdf', 'PDF do orçamento']);
+          if (marc.has('vis')) etapas.push(['vis', 'Relatório de visita']);
+          etapas.push(['eml', 'Montando o e-mail']);
+          const pr = prog_abrir('Preparando o e-mail', etapas);
+          // o e-mail vai sempre com valores e em retrato, como o orçamento enviado ao cliente
+          const ocultar_antes = ocultar_valores,
+            paisagem_antes = PDF_PAISAGEM;
+          const lista = [];
+          try {
+            ocultar_valores = false;
+            pdf_orient(false);
+            if (marc.has('xlsx')) {
+              pr.rodar('xlsx');
+              const modelo = await montar_modelo_plan(o, det, mid);
+              lista.push({ nome: codigo + '.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', blob: await gerar_xlsx_plan(modelo) });
+              pr.ok('xlsx');
+            }
+            if (marc.has('pdf')) {
+              pr.rodar('pdf');
+              await carregar_fontes_pdf();
+              const { folhas } = await montar_pdf_orc(o, det, mid, { orcamento: 1, fotos: 1, projeto: 1 });
+              const pags = [];
+              for (const f of folhas) pags.push(await folha_em_imagem(f.el, 2.5));
+              medidor_op().innerHTML = '';
+              lista.push({ nome: codigo + '.pdf', mime: 'application/pdf', blob: folhas_para_pdf(pags) });
+              pr.ok('pdf');
+            }
+            if (marc.has('vis')) {
+              pr.rodar('vis');
+              lista.push({ nome: nome_vis, mime: mid.visita.mime || 'application/pdf', base64: mid.visita.base64 });
+              pr.ok('vis');
+            }
+            pr.rodar('eml');
+            const eml = await eml_montar({ para, cc, assunto: assunto_f, html: eml_html(texto), anexos: lista });
+            await entregar_arquivo(eml, codigo + '.eml');
+            pr.ok('eml');
+            pr.fim('E-mail pronto', `Abra o arquivo ${codigo}.eml que foi baixado: ele abre no Outlook com o assunto, o texto e ${lista.length} anexo(s).`);
+          } catch (e) {
+            pr.erro('Não foi possível preparar o e-mail agora (' + e.message + ').');
+          } finally {
+            ocultar_valores = ocultar_antes;
+            pdf_orient(paisagem_antes);
+          }
+        });
       }
       // Painel de visualização (folha A4 à direita da lista)
       let orc_visual_id = '',
