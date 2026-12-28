@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.67.4</title>
+    <title>Gerência de campo | PHCode - 5.68.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -8851,6 +8851,14 @@
         background: #e7f3e7;
         color: #2e6b2e;
       }
+      html .ed_rodape [data-ed='apagar'] {
+        background: none;
+        color: #b3261e;
+        margin-right: auto;
+      }
+      html .ed_rodape [data-ed='apagar']:not(:disabled):hover {
+        background: #fcf1f0;
+      }
       html .ed_rodape [data-ed='recusar'] {
         background: #fcf1f0;
         color: #b3261e;
@@ -13481,7 +13489,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.67.4</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.68.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -34521,10 +34529,46 @@
                 d: ICO_RECUSA,
                 ligada: r => status_de(r) === 'Recusado',
                 fazer: r => recusar(r)
-              }
+              },
+              { rot: 'Apagar o RDO (enviado errado ou em duplicidade)', d: 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6', fazer: r => apagar_rdo(r) }
             ],
             redesenhar: lt_render
           });
+        }
+
+        /* ---------- Apagar o RDO: sai de todo o sistema, como se nunca tivesse sido enviado ---------- */
+        async function apagar_rdo(r) {
+          if (!r) return false;
+          const id = campo(r, 'ID');
+          const verif = status_de(r) === 'Verificado';
+          const ok = await modal_confirmar({
+            titulo: 'Apagar este RDO?',
+            texto:
+              `O RDO ${id} · ${campo(r, 'Data da atividade')} · ${sup_nome(r)} será apagado de todo o sistema: do banco de dados de RDOs, das interferências, do mapa de fotos e das fotos dele, como se nunca tivesse sido enviado.` +
+              (verif ? ' Atenção: este RDO já está verificado.' : '') +
+              ' Não dá para desfazer. Os lançamentos de produção do orçamento continuam como estão.',
+            sim: 'Apagar o RDO',
+            nao: 'Manter o RDO'
+          });
+          if (!ok) return false;
+          const P = prog_abrir('Apagar RDO', [['a', 'Apagando o RDO ' + id]]);
+          P.rodar('a');
+          try {
+            const j = await on_post({ acao: 'apagarRdo', id });
+            const b = B();
+            if (b && Array.isArray(b.rows)) {
+              const i = b.rows.indexOf(r);
+              if (i >= 0) b.rows.splice(i, 1);
+            }
+            P.ok('a');
+            P.fim('RDO ' + id + ' apagado.' + (j.aviso ? ' ' + j.aviso : ''));
+            if (ED.cx && ED.r === r) await ed_fechar(true);
+            else ed_atualizar_tabela();
+            return true;
+          } catch (e) {
+            P.erro('Não foi possível apagar o RDO agora (' + e.message + ').');
+            return false;
+          }
         }
 
         /* ---------- Verificar / recusar ---------- */
@@ -34697,6 +34741,7 @@
             </div>
             <div class="ed_rodape">
               <span class="ajuda" id="ed_conta"></span>
+              <button type="button" class="btn" data-ed="apagar" title="Apagar este RDO de todo o sistema (enviado errado ou em duplicidade)">Apagar RDO</button>
               <button type="button" class="btn" data-ed="producao" title="Lançar a quantidade feita neste RDO nas linhas da QQP do orçamento atribuído">Lançar produção</button>
               <button type="button" class="btn ed_btn_orc" data-ed="orcamento" title="Escolher o orçamento a que este RDO pertence">Orçamento atribuído</button>
               <button type="button" class="btn" data-ed="recusar">Recusar</button>
@@ -35514,6 +35559,7 @@
           }
           if (a === 'orcamento') return (ED.prod_depois = false), eo_abrir();
           if (a === 'producao') return ed_producao();
+          if (a === 'apagar') return apagar_rdo(ED.r);
         }
 
         /* ---------- Orçamento atribuído ---------- */
