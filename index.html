@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.70.1</title>
+    <title>Gerência de campo | PHCode - 5.71.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13689,7 +13689,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.70.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -35480,11 +35480,19 @@
         /* Recusas de cada versão do RDO: coluna "Histórico de recusas" ("V.1 | dd/mm/aaaa hh:mm | motivo", uma por linha).
          * RDO recusado antes dessa coluna existir: usa o "Motivo da recusa" (se já foi corrigido, foi a versão anterior). */
         function recusas_de(r) {
-          const out = String(campo(r, 'Histórico de recusas') || '')
-            .split(/\n+/)
-            .map(l => l.split(' | '))
-            .filter(p => p.length >= 3 && p[2].trim())
-            .map(p => ({ ver: p[0].trim(), quando: p[1].trim(), motivo: p.slice(2).join(' | ').trim() }));
+          // "Recusas das versões": motivos gravados nas linhas das versões anteriores (cada versão fica numa linha da aba RDO)
+          const ler = t =>
+            String(t || '')
+              .split(/\n+/)
+              .map(l => l.split(' | '))
+              .filter(p => p.length >= 3 && p.slice(2).join(' | ').trim())
+              .map(p => ({ ver: p[0].trim(), quando: /^\d{2}\/\d{2}\/\d{4}/.test(p[1].trim()) ? p[1].trim() : '', motivo: p.slice(2).join(' | ').trim() }));
+          const out = [];
+          ler(campo(r, 'Histórico de recusas'))
+            .concat(ler(campo(r, 'Recusas das versões')))
+            .forEach(x => {
+              if (!out.some(y => y.ver === x.ver)) out.push(x);
+            });
           const mot = String(campo(r, 'Motivo da recusa') || '').trim();
           if (mot && !out.some(x => x.motivo === mot)) {
             const n = Number((/(\d+)/.exec(campo(r, 'Versão') || '') || [])[1]) || 1;
