@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.71.1</title>
+    <title>Gerência de campo | PHCode - 5.71.2</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -13733,7 +13733,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.1</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.2</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14973,6 +14973,25 @@
         }
         const d = coletar();
         if (!editando_rdo) {
+          // já existe RDO RECUSADO deste supervisor no mesmo dia e OS? Ele deve ser corrigido, não enviado de novo
+          const rec_igual = rdos_recusados_de(d.supervisor).find(x => x.data === d.data && String(x.os || '').trim() === String(d.os || '').trim());
+          if (rec_igual) {
+            // fechar a janela também leva para a correção (só envia novo quem escolher isso)
+            const enviar_novo = await modal_confirmar({
+              titulo: 'Este RDO já foi recusado',
+              texto:
+                'O RDO ' + rec_igual.id + ' de ' + fmt_data(d.data) + ' (OS ' + d.os + ') foi recusado e precisa ser corrigido.\n\nMotivo da recusa:\n' + (rec_igual.motivo || '-') +
+                '\n\nCorrija esse RDO em vez de enviar um novo, para não ficar duplicado.',
+              sim: 'Enviar mesmo assim',
+              nao: 'Corrigir o RDO recusado'
+            });
+            if (!enviar_novo) {
+              armazenar.set(CHAVE_SUP_ENV, d.supervisor);
+              abrir_recusado_id = rec_igual.id;
+              ir_para('enviados');
+              return;
+            }
+          }
           // Já existe RDO do mesmo supervisor, dia e OS esperando em "Não enviados"? Evita duplicar.
           const iguais = ((await guardados_por_data(d.supervisor))[d.data] || []).filter(
             p => p.id !== id_atual && String(p.os).trim() === String(d.os).trim()
