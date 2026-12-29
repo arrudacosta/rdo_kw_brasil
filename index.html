@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.71.0</title>
+    <title>Gerência de campo | PHCode - 5.71.1</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -9329,8 +9329,9 @@
       }
       .rec_item {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
         width: 100%;
         text-align: left;
         padding: 10px 12px;
@@ -9364,9 +9365,51 @@
       }
       .rec_txt b {
         font-size: 14px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+      }
+      .rec_topo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .rec_mot {
+        display: block;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #fff6f5;
+        color: #8c1d18;
+        font-size: 13.5px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      /* motivo da recusa fixo no topo enquanto o supervisor corrige o RDO */
+      .rec_fixo {
+        position: sticky;
+        top: 0;
+        z-index: 25;
+        margin: 0 0 12px;
+        padding: 10px 14px;
+        border: 1.5px solid #f0b3ae;
+        border-left: 5px solid #e5534b;
+        border-radius: 10px;
+        background: #fdecea;
+        color: #8c1d18;
+        font-size: 14px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 34vh;
+        overflow-y: auto;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      }
+      .rec_fixo b {
+        display: block;
+        margin-bottom: 2px;
+        color: #b3261e;
+      }
+      .modal_conf_txt {
+        white-space: pre-wrap;
       }
       .rec_txt small {
         font-size: 13px;
@@ -12580,6 +12623,7 @@
           <button type="button" id="btn_carregar_listas">Carregar</button>
         </div>
 
+        <div class="rec_fixo oculto" id="rec_fixo" role="note"><b>Motivo da recusa</b><span id="rec_fixo_txt"></span></div>
         <div class="aviso aviso_edicao oculto" id="aviso_edicao">
           <span id="aviso_edicao_txt"></span>
           <button type="button" id="btn_cancelar_edicao">Cancelar edição</button>
@@ -13689,7 +13733,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.0</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.1</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -14944,6 +14988,21 @@
             )
           )
             return;
+        }
+        if (editando_rdo && String(editando_rdo.motivo || '').trim()) {
+          const ok = await modal_confirmar({
+            titulo: 'Os motivos da recusa foram corrigidos?',
+            texto: 'Motivo da recusa:\n' + String(editando_rdo.motivo).trim() + '\n\nConfira se tudo foi corrigido antes de enviar.',
+            sim: 'Enviar',
+            nao: 'Voltar e conferir'
+          });
+          if (!ok) {
+            // volta para o início do RDO para conferir tudo de novo
+            mostrar(0);
+            salvar_rascunho();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
         }
         if (editando_rdo) id_atual = editando_rdo.id;
         if (!id_atual) id_atual = gerar_id(d);
@@ -19679,6 +19738,9 @@
         $('#aviso_edicao').classList.toggle('oculto', !on);
         $('#aviso_rascunho').classList.add('oculto');
         $('#cabecalho h1').textContent = on ? 'Editar RDO' : 'Relatório Diário de Obra';
+        const mot = on ? String(editando_rdo.motivo || '').trim() : '';
+        $('#rec_fixo').classList.toggle('oculto', !mot);
+        $('#rec_fixo_txt').textContent = mot;
         if (on)
           $('#aviso_edicao_txt').textContent =
             'Editando o RDO ' + editando_rdo.id + ' (' + (editando_rdo.versao || 'V.1') + '). Ao enviar, ele é atualizado no banco de dados.';
@@ -19688,7 +19750,8 @@
         if (editando_rdo && editando_rdo.id !== r.id && !confirm('Você já está editando o RDO ' + editando_rdo.id + '. Trocar para este?'))
           return;
         if (!editando_rdo) armazenar.set(CHAVE_RASC_ANTES_EDICAO, armazenar.get(CHAVE_RASCUNHO) || '');
-        editando_rdo = { id: r.id, versao: r.versao || 'V.1', supervisor: r.supervisor };
+        // recusado: o motivo fica fixo no topo da edição e é lembrado antes de enviar
+        editando_rdo = { id: r.id, versao: r.versao || 'V.1', supervisor: r.supervisor, motivo: /^recusad/i.test(String(r.status_verif || '').trim()) ? String(r.motivo_recusa || '').trim() : '' };
         const iso = (/(\d{2})\/(\d{2})\/(\d{4})/.exec(r.data) || []).slice(1).reverse().join('-');
         const sem = hora_curta(r.liberacao) === '00:00';
         const links = r.links || {};
@@ -20408,7 +20471,8 @@
           b.type = 'button';
           b.className = 'rec_item';
           const [a, m, d] = String(x.data || '').split('-');
-          b.innerHTML = `<span class="rec_data"><b>${d ? d + '/' + m : '—'}</b><small>Recusado</small></span><span class="rec_txt"><b>${esc_pdf((x.os ? 'OS ' + x.os + ' · ' : '') + (x.titulo || x.id))}</b><small>${esc_pdf(x.motivo ? 'Motivo: ' + x.motivo : 'Confira os dados e edite.')}</small></span><span class="rec_ir">Editar</span>`;
+          // o motivo vai inteiro, numa linha própria embaixo (no celular ele era cortado ao lado do botão)
+          b.innerHTML = `<span class="rec_topo"><span class="rec_data"><b>${d ? d + '/' + m : '—'}</b><small>Recusado</small></span><span class="rec_txt"><b>${esc_pdf((x.os ? 'OS ' + x.os + ' · ' : '') + (x.titulo || x.id))}</b></span><span class="rec_ir">Editar</span></span><span class="rec_mot">${x.motivo ? '<b>Motivo da recusa:</b> ' + esc_pdf(x.motivo) : 'Confira os dados e edite.'}</span>`;
           b.addEventListener('click', () => {
             armazenar.set(CHAVE_SUP_ENV, sup);
             abrir_recusado_id = x.id;
