@@ -35,7 +35,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RDO" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>Gerência de campo | PHCode - 5.71.3</title>
+    <title>Gerência de campo | PHCode - 5.72.0</title>
     <style>
       /* ----- Apresentação + instalação (só no navegador) ----- */
       .portao_tela {
@@ -5830,6 +5830,54 @@
         text-align: right !important;
         justify-content: flex-end !important;
         align-items: flex-end;
+      }
+      /* célula alinhada nunca passa da largura da coluna (antes o texto invadia a coluna ao lado) */
+      html .orc_linha > [class*='c_'],
+      html .orc_cab > span {
+        max-width: 100%;
+        min-width: 0;
+      }
+      .orc_lista {
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      @media (min-width: 760px) {
+        .orc_cab,
+        .orc_linha {
+          min-width: var(--orc_min, 0);
+        }
+      }
+      /* ajuste de largura das colunas (igual ao Excel): puxar a divisa do cabeçalho */
+      .col_ajuste {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 12px;
+        margin-left: -6px;
+        cursor: col-resize;
+        touch-action: none;
+        z-index: 3;
+      }
+      .col_ajuste::after {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 22%;
+        bottom: 22%;
+        width: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .col_ajuste:hover::after,
+      .col_ajuste.puxando::after {
+        background: #f6a73b;
+        top: 0;
+        bottom: 0;
+      }
+      body.col_puxando,
+      body.col_puxando * {
+        cursor: col-resize !important;
+        user-select: none !important;
       }
       .fmt_menu {
         position: fixed;
@@ -13733,7 +13781,7 @@
         </div>
       </div>
 
-      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.71.3</div>
+      <div class="rodape">© PHCode – todos os direitos reservados - Versão 5.72.0</div>
     </div>
 
     <nav class="nav" id="nav">
@@ -24470,9 +24518,163 @@
         if (!Object.keys(f).length) delete t[tab][col];
         armazenar.set(CHAVE_FMT, JSON.stringify(t));
       }
+      /* ---------- Largura das colunas (igual ao Excel), guardada no aparelho por tabela ---------- */
+      const CHAVE_LARG = 'kw_larg_cols_v1';
+      const larg_todas = () => {
+        try {
+          return JSON.parse(armazenar.get(CHAVE_LARG) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      };
+      const larg_de = (tab, col) => (larg_todas()[tab] || {})[col] || 0;
+      function larg_gravar(tab, col, px) {
+        const t = larg_todas();
+        const m = (t[tab] = t[tab] || {});
+        if (px) m[col] = Math.round(px);
+        else delete m[col];
+        if (!Object.keys(m).length) delete t[tab];
+        armazenar.set(CHAVE_LARG, JSON.stringify(t));
+      }
+      // separa "minmax(0, 3fr) 120px" em partes, sem quebrar dentro dos parênteses
+      function larg_partes(txt) {
+        const r = [];
+        let atual = '',
+          nivel = 0;
+        for (const ch of String(txt || '').trim()) {
+          if (ch === '(') nivel++;
+          if (ch === ')') nivel--;
+          if (/\s/.test(ch) && !nivel) {
+            if (atual) r.push(atual), (atual = '');
+          } else atual += ch;
+        }
+        if (atual) r.push(atual);
+        return r;
+      }
+      const larg_minimo = t => {
+        let m = /^([\d.]+)px$/.exec(t) || /^minmax\(\s*([\d.]+)px/.exec(t);
+        return m ? Number(m[1]) : 60;
+      };
+      const larg_col_de = el => ([...el.classList].find(k => k.startsWith('c_')) || '').slice(2);
+      function larg_aplicar(box) {
+        const cab = box.querySelector('.orc_cab');
+        if (!cab) return;
+        const atual = box.style.getPropertyValue('--orc_cols');
+        if (atual !== box._larg_feito) box._larg_base = atual; // a tabela foi redesenhada
+        const partes = larg_partes(box._larg_base);
+        const conf = larg_todas()[box.id] || {};
+        const cols = [...cab.children].filter(e => !e.classList.contains('col_ajuste'));
+        cols.forEach((e, i) => {
+          const w = conf[larg_col_de(e)];
+          if (w && i < partes.length) partes[i] = w + 'px';
+        });
+        const novo = partes.join(' ');
+        box.style.setProperty('--orc_cols', novo);
+        box._larg_feito = novo;
+        const gap = 12;
+        box.style.setProperty('--orc_min', Math.round(partes.reduce((s, t) => s + larg_minimo(t), 0) + gap * Math.max(0, partes.length - 1) + 28) + 'px');
+        larg_puxadores(box, cab, cols);
+      }
+      function larg_puxadores(box, cab, cols) {
+        cab.querySelectorAll('.col_ajuste').forEach(e => e.remove());
+        // tabela escondida (outra aba): monta as divisas quando ela aparecer
+        if (!cab._larg_obs && window.ResizeObserver) {
+          cab._larg_obs = new ResizeObserver(() => {
+            if (document.body.classList.contains('col_puxando')) return;
+            const lista = [...cab.children].filter(e => !e.classList.contains('col_ajuste'));
+            larg_puxadores(box, cab, lista);
+          });
+          cab._larg_obs.observe(cab);
+        }
+        if (!cab.offsetWidth || getComputedStyle(cab).display === 'none') return;
+        const faixas = getComputedStyle(cab).gridTemplateColumns.split(' ').map(parseFloat);
+        const cs = getComputedStyle(cab);
+        const gap = parseFloat(cs.columnGap) || 0;
+        let x = parseFloat(cs.paddingLeft) || 0;
+        cols.forEach((e, i) => {
+          const w = faixas[i];
+          if (!(w >= 0)) return;
+          x += w;
+          const col = larg_col_de(e);
+          if (col && col !== 'acoes') {
+            const h = document.createElement('i');
+            h.className = 'col_ajuste';
+            h.style.left = x + gap / 2 + 'px';
+            h.title = 'Arraste para mudar a largura. Dois cliques: ajustar ao texto.';
+            h.addEventListener('pointerdown', ev => larg_puxar(ev, box, cab, i, col, w, h));
+            h.addEventListener('click', ev => ev.stopPropagation());
+            h.addEventListener('dblclick', ev => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              larg_gravar(box.id, col, larg_ao_texto(box, i));
+              larg_aplicar(box);
+            });
+            cab.append(h);
+          }
+          x += gap;
+        });
+      }
+      function larg_puxar(ev, box, cab, i, col, w0, h) {
+        if (ev.button !== undefined && ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const x0 = ev.clientX;
+        let w = w0,
+          mexeu = false;
+        h.classList.add('puxando');
+        document.body.classList.add('col_puxando');
+        try {
+          h.setPointerCapture(ev.pointerId);
+        } catch (e) {}
+        const partes = larg_partes(box.style.getPropertyValue('--orc_cols'));
+        const mover = e => {
+          w = Math.max(40, Math.round(w0 + e.clientX - x0));
+          if (Math.abs(e.clientX - x0) > 2) mexeu = true;
+          partes[i] = w + 'px';
+          box.style.setProperty('--orc_cols', partes.join(' '));
+          const faixas = getComputedStyle(cab).gridTemplateColumns.split(' ').map(parseFloat);
+          const cs = getComputedStyle(cab);
+          const gap = parseFloat(cs.columnGap) || 0;
+          let x = parseFloat(cs.paddingLeft) || 0;
+          for (let k = 0; k <= i; k++) x += (faixas[k] || 0) + (k < i ? gap : 0);
+          h.style.left = x + gap / 2 + 'px';
+        };
+        const soltar = () => {
+          h.removeEventListener('pointermove', mover);
+          h.removeEventListener('pointerup', soltar);
+          h.removeEventListener('pointercancel', soltar);
+          document.body.classList.remove('col_puxando');
+          h.classList.remove('puxando');
+          if (mexeu) larg_gravar(box.id, col, w), larg_aplicar(box);
+        };
+        h.addEventListener('pointermove', mover);
+        h.addEventListener('pointerup', soltar);
+        h.addEventListener('pointercancel', soltar);
+      }
+      // dois cliques na divisa: a coluna fica do tamanho do maior texto (cabeçalho ou células)
+      function larg_ao_texto(box, i) {
+        let max = 40;
+        const medir = el => {
+          if (!el) return;
+          const c = el.cloneNode(true);
+          c.style.cssText = 'position:absolute;visibility:hidden;width:auto;max-width:none;white-space:nowrap;display:inline-flex;';
+          (el.parentNode || document.body).append(c);
+          max = Math.max(max, Math.ceil(c.getBoundingClientRect().width) + 6);
+          c.remove();
+        };
+        const cab = box.querySelector('.orc_cab');
+        medir([...cab.children].filter(e => !e.classList.contains('col_ajuste'))[i]);
+        [...box.querySelectorAll('.orc_linha')].slice(0, 400).forEach(l => medir(l.children[i]));
+        return Math.min(max, 900);
+      }
+      window.addEventListener('resize', () => {
+        clearTimeout(window._larg_t);
+        window._larg_t = setTimeout(() => document.querySelectorAll('.orc_cab').forEach(c => c.closest('[id]') && larg_aplicar(c.closest('[id]'))), 150);
+      });
       const FMT_NUM = /^(\s*-?\s*R\$\s?)?(-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?)(\s*%)?\s*$/;
       function fmt_aplicar(box) {
         if (!box || !box.id) return;
+        larg_aplicar(box);
         const conf = fmt_todos()[box.id] || {};
         box.querySelectorAll('[class*="c_"]').forEach(el => {
           const col = [...el.classList].find(k => k.startsWith('c_'));
@@ -24520,7 +24722,7 @@
           .map(([v, t, d]) => `<button type="button" data-al="${v}" class="${f.al === v ? 'ativo' : ''}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${d}"/></svg></button>`)
           .join('')}</div><p class="fmt_sub">Casas decimais</p><div class="fmt_lin fmt_dec"><button type="button" data-dec="" class="fmt_auto${f.dec === undefined ? ' ativo' : ''}">Automático</button>${[...Array(11)]
           .map((_, i) => `<button type="button" data-dec="${i}" class="${f.dec === i ? 'ativo' : ''}">${i} ${i === 1 ? 'casa decimal' : 'casas decimais'}</button>`)
-          .join('')}</div><button type="button" class="fmt_limpar" data-limpar="1">Voltar ao padrão</button>`;
+          .join('')}</div>${larg_de(tab, k) ? '<button type="button" class="fmt_limpar" data-larg="1">Largura automática</button>' : ''}<button type="button" class="fmt_limpar" data-limpar="1">Voltar ao padrão</button>`;
         document.body.append(m);
         const r = m.getBoundingClientRect();
         m.style.left = Math.max(8, Math.min(ev.clientX, innerWidth - r.width - 8)) + 'px';
@@ -24535,7 +24737,8 @@
           if (!b) return;
           if (b.dataset.al) fmt_gravar(tab, k, 'al', f.al === b.dataset.al ? null : b.dataset.al);
           else if (b.dataset.dec !== undefined) fmt_gravar(tab, k, 'dec', b.dataset.dec === '' ? null : Number(b.dataset.dec));
-          else if (b.dataset.limpar) fmt_gravar(tab, k, 'al', null), fmt_gravar(tab, k, 'dec', null);
+          else if (b.dataset.limpar) fmt_gravar(tab, k, 'al', null), fmt_gravar(tab, k, 'dec', null), larg_gravar(tab, k, null);
+          else if (b.dataset.larg) larg_gravar(tab, k, null);
           fechar();
           fmt_aplicar(box);
         });
